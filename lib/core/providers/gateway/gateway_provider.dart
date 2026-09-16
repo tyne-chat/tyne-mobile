@@ -87,6 +87,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 export 'connection_provider.dart';
 export 'reconnect_provider.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+
 part 'gateway_provider.g.dart';
 
 const Duration _kGuildPermissionsRecomputeDelay = Duration(milliseconds: 16);
@@ -1022,6 +1026,9 @@ Future<void> _handleUserSettingsHydrate(
   if (!ref.mounted || store.accountGeneration != accountGeneration) {
     return;
   }
+  ref
+      .read(systemDisplayTagProvider.notifier)
+      .updateFromBlob(settings.syncedPreferences);
   await notifier.applyServerSettings(settings);
 }
 
