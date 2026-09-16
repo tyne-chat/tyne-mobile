@@ -95,12 +95,14 @@ class MessageSender {
   final Set<String> _preparingSendKeys = <String>{};
 
   Future<void> sendMessage({
+    Map<String, dynamic>? subprofile,
     String? text,
     bool tts = false,
     List<String> stickerIds = const <String>[],
   }) async {
     await _sendContent(
       text ?? state.messageText.trim(),
+      subprofile: subprofile,
       clearMessageText: true,
       tts: tts,
       stickerIds: stickerIds,
@@ -455,6 +457,7 @@ class MessageSender {
 
   Future<void> _sendContent(
     String text, {
+    Map<String, dynamic>? subprofile,
     required bool clearMessageText,
     List<String> stickerIds = const [],
     String? favoriteItemId,
@@ -485,6 +488,7 @@ class MessageSender {
         try {
           consumed = await _sendContentInner(
             text,
+            subprofile: subprofile,
             claimNonce: claimNonce,
             clearMessageText: clearMessageText,
             stickerIds: stickerIds,
@@ -714,6 +718,7 @@ class MessageSender {
 
   Future<bool> _sendContentInner(
     String text, {
+    Map<String, dynamic>? subprofile,
     required String? claimNonce,
     required bool clearMessageText,
     List<String> stickerIds = const [],
@@ -858,6 +863,7 @@ class MessageSender {
           )
         : const <Attachment>[];
     final Message optimisticMessage = _buildOptimisticMessage(
+      subprofile: subprofile,
       channelId: channelId,
       content: outgoingText,
       replyToId: replyToId,
@@ -916,6 +922,7 @@ class MessageSender {
       _ctx.outbox.trackLocalSend(optimisticMessage);
       unawaited(
         _completeSendWithoutAttachments(
+          subprofile: subprofile,
           channelId: channelId,
           outgoingText: outgoingText,
           replyToId: replyToId,
@@ -935,6 +942,7 @@ class MessageSender {
     _ctx.outbox.registerInFlightOptimisticSend(optimisticMessage);
     unawaited(
       completeSendWithAttachments(
+        subprofile: subprofile,
         channelId: channelId,
         outgoingText: outgoingText,
         replyToId: replyToId,
@@ -963,6 +971,7 @@ class MessageSender {
   }
 
   Future<void> _completeSendWithoutAttachments({
+    Map<String, dynamic>? subprofile,
     required String channelId,
     required String outgoingText,
     required String? replyToId,
@@ -990,6 +999,7 @@ class MessageSender {
         () => ref
             .read(messageRepositoryProvider)
             .sendMessage(
+              subprofile: subprofile,
               channelId: channelId,
               content: outgoingText,
               replyToId: replyToId,
@@ -1060,6 +1070,7 @@ class MessageSender {
   }
 
   Future<void> completeSendWithAttachments({
+    Map<String, dynamic>? subprofile,
     required String channelId,
     required String outgoingText,
     required String? replyToId,
@@ -1115,6 +1126,7 @@ class MessageSender {
         () => ref
             .read(messageRepositoryProvider)
             .sendMessage(
+              subprofile: subprofile,
               channelId: channelId,
               content: outgoingText,
               replyToId: replyToId,
@@ -1470,6 +1482,7 @@ class MessageSender {
   }
 
   Message _buildOptimisticMessage({
+    Map<String, dynamic>? subprofile,
     required String channelId,
     required String content,
     required String? replyToId,
@@ -1487,13 +1500,27 @@ class MessageSender {
     PollCreateRequest? poll,
   }) {
     final DateTime now = DateTime.now();
+    final String? pId = subprofile?['id'] as String?;
+    final String? pName = subprofile?['name'] as String?;
+    final String? pAvatar = subprofile?['avatar'] as String?;
+    final String? pTag =
+        (subprofile?['display_tag_text'] as String?) ??
+        (subprofile?['system_name'] as String?);
+    final String? pTagIcon = subprofile?['display_tag_icon'] as String?;
+
     return Message(
+      personaId: pId,
+      personaName: pName,
+      personaAvatar: pAvatar,
+      personaTag: pTag,
+      personaTagIcon: pTagIcon,
       id: clientNonce,
       channelId: channelId,
       authorId: currentUserId ?? '',
-      authorName: authorName,
-      authorAvatar: authorAvatar,
-      authorAvatarColor: authorAvatarColor,
+      authorName: pName ?? authorName,
+      authorAvatar: pAvatar ?? authorAvatar,
+      authorAvatarColor:
+          (subprofile?['color'] as num?)?.toInt() ?? authorAvatarColor,
       authorIsBot: authorIsBot,
       authorIsSystem: authorIsSystem,
       content: content,
