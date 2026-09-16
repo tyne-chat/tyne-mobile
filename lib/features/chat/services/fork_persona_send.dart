@@ -13,7 +13,7 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 typedef ForkPersonaSend = ({
   bool unlatched,
   String text,
-  Map<String, dynamic>? subprofile,
+  Map<String, dynamic>? personaData,
 });
 
 ForkPersonaSend forkResolvePersonaSend(
@@ -31,7 +31,7 @@ ForkPersonaSend forkResolvePersonaSend(
       ref
           .read(toastProvider.notifier)
           .show(const FluxerToast(message: 'Active persona cleared'));
-      return (unlatched: true, text: baseContent, subprofile: null);
+      return (unlatched: true, text: baseContent, personaData: null);
     }
   }
 
@@ -74,7 +74,7 @@ ForkPersonaSend forkResolvePersonaSend(
       ? matchResult.strippedContent
       : baseContent;
 
-  Map<String, dynamic>? subprofile;
+  Map<String, dynamic>? personaData;
   if (matchResult.matched && matchResult.persona != null) {
     final p = matchResult.persona!;
     final systemTag = ref.read(systemDisplayTagProvider);
@@ -89,7 +89,7 @@ ForkPersonaSend forkResolvePersonaSend(
         ? systemTag.iconUrl!.trim()
         : null;
 
-    subprofile = <String, dynamic>{
+    personaData = <String, dynamic>{
       'id': p.id,
       'name': p.name,
       if (p.avatarUrl != null) 'avatar': p.avatarUrl,
@@ -103,5 +103,5 @@ ForkPersonaSend forkResolvePersonaSend(
     };
   }
 
-  return (unlatched: false, text: finalOutgoingText, subprofile: subprofile);
+  return (unlatched: false, text: finalOutgoingText, personaData: personaData);
 }
