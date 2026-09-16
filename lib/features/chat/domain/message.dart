@@ -989,6 +989,14 @@ class Message {
   final bool tts;
   final MessageTranslation? translation;
   final MessagePoll? poll;
+  final String? personaId;
+  final String? personaName;
+  final String? personaAvatar;
+  final String? personaTag;
+
+  bool get isPersona =>
+      (personaName != null && personaName!.isNotEmpty) ||
+      (personaId != null && personaId!.isNotEmpty);
 
   const Message({
     required this.id,
@@ -1029,6 +1037,10 @@ class Message {
     this.tts = false,
     this.translation,
     this.poll,
+    this.personaId,
+    this.personaName,
+    this.personaAvatar,
+    this.personaTag,
   });
 
   factory Message.fromSdk(MessageResponseSchema sdk, {String? currentUserId}) {
@@ -1087,6 +1099,13 @@ class Message {
       threadJson: _encodeThread(sdk.thread),
       poll: sdk.poll == null ? null : MessagePoll.fromSdk(sdk.poll!),
       tts: sdk.tts,
+      personaId: sdk.subprofile?.id ?? sdk.personaId,
+      personaName: sdk.subprofile?.name ?? sdk.personaName,
+      personaAvatar: sdk.subprofile?.avatar ?? sdk.personaAvatar,
+      personaTag:
+          sdk.subprofile?.displayTagText ??
+          sdk.subprofile?.systemName ??
+          sdk.personaTag,
     );
   }
 
@@ -1148,6 +1167,13 @@ class Message {
       call: messageCallFromReferencedSdk(sdk.call),
       threadJson: _encodeThread(sdk.thread),
       poll: sdk.poll == null ? null : MessagePoll.fromSdk(sdk.poll!),
+      personaId: sdk.subprofile?.id ?? sdk.personaId,
+      personaName: sdk.subprofile?.name ?? sdk.personaName,
+      personaAvatar: sdk.subprofile?.avatar ?? sdk.personaAvatar,
+      personaTag:
+          sdk.subprofile?.displayTagText ??
+          sdk.subprofile?.systemName ??
+          sdk.personaTag,
     );
   }
 
@@ -1261,6 +1287,10 @@ class Message {
       threadJson: row.threadJson,
       translation: translationFromRow(row),
       poll: MessagePoll.tryDecode(row.pollJson),
+      personaId: row.personaId,
+      personaName: row.personaName,
+      personaAvatar: row.personaAvatar,
+      personaTag: row.personaTag,
     );
   }
 
@@ -1349,7 +1379,11 @@ class Message {
           other.mentionChannels,
           (mention) => mention.toJson(),
         ) &&
-        _translationEquals(translation, other.translation);
+        _translationEquals(translation, other.translation) &&
+        personaId == other.personaId &&
+        personaName == other.personaName &&
+        personaAvatar == other.personaAvatar &&
+        personaTag == other.personaTag;
   }
 
   static bool _translationEquals(MessageTranslation? a, MessageTranslation? b) {
@@ -1500,6 +1534,10 @@ class Message {
       callJson: Value(call == null ? null : jsonEncode(call!.toJson())),
       threadJson: Value(threadJson),
       pollJson: Value(poll?.encode()),
+      personaId: Value(personaId),
+      personaName: Value(personaName),
+      personaAvatar: Value(personaAvatar),
+      personaTag: Value(personaTag),
     );
   }
 
@@ -1542,6 +1580,10 @@ class Message {
     bool? tts,
     Object? translation = _unset,
     Object? poll = _unset,
+    Object? personaId = _unset,
+    Object? personaName = _unset,
+    Object? personaAvatar = _unset,
+    Object? personaTag = _unset,
   }) {
     return Message(
       id: id ?? this.id,
@@ -1590,6 +1632,16 @@ class Message {
           ? this.translation
           : translation as MessageTranslation?,
       poll: poll == _unset ? this.poll : poll as MessagePoll?,
+      personaId: personaId == _unset ? this.personaId : personaId as String?,
+      personaName: personaName == _unset
+          ? this.personaName
+          : personaName as String?,
+      personaAvatar: personaAvatar == _unset
+          ? this.personaAvatar
+          : personaAvatar as String?,
+      personaTag: personaTag == _unset
+          ? this.personaTag
+          : personaTag as String?,
     );
   }
 
@@ -1627,6 +1679,10 @@ class Message {
       flags: incoming.flags,
       call: incoming.call ?? call,
       threadJson: incoming.threadJson ?? threadJson,
+      personaId: incoming.personaId ?? personaId,
+      personaName: incoming.personaName ?? personaName,
+      personaAvatar: incoming.personaAvatar ?? personaAvatar,
+      personaTag: incoming.personaTag ?? personaTag,
       translation: contentChanged ? null : _unset,
       poll: MessagePoll.merge(poll, incoming.poll),
     );
