@@ -292,7 +292,7 @@ class ComposerSendFlow {
       return;
     }
     // Fork: persona tags and the latched persona pick the outgoing text and
-    // the subprofile it is sent as.
+    // the persona data it is sent as.
     final ForkPersonaSend persona = forkResolvePersonaSend(
       ref,
       channelId: channelId,
@@ -319,7 +319,7 @@ class ComposerSendFlow {
     _ctx.resetComposerInputAfterSend();
     unawaited(
       vm.sendMessage(
-        subprofile: persona.subprofile,
+        personaData: persona.personaData,
         text: persona.text.trim(),
         tts: tts,
         stickerIds: <String>[?pendingSticker?.id],
