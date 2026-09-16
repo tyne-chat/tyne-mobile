@@ -5,6 +5,10 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:cached_network_image_ce/cached_network_image.dart';
+
 const double _kTagFontSize = 10;
 const double _kTagMinHeight = 15;
 const double _kTagPaddingHorizontal = 5.6;
@@ -12,8 +16,15 @@ const double _kTagPaddingVertical = 2;
 const double _kTagRadius = 4;
 
 class FluxerUserTag extends StatelessWidget {
-  const FluxerUserTag({this.isSystem = false, this.label, super.key});
+  const FluxerUserTag({
+    this.iconUrl,
+    this.isSystem = false,
+    this.label,
+    super.key,
+  });
 
+  /// Fork: a persona display tag's icon, shown before the label.
+  final String? iconUrl;
   final bool isSystem;
   final String? label;
 
@@ -30,6 +41,9 @@ class FluxerUserTag extends StatelessWidget {
       _kTagMinHeight,
       capHeight + 2 * _kTagPaddingVertical,
     );
+    if (iconUrl?.trim() case final String icon when icon.isNotEmpty) {
+      return _forkIconTag(context, icon, label, height, capHeight);
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.brandPrimary,
@@ -51,6 +65,61 @@ class FluxerUserTag extends StatelessWidget {
               ),
               softWrap: false,
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Fork: the tag with an icon, in the size and type upstream gives a tag.
+  Widget _forkIconTag(
+    BuildContext context,
+    String icon,
+    String label,
+    double height,
+    double capHeight,
+  ) {
+    final colors = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.brandPrimary,
+        borderRadius: BorderRadius.circular(_kTagRadius),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4.5),
+        child: SizedBox(
+          height: height,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: CachedNetworkImage(
+                  imageUrl: icon,
+                  width: 11,
+                  height: 11,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+              const SizedBox(width: 3.5),
+              SizedBox(
+                height: height,
+                child: Baseline(
+                  baseline: (height + capHeight) / 2,
+                  baselineType: TextBaseline.alphabetic,
+                  child: Text(
+                    label.toUpperCase(),
+                    style: context.textStyles.smallText.copyWith(
+                      color: colors.brandPrimaryFill,
+                      fontSize: _kTagFontSize,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    softWrap: false,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
