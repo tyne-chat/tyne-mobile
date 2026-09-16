@@ -50,6 +50,10 @@ import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_dart/constants.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/services/fork_persona_send.dart';
+
 class ComposerSendFlow {
   ComposerSendFlow(this._ctx);
 
@@ -283,8 +287,28 @@ class ComposerSendFlow {
           );
       return;
     }
+    // Fork: the persona step reads ref after the awaits above.
+    if (!ref.context.mounted) {
+      return;
+    }
+    // Fork: persona tags and the latched persona pick the outgoing text and
+    // the subprofile it is sent as.
+    final ForkPersonaSend persona = forkResolvePersonaSend(
+      ref,
+      channelId: channelId,
+      baseContent: baseContent,
+    );
+    if (persona.unlatched) {
+      _ctx.insert.clearSlashSession();
+      _ctx.controller.clear();
+      vm.updateMessageText('');
+      return;
+    }
     FluxerHaptics.send();
-    final bool proceed = await _confirmMentionsIfNeeded(channelId, baseContent);
+    final bool proceed = await _confirmMentionsIfNeeded(
+      channelId,
+      persona.text,
+    );
     if (!proceed) {
       return;
     }
@@ -295,7 +319,8 @@ class ComposerSendFlow {
     _ctx.resetComposerInputAfterSend();
     unawaited(
       vm.sendMessage(
-        text: baseContent.trim(),
+        subprofile: persona.subprofile,
+        text: persona.text.trim(),
         tts: tts,
         stickerIds: <String>[?pendingSticker?.id],
       ),
