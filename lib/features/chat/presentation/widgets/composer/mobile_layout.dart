@@ -28,6 +28,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/fork_mobile_persona_pill.dart';
+
 class ComposerMobileLayout extends ConsumerWidget {
   const ComposerMobileLayout({
     super.key,
@@ -152,6 +156,10 @@ class ComposerMobileLayout extends ConsumerWidget {
                             ),
                           ),
                         ),
+                      ),
+                      ForkMobilePersonaPill(
+                        controller: c.controller,
+                        channelId: channelId,
                       ),
                       Expanded(
                         child: MobileComposerTextGrowth(
