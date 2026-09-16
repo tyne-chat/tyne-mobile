@@ -510,8 +510,72 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         userId: msg.authorId,
         guildId: guildId,
         isWebhook: msg.isWebhookMessage,
-        message: msg.isWebhookMessage ? msg : null,
+        message: (msg.isWebhookMessage || msg.isPersona) ? msg : null,
       ),
+    );
+  }
+
+  void _openRootUserProfile(BuildContext context, Message msg) {
+    if (!_canOpenAuthorProfile(msg)) {
+      return;
+    }
+    final String? guildId =
+        widget.previewRoleGuildId ?? ref.read(contextualGuildIdProvider);
+    unawaited(
+      FluxerUserProfileSheet.show(
+        context,
+        userId: msg.authorId,
+        guildId: guildId,
+      ),
+    );
+  }
+
+  /// Fork: upstream's author tags; a persona message has the persona badge
+  /// ([_forkPersonaTags]) instead.
+  List<MessageAuthorTagKind> _forkAuthorTagKinds(Message msg) => msg.isPersona
+      ? const <MessageAuthorTagKind>[]
+      : watchMessageAuthorTagKinds(ref, msg);
+
+  /// Fork: the persona badge, for the author line's `forkTags`.
+  List<Widget> _forkPersonaTags(BuildContext context, Message msg) => <Widget>[
+    if (msg.isPersona) _buildPersonaAccountBadge(context, msg),
+  ];
+
+  Widget _buildPersonaAccountBadge(BuildContext context, Message msg) {
+    final String? tagText =
+        (msg.personaTag != null && msg.personaTag!.trim().isNotEmpty)
+        ? msg.personaTag!.trim()
+        : null;
+
+    final Widget badge;
+    if (tagText != null) {
+      badge = FluxerUserTag(label: tagText);
+    } else {
+      badge = ClipOval(
+        child: SizedBox(
+          width: 16,
+          height: 16,
+          child: FluxerAvatar.user(
+            key: ValueKey<String>(
+              'persona-owner-avatar-${msg.authorId}-${msg.authorAvatar ?? ''}',
+            ),
+            userId: msg.authorId,
+            imageUrl: msg.authorAvatar,
+            fallbackText: msg.authorName,
+            avatarColor: msg.authorAvatarColor,
+            size: 16,
+            showStatus: false,
+          ),
+        ),
+      );
+    }
+
+    return FluxerGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _canOpenAuthorProfile(msg)
+          ? () => _openRootUserProfile(context, msg)
+          : null,
+      child: badge,
     );
   }
 
@@ -1877,7 +1941,8 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   }) => ExcludeSemantics(
     child: MessageAuthorLine(
       compact: true,
-      tags: watchMessageAuthorTagKinds(ref, msg),
+      forkTags: _forkPersonaTags(context, msg),
+      tags: _forkAuthorTagKinds(msg),
       avatar: showAvatar
           ? MessageAuthorTapTarget(
               target: _authorMenuTarget(msg),
@@ -2185,6 +2250,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               dim: dimMessagePartsExceptAttachments,
               child: ExcludeSemantics(
                 child: MessageAuthorLine(
+                  forkTags: _forkPersonaTags(context, msg),
                   name: MessageAuthorTapTarget(
                     target: _authorMenuTarget(msg),
                     onPointerDown: (int pointer) =>
@@ -2203,7 +2269,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                   roleIcon: iconRole != null && iconRole.hasIcon
                       ? RoleIcon(role: iconRole, size: 20)
                       : null,
-                  tags: watchMessageAuthorTagKinds(ref, msg),
+                  tags: _forkAuthorTagKinds(msg),
                   timestamp: MessageAuthorTimestamp(timestamp: msg.timestamp),
                   preview: widget.inboxPreviewMode,
                   silentIndicator:

@@ -56,6 +56,7 @@ class MessageAuthorTextScale extends InheritedWidget {
 class MessageAuthorLine extends StatelessWidget {
   const MessageAuthorLine({
     required this.name,
+    this.forkTags = const <Widget>[],
     this.tags = const <MessageAuthorTagKind>[],
     this.roleIcon,
     this.avatar,
@@ -67,6 +68,10 @@ class MessageAuthorLine extends StatelessWidget {
   });
 
   final Widget name;
+
+  /// Fork: tags of the fork's own (the persona badge), before [tags]. One that
+  /// lays out with no width takes no gap either.
+  final List<Widget> forkTags;
   final List<MessageAuthorTagKind> tags;
   final Widget? roleIcon;
   final Widget? avatar;
@@ -88,6 +93,14 @@ class MessageAuthorLine extends StatelessWidget {
       textScaler.scale(context.textStyles.timestamp.fontSize!),
     );
     final List<Widget> lead = <Widget>[
+      if (compact)
+        for (final Widget tag in forkTags)
+          _AuthorLinePart(
+            gap: _kCompactPrefixGap * scale,
+            middle: xHeightMiddle,
+            snap: true,
+            child: tag,
+          ),
       if (compact)
         for (final MessageAuthorTagKind kind in tags)
           _AuthorLinePart(
@@ -123,6 +136,15 @@ class MessageAuthorLine extends StatelessWidget {
               middle: lineMiddle,
               child: roleIcon,
             ),
+          if (!compact)
+            for (final Widget tag in forkTags)
+              _AuthorLinePart(
+                gap: _kTagGap * scale,
+                breakBefore: preview,
+                middle: preview ? null : xHeightMiddle,
+                snap: true,
+                child: tag,
+              ),
           if (!compact)
             for (final MessageAuthorTagKind kind in tags)
               _AuthorLinePart(
