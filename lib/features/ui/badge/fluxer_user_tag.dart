@@ -12,7 +12,7 @@ const double _kTagPaddingVertical = 2;
 const double _kTagRadius = 4;
 
 class FluxerUserTag extends StatelessWidget {
-  const FluxerUserTag({required this.isSystem, this.label, super.key});
+  const FluxerUserTag({this.isSystem = false, this.label, super.key});
 
   final bool isSystem;
   final String? label;
