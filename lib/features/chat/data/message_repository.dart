@@ -58,10 +58,14 @@ Map<String, dynamic> buildMessageCreateBody({
   int? messageFlags,
   bool tts = false,
   PollCreateRequest? poll,
+  Map<String, dynamic>? subprofile,
 }) {
   final body = <String, dynamic>{};
   if (content.isNotEmpty) {
     body['content'] = content;
+  }
+  if (subprofile != null) {
+    body['subprofile'] = subprofile;
   }
   if (replyToId != null) {
     body['message_reference'] = <String, dynamic>{'message_id': replyToId};
@@ -925,6 +929,7 @@ class MessageRepository {
     PollCreateRequest? poll,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
+    Map<String, dynamic>? subprofile,
   }) async {
     try {
       final Map<String, dynamic> body = buildMessageCreateBody(
@@ -939,6 +944,7 @@ class MessageRepository {
         messageFlags: messageFlags,
         tts: tts,
         poll: poll,
+        subprofile: subprofile,
       );
 
       if (attachmentFiles != null && attachmentFiles.isNotEmpty) {
