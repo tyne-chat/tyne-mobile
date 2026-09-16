@@ -263,12 +263,12 @@ class ChatViewModel extends _$ChatViewModel {
       _ctx.reads.markMessageUnread(messageId);
 
   Future<void> sendMessage({
-    Map<String, dynamic>? subprofile,
+    Map<String, dynamic>? personaData,
     String? text,
     bool tts = false,
     List<String> stickerIds = const <String>[],
   }) => _ctx.sender.sendMessage(
-    subprofile: subprofile,
+    personaData: personaData,
     text: text,
     tts: tts,
     stickerIds: stickerIds,
