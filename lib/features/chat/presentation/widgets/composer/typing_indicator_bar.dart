@@ -18,6 +18,10 @@ import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/member_role_color.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/gateway/providers/typing_personas_provider.dart';
+
 class TypingIndicatorBar extends ConsumerWidget {
   const TypingIndicatorBar({this.compact = false, super.key});
 
@@ -45,7 +49,11 @@ class TypingIndicatorBar extends ConsumerWidget {
           ? const SizedBox.shrink(key: _kHiddenKey)
           : IgnorePointer(
               key: ValueKey<String>(channelId),
-              child: _TypingPill(userIds: activeUserIds, compact: compact),
+              child: _TypingPill(
+                channelId: channelId,
+                userIds: activeUserIds,
+                compact: compact,
+              ),
             ),
     );
   }
@@ -72,8 +80,14 @@ class TypingIndicatorBar extends ConsumerWidget {
 }
 
 class _TypingPill extends ConsumerStatefulWidget {
-  const _TypingPill({required this.userIds, required this.compact});
+  const _TypingPill({
+    required this.channelId,
+    required this.userIds,
+    required this.compact,
+  });
 
+  /// Fork: the channel whose typing personas the pill shows.
+  final String channelId;
   final List<String> userIds;
   final bool compact;
 
@@ -173,6 +187,41 @@ class _TypingPillState extends ConsumerState<_TypingPill>
     return fallbackTypingUserDisplay(userId);
   }
 
+  // Fork: a user typing as a persona shows as that persona (tyne-chat/tyne#136).
+  GuildUserDisplay _forkResolveTypingUserDisplay({
+    required String userId,
+    required String? guildId,
+  }) {
+    final GuildUserDisplay baseDisplay = _resolveTypingUserDisplay(
+      userId: userId,
+      guildId: guildId,
+    );
+    final subprofile = ref.watch(
+      channelTypingSubprofileProvider((widget.channelId, userId)),
+    );
+    if (subprofile == null) {
+      return baseDisplay;
+    }
+    return GuildUserDisplay(
+      displayName: subprofile.name,
+      accountDisplayName: subprofile.name,
+      avatarUrl: subprofile.avatar ?? baseDisplay.avatarUrl,
+      avatarColor: subprofile.avatarColor ?? baseDisplay.avatarColor,
+      pronouns:
+          subprofile.displayTagText ??
+          subprofile.systemName ??
+          baseDisplay.pronouns,
+    );
+  }
+
+  Color? _forkTypingPersonaColor(String userId) {
+    final subprofile = ref.watch(
+      channelTypingSubprofileProvider((widget.channelId, userId)),
+    );
+    final int? color = subprofile?.avatarColor ?? subprofile?.color;
+    return color == null ? null : Color(color | 0xFF000000);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -182,7 +231,7 @@ class _TypingPillState extends ConsumerState<_TypingPill>
       for (final String id in widget.userIds)
         (
           userId: id,
-          display: _resolveTypingUserDisplay(userId: id, guildId: guildId),
+          display: _forkResolveTypingUserDisplay(userId: id, guildId: guildId),
         ),
     ];
     final TypingAvatarLayout layout = TypingAvatarLayout.of(resolvedUsers);
@@ -291,6 +340,7 @@ class _TypingPillState extends ConsumerState<_TypingPill>
             (
               text: user.display.displayName,
               color:
+                  _forkTypingPersonaColor(user.userId) ??
                   (guildId == null
                       ? null
                       : ref.watch(
