@@ -114,6 +114,7 @@ class GatewayEventHandler {
     this.openChannelIds,
     this.onThreadMemberListUpdate,
     this.onForumUnreads,
+    this.onUserPersonasUpdate,
     this.onGuildChannelUpdated,
     this.onOperatorPassUpdate,
     this.onFavoritesReady,
@@ -326,6 +327,8 @@ class GatewayEventHandler {
   final ThreadMemberListUpdateCallback? onThreadMemberListUpdate;
 
   final ForumUnreadsCallback? onForumUnreads;
+
+  final UserPersonasUpdateCallback? onUserPersonasUpdate;
 
   final ChannelCallback? onGuildChannelUpdated;
 
@@ -978,7 +981,14 @@ class GatewayEventHandler {
           FavoriteMemeDeleteEvent():
         break;
       case UnknownGatewayEvent():
-        if (event.parseError != null) {
+        if (event.eventType == 'USER_PERSONA_CREATE' ||
+            event.eventType == 'USER_PERSONA_UPDATE' ||
+            event.eventType == 'USER_PERSONA_DELETE' ||
+            event.eventType == 'USER_PERSONAS_UPDATE') {
+          _ctx.emit(
+            () => onUserPersonasUpdate?.call(event.eventType, event.data),
+          );
+        } else if (event.parseError != null) {
           talker.warning(
             '[Gateway] Failed to parse ${event.eventType}: ${event.parseError}',
           );
