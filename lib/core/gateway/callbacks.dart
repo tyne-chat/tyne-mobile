@@ -177,3 +177,7 @@ typedef SavedMessageItemCallback = void Function(SavedMessageItemResponse item);
 
 typedef SavedMessageItemDeleteCallback =
     void Function(SavedMessageItemDeleteEvent event);
+
+// Fork callbacks.
+typedef UserPersonasUpdateCallback =
+    void Function(String eventType, dynamic data);
