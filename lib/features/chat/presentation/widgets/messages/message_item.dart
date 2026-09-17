@@ -588,7 +588,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     );
   }
 
-  Widget _buildPersonaAccountBadge(BuildContext context, Message msg) {
+  Widget _buildPersonaAccountBadge(
+    BuildContext context,
+    Message msg, {
+    bool forceIconOnly = false,
+  }) {
     final String? tagText =
         (msg.personaTag != null && msg.personaTag!.trim().isNotEmpty)
         ? msg.personaTag!.trim()
@@ -600,7 +604,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
 
     final Widget badge;
     if (tagText != null) {
-      badge = FluxerUserTag(label: tagText, iconUrl: tagIcon);
+      badge = FluxerUserTag(
+        label: tagText,
+        iconUrl: tagIcon,
+        forceIconOnly: forceIconOnly,
+      );
     } else if (tagIcon != null) {
       badge = ClipOval(
         child: SizedBox(
@@ -650,12 +658,172 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       );
     }
 
-    return FluxerGestureDetector(
+    final Widget interactiveBadge = FluxerGestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _canOpenAuthorProfile(msg)
           ? () => _openRootUserProfile(context, msg)
           : null,
       child: badge,
+    );
+
+    if (tagText != null && forceIconOnly) {
+      return Tooltip(message: tagText, child: interactiveBadge);
+    }
+
+    return interactiveBadge;
+  }
+
+  Widget _buildAuthorHeaderRow(
+    BuildContext context,
+    Message msg,
+    GuildUserDisplay authorDisplay,
+    Color? roleColor, {
+    MemberRole? iconRole,
+  }) {
+    final TextStyle nameStyle = context.textStyles.username.copyWith(
+      color: roleColor ?? context.colors.textPrimary,
+      fontWeight: FontWeight.w500,
+    );
+
+    Widget buildNameWidget({double? maxWidth}) {
+      final gesture = MessageAuthorTapTarget(
+        target: _authorMenuTarget(msg),
+        onPointerDown: (int pointer) => _doubleTapExemption.pointer = pointer,
+        onMenuOpenChanged: _setAuthorMenuOpen,
+        onOpenProfile: _canOpenAuthorProfile(msg)
+            ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
+            : null,
+        child: MessageAuthorName(
+          name: authorDisplay.displayName,
+          underlineOnHover: _canOpenAuthorProfile(msg),
+          style: nameStyle,
+        ),
+      );
+      final Widget nameContent;
+      if (iconRole != null && iconRole.hasIcon) {
+        nameContent = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: gesture),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4),
+              child: RoleIcon(role: iconRole, size: 20),
+            ),
+          ],
+        );
+      } else {
+        nameContent = gesture;
+      }
+      if (maxWidth != null) {
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: nameContent,
+        );
+      }
+      return nameContent;
+    }
+
+    // Only persona badges need measuring; upstream's own tags keep upstream's
+    // row, where the name shrinks before the tags do.
+    if (!msg.isPersona) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: buildNameWidget()),
+          for (final Widget tag in _authorTags(context, msg)) ...[
+            const SizedBox(width: 6),
+            tag,
+          ],
+        ],
+      );
+    }
+
+    final String? personaTagText =
+        (msg.personaTag != null && msg.personaTag!.trim().isNotEmpty)
+        ? msg.personaTag!.trim()
+        : null;
+    final String? personaTagIcon =
+        (msg.personaTagIcon != null && msg.personaTagIcon!.trim().isNotEmpty)
+        ? msg.personaTagIcon!.trim()
+        : null;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double maxAvailable = constraints.maxWidth;
+        if (!maxAvailable.isFinite || maxAvailable <= 0) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: buildNameWidget()),
+              const SizedBox(width: 6),
+              _buildPersonaAccountBadge(context, msg),
+            ],
+          );
+        }
+
+        // Measure natural name width
+        final TextPainter namePainter = TextPainter(
+          text: TextSpan(text: authorDisplay.displayName, style: nameStyle),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+        )..layout();
+        final double roleIconWidth = (iconRole != null && iconRole.hasIcon)
+            ? 24.0
+            : 0.0;
+        final double naturalNameWidth = namePainter.width + roleIconWidth;
+
+        const double gap = 6;
+
+        // Calculate natural badge width (full text + icon if any)
+        double fullBadgeWidth;
+        if (personaTagText != null) {
+          final TextPainter tagPainter = TextPainter(
+            text: TextSpan(
+              text: personaTagText.toUpperCase(),
+              style: context.textStyles.smallText.copyWith(fontSize: 10),
+            ),
+            maxLines: 1,
+            textDirection: Directionality.of(context),
+          )..layout();
+          fullBadgeWidth =
+              tagPainter.width + (personaTagIcon != null ? 23.5 : 11.0);
+        } else if (personaTagIcon != null) {
+          fullBadgeWidth = 16.0;
+        } else {
+          fullBadgeWidth = 16.0;
+        }
+
+        // Priority 1: Full name and full tag fit completely without shortening name
+        if (naturalNameWidth + gap + fullBadgeWidth <= maxAvailable) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              buildNameWidget(),
+              const SizedBox(width: gap),
+              _buildPersonaAccountBadge(context, msg),
+            ],
+          );
+        }
+
+        // Priority 2: Full name and tag icon (if there is one) fit completely without shortening name
+        final bool hasIcon = personaTagIcon != null || personaTagText == null;
+        final double iconBadgeWidth = (personaTagText != null) ? 18.0 : 16.0;
+
+        if (hasIcon &&
+            (naturalNameWidth + gap + iconBadgeWidth <= maxAvailable)) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              buildNameWidget(),
+              const SizedBox(width: gap),
+              _buildPersonaAccountBadge(context, msg, forceIconOnly: true),
+            ],
+          );
+        }
+
+        // Priority 3: Omit tag completely so name is not shortened at all
+        return buildNameWidget(maxWidth: maxAvailable);
+      },
     );
   }
 
@@ -2296,43 +2464,12 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               child: Row(
                 children: [
                   Flexible(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: MessageAuthorTapTarget(
-                            target: _authorMenuTarget(msg),
-                            onPointerDown: (int pointer) =>
-                                _doubleTapExemption.pointer = pointer,
-                            onMenuOpenChanged: _setAuthorMenuOpen,
-                            onOpenProfile: _canOpenAuthorProfile(msg)
-                                ? (BuildContext anchor) =>
-                                      _openAuthorProfile(anchor, msg)
-                                : null,
-                            child: MessageAuthorName(
-                              name: authorDisplay.displayName,
-                              underlineOnHover: _canOpenAuthorProfile(msg),
-                              style: context.textStyles.username.copyWith(
-                                color: roleColor ?? context.colors.textPrimary,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (iconRole != null && iconRole.hasIcon)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 4),
-                            child: RoleIcon(role: iconRole, size: 20),
-                          ),
-                        if (msg.isPersona) ...[
-                          const SizedBox(width: 6),
-                          _buildPersonaAccountBadge(context, msg),
-                        ] else
-                          for (final Widget tag in _authorTags(
-                            context,
-                            msg,
-                          )) ...[const SizedBox(width: 6), tag],
-                      ],
+                    child: _buildAuthorHeaderRow(
+                      context,
+                      msg,
+                      authorDisplay,
+                      roleColor,
+                      iconRole: iconRole,
                     ),
                   ),
                   const SizedBox(width: _kHeaderTimestampGap),
