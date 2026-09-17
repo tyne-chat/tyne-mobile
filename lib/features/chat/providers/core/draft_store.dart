@@ -16,6 +16,10 @@ import 'package:fluxer_app/features/ui/input/inline_token_clipboard.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/core/fork_typing_persona.dart';
+
 class DraftStore {
   DraftStore(this._ctx);
 
@@ -285,8 +289,16 @@ class DraftStore {
     if (perms != null && perms.isResolved && !perms.canSendMessages) {
       return;
     }
+    // Fork: typing shows the persona the text would be sent as.
+    final Map<String, dynamic>? personaData = forkTypingPersonaData(
+      ref,
+      channelId,
+      text,
+    );
     unawaited(
-      ref.read(typingSenderProvider.notifier).notifyUserTyping(channelId),
+      ref
+          .read(typingSenderProvider.notifier)
+          .notifyUserTyping(channelId, personaData: personaData),
     );
   }
 
