@@ -181,3 +181,11 @@ typedef SavedMessageItemDeleteCallback =
 // Fork callbacks.
 typedef UserPersonasUpdateCallback =
     void Function(String eventType, dynamic data);
+
+/// Who a typing user is typing as: the event's `subprofile`, or null for the account.
+typedef TypingPersonaCallback =
+    void Function(
+      String channelId,
+      String userId,
+      MessageSubprofileResponse? subprofile,
+    );
