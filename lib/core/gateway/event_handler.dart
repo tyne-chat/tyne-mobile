@@ -116,6 +116,7 @@ class GatewayEventHandler {
     this.onThreadMemberListUpdate,
     this.onForumUnreads,
     this.onUserPersonasUpdate,
+    this.onTypingPersona,
     this.onGuildChannelUpdated,
     this.onOperatorPassUpdate,
     this.resolveCurrentUserId,
@@ -332,6 +333,9 @@ class GatewayEventHandler {
   final String? Function()? resolveCurrentUserId;
 
   final GuildDegradedCallback? onGuildDegradedChanged;
+
+  /// Who each typing user is typing as (tyne-chat/tyne#136).
+  final TypingPersonaCallback? onTypingPersona;
 
   void dispose() {
     _ctx.disposed = true;
