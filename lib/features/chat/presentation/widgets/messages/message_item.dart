@@ -531,17 +531,16 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   }
 
   /// Fork: upstream's author tags; a persona message has the persona badge
-  /// ([_forkPersonaTags]) instead.
+  /// instead.
   List<MessageAuthorTagKind> _forkAuthorTagKinds(Message msg) => msg.isPersona
       ? const <MessageAuthorTagKind>[]
       : watchMessageAuthorTagKinds(ref, msg);
 
-  /// Fork: the persona badge, for the author line's `forkTags`.
-  List<Widget> _forkPersonaTags(BuildContext context, Message msg) => <Widget>[
-    if (msg.isPersona) _buildPersonaAccountBadge(context, msg),
-  ];
-
-  Widget _buildPersonaAccountBadge(BuildContext context, Message msg) {
+  Widget _buildPersonaAccountBadge(
+    BuildContext context,
+    Message msg, {
+    bool forceIconOnly = false,
+  }) {
     final String? tagText =
         (msg.personaTag != null && msg.personaTag!.trim().isNotEmpty)
         ? msg.personaTag!.trim()
@@ -553,7 +552,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
 
     final Widget badge;
     if (tagText != null) {
-      badge = FluxerUserTag(label: tagText, iconUrl: tagIcon);
+      badge = FluxerUserTag(
+        label: tagText,
+        iconUrl: tagIcon,
+        forceIconOnly: forceIconOnly,
+      );
     } else if (tagIcon != null) {
       badge = ClipOval(
         child: SizedBox(
@@ -603,12 +606,73 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       );
     }
 
-    return FluxerGestureDetector(
+    final Widget interactiveBadge = FluxerGestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _canOpenAuthorProfile(msg)
           ? () => _openRootUserProfile(context, msg)
           : null,
       child: badge,
+    );
+
+    if (tagText != null && forceIconOnly) {
+      return Tooltip(message: tagText, child: interactiveBadge);
+    }
+
+    return interactiveBadge;
+  }
+
+  /// Fork: the persona badge of a message's author line, in full if it fits
+  /// beside the whole name, else only its icon, else nothing: the name is never
+  /// shortened for it. The line lays a tag out at the line's own full width,
+  /// and drops one without a width.
+  Widget _forkFittedPersonaBadge(
+    Message msg,
+    GuildUserDisplay authorDisplay, {
+    MemberRole? iconRole,
+  }) {
+    final String tagText = msg.personaTag?.trim() ?? '';
+    final bool hasTagIcon = msg.personaTagIcon?.trim().isNotEmpty ?? false;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final TextScaler textScaler = MediaQuery.textScalerOf(context);
+        final double scale =
+            textScaler.scale(kMessageAuthorFontSize) / kMessageAuthorFontSize;
+        double textWidth(String text, TextStyle style) =>
+            TextPainter.computeMaxIntrinsicWidth(
+              text: TextSpan(text: text, style: style),
+              textDirection: Directionality.of(context),
+              textScaler: textScaler,
+              maxLines: 1,
+            );
+
+        final double nameWidth = textWidth(
+          authorDisplay.displayName,
+          context.textStyles.username.copyWith(
+            fontSize: kMessageAuthorFontSize,
+            fontWeight: FontWeight.w500,
+          ),
+        );
+        final double roleIconWidth = iconRole != null && iconRole.hasIcon
+            ? 20 + 4 * scale
+            : 0;
+        final double available =
+            constraints.maxWidth - nameWidth - roleIconWidth - 6 * scale;
+
+        final double fullBadgeWidth = tagText.isEmpty
+            ? 16
+            : textWidth(
+                    tagText.toUpperCase(),
+                    context.textStyles.smallText.copyWith(fontSize: 10),
+                  ) +
+                  (hasTagIcon ? 23.5 : 11.5);
+        if (fullBadgeWidth <= available) {
+          return _buildPersonaAccountBadge(context, msg);
+        }
+        if (tagText.isNotEmpty && hasTagIcon && available >= 18) {
+          return _buildPersonaAccountBadge(context, msg, forceIconOnly: true);
+        }
+        return const SizedBox.shrink();
+      },
     );
   }
 
@@ -1974,7 +2038,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   }) => ExcludeSemantics(
     child: MessageAuthorLine(
       compact: true,
-      forkTags: _forkPersonaTags(context, msg),
+      forkTags: <Widget>[
+        if (msg.isPersona) _buildPersonaAccountBadge(context, msg),
+      ],
       tags: _forkAuthorTagKinds(msg),
       avatar: showAvatar
           ? MessageAuthorTapTarget(
@@ -2283,7 +2349,14 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               dim: dimMessagePartsExceptAttachments,
               child: ExcludeSemantics(
                 child: MessageAuthorLine(
-                  forkTags: _forkPersonaTags(context, msg),
+                  forkTags: <Widget>[
+                    if (msg.isPersona)
+                      _forkFittedPersonaBadge(
+                        msg,
+                        authorDisplay,
+                        iconRole: iconRole,
+                      ),
+                  ],
                   name: MessageAuthorTapTarget(
                     target: _authorMenuTarget(msg),
                     onPointerDown: (int pointer) =>
