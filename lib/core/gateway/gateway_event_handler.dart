@@ -149,6 +149,8 @@ typedef StageAudienceListUpdateCallback =
 typedef VoiceJoinQueuedCallback = void Function(VoiceJoinQueuedEvent event);
 typedef StageVoiceStatesSyncCallback =
     void Function(String guildId, String channelId, List<VoiceState> states);
+typedef UserPersonasUpdateCallback =
+    void Function(String eventType, dynamic data);
 
 String? _presenceCustomStatusFromMap(Map<String, dynamic> presence) {
   final Map<String, dynamic>? customStatusMap =
@@ -258,6 +260,7 @@ class GatewayEventHandler {
     this.openChannelId,
     this.onThreadMemberListUpdate,
     this.onForumUnreads,
+    this.onUserPersonasUpdate,
     this.onGuildChannelUpdated,
     this.onOperatorPassUpdate,
     this.resolveCurrentUserId,
@@ -373,6 +376,7 @@ class GatewayEventHandler {
   final String? Function()? openChannelId;
   final ThreadMemberListUpdateCallback? onThreadMemberListUpdate;
   final ForumUnreadsCallback? onForumUnreads;
+  final UserPersonasUpdateCallback? onUserPersonasUpdate;
   final ChannelCallback? onGuildChannelUpdated;
   final OperatorPassUpdateCallback? onOperatorPassUpdate;
   final String? Function()? resolveCurrentUserId;
@@ -915,7 +919,12 @@ class GatewayEventHandler {
         talker.warning('[Gateway] Error: [${e.code}] ${e.message}');
         _emit(() => onGatewayError?.call(e));
       case UnknownGatewayEvent():
-        if (event.parseError != null) {
+        if (event.eventType == 'USER_PERSONA_CREATE' ||
+            event.eventType == 'USER_PERSONA_UPDATE' ||
+            event.eventType == 'USER_PERSONA_DELETE' ||
+            event.eventType == 'USER_PERSONAS_UPDATE') {
+          _emit(() => onUserPersonasUpdate?.call(event.eventType, event.data));
+        } else if (event.parseError != null) {
           talker.warning(
             '[Gateway] Failed to parse ${event.eventType}: ${event.parseError}',
           );
