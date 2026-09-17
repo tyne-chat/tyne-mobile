@@ -39,6 +39,14 @@ class MemberHandler {
     _ctx.emit(
       () => _gateway.onTypingStart?.call(event.channelId, event.userId),
     );
+    // Fork: who they are typing as (tyne-chat/tyne#136).
+    _ctx.emit(
+      () => _gateway.onTypingPersona?.call(
+        event.channelId,
+        event.userId,
+        event.subprofile,
+      ),
+    );
   }
 
   void hydrateEmbeddedMember(String? guildId, GuildMemberResponse? member) {
