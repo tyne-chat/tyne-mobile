@@ -77,6 +77,10 @@ import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/messages/typing_sender.dart';
+
 class MessageSender {
   MessageSender(this._ctx);
 
@@ -909,6 +913,7 @@ class MessageSender {
     }
     if (clearMessageText) {
       _ctx.drafts.draftMemo.remove(channelId);
+      ref.read(typingSenderProvider.notifier).clearChannel(channelId);
       unawaited(
         ref
             .read(fluxerDatabaseProvider)
