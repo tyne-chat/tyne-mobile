@@ -18,6 +18,7 @@ const double _kTagRadius = 4;
 class FluxerUserTag extends StatelessWidget {
   const FluxerUserTag({
     this.iconUrl,
+    this.forceIconOnly = false,
     this.isSystem = false,
     this.label,
     super.key,
@@ -25,6 +26,9 @@ class FluxerUserTag extends StatelessWidget {
 
   /// Fork: a persona display tag's icon, shown before the label.
   final String? iconUrl;
+
+  /// Fork: leaves the label out when there is an icon.
+  final bool forceIconOnly;
   final bool isSystem;
   final String? label;
 
@@ -64,6 +68,7 @@ class FluxerUserTag extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
               softWrap: false,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
@@ -86,7 +91,7 @@ class FluxerUserTag extends StatelessWidget {
         borderRadius: BorderRadius.circular(_kTagRadius),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4.5),
+        padding: EdgeInsets.symmetric(horizontal: forceIconOnly ? 3.5 : 4.5),
         child: SizedBox(
           height: height,
           child: Row(
@@ -102,23 +107,28 @@ class FluxerUserTag extends StatelessWidget {
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ),
-              const SizedBox(width: 3.5),
-              SizedBox(
-                height: height,
-                child: Baseline(
-                  baseline: (height + capHeight) / 2,
-                  baselineType: TextBaseline.alphabetic,
-                  child: Text(
-                    label.toUpperCase(),
-                    style: context.textStyles.smallText.copyWith(
-                      color: colors.brandPrimaryFill,
-                      fontSize: _kTagFontSize,
-                      fontWeight: FontWeight.w600,
+              if (!forceIconOnly) ...[
+                const SizedBox(width: 3.5),
+                Flexible(
+                  child: SizedBox(
+                    height: height,
+                    child: Baseline(
+                      baseline: (height + capHeight) / 2,
+                      baselineType: TextBaseline.alphabetic,
+                      child: Text(
+                        label.toUpperCase(),
+                        style: context.textStyles.smallText.copyWith(
+                          color: colors.brandPrimaryFill,
+                          fontSize: _kTagFontSize,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    softWrap: false,
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
