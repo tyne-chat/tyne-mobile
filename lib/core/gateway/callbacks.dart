@@ -160,3 +160,7 @@ typedef VoiceJoinQueuedCallback = void Function(VoiceJoinQueuedEvent event);
 
 typedef StageVoiceStatesSyncCallback =
     void Function(String guildId, String channelId, List<VoiceState> states);
+
+// Fork callbacks.
+typedef UserPersonasUpdateCallback =
+    void Function(String eventType, dynamic data);
