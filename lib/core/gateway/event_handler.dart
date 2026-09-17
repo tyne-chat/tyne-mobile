@@ -157,6 +157,14 @@ typedef StageVoiceStatesSyncCallback =
 typedef UserPersonasUpdateCallback =
     void Function(String eventType, dynamic data);
 
+/// Who a typing user is typing as: the event's `subprofile`, or null for the account.
+typedef TypingPersonaCallback =
+    void Function(
+      String channelId,
+      String userId,
+      MessageSubprofileResponse? subprofile,
+    );
+
 String? _presenceCustomStatusFromMap(Map<String, dynamic> presence) {
   final Map<String, dynamic>? customStatusMap =
       presence['custom_status'] as Map<String, dynamic>?;
@@ -268,6 +276,7 @@ class GatewayEventHandler {
     this.onThreadMemberListUpdate,
     this.onForumUnreads,
     this.onUserPersonasUpdate,
+    this.onTypingPersona,
     this.onGuildChannelUpdated,
     this.onOperatorPassUpdate,
     this.resolveCurrentUserId,
@@ -390,6 +399,9 @@ class GatewayEventHandler {
   final OperatorPassUpdateCallback? onOperatorPassUpdate;
   final String? Function()? resolveCurrentUserId;
   final GuildDegradedCallback? onGuildDegradedChanged;
+
+  /// Who each typing user is typing as (tyne-chat/tyne#136).
+  final TypingPersonaCallback? onTypingPersona;
 
   late final PresenceUpdateBatcher _presenceUpdateBatcher =
       PresenceUpdateBatcher(database: database, currentUserId: currentUserId);
@@ -2448,6 +2460,14 @@ class GatewayEventHandler {
   void _handleTypingStart(TypingStartEvent event) {
     _hydrateEmbeddedMember(event.guildId, event.member);
     _emit(() => onTypingStart?.call(event.channelId, event.userId));
+    // Fork: who they are typing as (tyne-chat/tyne#136).
+    _emit(
+      () => onTypingPersona?.call(
+        event.channelId,
+        event.userId,
+        event.subprofile,
+      ),
+    );
   }
 
   void _hydrateEmbeddedMember(String? guildId, GuildMemberResponse? member) {
