@@ -9,6 +9,7 @@ enum UserSettingsSection {
   blockedUsers,
   linkedDevices,
   connections,
+  personas,
   lookAndFeel,
   themeColors,
   accessibility,
