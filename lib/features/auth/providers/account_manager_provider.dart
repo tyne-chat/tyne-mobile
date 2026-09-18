@@ -27,6 +27,10 @@ import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+
 part 'account_manager_provider.g.dart';
 
 class AccountManagerState {
@@ -173,6 +177,15 @@ class AccountManager extends _$AccountManager {
     await repo.logout(userId);
     ref.read(syncedPreferencesStoreProvider).reset();
     ref.read(slowmodeTrackerProvider.notifier).reset();
+    ref.read(myPersonasProvider.notifier).reset();
+    ref.read(personaSettingsProvider.notifier).reset();
+    unawaited(ref.read(systemDisplayTagProvider.notifier).reset());
+    unawaited(ref.read(activePersonaProvider.notifier).reset());
+    ref
+      ..invalidate(myPersonasProvider)
+      ..invalidate(personaSettingsProvider)
+      ..invalidate(systemDisplayTagProvider)
+      ..invalidate(activePersonaProvider);
     await loadAccounts();
 
     if (state.accounts.isEmpty) {
@@ -227,6 +240,15 @@ class AccountManager extends _$AccountManager {
     }
     ref.read(syncedPreferencesStoreProvider).reset();
     ref.read(slowmodeTrackerProvider.notifier).reset();
+    ref.read(myPersonasProvider.notifier).reset();
+    ref.read(personaSettingsProvider.notifier).reset();
+    unawaited(ref.read(systemDisplayTagProvider.notifier).reset());
+    unawaited(ref.read(activePersonaProvider.notifier).reset());
+    ref
+      ..invalidate(myPersonasProvider)
+      ..invalidate(personaSettingsProvider)
+      ..invalidate(systemDisplayTagProvider)
+      ..invalidate(activePersonaProvider);
     await loadAccounts();
     final AccountSessionsController? sessions = ref.read(
       accountSessionsProvider,
