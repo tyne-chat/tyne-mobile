@@ -33,6 +33,13 @@ import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
+import 'package:fluxer_app/features/profile/domain/persona.dart';
+import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+
 class MessageEdits {
   MessageEdits(this._ctx);
 
@@ -398,8 +405,23 @@ class MessageEdits {
     required String text,
     required bool inline,
   }) async {
-    final String sanitized = _ctx.sender.maybeSanitizeOutgoing(text.trim());
-    final String editedContent = hasVisibleContent(sanitized) ? sanitized : '';
+    final String rawText = text.trim();
+    final List<Persona> personas =
+        ref.read(myPersonasProvider).asData?.value ?? const [];
+
+    final EditMatchResult editMatch = matchEditMessage(
+      content: rawText,
+      personas: personas,
+      currentPersonaId: editingMessage.personaId,
+      hasAttachments: editingMessage.hasAttachments,
+    );
+
+    final String sanitized = _ctx.sender.maybeSanitizeOutgoing(
+      editMatch.finalContent.trim(),
+    );
+    final String editedContent = hasVisibleContent(sanitized)
+        ? sanitized
+        : (editingMessage.hasAttachments ? '' : '');
     final bool keepAttachmentsOnly =
         editedContent.isEmpty &&
         editingMessage.content.isNotEmpty &&
@@ -407,8 +429,16 @@ class MessageEdits {
         ref.read(
           interfaceExtrasPreferencesProvider,
         )[InterfaceExtraFlag.keepAttachmentsOnEmptyEdit];
-    if ((editedContent.isEmpty && !keepAttachmentsOnly) ||
-        editedContent == editingMessage.content) {
+
+    final bool personaChanged =
+        (editMatch.isRootAccount && editingMessage.personaId != null) ||
+        (editMatch.persona != null &&
+            editMatch.persona!.id != editingMessage.personaId);
+    final bool contentChanged = editedContent != editingMessage.content;
+    final bool clearsContent =
+        editedContent.isEmpty && contentChanged && !keepAttachmentsOnly;
+
+    if ((!contentChanged && !personaChanged) || clearsContent) {
       talker.debug(
         '[ChatViewModel] edit save noop messageId=${editingMessage.id}',
       );
@@ -424,6 +454,11 @@ class MessageEdits {
       await _endEdit(editingMessage, inline: inline);
       return;
     }
+
+    if (editedContent.isEmpty && !editingMessage.hasAttachments) {
+      return;
+    }
+
     final int maxMessageLength = ref.read(maxMessageLengthProvider);
     if (editedContent.length > maxMessageLength) {
       return;
@@ -465,6 +500,18 @@ class MessageEdits {
       );
     }
     final Future<bool> editEnded = _endEdit(editingMessage, inline: inline);
+
+    Map<String, dynamic>? personaData;
+    if (editMatch.shouldUpdatePersona) {
+      if (editMatch.persona != null) {
+        personaData = forkPersonaPayload(ref, editMatch.persona!);
+        ref
+            .read(activePersonaProvider.notifier)
+            .recordUsage(editMatch.persona!.id);
+      } else if (editMatch.isRootAccount) {
+        personaData = null;
+      }
+    }
     try {
       final Message updatedMessage = await ref
           .read(messageRepositoryProvider)
@@ -472,6 +519,8 @@ class MessageEdits {
             channelId: channelId,
             messageId: messageId,
             content: editedContent,
+            personaData: personaData,
+            updatePersona: editMatch.shouldUpdatePersona,
           );
       _ctx.mutations.acknowledgeLocalMutation(messageId, mutationOrdinal);
       if (state.channelId != channelId ||
@@ -723,16 +772,57 @@ class MessageEdits {
         global: global,
       ),
     );
-    if (newContent == target.content) {
+    final List<Persona> personas =
+        ref.read(myPersonasProvider).asData?.value ?? const [];
+    final EditMatchResult editMatch = matchEditMessage(
+      content: newContent,
+      personas: personas,
+      currentPersonaId: target.personaId,
+      hasAttachments: target.hasAttachments,
+    );
+
+    final String sanitized = _ctx.sender.maybeSanitizeOutgoing(
+      editMatch.finalContent.trim(),
+    );
+    final String editedContent = hasVisibleContent(sanitized)
+        ? sanitized
+        : (target.hasAttachments ? '' : '');
+
+    final bool personaChanged =
+        (editMatch.isRootAccount && target.personaId != null) ||
+        (editMatch.persona != null &&
+            editMatch.persona!.id != target.personaId);
+    final bool contentChanged = editedContent != target.content;
+
+    if (!contentChanged && !personaChanged) {
       return;
     }
+
+    if (editedContent.isEmpty && !target.hasAttachments) {
+      return;
+    }
+
+    Map<String, dynamic>? personaData;
+    if (editMatch.shouldUpdatePersona) {
+      if (editMatch.persona != null) {
+        personaData = forkPersonaPayload(ref, editMatch.persona!);
+        ref
+            .read(activePersonaProvider.notifier)
+            .recordUsage(editMatch.persona!.id);
+      } else if (editMatch.isRootAccount) {
+        personaData = null;
+      }
+    }
+
     try {
       final Message updatedMessage = await ref
           .read(messageRepositoryProvider)
           .editMessage(
             channelId: target.channelId,
             messageId: target.id,
-            content: newContent,
+            content: editedContent,
+            personaData: personaData,
+            updatePersona: editMatch.shouldUpdatePersona,
           );
       final List<Message>? nextMessages = _ctx.replaceById(
         state.messages,
