@@ -177,9 +177,16 @@ class ComposerSendFlow {
       chatViewModelProvider.select((s) => s.editingMessage != null),
     );
     if (isEditing) {
+      final CustomEmojiSendContext emojiContext = _readCustomEmojiSendContext(
+        channelId,
+      );
+      final String resolved = resolveTypedCustomEmojiShortcodes(
+        wireText,
+        emojiContext.lookupMarkdown,
+      );
       FluxerHaptics.send();
       _ctx.resetComposerInputAfterSend();
-      unawaited(vm.sendMessage(text: wireText.trim()));
+      unawaited(vm.sendMessage(text: resolved.trim()));
       return;
     }
 
