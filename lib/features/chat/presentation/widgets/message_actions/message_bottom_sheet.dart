@@ -51,6 +51,12 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/presentation/sheets/persona_picker_sheet.dart';
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 enum MessageAction {
   addReaction,
   viewReactions,
@@ -58,6 +64,7 @@ enum MessageAction {
   removeAllReactions,
   retry,
   edit,
+  changePersona,
   reply,
   forward,
   copyText,
@@ -165,6 +172,28 @@ Future<void> dispatchMessageAction({
       }
     case MessageAction.edit:
       callbacks.onEdit?.call();
+    case MessageAction.changePersona:
+      final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+      // Read now: the message's row may be gone by the time a persona is
+      // picked, and its ref with it.
+      final ChatViewModel chat = ref.read(chatViewModelProvider.notifier);
+      _runAfterModalSettles(
+        context,
+        () => unawaited(
+          PersonaPickerSheet.show(
+            context,
+            showModes: false,
+            // '' marks the account: a message sent as the account is not one
+            // sent as the composer's persona (tyne-chat/tyne#420).
+            selectedPersonaId: message.personaId ?? '',
+            title: l10n.fork.chatMessageChangePersona,
+            onSelectPersona: (p) =>
+                chat.changeMessagePersona(message: message, persona: p),
+            onSelectRoot: () =>
+                chat.changeMessagePersona(message: message, persona: null),
+          ),
+        ),
+      );
     case MessageAction.delete:
       _runAfterModalSettles(context, () => callbacks.onDelete?.call());
     case MessageAction.endPoll:
@@ -487,6 +516,8 @@ List<Widget> buildMessageActionMenuGroups({
       isUserMessage && supportsInteractiveActions && !message.isPoll;
   final bool canShowEdit =
       permissions.isOwnMessage && isUserMessage && message.hasEditableContent;
+  final bool hasPersonas =
+      ref.watch(myPersonasProvider).asData?.value.isNotEmpty ?? false;
   final bool canShowPin = isUserMessage && permissions.canPinMessage;
   final bool canShowPublish = permissions.canPublish && !message.isCrossposted;
   final bool canShowBookmark = isUserMessage && supportsInteractiveActions;
@@ -511,6 +542,12 @@ List<Widget> buildMessageActionMenuGroups({
         icon: PhosphorIconsFill.chartBarHorizontal,
         label: l10n.pollEnd,
         onTap: () => onAction(MessageAction.endPoll),
+      ),
+    if (canShowEdit && hasPersonas)
+      FluxerBottomSheetMenuItem(
+        icon: PhosphorIconsFill.userSwitch,
+        label: l10n.fork.chatMessageChangePersona,
+        onTap: () => onAction(MessageAction.changePersona),
       ),
     if (canShowReply)
       FluxerBottomSheetMenuItem(
@@ -1008,6 +1045,7 @@ bool shouldCloseMediaViewerForMessageAction(MessageAction action) {
     MessageAction.reply ||
     MessageAction.forward ||
     MessageAction.edit ||
+    MessageAction.changePersona ||
     MessageAction.delete ||
     MessageAction.report ||
     MessageAction.viewReactions ||
