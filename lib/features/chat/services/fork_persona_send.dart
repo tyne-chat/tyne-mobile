@@ -91,6 +91,7 @@ ForkPersonaSend forkResolvePersonaSend(
       'id': p.id,
       'name': p.name,
       if (p.avatarUrl != null) 'avatar': p.avatarUrl,
+      if (p.bannerUrl != null) 'banner': p.bannerUrl,
       if (p.color != null) 'avatar_color': p.color,
       'display_tag_text': ?tagText,
       'system_name': ?tagText,
