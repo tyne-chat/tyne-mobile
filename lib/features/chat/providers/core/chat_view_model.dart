@@ -22,6 +22,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 export 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
+import 'package:fluxer_app/features/profile/domain/persona.dart';
+
 part 'chat_view_model.g.dart';
 
 @Riverpod(keepAlive: true)
@@ -412,6 +417,11 @@ class ChatViewModel extends _$ChatViewModel {
     required Message message,
     required String text,
   }) => _ctx.edits.saveInlineEdit(message: message, text: text);
+
+  Future<void> changeMessagePersona({
+    required Message message,
+    required Persona? persona,
+  }) => forkChangeMessagePersona(_ctx, message: message, persona: persona);
 
   Future<void> applyComposerReplace({
     required String source,
