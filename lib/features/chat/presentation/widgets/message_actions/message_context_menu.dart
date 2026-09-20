@@ -37,6 +37,11 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 typedef MessageMenuSelection = ({
   MessageAction action,
   FluxerKeyModifiers modifiers,
@@ -397,6 +402,16 @@ class _MessageContextMenuItems extends ConsumerWidget {
             icon: PhosphorIconsFill.pencilSimple,
             action: MessageAction.edit,
             keybind: KeybindAction.messageEdit,
+          ),
+        if (permissions.isOwnMessage &&
+            isUserMessage &&
+            interactive &&
+            !message.isSending &&
+            (ref.watch(myPersonasProvider).asData?.value.isNotEmpty ?? false))
+          item(
+            label: l10n.fork.chatMessageChangePersona,
+            icon: PhosphorIconsBold.userSwitch,
+            action: MessageAction.changePersona,
           ),
         if (isUserMessage && interactive && permissions.canSendMessages)
           item(
