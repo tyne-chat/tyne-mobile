@@ -7,6 +7,32 @@ import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart'
 import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+/// The `subprofile` a message is sent or edited as for [persona].
+Map<String, dynamic> forkPersonaPayload(Ref ref, Persona persona) {
+  final systemTag = ref.read(systemDisplayTagProvider);
+  final String? tagText =
+      (systemTag.text != null && systemTag.text!.trim().isNotEmpty)
+      ? systemTag.text!.trim()
+      : null;
+  final String? tagIcon =
+      (systemTag.iconUrl != null && systemTag.iconUrl!.trim().isNotEmpty)
+      ? systemTag.iconUrl!.trim()
+      : null;
+  return <String, dynamic>{
+    'id': persona.id,
+    'name': persona.name,
+    if (persona.avatarUrl != null) 'avatar': persona.avatarUrl,
+    if (persona.color != null) 'avatar_color': persona.color,
+    'display_tag_text': ?tagText,
+    'system_name': ?tagText,
+    'display_tag_icon': ?tagIcon,
+    if (persona.pronouns != null) 'pronouns': persona.pronouns,
+    if (persona.color != null) 'color': persona.color,
+    if (persona.bio != null) 'bio': persona.bio,
+  };
+}
 
 /// Changes the persona [message] was sent as; a null [persona] makes it the
 /// account's again.
@@ -15,31 +41,9 @@ Future<void> forkChangeMessagePersona(
   required Message message,
   required Persona? persona,
 }) async {
-  Map<String, dynamic>? personaData;
-  if (persona != null) {
-    final systemTag = ctx.ref.read(systemDisplayTagProvider);
-    final String? tagText =
-        (systemTag.text != null && systemTag.text!.trim().isNotEmpty)
-        ? systemTag.text!.trim()
-        : null;
-    final String? tagIcon =
-        (systemTag.iconUrl != null && systemTag.iconUrl!.trim().isNotEmpty)
-        ? systemTag.iconUrl!.trim()
-        : null;
-
-    personaData = <String, dynamic>{
-      'id': persona.id,
-      'name': persona.name,
-      'avatar': ?persona.avatarUrl,
-      'avatar_color': ?persona.color,
-      'display_tag_text': ?tagText,
-      'system_name': ?tagText,
-      'display_tag_icon': ?tagIcon,
-      'pronouns': ?persona.pronouns,
-      'color': ?persona.color,
-      'bio': ?persona.bio,
-    };
-  }
+  final Map<String, dynamic>? personaData = persona != null
+      ? forkPersonaPayload(ctx.ref, persona)
+      : null;
 
   try {
     final Message updatedMessage = await ctx.ref
