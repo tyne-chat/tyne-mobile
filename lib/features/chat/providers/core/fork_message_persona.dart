@@ -24,6 +24,7 @@ Map<String, dynamic> forkPersonaPayload(Ref ref, Persona persona) {
     'id': persona.id,
     'name': persona.name,
     if (persona.avatarUrl != null) 'avatar': persona.avatarUrl,
+    if (persona.bannerUrl != null) 'banner': persona.bannerUrl,
     if (persona.color != null) 'avatar_color': persona.color,
     'display_tag_text': ?tagText,
     'system_name': ?tagText,
