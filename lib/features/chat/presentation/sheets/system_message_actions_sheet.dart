@@ -171,6 +171,7 @@ void handleSystemMessageAction(
     case MessageAction.reply:
     case MessageAction.forward:
     case MessageAction.edit:
+    case MessageAction.changePersona:
     case MessageAction.pin:
     case MessageAction.publish:
     case MessageAction.bookmark:
