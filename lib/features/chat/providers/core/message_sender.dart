@@ -1517,6 +1517,7 @@ class MessageSender {
     final String? pId = personaData?['id'] as String?;
     final String? pName = personaData?['name'] as String?;
     final String? pAvatar = personaData?['avatar'] as String?;
+    final String? pBanner = personaData?['banner'] as String?;
     final String? pTag =
         (personaData?['display_tag_text'] as String?) ??
         (personaData?['system_name'] as String?);
@@ -1526,6 +1527,7 @@ class MessageSender {
       personaId: pId,
       personaName: pName,
       personaAvatar: pAvatar,
+      personaBanner: pBanner,
       personaTag: pTag,
       personaTagIcon: pTagIcon,
       id: clientNonce,
