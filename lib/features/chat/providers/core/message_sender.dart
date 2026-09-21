@@ -115,17 +115,34 @@ class MessageSender {
     );
   }
 
-  Future<void> sendStickerMessage(StickerEntry sticker) => _sendContent(
+  Future<void> sendStickerMessage(
+    StickerEntry sticker, {
+    Map<String, dynamic>? personaData,
+  }) => _sendContent(
     state.messageText.trim(),
+    personaData: personaData,
     clearMessageText: true,
     stickerIds: [sticker.id],
   );
 
-  Future<void> sendFavoriteMemeMessage(FavoriteMeme meme) =>
-      _sendContent('', clearMessageText: true, favoriteMemeId: meme.id);
+  Future<void> sendFavoriteMemeMessage(
+    FavoriteMeme meme, {
+    Map<String, dynamic>? personaData,
+  }) => _sendContent(
+    '',
+    personaData: personaData,
+    clearMessageText: true,
+    favoriteMemeId: meme.id,
+  );
 
-  Future<void> sendStandaloneMessage(String content) =>
-      _sendContent(content.trim(), clearMessageText: false);
+  Future<void> sendStandaloneMessage(
+    String content, {
+    Map<String, dynamic>? personaData,
+  }) => _sendContent(
+    content.trim(),
+    personaData: personaData,
+    clearMessageText: false,
+  );
 
   Future<void> sendPoll({
     required String channelId,

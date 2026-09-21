@@ -16,6 +16,10 @@ import 'package:fluxer_app/features/chat/utils/composer/composer_scroll.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/services/fork_persona_send.dart';
+
 class ComposerExpressionInsert {
   ComposerExpressionInsert(this._ctx);
 
@@ -33,13 +37,17 @@ class ComposerExpressionInsert {
 
   void handleGifSelection(FluxerSelectedGif selection) {
     if (selection.autoSend) {
+      final Map<String, dynamic>? personaData = forkResolveOutgoingPersonaData(
+        ref,
+        baseContent: _ctx.controller.text,
+      );
       clearSlashSession();
       _ctx.controller.clear();
       ref.read(chatViewModelProvider.notifier).updateMessageText('');
       unawaited(
         ref
             .read(chatViewModelProvider.notifier)
-            .sendStandaloneMessage(selection.url),
+            .sendStandaloneMessage(selection.url, personaData: personaData),
       );
       return;
     }
@@ -65,8 +73,14 @@ class ComposerExpressionInsert {
           .stage(channelId, sticker);
     } else {
       ref.read(pendingComposerStickerProvider.notifier).clear(channelId);
+      final Map<String, dynamic>? personaData = forkResolveOutgoingPersonaData(
+        ref,
+        baseContent: _ctx.controller.text,
+      );
       unawaited(
-        ref.read(chatViewModelProvider.notifier).sendStickerMessage(sticker),
+        ref
+            .read(chatViewModelProvider.notifier)
+            .sendStickerMessage(sticker, personaData: personaData),
       );
     }
     ref.read(expressionPanelProvider.notifier).close();
@@ -81,6 +95,9 @@ class ComposerExpressionInsert {
     FavoriteMemeSelection selection,
   ) async {
     final meme = selection.meme;
+    final Map<String, dynamic>? personaData = selection.autoSend
+        ? forkResolveOutgoingPersonaData(ref, baseContent: _ctx.controller.text)
+        : null;
     if (selection.autoSend) {
       clearSlashSession();
       _ctx.controller.clear();
@@ -96,11 +113,11 @@ class ComposerExpressionInsert {
     if (_hasProviderShareUrl(meme)) {
       await ref
           .read(chatViewModelProvider.notifier)
-          .sendStandaloneMessage(meme.shareUrl);
+          .sendStandaloneMessage(meme.shareUrl, personaData: personaData);
     } else if (perms.canShowAttachControls && perms.canShowEmbedControls) {
       await ref
           .read(chatViewModelProvider.notifier)
-          .sendFavoriteMemeMessage(meme);
+          .sendFavoriteMemeMessage(meme, personaData: personaData);
     } else {
       _insertGifUrl(meme.url);
     }
