@@ -413,7 +413,8 @@ class MessageEdits {
       content: rawText,
       personas: personas,
       currentPersonaId: editingMessage.personaId,
-      hasAttachments: editingMessage.hasAttachments,
+      hasAttachments:
+          editingMessage.hasAttachments || editingMessage.hasStickers,
     );
 
     final String sanitized = _ctx.sender.maybeSanitizeOutgoing(
@@ -421,7 +422,9 @@ class MessageEdits {
     );
     final String editedContent = hasVisibleContent(sanitized)
         ? sanitized
-        : (editingMessage.hasAttachments ? '' : '');
+        : (editingMessage.hasAttachments || editingMessage.hasStickers
+              ? ''
+              : '');
     final bool keepAttachmentsOnly =
         editedContent.isEmpty &&
         editingMessage.content.isNotEmpty &&
@@ -455,7 +458,9 @@ class MessageEdits {
       return;
     }
 
-    if (editedContent.isEmpty && !editingMessage.hasAttachments) {
+    if (editedContent.isEmpty &&
+        !editingMessage.hasAttachments &&
+        !editingMessage.hasStickers) {
       return;
     }
 
