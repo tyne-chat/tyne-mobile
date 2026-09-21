@@ -286,14 +286,18 @@ class ChatViewModel extends _$ChatViewModel {
     stickerIds: stickerIds,
   );
 
-  Future<void> sendStickerMessage(StickerEntry sticker) =>
-      _ctx.sender.sendStickerMessage(sticker);
+  Future<void> sendStickerMessage(
+    StickerEntry sticker, {
+    Map<String, dynamic>? personaData,
+  }) => _ctx.sender.sendStickerMessage(sticker, personaData: personaData);
 
   Future<void> sendFavoriteItemMessage(FavoriteItem item) =>
       _ctx.sender.sendFavoriteItemMessage(item);
 
-  Future<void> sendStandaloneMessage(String content) =>
-      _ctx.sender.sendStandaloneMessage(content);
+  Future<void> sendStandaloneMessage(
+    String content, {
+    Map<String, dynamic>? personaData,
+  }) => _ctx.sender.sendStandaloneMessage(content, personaData: personaData);
 
   Future<void> sendPoll({
     required String channelId,
