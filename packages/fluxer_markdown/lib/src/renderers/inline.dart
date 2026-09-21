@@ -456,7 +456,7 @@ class MarkdownInlineRenderer {
 
     return TextSpan(
       text: '$prefix${element.textContent}',
-      style: style.copyWith(fontWeight: FontWeight.w500),
+      style: style.copyWith(fontWeight: FontWeight.w400),
     );
   }
 
@@ -473,7 +473,7 @@ class MarkdownInlineRenderer {
 
     return TextSpan(
       text: element.textContent,
-      style: style.copyWith(fontWeight: FontWeight.w500),
+      style: style.copyWith(fontWeight: FontWeight.w400),
     );
   }
 
@@ -498,7 +498,7 @@ class MarkdownInlineRenderer {
     final String label = '/${segments.join(' ')}';
     return TextSpan(
       text: label,
-      style: style.copyWith(fontWeight: FontWeight.w500),
+      style: style.copyWith(fontWeight: FontWeight.w400),
     );
   }
 
@@ -518,7 +518,7 @@ class MarkdownInlineRenderer {
     }
     return TextSpan(
       text: '<id:$navTypeRaw>',
-      style: style.copyWith(fontWeight: FontWeight.w500),
+      style: style.copyWith(fontWeight: FontWeight.w400),
     );
   }
 
