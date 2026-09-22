@@ -30,6 +30,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/unicode_confusables.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/quick_switcher/providers/fork_recent_channel_cache.dart';
+
 part 'quick_switcher_provider.g.dart';
 
 const Duration _kMemberSearchDebounce = Duration(milliseconds: 300);
@@ -42,11 +46,16 @@ class QuickSwitcher extends _$QuickSwitcher {
 
   QuickSwitcherLoader get _loader => QuickSwitcherLoader(ref);
 
+  // Fork: recents show instantly when the switcher opens.
+  late final ForkRecentGuildChannelCache _forkRecentChannels =
+      ForkRecentGuildChannelCache(ref);
+
   @override
   QuickSwitcherState build() {
     ref.onDispose(() {
       _memberSearchDebounce?.cancel();
     });
+    _forkRecentChannels.listen();
     return const QuickSwitcherState();
   }
 
@@ -61,6 +70,7 @@ class QuickSwitcher extends _$QuickSwitcher {
       _recomputeResults();
       return;
     }
+    _forkShowInstantResults(l10n);
     unawaited(_warmCandidatesAndRecompute(l10n));
   }
 
@@ -142,6 +152,7 @@ class QuickSwitcher extends _$QuickSwitcher {
     final (QuickSwitcherCandidateSets sets, QuickSwitcherWarmData warm) =
         warmed;
     _warm = warm;
+    _forkRecentChannels.refresh(warm.guildChannelsById);
     state = state.copyWith(
       candidateSets: sets,
       unreadByChannelId: <String, QuickSwitcherUnreadChannel>{
@@ -279,5 +290,15 @@ class QuickSwitcher extends _$QuickSwitcher {
     _memberSearchResults = members;
     state = state.copyWith(isLoadingMembers: false);
     _recomputeResults();
+  }
+
+  // Fork: shows the recents from the fork's pre-warmed cache until upstream's
+  // warm-up has the candidate sets.
+  void _forkShowInstantResults(FluxerLocalizations l10n) {
+    final List<QuickSwitcherResult> results = _forkRecentChannels
+        .instantResults(l10n);
+    if (results.isNotEmpty) {
+      state = state.copyWith(results: results, selectedIndex: -1);
+    }
   }
 }
