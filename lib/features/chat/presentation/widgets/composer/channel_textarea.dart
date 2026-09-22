@@ -135,6 +135,7 @@ import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/persona_composer_pill.dart';
 import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:fluxer_app/features/settings/providers/quick_switcher_button_preferences_provider.dart';
 
 const double _kComposerDisabledOpacity = 0.6;
 
@@ -474,6 +475,14 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       onPrepareUi: _prepareVoiceRecordingUi,
     );
     _textSession.onChannelChanged();
+    ref
+        .read(activeVoiceRecordingTargetProvider.notifier)
+        .setTarget(
+          ActiveVoiceRecordingTarget(
+            controller: _voiceRecording,
+            startLockedRecording: _startLockedVoiceRecording,
+          ),
+        );
     unawaited(FluxerHaptics.warmSend());
   }
 
@@ -770,8 +779,22 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       ..removeListener(_onComposerControllerChanged)
       ..dispose();
     _showComposerCounter.dispose();
+    ref.read(activeVoiceRecordingTargetProvider.notifier).setTarget(null);
     _voiceRecording.dispose();
     super.dispose();
+  }
+
+  Future<void> _startLockedVoiceRecording() async {
+    if (!mounted) {
+      return;
+    }
+    final String targetChannelId = ref.read(
+      chatViewModelProvider.select((s) => s.channelId),
+    );
+    await _voiceRecording.startLocked(
+      context: context,
+      channelId: targetChannelId,
+    );
   }
 
   bool get _enterSends => composerEnterSends(
@@ -3028,11 +3051,29 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       await _showDesktopPlusMenu(context);
       return;
     }
+    final bool showQuickSwitcher = ref.read(
+      quickSwitcherButtonPreferencesProvider,
+    );
+    final String currentChannelId = ref.read(
+      chatViewModelProvider.select((state) => state.channelId),
+    );
+    final ChannelMessagePermissions perms =
+        readChannelMessagePermissionsForComposer(ref, currentChannelId);
+    final bool canUseVoice =
+        showQuickSwitcher && perms.isVoiceEnabled && perms.isComposerEnabled;
+    if (!mounted) {
+      return;
+    }
     final ComposerAttachSource? source = await showComposerAttachSourceMenu(
       context,
       canCreatePoll: ref.read(canCreatePollProvider(channelId)),
+      showVoice: canUseVoice,
     );
     if (source == null || !mounted) {
+      return;
+    }
+    if (source == ComposerAttachSource.voice) {
+      await _startLockedVoiceRecording();
       return;
     }
     await _pickAttachments(source: source);
@@ -3232,6 +3273,8 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
           ref,
           channelId: ref.read(chatViewModelProvider).channelId,
         );
+      case ComposerAttachSource.voice:
+        break;
     }
   }
 
