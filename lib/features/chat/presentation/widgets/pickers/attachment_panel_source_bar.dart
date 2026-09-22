@@ -10,12 +10,14 @@ class AttachmentPanelSourceBar extends StatelessWidget {
     required this.onPhotosPressed,
     required this.onFilesPressed,
     this.onPollPressed,
+    this.onVoicePressed,
     super.key,
   });
 
   final VoidCallback onPhotosPressed;
   final VoidCallback onFilesPressed;
   final VoidCallback? onPollPressed;
+  final VoidCallback? onVoicePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +61,14 @@ class AttachmentPanelSourceBar extends StatelessWidget {
                 size: FluxerButtonSize.small,
                 fitContent: true,
                 onPressed: onPollPressed,
+              ),
+            if (onVoicePressed != null)
+              FluxerButton.ghost(
+                icon: PhosphorIconsFill.microphone,
+                label: l10n.voiceMessageTitle,
+                size: FluxerButtonSize.compact,
+                fitContent: true,
+                onPressed: onVoicePressed,
               ),
           ],
         ),
