@@ -3,10 +3,11 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
-enum ComposerAttachSource { gallery, files, poll }
+enum ComposerAttachSource { gallery, files, poll, voice }
 
 Future<ComposerAttachSource?> showComposerAttachSourceMenu(
   BuildContext context, {
+  bool showVoice = false,
   bool canCreatePoll = false,
 }) async {
   final RenderBox? box = context.findRenderObject() as RenderBox?;
@@ -36,6 +37,15 @@ Future<ComposerAttachSource?> showComposerAttachSourceMenu(
             close();
           },
         ),
+        if (showVoice)
+          FluxerMenuItem(
+            label: l10n.chatAttachmentSendVoiceMessage,
+            icon: PhosphorIconsFill.microphone,
+            onPressed: () {
+              selected = ComposerAttachSource.voice;
+              close();
+            },
+          ),
         if (canCreatePoll)
           FluxerMenuItem(
             label: l10n.composerPlusCreatePoll,
