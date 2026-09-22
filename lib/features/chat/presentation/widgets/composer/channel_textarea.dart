@@ -60,6 +60,10 @@ import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/services/fork_composer_voice.dart';
+
 final RegExp _customEmojiIdPattern = RegExp(r'<a?:[^:]+:(\d+)>');
 
 final class CustomEmojiSendContext {
@@ -188,6 +192,14 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       onPrepareUi: _ctx.prepareVoiceRecordingUi,
     );
     _ctx.textSession.onChannelChanged();
+    ref
+        .read(activeVoiceRecordingTargetProvider.notifier)
+        .setTarget(
+          ActiveVoiceRecordingTarget(
+            controller: _ctx.voiceRecording,
+            startLockedRecording: _ctx.forkStartLockedVoiceRecording,
+          ),
+        );
     unawaited(FluxerHaptics.warmSend());
   }
 
@@ -227,6 +239,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       ..removeListener(_ctx.onComposerControllerChanged)
       ..dispose();
     _ctx.showComposerCounter.dispose();
+    ref.read(activeVoiceRecordingTargetProvider.notifier).setTarget(null);
     _ctx.voiceRecording.dispose();
     super.dispose();
   }
