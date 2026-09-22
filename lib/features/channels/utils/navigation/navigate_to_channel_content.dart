@@ -91,9 +91,6 @@ Future<void> navigateToDmChannelContent({
       ? RoutePaths.dmChannel(channelId)
       : RoutePaths.dmChannelMessage(channelId, messageId);
   ref
-      .read(recentChannelVisitsProvider.notifier)
-      .recordVisit(channelId: channelId);
-  ref
       .read(chatPanesProvider.notifier)
       .switchMainAhead(channelId, targetMessageId: messageId);
   navigateToContent(context, path);
