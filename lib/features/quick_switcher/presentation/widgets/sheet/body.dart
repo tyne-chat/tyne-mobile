@@ -15,6 +15,10 @@ import 'package:fluxer_app/features/quick_switcher/utils/result_navigation.dart'
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/quick_switcher/presentation/widgets/sheet/fork_autofocus.dart';
+
 class QuickSwitcherSheetBody extends ConsumerStatefulWidget {
   const QuickSwitcherSheetBody({
     required this.scrollController,
@@ -38,6 +42,10 @@ class _QuickSwitcherSheetBodyState
   final FocusNode _searchFocusNode = FocusNode();
   Timer? _resultCountAnnounceTimer;
 
+  // Fork: the search field autofocuses when the sheet opens.
+  late final ForkQuickSwitcherAutofocus _forkAutofocus =
+      ForkQuickSwitcherAutofocus(this, _searchFocusNode);
+
   QuickSwitcher get _notifier => ref.read(quickSwitcherProvider.notifier);
 
   @override
@@ -45,6 +53,14 @@ class _QuickSwitcherSheetBodyState
     super.initState();
     _searchController.addListener(_handleSearchChanged);
     _friendsSearchController.addListener(_handleFriendsSearchChanged);
+    _forkAutofocus.initState();
+  }
+
+  // Fork: refocuses the search field once the sheet finishes animating in.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _forkAutofocus.didChangeDependencies();
   }
 
   @override
@@ -53,6 +69,7 @@ class _QuickSwitcherSheetBodyState
     _searchController.dispose();
     _friendsSearchController.dispose();
     _searchFocusNode.dispose();
+    _forkAutofocus.dispose();
     super.dispose();
   }
 
@@ -150,6 +167,7 @@ class _QuickSwitcherSheetBodyState
             PickerSearchInput(
               controller: _searchController,
               focusNode: _searchFocusNode,
+              autofocus: true,
               hintText: l10n.quickSwitcherSearchPlaceholder,
               topPadding: 0,
               bottomPadding: 0,
@@ -165,6 +183,7 @@ class _QuickSwitcherSheetBodyState
           ] else ...<Widget>[
             PickerSearchInput(
               controller: _friendsSearchController,
+              focusNode: _forkAutofocus.friendsFocusNode,
               hintText: l10n.quickSwitcherSearchFriends,
               topPadding: 0,
               bottomPadding: 0,
