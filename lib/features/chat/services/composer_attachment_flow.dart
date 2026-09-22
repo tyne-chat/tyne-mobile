@@ -37,6 +37,11 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/services/fork_composer_voice.dart';
+import 'package:fluxer_app/features/settings/providers/quick_switcher_button_preferences_provider.dart';
+
 class ComposerAttachmentFlow {
   ComposerAttachmentFlow(this._ctx);
 
@@ -82,11 +87,29 @@ class ComposerAttachmentFlow {
       await _showDesktopPlusMenu(context);
       return;
     }
+    final bool showQuickSwitcher = ref.read(
+      quickSwitcherButtonPreferencesProvider,
+    );
+    final String currentChannelId = ref.read(
+      chatViewModelProvider.select((state) => state.channelId),
+    );
+    final ChannelMessagePermissions perms =
+        readChannelMessagePermissionsForComposer(ref, currentChannelId);
+    final bool canUseVoice =
+        showQuickSwitcher && perms.isVoiceEnabled && perms.isComposerEnabled;
+    if (!mounted) {
+      return;
+    }
     final ComposerAttachSource? source = await showComposerAttachSourceMenu(
       context,
       canCreatePoll: ref.read(canCreatePollProvider(channelId)),
+      showVoice: canUseVoice,
     );
     if (source == null || !mounted) {
+      return;
+    }
+    if (source == ComposerAttachSource.voice) {
+      await _ctx.forkStartLockedVoiceRecording();
       return;
     }
     await pickAttachments(source: source);
@@ -210,6 +233,8 @@ class ComposerAttachmentFlow {
           ref,
           channelId: ref.read(chatViewModelProvider).channelId,
         );
+      case ComposerAttachSource.voice:
+        break;
     }
   }
 
