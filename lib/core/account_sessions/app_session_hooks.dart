@@ -38,6 +38,10 @@ import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/settings/providers/quick_switcher_button_preferences_provider.dart';
+
 const Duration _kLoadWait = Duration(seconds: 15);
 
 final List<ProviderOrFamily> _deviceSettingsProviders = <ProviderOrFamily>[
@@ -71,6 +75,7 @@ class AppSessionHooks implements SessionHooks {
     container.read(localSettingsProvider);
     try {
       await Future.wait<void>(<Future<void>>[
+        container.read(quickSwitcherButtonPreferencesProvider.notifier).load(),
         container.read(observabilityReportingProvider.notifier).load(),
         container.read(pushRelayConsentProvider.notifier).load(),
       ]);
