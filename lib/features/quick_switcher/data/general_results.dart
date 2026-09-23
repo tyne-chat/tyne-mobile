@@ -7,6 +7,10 @@ import 'package:fluxer_app/features/quick_switcher/domain/ranked_candidate.dart'
 import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/quick_switcher/data/fork_general_results.dart';
+
 typedef _CategorySearch =
     List<QuickSwitcherRankedCandidate> Function(int limit);
 
@@ -81,7 +85,7 @@ List<QuickSwitcherResult> generateQuickSwitcherGeneralResults({
               ranked,
       ];
   return <QuickSwitcherResult>[
-    for (final QuickSwitcherRankedCandidate ranked in sortRankedCandidates(
+    for (final QuickSwitcherRankedCandidate ranked in forkSortAndTrimRanked(
       merged,
     ))
       rankedCandidateToResult(ranked, l10n),

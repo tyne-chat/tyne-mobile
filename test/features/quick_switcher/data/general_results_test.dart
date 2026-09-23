@@ -116,7 +116,9 @@ void main() {
             l10n: testL10n,
           );
 
-      expect(results.whereType<QuickSwitcherTextChannelResult>(), hasLength(5));
+      // Fork: every category is ranked in full before the merge, so all eight
+      // channels are listed (tyne-chat/tyne#1248).
+      expect(results.whereType<QuickSwitcherTextChannelResult>(), hasLength(8));
       expect(results.whereType<QuickSwitcherGuildResult>(), hasLength(1));
     });
 
