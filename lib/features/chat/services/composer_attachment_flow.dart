@@ -39,6 +39,8 @@ import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/presentation/sheets/timestamp_picker_sheet.dart';
+import 'package:fluxer_app/features/chat/services/fork_composer_timestamp.dart';
 import 'package:fluxer_app/features/chat/services/fork_composer_voice.dart';
 import 'package:fluxer_app/features/settings/providers/quick_switcher_button_preferences_provider.dart';
 
@@ -110,6 +112,16 @@ class ComposerAttachmentFlow {
     }
     if (source == ComposerAttachSource.voice) {
       await _ctx.forkStartLockedVoiceRecording();
+      return;
+    }
+    if (source == ComposerAttachSource.timestamp) {
+      if (!context.mounted) {
+        return;
+      }
+      await TimestampPickerSheet.show(
+        context,
+        onInsert: _ctx.forkInsertTimestamp,
+      );
       return;
     }
     await pickAttachments(source: source);
@@ -234,6 +246,7 @@ class ComposerAttachmentFlow {
           channelId: ref.read(chatViewModelProvider).channelId,
         );
       case ComposerAttachSource.voice:
+      case ComposerAttachSource.timestamp:
         break;
     }
   }
