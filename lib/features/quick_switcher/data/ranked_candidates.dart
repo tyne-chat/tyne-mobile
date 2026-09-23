@@ -11,7 +11,9 @@ import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/search_text_matching.dart';
 
-const int kQuickSwitcherCategoryLimit = 5;
+// Fork: every category is ranked in full, and general_results.dart cuts the
+// merged list to kQuickSwitcherModeLimit (tyne-chat/tyne#1248).
+const int kQuickSwitcherCategoryLimit = kQuickSwitcherModeLimit;
 const int kQuickSwitcherModeLimit = 100;
 
 List<QuickSwitcherRankedCandidate> rankDestinationResults(
