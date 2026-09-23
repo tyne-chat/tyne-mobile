@@ -71,6 +71,13 @@ typedef FluxerCodeCopyHandler =
     void Function(BuildContext context, String code);
 typedef FluxerTimestampFormatter =
     String Function(DateTime localDateTime, String style);
+typedef FluxerTimestampBuilder =
+    Widget Function(
+      BuildContext context,
+      DateTime dateTime,
+      String flag,
+      TextStyle style,
+    );
 typedef FluxerSelectionContextMenuBuilder =
     Widget Function(
       BuildContext context,
@@ -169,6 +176,7 @@ class FluxerMarkdownConfig {
     this.spoilerSyncKeyNormalizer,
     this.onCopyCode,
     this.timestampFormatter,
+    this.timestampBuilder,
     this.selectionContextMenuBuilder,
     this.emojiInteractionBuilder,
     this.alwaysUnderlineLinks = false,
@@ -213,6 +221,7 @@ class FluxerMarkdownConfig {
   final FluxerSpoilerSyncKeyNormalizer? spoilerSyncKeyNormalizer;
   final FluxerCodeCopyHandler? onCopyCode;
   final FluxerTimestampFormatter? timestampFormatter;
+  final FluxerTimestampBuilder? timestampBuilder;
   final FluxerSelectionContextMenuBuilder? selectionContextMenuBuilder;
   final FluxerEmojiInteractionBuilder? emojiInteractionBuilder;
   final bool alwaysUnderlineLinks;
@@ -246,5 +255,6 @@ class FluxerMarkdownConfig {
     unicodeEmojiMatcher,
     internalLinkPattern,
     selectionContextMenuBuilder,
+    timestampBuilder,
   );
 }
