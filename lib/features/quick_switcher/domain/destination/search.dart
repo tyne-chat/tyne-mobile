@@ -9,6 +9,10 @@ import 'package:fluxer_app/features/quick_switcher/domain/destination/search_res
 import 'package:fluxer_app/features/quick_switcher/domain/destination/user_candidate.dart';
 import 'package:fluxer_app/shared/utils/search_text_matching.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/quick_switcher/domain/destination/fork_name_search.dart';
+
 const double _kSnowflakeScore = 10;
 const int _kGroupDmMemberScoreCap = 5;
 const double _kChannelContextWeight = 0.5;
@@ -165,7 +169,7 @@ List<DestinationSearchResult> searchDestinationChannels({
     final bool isSnowflakeMatch = matchExactIds && channel.id == query;
     double score = isSnowflakeMatch
         ? _kSnowflakeScore
-        : consumeBestSearchTerm(
+        : forkConsumeBestNameTerm(
             channel.name.toLowerCase(),
             remainingTerms,
             fuzzy: true,
@@ -239,7 +243,7 @@ List<DestinationSearchResult> searchDestinationGuilds({
     }
     final double score = matchExactIds && guild.id == query
         ? _kSnowflakeScore
-        : scoreSearchTerm(guild.name.toLowerCase(), term).toDouble();
+        : forkScoreNameTerm(guild.name.toLowerCase(), term).toDouble();
     if (score == 0) {
       continue;
     }
