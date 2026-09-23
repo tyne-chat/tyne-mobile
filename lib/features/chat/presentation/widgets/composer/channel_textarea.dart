@@ -62,6 +62,8 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/pickers/timestamp_insert_provider.dart';
+import 'package:fluxer_app/features/chat/services/fork_composer_timestamp.dart';
 import 'package:fluxer_app/features/chat/services/fork_composer_voice.dart';
 
 final RegExp _customEmojiIdPattern = RegExp(r'<a?:[^:]+:(\d+)>');
@@ -170,6 +172,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     );
     WidgetsBinding.instance.addObserver(this);
     _ctx.controller = ComposerMentionController(ref: ref);
+    _ctx.controller.onTimestampTokenTap = _ctx.forkHandleTimestampTokenTap;
     _ctx.textSession = ComposerTextSession(
       ref: ref,
       controller: _ctx.controller,
@@ -279,6 +282,21 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
           return;
         }
         _ctx.controller.deleteBackward();
+      })
+      ..listen<({int epoch, String style})?>(pendingTimestampInsertProvider, (
+        _,
+        pending,
+      ) {
+        if (pending == null) {
+          return;
+        }
+        ref.read(pendingTimestampInsertProvider.notifier).consume();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          _ctx.forkInsertTimestamp(pending.epoch, pending.style);
+        });
       })
       ..listen<FluxerSelectedGif?>(pendingGifSelectionProvider, (_, pending) {
         if (pending == null) {
