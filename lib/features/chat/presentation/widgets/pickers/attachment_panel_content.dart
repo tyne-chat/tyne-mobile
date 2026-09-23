@@ -32,8 +32,11 @@ import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
+import 'package:fluxer_app/features/chat/presentation/sheets/timestamp_picker_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/voice_message_recording_controller.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/attachment_panel_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_blocked_provider.dart';
 import 'package:fluxer_app/features/settings/providers/quick_switcher_button_preferences_provider.dart';
 
@@ -191,6 +194,14 @@ class _AttachmentPanelContentState extends ConsumerState<AttachmentPanelContent>
         !isSlowmodeBlocked;
   }
 
+  // Fork: the timestamp picker opens from the attachment panel.
+  void _onTimestampPressed() {
+    final BuildContext targetContext =
+        rootNavigatorKey.currentContext ?? context;
+    ref.read(attachmentPanelProvider.notifier).close();
+    unawaited(TimestampPickerSheet.show(targetContext));
+  }
+
   Future<void> _onOpenPhotoSettings() async {
     final AttachmentGalleryAccess? access = await ref
         .read(attachmentGalleryControllerProvider.notifier)
@@ -235,6 +246,7 @@ class _AttachmentPanelContentState extends ConsumerState<AttachmentPanelContent>
                 onPhotosPressed: () => unawaited(_onPhotosPressed()),
                 onFilesPressed: () => unawaited(_onFilesPressed()),
                 onPollPressed: canCreatePoll ? _onPollPressed : null,
+                onTimestampPressed: _onTimestampPressed,
                 onVoicePressed: _canUseVoice()
                     ? () => unawaited(_onVoicePressed())
                     : null,
