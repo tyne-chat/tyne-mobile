@@ -12,6 +12,11 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
+import 'package:fluxer_app/features/quick_switcher/utils/fork_dm_navigation.dart';
+
 class QuickSwitcherFriendsList extends ConsumerWidget {
   const QuickSwitcherFriendsList({
     required this.searchQuery,
@@ -27,6 +32,11 @@ class QuickSwitcherFriendsList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = FluxerLocalizations.of(context);
+    final bool directMessagesDisabled = ref.watch(
+      instanceRuntimeConfigProvider.select(
+        (config) => config.directMessagesDisabled,
+      ),
+    );
     final friends = ref
         .watch(dmViewModelProvider)
         .friendsList
@@ -74,6 +84,16 @@ class QuickSwitcherFriendsList extends ConsumerWidget {
             (Friend friend) => Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: QuickSwitcherFriendRow(
+                onOpenDm: directMessagesDisabled
+                    ? null
+                    : () => unawaited(
+                        openDmWithUserFromQuickSwitcher(
+                          context: context,
+                          ref: ref,
+                          userId: friend.id,
+                          onClose: onNavigatedAway,
+                        ),
+                      ),
                 friend: friend,
                 onTap: () => unawaited(_openProfile(context, friend.id)),
               ),
