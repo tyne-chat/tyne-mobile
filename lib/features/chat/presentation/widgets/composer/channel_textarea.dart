@@ -124,6 +124,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     mounted: () => mounted,
     setState: setState,
   );
+  late final ActiveVoiceRecordingCoordinator _activeVoiceCoordinator;
   late final ActiveVoiceRecordingTarget _activeVoiceTarget;
 
   @override
@@ -202,9 +203,8 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       controller: _ctx.voiceRecording,
       startLockedRecording: _ctx.forkStartLockedVoiceRecording,
     );
-    ref
-        .read(activeVoiceRecordingCoordinatorProvider)
-        .register(_activeVoiceTarget);
+    _activeVoiceCoordinator = ref.read(activeVoiceRecordingCoordinatorProvider);
+    _activeVoiceCoordinator.register(_activeVoiceTarget);
     unawaited(FluxerHaptics.warmSend());
   }
 
@@ -244,9 +244,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       ..removeListener(_ctx.onComposerControllerChanged)
       ..dispose();
     _ctx.showComposerCounter.dispose();
-    ref
-        .read(activeVoiceRecordingCoordinatorProvider)
-        .unregister(_activeVoiceTarget);
+    _activeVoiceCoordinator.unregister(_activeVoiceTarget);
     _ctx.voiceRecording.dispose();
     super.dispose();
   }
