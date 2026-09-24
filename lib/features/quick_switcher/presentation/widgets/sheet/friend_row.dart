@@ -7,8 +7,13 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/quick_switcher/presentation/widgets/sheet/fork_friend_dm_button.dart';
+
 class QuickSwitcherFriendRow extends StatelessWidget {
   const QuickSwitcherFriendRow({
+    this.onOpenDm,
     required this.friend,
     required this.onTap,
     super.key,
@@ -16,6 +21,10 @@ class QuickSwitcherFriendRow extends StatelessWidget {
 
   final Friend friend;
   final VoidCallback onTap;
+
+  /// Fork: opens a DM with [friend] from a button before the arrow; null
+  /// leaves the button out.
+  final VoidCallback? onOpenDm;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +80,7 @@ class QuickSwitcherFriendRow extends StatelessWidget {
                   ],
                 ),
               ),
+              ...forkFriendRowTrailing(onOpenDm),
               PhosphorIcon(
                 PhosphorIconsBold.caretRight,
                 size: 16,
