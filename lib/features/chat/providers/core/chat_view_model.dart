@@ -317,10 +317,12 @@ class ChatViewModel extends _$ChatViewModel {
   );
 
   Future<void> sendVoiceMessage({
+    Map<String, dynamic>? personaData,
     required String filePath,
     required int duration,
     required String waveform,
   }) => _ctx.sender.sendVoiceMessage(
+    personaData: personaData,
     filePath: filePath,
     duration: duration,
     waveform: waveform,

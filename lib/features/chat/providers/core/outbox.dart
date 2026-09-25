@@ -26,6 +26,10 @@ import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
+
 class Outbox {
   Outbox(this._ctx);
 
@@ -610,6 +614,10 @@ class Outbox {
       }
     }
     final RetrySendOptions? options = retrySendOptions[message.id];
+    final Map<String, dynamic>? retryPersonaData = forkRetryPersonaData(
+      ref,
+      message,
+    );
     final String? uploadNonce = message.clientNonce;
     if (uploadNonce != null && isMessageUploadSessionActive(uploadNonce)) {
       registerInFlightOptimisticSend(
@@ -619,6 +627,7 @@ class Outbox {
         ),
       );
       await _ctx.sender.completeSendWithAttachments(
+        personaData: retryPersonaData,
         channelId: message.channelId,
         outgoingText: message.content,
         replyToId: message.replyToId,
@@ -659,6 +668,7 @@ class Outbox {
               () => ref
                   .read(messageRepositoryProvider)
                   .sendMessage(
+                    personaData: retryPersonaData,
                     channelId: message.channelId,
                     content: message.content,
                     replyToId: message.replyToId,
