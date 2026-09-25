@@ -83,7 +83,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/messages/typing_sender.dart';
+import 'package:fluxer_app/features/profile/domain/persona.dart';
+import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 
 class MessageSender {
   MessageSender(this._ctx);
@@ -441,11 +445,13 @@ class MessageSender {
   );
 
   Future<void> sendVoiceMessage({
+    Map<String, dynamic>? personaData,
     required String filePath,
     required int duration,
     required String waveform,
   }) => _afterPreparingSends(
     () => _sendVoiceMessageInner(
+      personaData: personaData,
       filePath: filePath,
       duration: duration,
       waveform: waveform,
@@ -597,6 +603,7 @@ class MessageSender {
   }
 
   Future<void> _sendVoiceMessageInner({
+    Map<String, dynamic>? personaData,
     required String filePath,
     required int duration,
     required String waveform,
@@ -686,7 +693,20 @@ class MessageSender {
           claimed: claimed,
           labelForMultiple: l10n.chatUploadingAttachmentsSummary,
         );
+    Map<String, dynamic>? resolvedPersonaData = personaData;
+    if (resolvedPersonaData == null) {
+      final Persona? latchedPersona = ref.read(activePersonaOrNullProvider);
+      if (latchedPersona != null) {
+        resolvedPersonaData = forkPersonaPayload(ref, latchedPersona);
+        unawaited(
+          ref
+              .read(activePersonaProvider.notifier)
+              .recordUsage(latchedPersona.id),
+        );
+      }
+    }
     final Message optimisticMessage = _buildOptimisticMessage(
+      personaData: resolvedPersonaData,
       channelId: channelId,
       content: '',
       replyToId: replyToId,
@@ -725,6 +745,7 @@ class MessageSender {
     _ctx.outbox.registerInFlightOptimisticSend(optimisticMessage);
     unawaited(
       completeSendWithAttachments(
+        personaData: resolvedPersonaData,
         channelId: channelId,
         outgoingText: '',
         replyToId: replyToId,
@@ -888,8 +909,32 @@ class MessageSender {
             labelForMultiple: l10n.chatUploadingAttachmentsSummary,
           )
         : const <Attachment>[];
+    Map<String, dynamic>? resolvedPersonaData = personaData;
+    if (resolvedPersonaData == null) {
+      final List<Persona> personas =
+          ref.read(myPersonasProvider).asData?.value ?? const [];
+      final activeState = ref.read(activePersonaProvider);
+      final String? latchedId = activeState.isLatched
+          ? activeState.activePersonaId
+          : null;
+      final MatchResult matchResult = matchPersona(
+        outgoingText,
+        personas,
+        latchedId,
+        hasPendingAttachments,
+        allowEmptyContent: hasPendingAttachments,
+      );
+      if (matchResult.matched && matchResult.persona != null) {
+        resolvedPersonaData = forkPersonaPayload(ref, matchResult.persona!);
+        unawaited(
+          ref
+              .read(activePersonaProvider.notifier)
+              .recordUsage(matchResult.persona!.id),
+        );
+      }
+    }
     final Message optimisticMessage = _buildOptimisticMessage(
-      personaData: personaData,
+      personaData: resolvedPersonaData,
       channelId: channelId,
       content: outgoingText,
       replyToId: replyToId,
@@ -950,7 +995,7 @@ class MessageSender {
       _ctx.outbox.trackLocalSend(optimisticMessage);
       unawaited(
         _completeSendWithoutAttachments(
-          personaData: personaData,
+          personaData: resolvedPersonaData,
           channelId: channelId,
           outgoingText: outgoingText,
           replyToId: replyToId,
@@ -971,7 +1016,7 @@ class MessageSender {
     _ctx.outbox.registerInFlightOptimisticSend(optimisticMessage);
     unawaited(
       completeSendWithAttachments(
-        personaData: personaData,
+        personaData: resolvedPersonaData,
         channelId: channelId,
         outgoingText: outgoingText,
         replyToId: replyToId,
