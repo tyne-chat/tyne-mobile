@@ -16,7 +16,8 @@ configurations.all {
 }
 
 val requestedTasks = gradle.startParameter.taskNames.joinToString(" ").lowercase()
-if (requestedTasks.contains("fcm")) {
+val googleServicesJson = file("google-services.json")
+if (googleServicesJson.exists() || requestedTasks.contains("fcm")) {
     apply(plugin = "com.google.gms.google-services")
 }
 
@@ -254,6 +255,11 @@ androidComponents {
 
 flutter {
     source = "../.."
+}
+
+// Fork: the FCM distributor that push falls back to where no UnifiedPush app is installed.
+dependencies {
+    implementation("org.unifiedpush.android:embedded-fcm-distributor:3.1.0")
 }
 
 dependencies {
