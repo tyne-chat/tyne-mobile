@@ -25,7 +25,8 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
 
-class MainActivity : AudioServiceFragmentActivity(), FlutterUiDisplayListener {
+// Fork: ForkMainActivity holds the fork's hooks; it is AudioServiceFragmentActivity underneath (tyne-chat/tyne#845).
+class MainActivity : ForkMainActivity(), FlutterUiDisplayListener {
     private val imeEditingShortcutBridge = ImeEditingShortcutBridge()
     private val appLockBridge = AppLockBridge(this)
 
