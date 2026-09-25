@@ -77,3 +77,27 @@ Future<void> forkChangeMessagePersona(
     );
   }
 }
+
+/// A retried message goes out as the persona it was first sent as.
+Map<String, dynamic>? forkRetryPersonaData(Ref ref, Message message) {
+  if (message.personaId == null || message.personaId!.isEmpty) {
+    return null;
+  }
+  final String? pTag = message.personaTag;
+  unawaited(
+    ref.read(activePersonaProvider.notifier).recordUsage(message.personaId!),
+  );
+  return <String, dynamic>{
+    'id': message.personaId,
+    if (message.personaName != null) 'name': message.personaName,
+    if (message.personaAvatar != null) 'avatar': message.personaAvatar,
+    if (message.personaBanner != null) 'banner': message.personaBanner,
+    'display_tag_text': ?pTag,
+    'system_name': ?pTag,
+    if (message.personaTagIcon != null)
+      'display_tag_icon': message.personaTagIcon,
+    if (message.authorAvatarColor != null)
+      'avatar_color': message.authorAvatarColor,
+    if (message.authorAvatarColor != null) 'color': message.authorAvatarColor,
+  };
+}
