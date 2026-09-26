@@ -300,7 +300,7 @@ class ComposerSendFlow {
     }
     // Fork: persona tags and the latched persona pick the outgoing text and
     // the persona data it is sent as.
-    final ForkPersonaSend persona = forkResolvePersonaSend(
+    final ForkPersonaSend persona = await forkResolvePersonaSend(
       ref,
       channelId: channelId,
       baseContent: baseContent,
