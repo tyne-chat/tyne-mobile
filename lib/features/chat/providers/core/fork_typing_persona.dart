@@ -47,7 +47,6 @@ Map<String, dynamic>? forkTypingPersonaData(
         'banner': ?p.bannerUrl,
         'avatar_color': ?p.color,
         'display_tag_text': ?tagText,
-        'system_name': ?tagText,
         'display_tag_icon': ?tagIcon,
         'pronouns': ?p.pronouns,
         'color': ?p.color,
