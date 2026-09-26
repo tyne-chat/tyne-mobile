@@ -29,7 +29,9 @@ class ForkMobilePersonaPill extends ConsumerWidget {
             (v) => (v.asData?.value ?? const []).isNotEmpty,
           ),
         );
-        if (!hasPersonas) return const SizedBox.shrink();
+        if (!hasPersonas) {
+          return const SizedBox.shrink();
+        }
         final bool hasAttachments = ref.watch(
           cloudUploadControllerProvider(
             readAccountUserId(ref),
