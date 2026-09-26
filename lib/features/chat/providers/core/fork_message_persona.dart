@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart';
@@ -100,4 +101,145 @@ Map<String, dynamic>? forkRetryPersonaData(Ref ref, Message message) {
       'avatar_color': message.authorAvatarColor,
     if (message.authorAvatarColor != null) 'color': message.authorAvatarColor,
   };
+}
+
+/// A persona the user edited: loaded messages and the cache show it as it is now.
+void forkOnPersonaUpdated(
+  ViewModelContext ctx, {
+  required String personaId,
+  required String? name,
+  required String? avatar,
+  required String? tag,
+  required String? tagIcon,
+}) {
+  if (personaId.isEmpty) {
+    return;
+  }
+
+  unawaited(
+    ctx.ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .updatePersonaAttributes(
+          personaId: personaId,
+          personaName: name,
+          personaAvatar: avatar,
+          personaTag: tag,
+          personaTagIcon: tagIcon,
+        ),
+  );
+
+  final currentMessages = ctx.state.messages;
+  bool anyChanged = false;
+  final updatedMessages = currentMessages.map((m) {
+    if (m.personaId == personaId) {
+      anyChanged = true;
+      return m.copyWith(
+        personaName: name,
+        personaAvatar: avatar,
+        personaTag: tag,
+        personaTagIcon: tagIcon,
+      );
+    }
+    return m;
+  }).toList();
+
+  Message? updatedReplyingTo = ctx.state.replyingTo;
+  if (ctx.state.replyingTo != null &&
+      ctx.state.replyingTo!.personaId == personaId) {
+    anyChanged = true;
+    updatedReplyingTo = ctx.state.replyingTo!.copyWith(
+      personaName: name,
+      personaAvatar: avatar,
+      personaTag: tag,
+      personaTagIcon: tagIcon,
+    );
+  }
+
+  Message? updatedEditing = ctx.state.editingMessage;
+  if (ctx.state.editingMessage != null &&
+      ctx.state.editingMessage!.personaId == personaId) {
+    anyChanged = true;
+    updatedEditing = ctx.state.editingMessage!.copyWith(
+      personaName: name,
+      personaAvatar: avatar,
+      personaTag: tag,
+      personaTagIcon: tagIcon,
+    );
+  }
+
+  if (anyChanged) {
+    ctx.state = ctx.state.copyWith(
+      write: (messages: updatedMessages, origin: MessagesOrigin.realtimeEvent),
+      replyingTo: updatedReplyingTo,
+      editingMessage: updatedEditing,
+    );
+  }
+}
+
+/// A display tag the author changed, on every persona message of theirs.
+void forkOnAuthorDisplayTagUpdated(
+  ViewModelContext ctx, {
+  required String authorId,
+  required String? tag,
+  required String? tagIcon,
+}) {
+  if (authorId.isEmpty) {
+    return;
+  }
+
+  unawaited(
+    ctx.ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .updateAuthorDisplayTag(
+          authorId: authorId,
+          personaTag: tag,
+          personaTagIcon: tagIcon,
+        ),
+  );
+
+  final currentMessages = ctx.state.messages;
+  bool anyChanged = false;
+  final updatedMessages = currentMessages.map((m) {
+    if (m.authorId == authorId &&
+        m.personaId != null &&
+        m.personaId!.isNotEmpty) {
+      anyChanged = true;
+      return m.copyWith(personaTag: tag, personaTagIcon: tagIcon);
+    }
+    return m;
+  }).toList();
+
+  Message? updatedReplyingTo = ctx.state.replyingTo;
+  if (ctx.state.replyingTo != null &&
+      ctx.state.replyingTo!.authorId == authorId &&
+      ctx.state.replyingTo!.personaId != null &&
+      ctx.state.replyingTo!.personaId!.isNotEmpty) {
+    anyChanged = true;
+    updatedReplyingTo = ctx.state.replyingTo!.copyWith(
+      personaTag: tag,
+      personaTagIcon: tagIcon,
+    );
+  }
+
+  Message? updatedEditing = ctx.state.editingMessage;
+  if (ctx.state.editingMessage != null &&
+      ctx.state.editingMessage!.authorId == authorId &&
+      ctx.state.editingMessage!.personaId != null &&
+      ctx.state.editingMessage!.personaId!.isNotEmpty) {
+    anyChanged = true;
+    updatedEditing = ctx.state.editingMessage!.copyWith(
+      personaTag: tag,
+      personaTagIcon: tagIcon,
+    );
+  }
+
+  if (anyChanged) {
+    ctx.state = ctx.state.copyWith(
+      write: (messages: updatedMessages, origin: MessagesOrigin.realtimeEvent),
+      replyingTo: updatedReplyingTo,
+      editingMessage: updatedEditing,
+    );
+  }
 }
