@@ -431,6 +431,32 @@ class ChatViewModel extends _$ChatViewModel {
     required Persona? persona,
   }) => forkChangeMessagePersona(_ctx, message: message, persona: persona);
 
+  void onPersonaUpdated({
+    required String personaId,
+    required String? name,
+    required String? avatar,
+    required String? tag,
+    required String? tagIcon,
+  }) => forkOnPersonaUpdated(
+    _ctx,
+    personaId: personaId,
+    name: name,
+    avatar: avatar,
+    tag: tag,
+    tagIcon: tagIcon,
+  );
+
+  void onAuthorDisplayTagUpdated({
+    required String authorId,
+    required String? tag,
+    required String? tagIcon,
+  }) => forkOnAuthorDisplayTagUpdated(
+    _ctx,
+    authorId: authorId,
+    tag: tag,
+    tagIcon: tagIcon,
+  );
+
   Future<void> applyComposerReplace({
     required String source,
     required String replacement,
