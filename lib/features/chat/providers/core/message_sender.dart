@@ -86,7 +86,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/messages/typing_sender.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
-import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 
 class MessageSender {
@@ -893,32 +892,8 @@ class MessageSender {
             labelForMultiple: l10n.chatUploadingAttachmentsSummary,
           )
         : const <Attachment>[];
-    Map<String, dynamic>? resolvedPersonaData = personaData;
-    if (resolvedPersonaData == null) {
-      final List<Persona> personas =
-          ref.read(myPersonasProvider).asData?.value ?? const [];
-      final activeState = ref.read(activePersonaProvider);
-      final String? latchedId = activeState.isLatched
-          ? activeState.activePersonaId
-          : null;
-      final MatchResult matchResult = matchPersona(
-        outgoingText,
-        personas,
-        latchedId,
-        hasPendingAttachments,
-        allowEmptyContent: hasPendingAttachments,
-      );
-      if (matchResult.matched && matchResult.persona != null) {
-        resolvedPersonaData = forkPersonaPayload(ref, matchResult.persona!);
-        unawaited(
-          ref
-              .read(activePersonaProvider.notifier)
-              .recordUsage(matchResult.persona!.id),
-        );
-      }
-    }
     final Message optimisticMessage = _buildOptimisticMessage(
-      personaData: resolvedPersonaData,
+      personaData: personaData,
       channelId: channelId,
       content: outgoingText,
       replyToId: replyToId,
@@ -978,7 +953,7 @@ class MessageSender {
       _ctx.outbox.trackLocalSend(optimisticMessage);
       unawaited(
         _completeSendWithoutAttachments(
-          personaData: resolvedPersonaData,
+          personaData: personaData,
           channelId: channelId,
           outgoingText: outgoingText,
           replyToId: replyToId,
@@ -998,7 +973,7 @@ class MessageSender {
     _ctx.outbox.registerInFlightOptimisticSend(optimisticMessage);
     unawaited(
       completeSendWithAttachments(
-        personaData: resolvedPersonaData,
+        personaData: personaData,
         channelId: channelId,
         outgoingText: outgoingText,
         replyToId: replyToId,

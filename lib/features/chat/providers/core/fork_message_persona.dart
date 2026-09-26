@@ -13,26 +13,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 /// The `subprofile` a message is sent or edited as for [persona].
 Map<String, dynamic> forkPersonaPayload(Ref ref, Persona persona) {
   final systemTag = ref.read(systemDisplayTagProvider);
-  final String? tagText =
-      (systemTag.text != null && systemTag.text!.trim().isNotEmpty)
-      ? systemTag.text!.trim()
-      : null;
-  final String? tagIcon =
-      (systemTag.iconUrl != null && systemTag.iconUrl!.trim().isNotEmpty)
-      ? systemTag.iconUrl!.trim()
-      : null;
-  return <String, dynamic>{
-    'id': persona.id,
-    'name': persona.name,
-    if (persona.avatarUrl != null) 'avatar': persona.avatarUrl,
-    if (persona.bannerUrl != null) 'banner': persona.bannerUrl,
-    if (persona.color != null) 'avatar_color': persona.color,
-    'display_tag_text': ?tagText,
-    'display_tag_icon': ?tagIcon,
-    if (persona.pronouns != null) 'pronouns': persona.pronouns,
-    if (persona.color != null) 'color': persona.color,
-    if (persona.bio != null) 'bio': persona.bio,
-  };
+  return persona.toSubprofilePayload(
+    displayTagText: systemTag.text,
+    displayTagIcon: systemTag.iconUrl,
+  );
 }
 
 /// Changes the persona [message] was sent as; a null [persona] makes it the
