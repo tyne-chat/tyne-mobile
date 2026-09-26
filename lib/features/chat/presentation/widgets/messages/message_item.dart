@@ -664,11 +664,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                     tagText.toUpperCase(),
                     context.textStyles.smallText.copyWith(fontSize: 10),
                   ) +
-                  (hasTagIcon ? 23.5 : 11.5);
+                  (hasTagIcon ? 25 : 13);
         if (fullBadgeWidth <= available) {
           return _buildPersonaAccountBadge(context, msg);
         }
-        if (tagText.isNotEmpty && hasTagIcon && available >= 18) {
+        if (tagText.isNotEmpty && hasTagIcon && available >= 20) {
           return _buildPersonaAccountBadge(context, msg, forceIconOnly: true);
         }
         return const SizedBox.shrink();
