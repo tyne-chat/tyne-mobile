@@ -1599,9 +1599,7 @@ class MessageSender {
     final String? pName = personaData?['name'] as String?;
     final String? pAvatar = personaData?['avatar'] as String?;
     final String? pBanner = personaData?['banner'] as String?;
-    final String? pTag =
-        (personaData?['display_tag_text'] as String?) ??
-        (personaData?['system_name'] as String?);
+    final String? pTag = personaData?['display_tag_text'] as String?;
     final String? pTagIcon = personaData?['display_tag_icon'] as String?;
 
     return Message(
