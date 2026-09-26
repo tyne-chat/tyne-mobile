@@ -1005,9 +1005,14 @@ class Message {
   final String? personaTag;
   final String? personaTagIcon;
 
+  bool get isDeletedAuthor =>
+      (authorPublicFlags & (UserFlagBits.deleted | UserFlagBits.selfDeleted)) !=
+      0;
+
   bool get isPersona =>
-      (personaName != null && personaName!.isNotEmpty) ||
-      (personaId != null && personaId!.isNotEmpty);
+      !isDeletedAuthor &&
+      ((personaName != null && personaName!.isNotEmpty) ||
+          (personaId != null && personaId!.isNotEmpty));
 
   const Message({
     required this.id,
