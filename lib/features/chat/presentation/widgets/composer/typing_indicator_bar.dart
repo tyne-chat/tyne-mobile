@@ -119,10 +119,6 @@ class _TypingPill extends ConsumerWidget {
         accountDisplayName: subprofile.name,
         avatarUrl: subprofile.avatar ?? baseDisplay.avatarUrl,
         avatarColor: subprofile.avatarColor ?? baseDisplay.avatarColor,
-        pronouns:
-            subprofile.displayTagText ??
-            subprofile.systemName ??
-            baseDisplay.pronouns,
       );
     }
     return baseDisplay;
