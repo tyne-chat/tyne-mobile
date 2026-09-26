@@ -18,7 +18,7 @@ import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 
 // Fork imports.
 // ignore: directives_ordering
-import 'package:fluxer_app/features/chat/services/fork_persona_send.dart';
+import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 
 class ComposerExpressionInsert {
   ComposerExpressionInsert(this._ctx);
@@ -36,10 +36,17 @@ class ComposerExpressionInsert {
   void setState(VoidCallback fn) => _ctx.setState(fn);
 
   void handleGifSelection(FluxerSelectedGif selection) {
+    // Fork: the persona is resolved before an auto-sent GIF goes out, which is asynchronous.
+    unawaited(_forkHandleGifSelection(selection));
+  }
+
+  Future<void> _forkHandleGifSelection(FluxerSelectedGif selection) async {
     if (selection.autoSend) {
-      final Map<String, dynamic>? personaData = forkResolveOutgoingPersonaData(
-        ref,
-        baseContent: _ctx.controller.text,
+      final resolution = await resolveOutgoingPersona(
+        ref: ref,
+        rawText: _ctx.controller.text,
+        channelId: ref.read(chatViewModelProvider).channelId,
+        allowEmptyContent: true,
       );
       clearSlashSession();
       _ctx.controller.clear();
@@ -47,7 +54,10 @@ class ComposerExpressionInsert {
       unawaited(
         ref
             .read(chatViewModelProvider.notifier)
-            .sendStandaloneMessage(selection.url, personaData: personaData),
+            .sendStandaloneMessage(
+              selection.url,
+              personaData: resolution.personaData,
+            ),
       );
       return;
     }
@@ -73,18 +83,28 @@ class ComposerExpressionInsert {
           .stage(channelId, sticker);
     } else {
       ref.read(pendingComposerStickerProvider.notifier).clear(channelId);
-      final Map<String, dynamic>? personaData = forkResolveOutgoingPersonaData(
-        ref,
-        baseContent: _ctx.controller.text,
-      );
-      unawaited(
-        ref
-            .read(chatViewModelProvider.notifier)
-            .sendStickerMessage(sticker, personaData: personaData),
-      );
+      // Fork: the persona is resolved before the sticker goes out, which is asynchronous.
+      unawaited(_forkHandleStickerSelection(sticker));
     }
     ref.read(expressionPanelProvider.notifier).close();
     _ctx.focusNode.requestFocus();
+  }
+
+  Future<void> _forkHandleStickerSelection(StickerEntry sticker) async {
+    final resolution = await resolveOutgoingPersona(
+      ref: ref,
+      rawText: _ctx.controller.text,
+      channelId: ref.read(chatViewModelProvider).channelId,
+      allowEmptyContent: true,
+    );
+    if (!mounted) {
+      return;
+    }
+    unawaited(
+      ref
+          .read(chatViewModelProvider.notifier)
+          .sendStickerMessage(sticker, personaData: resolution.personaData),
+    );
   }
 
   void handleFavoriteMemeSelection(FavoriteMemeSelection selection) {
@@ -95,10 +115,14 @@ class ComposerExpressionInsert {
     FavoriteMemeSelection selection,
   ) async {
     final meme = selection.meme;
-    final Map<String, dynamic>? personaData = selection.autoSend
-        ? forkResolveOutgoingPersonaData(ref, baseContent: _ctx.controller.text)
-        : null;
+    OutgoingMessageResolution? resolution;
     if (selection.autoSend) {
+      resolution = await resolveOutgoingPersona(
+        ref: ref,
+        rawText: _ctx.controller.text,
+        channelId: ref.read(chatViewModelProvider).channelId,
+        allowEmptyContent: true,
+      );
       clearSlashSession();
       _ctx.controller.clear();
       ref.read(chatViewModelProvider.notifier).updateMessageText('');
@@ -113,11 +137,14 @@ class ComposerExpressionInsert {
     if (_hasProviderShareUrl(meme)) {
       await ref
           .read(chatViewModelProvider.notifier)
-          .sendStandaloneMessage(meme.shareUrl, personaData: personaData);
+          .sendStandaloneMessage(
+            meme.shareUrl,
+            personaData: resolution?.personaData,
+          );
     } else if (perms.canShowAttachControls && perms.canShowEmbedControls) {
       await ref
           .read(chatViewModelProvider.notifier)
-          .sendFavoriteMemeMessage(meme, personaData: personaData);
+          .sendFavoriteMemeMessage(meme, personaData: resolution?.personaData);
     } else {
       _insertGifUrl(meme.url);
     }
