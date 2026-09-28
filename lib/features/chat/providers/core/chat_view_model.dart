@@ -26,6 +26,7 @@ export 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_reaction_persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 
 part 'chat_view_model.g.dart';
@@ -474,14 +475,24 @@ class ChatViewModel extends _$ChatViewModel {
   Future<bool> reactWithShorthand(ReactionShorthandEmoji reaction) =>
       _ctx.edits.reactWithShorthand(reaction);
 
+  String? resolveEffectiveReactionPersona({
+    required String emoji,
+    String? emojiId,
+  }) =>
+      forkResolveEffectiveReactionPersona(_ctx, emoji: emoji, emojiId: emojiId);
+
   Future<void> toggleReaction(
     String messageId,
     String emoji, {
+    String? personaId,
+    bool explicitRoot = false,
     String? emojiId,
     bool animated = false,
   }) => _ctx.edits.toggleReaction(
     messageId,
     emoji,
+    personaId: personaId,
+    explicitRoot: explicitRoot,
     emojiId: emojiId,
     animated: animated,
   );

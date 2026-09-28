@@ -36,6 +36,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_reaction_persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
@@ -884,6 +885,8 @@ class MessageEdits {
   Future<void> toggleReaction(
     String messageId,
     String emoji, {
+    String? personaId,
+    bool explicitRoot = false,
     String? emojiId,
     bool animated = false,
   }) async {
@@ -897,9 +900,24 @@ class MessageEdits {
     final existingIdx = msg.reactions.indexWhere(
       (r) => r.emoji == emoji && r.emojiId == emojiId,
     );
-    final hasReacted =
-        existingIdx != -1 && msg.reactions[existingIdx].hasReacted;
-    if (!hasReacted) {
+
+    final String? effectivePersonaId = explicitRoot
+        ? null
+        : (personaId ??
+              forkResolveEffectiveReactionPersona(
+                _ctx,
+                emoji: emoji,
+                emojiId: emojiId,
+              ));
+
+    final bool isRootTarget =
+        effectivePersonaId == null || effectivePersonaId == '0';
+    final bool hasReactedTarget =
+        existingIdx != -1 &&
+        msg.reactions[existingIdx].hasPersonaReacted(effectivePersonaId);
+    // Fork: upstream counts a reaction it adds; with personas, that is one the
+    // target (the account or the persona) has not made yet.
+    if (!hasReactedTarget) {
       unawaited(
         ref
             .read(sentExpressionUsageProvider)
@@ -908,26 +926,41 @@ class MessageEdits {
     }
 
     final updatedReactions = List<Reaction>.from(msg.reactions);
-    if (hasReacted) {
+    if (hasReactedTarget) {
       final old = updatedReactions[existingIdx];
       if (old.count <= 1) {
         updatedReactions.removeAt(existingIdx);
       } else {
+        final updatedPersonas = List<String>.from(old.personaReactions);
+        if (!isRootTarget) {
+          updatedPersonas.remove(effectivePersonaId);
+        }
+        final bool newMeRoot = !isRootTarget && old.meRoot;
         updatedReactions[existingIdx] = Reaction(
           emoji: emoji,
           emojiId: emojiId,
           animated: animated,
           count: old.count - 1,
+          hasReacted: newMeRoot || updatedPersonas.isNotEmpty,
+          meRoot: newMeRoot,
+          personaReactions: updatedPersonas,
         );
       }
     } else if (existingIdx != -1) {
       final old = updatedReactions[existingIdx];
+      final updatedPersonas = List<String>.from(old.personaReactions);
+      if (!isRootTarget && !updatedPersonas.contains(effectivePersonaId)) {
+        updatedPersonas.add(effectivePersonaId);
+      }
+      final bool newMeRoot = isRootTarget || old.meRoot;
       updatedReactions[existingIdx] = Reaction(
         emoji: emoji,
         emojiId: emojiId,
         animated: animated,
         count: old.count + 1,
         hasReacted: true,
+        meRoot: newMeRoot,
+        personaReactions: updatedPersonas,
       );
     } else {
       updatedReactions.add(
@@ -937,6 +970,8 @@ class MessageEdits {
           animated: animated,
           count: 1,
           hasReacted: true,
+          meRoot: isRootTarget,
+          personaReactions: !isRootTarget ? [effectivePersonaId] : const [],
         ),
       );
     }
@@ -957,6 +992,14 @@ class MessageEdits {
           ),
     );
 
+    final String? reactionPersonaId = isRootTarget ? null : effectivePersonaId;
+    if (!hasReactedTarget &&
+        reactionPersonaId != null &&
+        reactionPersonaId != '0') {
+      unawaited(
+        forkTrackPersonaReactionUsage(ref, emoji, emojiId, reactionPersonaId),
+      );
+    }
     final reaction = Reaction(
       emoji: emoji,
       emojiId: emojiId,
@@ -966,17 +1009,19 @@ class MessageEdits {
 
     try {
       final repo = ref.read(messageRepositoryProvider);
-      if (hasReacted) {
+      if (hasReactedTarget) {
         await repo.removeReaction(
           channelId: state.channelId,
           messageId: messageId,
           emoji: reaction.apiParam,
+          personaId: isRootTarget ? '0' : effectivePersonaId,
         );
       } else {
         await repo.addReaction(
           channelId: state.channelId,
           messageId: messageId,
           emoji: reaction.apiParam,
+          personaId: isRootTarget ? null : effectivePersonaId,
         );
       }
     } on Exception catch (e) {
@@ -984,7 +1029,7 @@ class MessageEdits {
       _restoreMessageReactions(messageId, previousReactions);
       unawaited(
         showApiErrorFromRoot(
-          hasReacted
+          hasReactedTarget
               ? ApiErrorAction.removeReaction
               : ApiErrorAction.addReaction,
           e,
