@@ -201,6 +201,7 @@ class MessageQuickReactionRow extends StatelessWidget {
     required this.channelId,
     required this.guildId,
     required this.onReaction,
+    this.onLongPressReaction,
     this.onAddMore,
     this.menuShortcuts = false,
     super.key,
@@ -209,6 +210,7 @@ class MessageQuickReactionRow extends StatelessWidget {
   final String channelId;
   final String? guildId;
   final ValueChanged<QuickReactionItem> onReaction;
+  final ValueChanged<QuickReactionItem>? onLongPressReaction;
   final VoidCallback? onAddMore;
   final bool menuShortcuts;
 
@@ -221,6 +223,7 @@ class MessageQuickReactionRow extends StatelessWidget {
           QuickReactionRow(
             items: items,
             onReaction: onReaction,
+            onLongPressReaction: onLongPressReaction,
             onAddMore: onAddMore,
             menuShortcuts: menuShortcuts,
           ),
