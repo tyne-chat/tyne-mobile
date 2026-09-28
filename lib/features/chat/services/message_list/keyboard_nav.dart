@@ -64,6 +64,7 @@ class MessageListKeyboardNav {
       openReactionPickerSheet(
         context,
         channelId: message.channelId,
+        messageId: message.id,
         onEmojiSelected: (FluxerSelectedEmoji emoji) {
           dispatchSelectedEmojiReaction(
             emoji,
