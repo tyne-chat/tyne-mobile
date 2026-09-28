@@ -23,6 +23,7 @@ class ReactionHandler {
       emoji: event.emoji,
       isAdd: true,
       userId: event.userId,
+      personaId: event.personaId,
     );
     if (_gateway.reactionWriteBatcher == null) {
       _ctx.emit(
@@ -42,6 +43,7 @@ class ReactionHandler {
       emoji: event.emoji,
       isAdd: false,
       userId: event.userId,
+      personaId: event.personaId,
     );
     if (_gateway.reactionWriteBatcher == null) {
       _ctx.emit(
@@ -59,6 +61,7 @@ class ReactionHandler {
     required ReactionEmoji emoji,
     required bool isAdd,
     String? userId,
+    String? personaId,
   }) async {
     final bool isCurrentUser =
         userId != null && _ctx.selfUserId != null && userId == _ctx.selfUserId;
@@ -69,6 +72,7 @@ class ReactionHandler {
         emoji: emoji,
         isAdd: isAdd,
         isCurrentUser: isCurrentUser,
+        personaId: personaId,
       );
       return;
     }
@@ -79,6 +83,7 @@ class ReactionHandler {
       emoji,
       isAdd: isAdd,
       userId: userId,
+      personaId: personaId,
     );
   }
 
@@ -135,6 +140,7 @@ class ReactionHandler {
     ReactionEmoji emoji, {
     required bool isAdd,
     String? userId,
+    String? personaId,
   }) async {
     final String? reactionsJson = await _gateway.database.messageDao
         .getReactionsJson(channelId, messageId);
@@ -151,6 +157,7 @@ class ReactionHandler {
       emoji,
       isAdd: isAdd,
       isCurrentUser: isCurrentUser,
+      personaId: personaId,
     )) {
       return;
     }
