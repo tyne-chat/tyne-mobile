@@ -38,6 +38,13 @@ import 'package:fluxer_app/shared/utils/emoji/image_cache.dart';
 import 'package:fluxer_app/shared/utils/emoji/sprite_sheet.dart';
 import 'package:fluxer_dart/constants.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/data/persona_emoji_usage_store.dart';
+import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+
 const _kGridColumns = 9;
 const _kMobileGridColumns = 9;
 const _kUnicodeEmojiSize = 32.0;
@@ -80,6 +87,9 @@ class EmojiPickerContent extends ConsumerStatefulWidget {
     this.channelId,
     this.roleIconGuildId,
     this.usageHistory = EmojiUsageHistory.general,
+    this.messageId,
+    this.personaId,
+    this.onClose,
     this.scrollController,
     this.onBackspace,
     this.gridKeyboard,
@@ -98,6 +108,9 @@ class EmojiPickerContent extends ConsumerStatefulWidget {
   final String? channelId;
   final String? roleIconGuildId;
   final EmojiUsageHistory usageHistory;
+  final String? messageId;
+  final String? personaId;
+  final VoidCallback? onClose;
   final ScrollController? scrollController;
 
   @override
@@ -513,12 +526,74 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     return emoji.surrogates;
   }
 
+  // Fork: count a picked emoji for the persona it is used as; upstream counts
+  // its global usage when the message or reaction is sent.
+  void _forkTrackPersonaEmojiUsage(String key) {
+    final personaId = _readEffectivePersonaId();
+    if (personaId != null && personaId != '0') {
+      unawaited(PersonaEmojiUsageStore.trackUsage(key, personaId));
+      ref.invalidate(rankedEmojiUsageKeysForPersonaProvider);
+    }
+  }
+
+  String? _watchEffectivePersonaId() {
+    if (widget.personaId != null) {
+      return widget.personaId == '0' ? null : widget.personaId;
+    }
+    final personas = ref.watch(myPersonasProvider).asData?.value ?? const [];
+    if (personas.isEmpty) {
+      return null;
+    }
+
+    final composerText = ref.watch(
+      chatViewModelProvider.select((s) => s.messageText),
+    );
+    final activeState = ref.watch(activePersonaProvider);
+    final String? latchedId = activeState.isLatched
+        ? activeState.activePersonaId
+        : null;
+    final preview = previewPersona(composerText, personas, latchedId, false);
+    if (preview.isFromTag && preview.persona != null) {
+      return preview.persona!.id;
+    }
+    if (activeState.isLatched && activeState.activePersonaId != null) {
+      return activeState.activePersonaId;
+    }
+    return null;
+  }
+
+  String? _readEffectivePersonaId() {
+    if (widget.personaId != null) {
+      return widget.personaId == '0' ? null : widget.personaId;
+    }
+    final personas = ref.read(myPersonasProvider).asData?.value ?? const [];
+    if (personas.isEmpty) {
+      return null;
+    }
+
+    final composerText = ref.read(chatViewModelProvider).messageText;
+    final activeState = ref.read(activePersonaProvider);
+    final String? latchedId = activeState.isLatched
+        ? activeState.activePersonaId
+        : null;
+    final preview = previewPersona(composerText, personas, latchedId, false);
+    if (preview.isFromTag && preview.persona != null) {
+      return preview.persona!.id;
+    }
+    if (activeState.isLatched && activeState.activePersonaId != null) {
+      return activeState.activePersonaId;
+    }
+    return null;
+  }
+
   void _onEmojiSelected(EmojiEntry emoji) {
     final surrogates = _displaySurrogatesFor(emoji);
+    _forkTrackPersonaEmojiUsage(unicodeEmojiFavoriteKey(emoji));
     widget.onSelect?.call(emoji.primaryName, surrogates);
   }
 
   void _onCustomEmojiSelected(GuildEmojiEntry emoji) {
+    _forkTrackPersonaEmojiUsage(emoji.favoriteKey);
     widget.onSelect?.call(_displayNameOf(emoji), emoji.markdown);
   }
 
@@ -574,7 +649,14 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     if (pinned != null) {
       return pinned;
     }
-    final provider = rankedEmojiUsageKeysProvider(widget.usageHistory);
+    // Fork: the ranking of the persona in use (the global one without a persona).
+    final String? personaId = watch
+        ? _watchEffectivePersonaId()
+        : _readEffectivePersonaId();
+    final provider = rankedEmojiUsageKeysForPersonaProvider((
+      widget.usageHistory,
+      personaId,
+    ));
     final AsyncValue<List<String>> ranking = watch
         ? ref.watch(provider)
         : ref.read(provider);
@@ -625,6 +707,9 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     openEmojiInfoBottomSheet(
       context,
       emoji: EmojiInfoData.fromEmojiEntry(emoji),
+      channelId: widget.channelId,
+      messageId: widget.messageId,
+      onReacted: widget.onClose,
     );
   }
 
@@ -635,6 +720,9 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     openEmojiInfoBottomSheet(
       context,
       emoji: EmojiInfoData.fromGuildEmoji(emoji),
+      channelId: widget.channelId,
+      messageId: widget.messageId,
+      onReacted: widget.onClose,
     );
   }
 
