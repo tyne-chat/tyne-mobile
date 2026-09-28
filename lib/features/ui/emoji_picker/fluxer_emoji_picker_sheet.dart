@@ -75,6 +75,8 @@ class FluxerEmojiPickerSheet {
     String? channelId,
     String? roleIconGuildId,
     EmojiUsageHistory usageHistory = EmojiUsageHistory.general,
+    String? messageId,
+    String? personaId,
   }) {
     final bool emojiOnly =
         visibleTabs.length == 1 &&
@@ -106,6 +108,8 @@ class FluxerEmojiPickerSheet {
           channelId: channelId,
           roleIconGuildId: roleIconGuildId,
           usageHistory: usageHistory,
+          messageId: messageId,
+          personaId: personaId,
         );
       },
     );
@@ -125,6 +129,8 @@ class _SheetContent extends StatefulWidget {
     this.channelId,
     this.roleIconGuildId,
     this.usageHistory = EmojiUsageHistory.general,
+    this.messageId,
+    this.personaId,
   });
 
   final ScrollController scrollController;
@@ -138,6 +144,8 @@ class _SheetContent extends StatefulWidget {
   final String? channelId;
   final String? roleIconGuildId;
   final EmojiUsageHistory usageHistory;
+  final String? messageId;
+  final String? personaId;
 
   @override
   State<_SheetContent> createState() => _SheetContentState();
@@ -184,6 +192,8 @@ class _SheetContentState extends State<_SheetContent> {
             roleIconGuildId: widget.roleIconGuildId,
             usageHistory: widget.usageHistory,
             contentSearchTopPadding: widget.searchFollowsHandle ? 0 : null,
+            messageId: widget.messageId,
+            personaId: widget.personaId,
           ),
         ),
       ],
