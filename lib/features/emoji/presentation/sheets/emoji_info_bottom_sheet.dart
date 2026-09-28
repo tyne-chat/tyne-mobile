@@ -20,6 +20,14 @@ import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_app/shared/widgets/unicode_emoji_widget.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/features/chat/presentation/sheets/persona_react_as_sheet.dart';
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
+
 const double _kEmojiPreviewSize = 36.7;
 const double _kCardWidth = 320;
 const double _kCardPadding = 14;
@@ -33,6 +41,9 @@ class EmojiInfoBottomSheet {
   static Future<void> show(
     BuildContext context, {
     required EmojiInfoData emoji,
+    String? channelId,
+    String? messageId,
+    VoidCallback? onReacted,
   }) {
     FluxerHaptics.medium();
     return FluxerBottomSheet.show<void>(
@@ -44,7 +55,13 @@ class EmojiInfoBottomSheet {
         placement: FluxerDesktopPlacement.rightStart,
       ),
       builder: (sheetContext, close) {
-        return _EmojiInfoBottomSheetContent(emoji: emoji);
+        return _ForkEmojiInfoWithActions(
+          emoji: emoji,
+          channelId: channelId,
+          messageId: messageId,
+          onReacted: onReacted,
+          child: _EmojiInfoBottomSheetContent(emoji: emoji),
+        );
       },
     );
   }
@@ -53,8 +70,19 @@ class EmojiInfoBottomSheet {
 void openEmojiInfoBottomSheet(
   BuildContext context, {
   required EmojiInfoData emoji,
+  String? channelId,
+  String? messageId,
+  VoidCallback? onReacted,
 }) {
-  unawaited(EmojiInfoBottomSheet.show(context, emoji: emoji));
+  unawaited(
+    EmojiInfoBottomSheet.show(
+      context,
+      emoji: emoji,
+      channelId: channelId,
+      messageId: messageId,
+      onReacted: onReacted,
+    ),
+  );
 }
 
 Future<void> showMessageEmojiInfo(
@@ -451,6 +479,87 @@ class _GuildSourceRow extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+// Fork: React as, Copy and Copy link, full width under upstream's content (the
+// sheet and the desktop card alike).
+class _ForkEmojiInfoWithActions extends ConsumerWidget {
+  const _ForkEmojiInfoWithActions({
+    required this.emoji,
+    required this.child,
+    this.channelId,
+    this.messageId,
+    this.onReacted,
+  });
+
+  final EmojiInfoData emoji;
+  final Widget child;
+  final String? channelId;
+  final String? messageId;
+  final VoidCallback? onReacted;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = FluxerLocalizations.of(context);
+    final personas = ref.watch(myPersonasProvider).asData?.value ?? const [];
+    final bool canReactAs = messageId != null && personas.isNotEmpty;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        child,
+        // Upstream's content leaves no space under its last row, usually the
+        // favourites button (tyne-chat/tyne#818).
+        SizedBox(height: context.layout.s4),
+        Divider(color: context.colors.borderColor, height: 1),
+        SizedBox(height: context.layout.s1),
+        if (canReactAs)
+          FluxerBottomSheetMenuItem(
+            label: l10n.fork.chatReactAs,
+            icon: PhosphorIconsBold.userSwitch,
+            onTap: () {
+              Navigator.of(context).pop();
+              unawaited(
+                PersonaReactAsSheet.show(
+                  context,
+                  channelId: channelId ?? '',
+                  messageId: messageId!,
+                  emoji: emoji.isCustom ? emoji.name : emoji.unicodeSurrogate,
+                  emojiId: emoji.id,
+                  animated: emoji.animated,
+                  onReacted: onReacted,
+                ),
+              );
+            },
+          ),
+        FluxerBottomSheetMenuItem(
+          label: l10n.fork.emojiCopy,
+          icon: PhosphorIconsBold.copy,
+          onTap: () {
+            final copyText = emoji.isCustom
+                ? ':${emoji.name}:'
+                : emoji.unicodeSurrogate;
+            unawaited(copyToClipboard(context: context, value: copyText));
+            Navigator.of(context).pop();
+          },
+        ),
+        if (emoji.isCustom && emoji.id != null)
+          FluxerBottomSheetMenuItem(
+            label: l10n.fork.emojiCopyLink,
+            icon: PhosphorIconsBold.link,
+            onTap: () {
+              final url = FluxerMediaUrl.customEmoji(
+                id: emoji.id!,
+                animated: emoji.animated,
+              );
+              unawaited(copyToClipboard(context: context, value: url));
+              Navigator.of(context).pop();
+            },
+          ),
+        SizedBox(height: context.layout.s4),
       ],
     );
   }
