@@ -57,11 +57,13 @@ const List<String> kQuickReactionMenuShortcuts = <String>['1', '2', '3', '4'];
 class QuickReactionRow extends StatelessWidget {
   final List<QuickReactionItem> items;
   final ValueChanged<QuickReactionItem> onReaction;
+  final ValueChanged<QuickReactionItem>? onLongPressReaction;
   final VoidCallback? onAddMore;
   final bool menuShortcuts;
 
   const QuickReactionRow({
     required this.onReaction,
+    this.onLongPressReaction,
     this.items = kQuickReactionDefaults,
     this.onAddMore,
     this.menuShortcuts = false,
@@ -86,6 +88,9 @@ class QuickReactionRow extends StatelessWidget {
             Expanded(
               child: _QuickReactionButton(
                 onTap: () => onReaction(items[i]),
+                onLongPress: onLongPressReaction != null
+                    ? () => onLongPressReaction!(items[i])
+                    : null,
                 label: quickReactionShortcode(items[i]),
                 semanticLabel: l10n.pickerA11yReactWith(
                   quickReactionSemanticName(items[i]),
@@ -142,6 +147,7 @@ class QuickReactionGlyph extends StatelessWidget {
 class _QuickReactionButton extends ConsumerStatefulWidget {
   final Widget child;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final String semanticLabel;
   final String? label;
   final String? shortcut;
@@ -150,6 +156,7 @@ class _QuickReactionButton extends ConsumerStatefulWidget {
     required this.child,
     required this.onTap,
     required this.semanticLabel,
+    this.onLongPress,
     this.label,
     this.shortcut,
   });
@@ -244,6 +251,12 @@ class _QuickReactionButtonState extends ConsumerState<_QuickReactionButton>
       cursor: SystemMouseCursors.click,
       child: FluxerGestureDetector(
         onTap: _activate,
+        onLongPress: widget.onLongPress != null
+            ? () {
+                FluxerHaptics.medium();
+                widget.onLongPress!();
+              }
+            : null,
         excludeFromSemantics: true,
         child: AspectRatio(
           aspectRatio: 1,
@@ -290,6 +303,7 @@ class _QuickReactionButtonState extends ConsumerState<_QuickReactionButton>
       ),
     );
     button = Semantics(
+      onLongPress: widget.onLongPress,
       button: true,
       label: widget.semanticLabel,
       onTap: _activate,
