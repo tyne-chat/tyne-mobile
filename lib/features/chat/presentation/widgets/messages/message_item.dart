@@ -125,6 +125,11 @@ import 'package:fluxer_markdown/fluxer_markdown.dart';
 export 'package:fluxer_app/features/chat/domain/message_render_settings.dart';
 export 'package:fluxer_app/features/chat/domain/message_semantics_input.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+
 const double _kMessageActionBarOffset = 48;
 
 const _kJumpHighlightFadeCurve = Cubic(0.32, 0.72, 0, 1);
