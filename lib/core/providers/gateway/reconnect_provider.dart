@@ -501,16 +501,39 @@ void gatewayForegroundListener(Ref ref) {
 @Riverpod(keepAlive: true)
 class GatewayReconnectBanner extends _$GatewayReconnectBanner {
   Timer? _successHideTimer;
+  DateTime? _hideDeadline;
 
   @override
   GatewayReconnectBannerPhase build() {
     ref.onDispose(_cancelSuccessHide);
+    ref.listen<bool>(appUiForegroundProvider, (bool? previous, bool next) {
+      if (!next) {
+        if (state == GatewayReconnectBannerPhase.connected) {
+          hide();
+        }
+        return;
+      }
+      if (state == GatewayReconnectBannerPhase.connected) {
+        final DateTime? deadline = _hideDeadline;
+        if (deadline == null || DateTime.now().isAfter(deadline)) {
+          hide();
+        } else {
+          _cancelSuccessHideTimerOnly();
+          _successHideTimer = Timer(deadline.difference(DateTime.now()), hide);
+        }
+      }
+    });
     return GatewayReconnectBannerPhase.hidden;
   }
 
-  void _cancelSuccessHide() {
+  void _cancelSuccessHideTimerOnly() {
     _successHideTimer?.cancel();
     _successHideTimer = null;
+  }
+
+  void _cancelSuccessHide() {
+    _cancelSuccessHideTimerOnly();
+    _hideDeadline = null;
   }
 
   void showReconnecting() {
@@ -521,6 +544,7 @@ class GatewayReconnectBanner extends _$GatewayReconnectBanner {
   void showConnected() {
     _cancelSuccessHide();
     state = GatewayReconnectBannerPhase.connected;
+    _hideDeadline = DateTime.now().add(kReconnectBannerSuccessHold);
     _successHideTimer = Timer(kReconnectBannerSuccessHold, hide);
   }
 
@@ -552,11 +576,30 @@ void gatewayReconnectBannerListener(Ref ref) {
       connection.state == GatewayState.connecting ||
       connection.state == GatewayState.reconnecting;
 
+  // Fork: in the background no banner appears, and a reconnect there clears one
+  // still saying "reconnecting" (tyne-chat/tyne#438). Coming back to the
+  // foreground runs [update] again.
+  bool heldInBackground() {
+    if (ref.read(appUiForegroundProvider)) {
+      return false;
+    }
+    clearPendingBanner();
+    if (connection.state == GatewayState.connected &&
+        !ref.read(gatewayDeviceOfflineProvider)) {
+      bannerShown = false;
+      ref.read(gatewayReconnectBannerProvider.notifier).hide();
+    }
+    return true;
+  }
+
   void update() {
     if (ref.read(gatewayConnectionFailedProvider)) {
       clearPendingBanner();
       bannerShown = false;
       ref.read(gatewayReconnectBannerProvider.notifier).hide();
+      return;
+    }
+    if (heldInBackground()) {
       return;
     }
     final bool offline = ref.read(gatewayDeviceOfflineProvider);
@@ -603,6 +646,9 @@ void gatewayReconnectBannerListener(Ref ref) {
       }
       showReconnecting();
     });
+
+  // Fork: going to the background or coming back changes what the banner shows.
+  ref.listen<bool>(appUiForegroundProvider, (_, _) => update());
 
   final subscription = connection.stateChanges.listen((GatewayState state) {
     hasConnected = hasConnected || state == GatewayState.connected;
