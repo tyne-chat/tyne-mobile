@@ -3,7 +3,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/persona_composer_pill.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
-import 'package:fluxer_app/features/chat/services/composer_mention_controller.dart';
+import 'package:fluxer_app/features/chat/services/composer_context.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -11,18 +11,18 @@ import 'package:fluxer_app/material_ui.dart';
 /// user has no personas.
 class ForkMobilePersonaPill extends ConsumerWidget {
   const ForkMobilePersonaPill({
-    required this.controller,
+    required this.composer,
     required this.channelId,
     super.key,
   });
 
-  final ComposerMentionController controller;
+  final ComposerContext composer;
   final String channelId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListenableBuilder(
-      listenable: controller,
+      listenable: composer.controller,
       builder: (BuildContext context, Widget? _) {
         final bool hasPersonas = ref.watch(
           myPersonasProvider.select(
@@ -41,7 +41,7 @@ class ForkMobilePersonaPill extends ConsumerWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: 2, right: 6),
           child: PersonaComposerPill(
-            text: controller.text,
+            text: composer.send.sendableWireText(),
             hasAttachments: hasAttachments,
           ),
         );

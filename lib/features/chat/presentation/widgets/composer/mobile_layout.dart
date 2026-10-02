@@ -157,10 +157,7 @@ class ComposerMobileLayout extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      ForkMobilePersonaPill(
-                        controller: c.controller,
-                        channelId: channelId,
-                      ),
+                      ForkMobilePersonaPill(composer: c, channelId: channelId),
                       Expanded(
                         child: MobileComposerTextGrowth(
                           child: ChannelTextareaField(
