@@ -48,7 +48,7 @@ class ComposerExpressionInsert {
     if (selection.autoSend) {
       final resolution = await resolveOutgoingPersona(
         ref: ref,
-        rawText: _ctx.controller.text,
+        rawText: _ctx.send.sendableWireText(),
         channelId: ref.read(chatViewModelProvider).channelId,
         allowEmptyContent: true,
       );
@@ -97,7 +97,7 @@ class ComposerExpressionInsert {
   Future<void> _forkHandleStickerSelection(StickerEntry sticker) async {
     final resolution = await resolveOutgoingPersona(
       ref: ref,
-      rawText: _ctx.controller.text,
+      rawText: _ctx.send.sendableWireText(),
       channelId: ref.read(chatViewModelProvider).channelId,
       allowEmptyContent: true,
     );
