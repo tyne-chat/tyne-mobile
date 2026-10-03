@@ -127,6 +127,10 @@ Future<void> clearPersistedLocation(FluxerDatabase db, String location) async {
     await db.guildLastChannelDao.removeGuild(kFavoritesLastChannelKey);
     return;
   }
+  if (path.startsWith('${RoutePaths.me}/')) {
+    await db.guildLastChannelDao.removeGuild(kDmLastChannelKey);
+    return;
+  }
   final String? guildId = extractGuildId(path);
   if (guildId != null) {
     await db.guildLastChannelDao.removeGuild(guildId);
@@ -165,7 +169,11 @@ Future<String> restoreAppLocation({
       await clearPersistedLocation(db, candidate);
     }
   }
-  return RoutePaths.me;
+  return await resolveDmRootRedirect(
+        uri: Uri(path: RoutePaths.me),
+        db: db,
+      ) ??
+      RoutePaths.me;
 }
 
 Future<String?> _resolveValidAppLocation(
@@ -210,7 +218,11 @@ Future<String?> _resolveValidChannelsRoot(
   required String? currentUserId,
 }) async {
   if (path == RoutePaths.me) {
-    return path;
+    return await resolveDmRootRedirect(
+          uri: Uri(path: path),
+          db: db,
+        ) ??
+        path;
   }
   if (path == RoutePaths.favoritesBase) {
     return path;
@@ -246,13 +258,14 @@ Future<String?> _resolveValidChatLocation(
 }) async {
   if (path.startsWith('${RoutePaths.me}/')) {
     final String? channelId = extractChannelId(path);
-    if (channelId == null) {
-      return null;
+    if (channelId != null &&
+        await db.dmChannelDao.getDmChannelById(channelId) != null) {
+      return path;
     }
-    if (await db.dmChannelDao.getDmChannelById(channelId) == null) {
-      return null;
-    }
-    return path;
+    return resolveDmRootRedirect(
+      uri: Uri(path: RoutePaths.me),
+      db: db,
+    );
   }
 
   if (path.startsWith('${RoutePaths.favoritesBase}/')) {
