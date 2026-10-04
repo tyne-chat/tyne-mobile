@@ -116,6 +116,7 @@ class GatewayEventHandler {
     this.onThreadMemberListUpdate,
     this.onForumUnreads,
     this.onUserPersonasUpdate,
+    this.onSignalBarEvent,
     this.onTypingPersona,
     this.onGuildChannelUpdated,
     this.onOperatorPassUpdate,
@@ -333,6 +334,10 @@ class GatewayEventHandler {
   final String? Function()? resolveCurrentUserId;
 
   final GuildDegradedCallback? onGuildDegradedChanged;
+
+  /// CHANNEL_SIGNAL_UPDATE and SIGNAL_BAR_UPDATE, passed through unparsed.
+  final void Function(String eventType, Map<String, dynamic> data)?
+  onSignalBarEvent;
 
   /// Who each typing user is typing as (tyne-chat/tyne#136).
   final TypingPersonaCallback? onTypingPersona;
@@ -914,6 +919,9 @@ class GatewayEventHandler {
           _ctx.emit(
             () => onUserPersonasUpdate?.call(event.eventType, event.data),
           );
+        } else if (event.eventType == 'CHANNEL_SIGNAL_UPDATE' ||
+            event.eventType == 'SIGNAL_BAR_UPDATE') {
+          _ctx.emit(() => onSignalBarEvent?.call(event.eventType, event.data));
         } else if (event.parseError != null) {
           talker.warning(
             '[Gateway] Failed to parse ${event.eventType}: ${event.parseError}',
