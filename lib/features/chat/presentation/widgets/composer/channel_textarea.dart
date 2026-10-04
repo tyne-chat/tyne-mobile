@@ -66,6 +66,7 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/timestamp_insert_provider.dart';
 import 'package:fluxer_app/features/chat/services/fork_composer_timestamp.dart';
 import 'package:fluxer_app/features/chat/services/fork_composer_voice.dart';
+import 'package:fluxer_app/features/signal_bar/presentation/signal_bar_strip.dart';
 
 final RegExp _customEmojiIdPattern = RegExp(r'<a?:[^:]+:(\d+)>');
 
@@ -536,6 +537,16 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
+                    if (editingMessage == null)
+                      SignalBarStrip(
+                        channelId: channelId,
+                        guildId: guildId,
+                        backgroundColor: composerBackgroundColor,
+                        dividerColor: wideComposerRingColor(
+                          context,
+                          focused: false,
+                        ),
+                      ),
                     if (hasGiftOffer) GiftChatSendBar(channelId: channelId),
                     if (slashParamBarVisible)
                       SlashCommandParamBar(
@@ -623,6 +634,16 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
+                      if (editingMessage == null)
+                        SignalBarStrip(
+                          channelId: channelId,
+                          guildId: guildId,
+                          backgroundColor: composerBackgroundColor,
+                          dividerColor: wideComposerRingColor(
+                            context,
+                            focused: false,
+                          ),
+                        ),
                       if (hasWideActionStack)
                         WideComposerActionStack(
                           composer: _ctx,
