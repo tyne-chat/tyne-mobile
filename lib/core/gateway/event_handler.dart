@@ -335,7 +335,7 @@ class GatewayEventHandler {
 
   final GuildDegradedCallback? onGuildDegradedChanged;
 
-  /// CHANNEL_SIGNAL_UPDATE and SIGNAL_BAR_UPDATE, passed through unparsed.
+  /// The signal bar's gateway events, passed through unparsed.
   final void Function(String eventType, Map<String, dynamic> data)?
   onSignalBarEvent;
 
@@ -920,6 +920,7 @@ class GatewayEventHandler {
             () => onUserPersonasUpdate?.call(event.eventType, event.data),
           );
         } else if (event.eventType == 'CHANNEL_SIGNAL_UPDATE' ||
+            event.eventType == 'CHANNEL_SIGNAL_BAR_UPDATE' ||
             event.eventType == 'SIGNAL_BAR_UPDATE') {
           _ctx.emit(() => onSignalBarEvent?.call(event.eventType, event.data));
         } else if (event.parseError != null) {
