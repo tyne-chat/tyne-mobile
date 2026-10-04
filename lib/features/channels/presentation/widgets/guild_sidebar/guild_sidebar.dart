@@ -123,6 +123,10 @@ import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart';
 import 'package:go_router/go_router.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/quick_switcher/presentation/widgets/quick_switcher_fab.dart';
+
 part 'channel_menu.dart';
 part 'guild_sidebar_banner_layout.dart';
 part 'guild_sidebar_category_header.dart';
@@ -132,12 +136,14 @@ part 'guild_sidebar_header.dart';
 part 'guild_sidebar_helpers.dart';
 part 'guild_sidebar_members_tile.dart';
 part 'guild_sidebar_row_action.dart';
+// Fork parts.
+part 'guild_sidebar_quick_switcher_fork.dart';
 
 class GuildSidebar extends ConsumerStatefulWidget {
   const GuildSidebar({super.key});
 
   @override
-  ConsumerState<GuildSidebar> createState() => _GuildSidebarState();
+  ConsumerState<GuildSidebar> createState() => _ForkGuildSidebarState();
 }
 
 class _GuildSidebarState extends ConsumerState<GuildSidebar> {
