@@ -515,7 +515,10 @@ class _GuildSidebarChannelListState
               child: VoiceStageLiveCard(guildId: widget.guildId),
             ),
             SliverPadding(
-              padding: EdgeInsets.only(top: desktopPointer ? 0 : 12),
+              padding: EdgeInsets.only(
+                top: desktopPointer ? 0 : 12,
+                bottom: isMobileLayout(context) ? 96 : 0,
+              ),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate((
                   BuildContext context,
