@@ -26,7 +26,7 @@ class MessageReactorRow extends ConsumerWidget {
 
   static const double _kAvatarSize = 36;
 
-  final UserPartialResponse user;
+  final ReactionUserItemResponse user;
   final String? guildId;
 
   @override

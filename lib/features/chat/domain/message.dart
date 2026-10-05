@@ -1181,11 +1181,11 @@ class Message {
       threadJson: _encodeThread(sdk.thread),
       poll: sdk.poll == null ? null : MessagePoll.fromSdk(sdk.poll!),
       tts: sdk.tts,
-      personaId: sdk.subprofile?.id ?? sdk.personaId,
-      personaName: sdk.subprofile?.name ?? sdk.personaName,
-      personaAvatar: sdk.subprofile?.avatar ?? sdk.personaAvatar,
+      personaId: sdk.subprofile?.id,
+      personaName: sdk.subprofile?.name,
+      personaAvatar: sdk.subprofile?.avatar,
       personaBanner: sdk.subprofile?.banner,
-      personaTag: sdk.subprofile?.displayTagText ?? sdk.personaTag,
+      personaTag: sdk.subprofile?.displayTagText,
       personaTagIcon: sdk.subprofile?.displayTagIcon,
     );
   }
@@ -1248,11 +1248,11 @@ class Message {
       call: messageCallFromReferencedSdk(sdk.call),
       threadJson: _encodeThread(sdk.thread),
       poll: sdk.poll == null ? null : MessagePoll.fromSdk(sdk.poll!),
-      personaId: sdk.subprofile?.id ?? sdk.personaId,
-      personaName: sdk.subprofile?.name ?? sdk.personaName,
-      personaAvatar: sdk.subprofile?.avatar ?? sdk.personaAvatar,
+      personaId: sdk.subprofile?.id,
+      personaName: sdk.subprofile?.name,
+      personaAvatar: sdk.subprofile?.avatar,
       personaBanner: sdk.subprofile?.banner,
-      personaTag: sdk.subprofile?.displayTagText ?? sdk.personaTag,
+      personaTag: sdk.subprofile?.displayTagText,
       personaTagIcon: sdk.subprofile?.displayTagIcon,
     );
   }
