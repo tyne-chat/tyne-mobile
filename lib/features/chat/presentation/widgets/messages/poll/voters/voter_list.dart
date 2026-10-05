@@ -10,6 +10,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/reactions/fork_reactor_user.dart';
+
 class PollVoterList extends ConsumerWidget {
   const PollVoterList({
     required this.channelId,
@@ -81,7 +85,7 @@ class PollVoterList extends ConsumerWidget {
                         child: Center(child: FluxerLoadingSpinner()),
                       )
                     : MessageReactorRow(
-                        user: data.users[index],
+                        user: forkReactorUserFromPartial(data.users[index]),
                         guildId: guildId,
                       ),
               ),
