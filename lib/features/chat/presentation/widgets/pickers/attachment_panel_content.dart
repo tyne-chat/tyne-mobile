@@ -35,6 +35,7 @@ import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/timestamp_picker_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/voice_message_recording_controller.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/fork_source_bar_layout.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/attachment_panel_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_blocked_provider.dart';
@@ -240,7 +241,7 @@ class _AttachmentPanelContentState extends ConsumerState<AttachmentPanelContent>
           ),
           Padding(
             padding: EdgeInsets.only(top: layout.s1, bottom: layout.s2),
-            child: FittedBox(
+            child: ForkSourceBarBox(
               fit: BoxFit.scaleDown,
               child: AttachmentPanelSourceBar(
                 onPhotosPressed: () => unawaited(_onPhotosPressed()),
