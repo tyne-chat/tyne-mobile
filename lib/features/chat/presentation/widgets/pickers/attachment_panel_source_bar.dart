@@ -7,6 +7,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/fork_source_bar_layout.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
 class AttachmentPanelSourceBar extends StatelessWidget {
@@ -32,7 +33,7 @@ class AttachmentPanelSourceBar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: context.colors.backgroundFloating,
-        borderRadius: layout.radiusFull,
+        borderRadius: forkSourceBarRadius(layout),
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.18),
@@ -43,7 +44,9 @@ class AttachmentPanelSourceBar extends StatelessWidget {
       ),
       child: Padding(
         padding: EdgeInsets.all(layout.s1),
-        child: Row(
+        // Fork: wraps onto balanced rows instead of being shrunk to fit
+        // (fork_source_bar_layout.dart).
+        child: ForkBalancedWrap(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             FluxerButton.ghost(
@@ -72,7 +75,7 @@ class AttachmentPanelSourceBar extends StatelessWidget {
               FluxerButton.ghost(
                 icon: PhosphorIconsBold.clock,
                 label: l10n.fork.timestampPickerTimeLabel,
-                size: FluxerButtonSize.compact,
+                size: FluxerButtonSize.small,
                 fitContent: true,
                 onPressed: onTimestampPressed,
               ),
@@ -80,7 +83,7 @@ class AttachmentPanelSourceBar extends StatelessWidget {
               FluxerButton.ghost(
                 icon: PhosphorIconsFill.microphone,
                 label: l10n.fork.chatAttachmentPanelVoice,
-                size: FluxerButtonSize.compact,
+                size: FluxerButtonSize.small,
                 fitContent: true,
                 onPressed: onVoicePressed,
               ),
