@@ -192,5 +192,5 @@ typedef TypingPersonaCallback =
     void Function(
       String channelId,
       String userId,
-      MessageSubprofileResponse? subprofile,
+      MessageSubprofileResponseSchema? subprofile,
     );
