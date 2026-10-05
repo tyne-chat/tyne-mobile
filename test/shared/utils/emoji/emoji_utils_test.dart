@@ -3,6 +3,10 @@ import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart';
 
 import '../../../helpers/test_l10n.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/instance/instance_endpoints.dart';
+
 void main() {
   group('skinToneSemanticLabel', () {
     test('names every skin tone and falls back to the default tone', () {
@@ -59,7 +63,7 @@ void main() {
     test('builds CDN URL from unicode emoji', () {
       expect(
         getTwemojiUrl('\u{1F600}'),
-        'https://fluxerstatic.com/emoji/1f600.svg?v=2',
+        '${InstanceEndpoints.defaultStaticCdn}/emoji/1f600.svg?v=2',
       );
     });
 
