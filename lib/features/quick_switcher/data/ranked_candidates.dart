@@ -87,6 +87,7 @@ QuickSwitcherResult rankedCandidateToResult(
     return result;
   }
   return QuickSwitcherUserResult(
+    isPersonalNotes: result.isPersonalNotes,
     title: matched,
     subtitle: result.subtitle,
     userId: result.userId,

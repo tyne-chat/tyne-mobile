@@ -20,6 +20,7 @@ sealed class QuickSwitcherCandidate {
 
 class QuickSwitcherUserCandidate extends QuickSwitcherCandidate {
   const QuickSwitcherUserCandidate({
+    this.isPersonalNotes = false,
     required super.id,
     required super.title,
     required this.userId,
@@ -43,6 +44,9 @@ class QuickSwitcherUserCandidate extends QuickSwitcherCandidate {
   final String? friendAlias;
   final List<String> nicknames;
   final bool isFriend;
+
+  /// Fork: personal notes, at the current user's id (tyne-chat/tyne#441).
+  final bool isPersonalNotes;
 }
 
 class QuickSwitcherGroupDmCandidate extends QuickSwitcherCandidate {
