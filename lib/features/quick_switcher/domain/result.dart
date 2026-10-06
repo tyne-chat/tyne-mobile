@@ -20,6 +20,7 @@ class QuickSwitcherHeaderResult extends QuickSwitcherResult {
 
 class QuickSwitcherUserResult extends QuickSwitcherResult {
   const QuickSwitcherUserResult({
+    this.isPersonalNotes = false,
     required super.title,
     required this.userId,
     super.subtitle,
@@ -32,6 +33,9 @@ class QuickSwitcherUserResult extends QuickSwitcherResult {
   final String? dmChannelId;
   final String? avatar;
   final int? avatarColor;
+
+  /// Fork: personal notes, at the current user's id (tyne-chat/tyne#441).
+  final bool isPersonalNotes;
 }
 
 class QuickSwitcherGroupDmResult extends QuickSwitcherResult {

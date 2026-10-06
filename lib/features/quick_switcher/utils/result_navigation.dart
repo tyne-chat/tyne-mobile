@@ -21,6 +21,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:go_router/go_router.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/quick_switcher/utils/fork_dm_navigation.dart';
+
 String? _settingsTargetPath(QuickSwitcherSettingsTarget target) =>
     switch (target) {
       QuickSwitcherSettingsTarget.userSettings => RoutePaths.youPath,
@@ -86,6 +90,9 @@ Future<void> _executeResult({
   }
   switch (result) {
     case QuickSwitcherUserResult(:final userId, :final dmChannelId):
+      if (forkOpenUserResult(context: context, ref: ref, result: result)) {
+        return;
+      }
       if (dmChannelId != null && dmChannelId.isNotEmpty) {
         await navigateToDmChannelContent(
           context: context,
