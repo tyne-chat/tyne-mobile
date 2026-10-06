@@ -26,6 +26,11 @@ class QuickSwitcherResultIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (result) {
+      QuickSwitcherUserResult(isPersonalNotes: true) => PhosphorIcon(
+        PhosphorIconsFill.notePencil,
+        size: glyphSize,
+        color: color,
+      ),
       QuickSwitcherUserResult(
         :final userId,
         :final avatar,
