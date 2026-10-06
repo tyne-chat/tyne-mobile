@@ -10,6 +10,10 @@ import 'package:fluxer_app/features/quick_switcher/domain/build_input.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/candidate.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/candidate_sets.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/quick_switcher/data/fork_personal_notes.dart';
+
 QuickSwitcherCandidateSets buildQuickSwitcherCandidateSets(
   QuickSwitcherBuildInput input,
 ) {
@@ -45,7 +49,7 @@ QuickSwitcherCandidateSets buildQuickSwitcherCandidateSets(
     }
   }
   return QuickSwitcherCandidateSets(
-    users: _userCandidates(input),
+    users: forkWithPersonalNotes(_userCandidates(input), input),
     groupDms: <QuickSwitcherGroupDmCandidate>[
       if (!input.directMessagesDisabled)
         for (final DmConversation convo in input.conversations)
