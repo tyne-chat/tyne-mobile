@@ -8,6 +8,10 @@ import 'package:fluxer_app/features/quick_switcher/domain/candidate.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/quick_switcher/data/fork_personal_notes.dart';
+
 class QuickSwitcherChannelResolver {
   const QuickSwitcherChannelResolver({
     required this.l10n,
@@ -49,6 +53,9 @@ class QuickSwitcherChannelResolver {
       );
     }
     final DmConversation? conversation = conversationsById[channelId];
+    if (conversation != null && conversation.isPersonalNotes) {
+      return forkPersonalNotesCandidate(userId: conversation.id, l10n: l10n);
+    }
     if (conversation == null || conversation.isPersonalNotes) {
       return null;
     }
