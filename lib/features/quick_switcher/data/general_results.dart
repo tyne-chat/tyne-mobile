@@ -10,6 +10,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 // Fork imports.
 // ignore: directives_ordering // Fork: the fork's imports follow upstream's.
 import 'package:fluxer_app/features/quick_switcher/data/fork_general_results.dart';
+import 'package:fluxer_app/features/quick_switcher/data/fork_personal_notes.dart';
 
 typedef _CategorySearch =
     List<QuickSwitcherRankedCandidate> Function(int limit);
@@ -22,6 +23,7 @@ List<QuickSwitcherResult> generateQuickSwitcherGeneralResults({
   final QuickSwitcherCandidateSets sets = context.sets;
   final DestinationSearchSources sources = context.sources;
   final List<_CategorySearch> runners = <_CategorySearch>[
+    (int limit) => forkPersonalNotesMatches(search, sets, limit),
     (int limit) => rankDestinationResults(
       searchDestinationUsers(
         query: search,
