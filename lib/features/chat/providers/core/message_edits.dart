@@ -415,7 +415,8 @@ class MessageEdits {
       personas: personas,
       currentPersonaId: editingMessage.personaId,
       hasAttachments:
-          editingMessage.hasAttachments || editingMessage.hasStickers,
+          editingMessage.attachments.isNotEmpty || editingMessage.hasStickers,
+      originalContent: editingMessage.content,
     );
 
     final String sanitized = _ctx.sender.maybeSanitizeOutgoing(
@@ -423,7 +424,7 @@ class MessageEdits {
     );
     final String editedContent = hasVisibleContent(sanitized)
         ? sanitized
-        : (editingMessage.hasAttachments || editingMessage.hasStickers
+        : (editingMessage.attachments.isNotEmpty || editingMessage.hasStickers
               ? ''
               : '');
     final bool keepAttachmentsOnly =
@@ -460,7 +461,7 @@ class MessageEdits {
     }
 
     if (editedContent.isEmpty &&
-        !editingMessage.hasAttachments &&
+        !editingMessage.attachments.isNotEmpty &&
         !editingMessage.hasStickers) {
       return;
     }
@@ -790,7 +791,8 @@ class MessageEdits {
       content: newContent,
       personas: personas,
       currentPersonaId: target.personaId,
-      hasAttachments: target.hasAttachments,
+      hasAttachments: target.attachments.isNotEmpty,
+      originalContent: target.content,
     );
 
     final String sanitized = _ctx.sender.maybeSanitizeOutgoing(
@@ -798,7 +800,7 @@ class MessageEdits {
     );
     final String editedContent = hasVisibleContent(sanitized)
         ? sanitized
-        : (target.hasAttachments ? '' : '');
+        : (target.attachments.isNotEmpty ? '' : '');
 
     final bool personaChanged =
         (editMatch.isRootAccount && target.personaId != null) ||
@@ -810,7 +812,7 @@ class MessageEdits {
       return;
     }
 
-    if (editedContent.isEmpty && !target.hasAttachments) {
+    if (editedContent.isEmpty && !target.attachments.isNotEmpty) {
       return;
     }
 
