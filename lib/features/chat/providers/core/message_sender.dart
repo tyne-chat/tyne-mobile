@@ -85,6 +85,7 @@ import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dar
 import 'package:fluxer_app/features/chat/providers/messages/typing_sender.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:fluxer_app/features/signal_bar/providers/signal_persona_affirmation.dart';
 
 class MessageSender {
   MessageSender(this._ctx);
@@ -696,6 +697,7 @@ class MessageSender {
         );
       }
     }
+    affirmSignalPersonaData(ref.read, channelId, resolvedPersonaData);
     final Message optimisticMessage = _buildOptimisticMessage(
       personaData: resolvedPersonaData,
       channelId: channelId,
