@@ -4,13 +4,15 @@ import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-/// The persona [text] would be sent as, for the typing indicator
-/// (tyne-chat/tyne#136); null types as the account.
-Map<String, dynamic>? forkTypingPersonaData(
-  Ref ref,
-  String channelId,
-  String text,
-) {
+/// Who typing `text` shows as (tyne-chat/tyne#136): `personaData` is the
+/// persona, null for the account. `holdBack` is true while the text may still
+/// become another persona's tag, when nothing is said about who is typing.
+typedef ForkTypingPersona = ({
+  bool holdBack,
+  Map<String, dynamic>? personaData,
+});
+
+ForkTypingPersona forkTypingPersona(Ref ref, String channelId, String text) {
   Map<String, dynamic>? personaData;
   final personas = ref.read(myPersonasProvider).asData?.value ?? const [];
   if (personas.isNotEmpty) {
@@ -28,6 +30,12 @@ Map<String, dynamic>? forkTypingPersonaData(
       latchedId,
       hasPendingAttachments,
     );
+    // Fork: the text may still become another persona's tag. Until it is one
+    // or stops looking like one, neither the signals nor the typing notice
+    // say who is typing.
+    if (isUnfinishedPersonaTag(text, personas, preview.persona?.id)) {
+      return (holdBack: true, personaData: null);
+    }
     if (preview.persona != null) {
       final p = preview.persona!;
       final systemTag = ref.read(systemDisplayTagProvider);
@@ -54,5 +62,5 @@ Map<String, dynamic>? forkTypingPersonaData(
       };
     }
   }
-  return personaData;
+  return (holdBack: false, personaData: personaData);
 }
