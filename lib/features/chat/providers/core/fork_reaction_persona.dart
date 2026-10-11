@@ -32,17 +32,15 @@ String? forkResolveEffectiveReactionPersona(
   // 2. Composer proxy tag match
   final composerText = ctx.state.messageText;
   final activeState = ctx.ref.read(activePersonaProvider);
-  final String? latchedId = activeState.isLatched
-      ? activeState.activePersonaId
-      : null;
+  final String? latchedId = activeState.latchedIdFor(ctx.state.channelId);
   final preview = previewPersona(composerText, personas, latchedId, false);
   if (preview.isFromTag && preview.persona != null) {
     return preview.persona!.id;
   }
 
-  // 3. Active latched persona
-  if (activeState.isLatched && activeState.activePersonaId != null) {
-    return activeState.activePersonaId;
+  // 3. The persona selected for this channel
+  if (latchedId != null) {
+    return latchedId;
   }
 
   // 4. Default: root account
