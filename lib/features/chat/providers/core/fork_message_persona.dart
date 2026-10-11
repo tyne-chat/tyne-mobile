@@ -75,7 +75,6 @@ Map<String, dynamic>? forkRetryPersonaData(Ref ref, Message message) {
     'id': message.personaId,
     if (message.personaName != null) 'name': message.personaName,
     if (message.personaAvatar != null) 'avatar': message.personaAvatar,
-    if (message.personaBanner != null) 'banner': message.personaBanner,
     'display_tag_text': ?pTag,
     if (message.personaTagIcon != null)
       'display_tag_icon': message.personaTagIcon,
