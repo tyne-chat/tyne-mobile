@@ -25,8 +25,10 @@ Future<ForkPersonaSend> forkResolvePersonaSend(
   final String trimmed = baseContent.trim();
   if (trimmed == r'\\') {
     final activeState = ref.read(activePersonaProvider);
-    if (activeState.isLatched || activeState.activePersonaId != null) {
-      await ref.read(activePersonaProvider.notifier).unlatch();
+    if (activeState.latchedIdFor(channelId) != null) {
+      await ref
+          .read(activePersonaProvider.notifier)
+          .unlatch(channelId: channelId);
       FluxerHaptics.light();
       ref
           .read(toastProvider.notifier)
