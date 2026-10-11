@@ -17,9 +17,7 @@ ForkTypingPersona forkTypingPersona(Ref ref, String channelId, String text) {
   final personas = ref.read(myPersonasProvider).asData?.value ?? const [];
   if (personas.isNotEmpty) {
     final activeState = ref.read(activePersonaProvider);
-    final String? latchedId = activeState.isLatched
-        ? activeState.activePersonaId
-        : null;
+    final String? latchedId = activeState.latchedIdFor(channelId);
     final bool hasPendingAttachments = ref
         .read(cloudUploadControllerProvider(readAccountUserId(ref), channelId))
         .items
