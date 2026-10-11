@@ -286,11 +286,15 @@ class DraftStore {
       return;
     }
     // Fork: typing shows the persona the text would be sent as.
-    final Map<String, dynamic>? personaData = forkTypingPersonaData(
+    final ForkTypingPersona typingPersona = forkTypingPersona(
       ref,
       channelId,
       text,
     );
+    if (typingPersona.holdBack) {
+      return;
+    }
+    final Map<String, dynamic>? personaData = typingPersona.personaData;
 
     // Fork: typing is done in this channel, so the signals lit in it follow
     // whoever is typing. Nothing done in another channel reaches them.
