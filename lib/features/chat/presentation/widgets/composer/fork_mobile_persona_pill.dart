@@ -43,6 +43,7 @@ class ForkMobilePersonaPill extends ConsumerWidget {
           child: PersonaComposerPill(
             text: composer.send.sendableWireText(),
             hasAttachments: hasAttachments,
+            channelId: channelId,
           ),
         );
       },
