@@ -682,7 +682,11 @@ class MessageSender {
         );
     Map<String, dynamic>? resolvedPersonaData = personaData;
     if (resolvedPersonaData == null) {
-      final Persona? latchedPersona = ref.read(activePersonaOrNullProvider);
+      final Persona? latchedPersona = latchedPersonaFor(
+        ref.read(activePersonaProvider),
+        ref.read(myPersonasProvider).asData?.value ?? const <Persona>[],
+        channelId,
+      );
       if (latchedPersona != null) {
         resolvedPersonaData = forkPersonaPayload(ref, latchedPersona);
         unawaited(
