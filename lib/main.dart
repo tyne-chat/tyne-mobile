@@ -64,6 +64,11 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:image_picker_android/image_picker_android.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/instance/instance_constants.dart';
+import 'package:window_manager/window_manager.dart';
+
 void _configureImagePicker() {
   if (!Platform.isAndroid) {
     return;
@@ -315,6 +320,8 @@ Future<void> _bootstrapFluxer(List<String> args) async {
   if (isFluxerDesktopOs) {
     await _bootstrapStep('app.bootstrap.window', () async {
       await configureDesktopWindow(args, localSettings: settings);
+      // Fork: the window goes by the fork's product name.
+      await windowManager.setTitle(InstanceConstants.defaultProductName);
     });
     await _bootstrapStep('app.bootstrap.tray', () async {
       await DesktopTray.start(container);
