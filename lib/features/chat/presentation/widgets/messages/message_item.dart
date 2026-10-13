@@ -121,6 +121,8 @@ import 'package:fluxer_markdown/fluxer_markdown.dart';
 // ignore: directives_ordering
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/features/threads/domain/fork_original_poster.dart';
+import 'package:fluxer_app/features/threads/providers/thread_owner_persona_provider.dart';
 
 const _kMentionColor = Color.from(
   alpha: 1,
@@ -568,6 +570,8 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         )) {
       tags.add(FluxerUserTag(isSystem: false, label: l10n.userTagOp));
     }
+    // Fork: the OP tag only for the identity the post was started as.
+    _forkKeepOpTagOnlyWhenItApplies(tags, msg, l10n.userTagOp);
     return tags;
   }
 
@@ -641,6 +645,63 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         guildId: guildId,
       ),
     );
+  }
+
+  /// Fork: the "OP" tag follows the identity the post was started as (a persona
+  /// or the account itself); see [forkOriginalPosterTagApplies].
+  bool _forkOpTagApplies(Message msg) {
+    return forkOriginalPosterTagApplies(
+      messagePersonaId: msg.isPersona ? msg.personaId : null,
+      threadOwnerPersonaId: ref
+          .watch(threadOwnerPersonaIdProvider(msg.channelId))
+          .value,
+    );
+  }
+
+  /// Fork: drops upstream's "OP" tag from [tags] unless [_forkOpTagApplies]. Asked
+  /// only when upstream gave the message the tag, so no other message watches more.
+  void _forkKeepOpTagOnlyWhenItApplies(
+    List<Widget> tags,
+    Message msg,
+    String opLabel,
+  ) {
+    bool isOpTag(Widget tag) => tag is FluxerUserTag && tag.label == opLabel;
+    if (tags.any(isOpTag) && !_forkOpTagApplies(msg)) {
+      tags.removeWhere(isOpTag);
+    }
+  }
+
+  /// Fork: the "OP" tag for a persona message, shown next to the persona badge.
+  Widget? _personaOpTag(BuildContext context, Message msg) {
+    if (!msg.isPersona) {
+      return null;
+    }
+    final ({String? parentId, String? ownerId})? thread = ref.watch(
+      channelByIdProvider(msg.channelId).select((AsyncValue<Channel?> value) {
+        final Channel? channel = value.value;
+        return channel != null && channel.isThread
+            ? (parentId: channel.parentId, ownerId: channel.ownerId)
+            : null;
+      }),
+    );
+    final String? parentId = thread?.parentId;
+    if (parentId == null) {
+      return null;
+    }
+    if (!isForumPostOwner(
+          threadOwnerId: thread?.ownerId,
+          parentIsThreadOnly: ref.watch(
+            channelByIdProvider(parentId).select(
+              (AsyncValue<Channel?> value) =>
+                  value.value?.isThreadOnly ?? false,
+            ),
+          ),
+          authorId: msg.authorId,
+        ) ||
+        !_forkOpTagApplies(msg)) {
+      return null;
+    }
+    return FluxerUserTag(label: FluxerLocalizations.of(context).userTagOp);
   }
 
   Widget _buildPersonaAccountBadge(
@@ -752,6 +813,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       fontWeight: FontWeight.w500,
     );
 
+    final Widget? personaOpTag = _personaOpTag(context, msg);
+    final String opTagText = FluxerLocalizations.of(context).userTagOp;
+
     Widget buildNameWidget({double? maxWidth}) {
       final gesture = MessageAuthorTapTarget(
         target: _authorMenuTarget(msg),
@@ -825,6 +889,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               Flexible(child: buildNameWidget()),
               const SizedBox(width: 6),
               _buildPersonaAccountBadge(context, msg),
+              if (personaOpTag != null) ...[
+                const SizedBox(width: 6),
+                personaOpTag,
+              ],
             ],
           );
         }
@@ -859,6 +927,33 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           fullBadgeWidth = 16.0;
         } else {
           fullBadgeWidth = 16.0;
+        }
+
+        // The original poster's tag is shown only when the name, the full
+        // persona tag and it all fit; otherwise the layouts below apply.
+        if (personaOpTag != null) {
+          final TextPainter opPainter = TextPainter(
+            text: TextSpan(
+              text: opTagText.toUpperCase(),
+              style: context.textStyles.smallText.copyWith(fontSize: 10),
+            ),
+            maxLines: 1,
+            textDirection: Directionality.of(context),
+          )..layout();
+          final double opTagWidth = opPainter.width + 13.0;
+          if (naturalNameWidth + gap + fullBadgeWidth + gap + opTagWidth <=
+              maxAvailable) {
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: buildNameWidget()),
+                const SizedBox(width: gap),
+                _buildPersonaAccountBadge(context, msg),
+                const SizedBox(width: gap),
+                personaOpTag,
+              ],
+            );
+          }
         }
 
         // Priority 1: Full name and full tag fit completely without shortening name
@@ -2320,9 +2415,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         runSpacing: 2,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          if (msg.isPersona)
-            _buildPersonaAccountBadge(context, msg)
-          else
+          if (msg.isPersona) ...[
+            _buildPersonaAccountBadge(context, msg),
+            if (_personaOpTag(context, msg) case final Widget opTag) opTag,
+          ] else
             ..._authorTags(context, msg),
           if (showAvatar)
             MessageAuthorTapTarget(
