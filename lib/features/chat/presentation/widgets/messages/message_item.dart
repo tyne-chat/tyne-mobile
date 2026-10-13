@@ -538,8 +538,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     );
   }
 
-  /// Fork: upstream's author tags; a persona message has the persona badge
-  /// instead.
+  /// Fork: upstream's author tags (bot, system, community crosspost, forum
+  /// original poster), laid out as upstream lays them out; a persona message has
+  /// the persona badge instead.
   List<MessageAuthorTagKind> _forkAuthorTagKinds(Message msg) => msg.isPersona
       ? const <MessageAuthorTagKind>[]
       : watchMessageAuthorTagKinds(ref, msg);
