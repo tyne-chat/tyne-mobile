@@ -696,9 +696,12 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       return nameContent;
     }
 
-    // Only persona badges need measuring; upstream's own tags keep upstream's
-    // row, where the name shrinks before the tags do.
     if (!msg.isPersona) {
+      // Upstream's author tags (bot, system, community crosspost, forum
+      // original poster), laid out as upstream lays them out.
+      if (MessageAuthorTags.watchKinds(ref, msg).isEmpty) {
+        return buildNameWidget();
+      }
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
