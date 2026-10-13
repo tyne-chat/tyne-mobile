@@ -128,6 +128,9 @@ export 'package:fluxer_app/features/chat/domain/message_semantics_input.dart';
 // ignore: directives_ordering
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
+import 'package:fluxer_app/features/threads/domain/fork_original_poster.dart';
+import 'package:fluxer_app/features/threads/providers/thread_owner_persona_provider.dart';
 
 const double _kMessageActionBarOffset = 48;
 
@@ -538,12 +541,71 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     );
   }
 
+  /// Fork: the "OP" tag follows the identity the post was started as (a persona
+  /// or the account itself); see [forkOriginalPosterTagApplies].
+  bool _forkOpTagApplies(Message msg) {
+    return forkOriginalPosterTagApplies(
+      messagePersonaId: msg.isPersona ? msg.personaId : null,
+      threadOwnerPersonaId: ref
+          .watch(threadOwnerPersonaIdProvider(msg.channelId))
+          .value,
+    );
+  }
+
   /// Fork: upstream's author tags (bot, system, community crosspost, forum
-  /// original poster), laid out as upstream lays them out; a persona message has
-  /// the persona badge instead.
-  List<MessageAuthorTagKind> _forkAuthorTagKinds(Message msg) => msg.isPersona
-      ? const <MessageAuthorTagKind>[]
-      : watchMessageAuthorTagKinds(ref, msg);
+  /// original poster), laid out as upstream lays them out, without the "OP" tag
+  /// unless [_forkOpTagApplies]. Asked only when upstream gave the message the
+  /// tag, so no other message watches more. A persona message has the persona
+  /// badge and [_personaOpTag] instead.
+  List<MessageAuthorTagKind> _forkAuthorTagKinds(Message msg) {
+    if (msg.isPersona) {
+      return const <MessageAuthorTagKind>[];
+    }
+    final List<MessageAuthorTagKind> kinds = watchMessageAuthorTagKinds(
+      ref,
+      msg,
+    );
+    if (kinds.contains(MessageAuthorTagKind.op) && !_forkOpTagApplies(msg)) {
+      return <MessageAuthorTagKind>[
+        for (final MessageAuthorTagKind kind in kinds)
+          if (kind != MessageAuthorTagKind.op) kind,
+      ];
+    }
+    return kinds;
+  }
+
+  /// Fork: the "OP" tag for a persona message, shown next to the persona badge.
+  Widget? _personaOpTag(BuildContext context, Message msg) {
+    if (!msg.isPersona) {
+      return null;
+    }
+    final ({String? parentId, String? ownerId})? thread = ref.watch(
+      channelByIdProvider(msg.channelId).select((AsyncValue<Channel?> value) {
+        final Channel? channel = value.value;
+        return channel != null && channel.isThread
+            ? (parentId: channel.parentId, ownerId: channel.ownerId)
+            : null;
+      }),
+    );
+    final String? parentId = thread?.parentId;
+    if (parentId == null) {
+      return null;
+    }
+    if (!isForumPostOwner(
+          threadOwnerId: thread?.ownerId,
+          parentIsThreadOnly: ref.watch(
+            channelByIdProvider(parentId).select(
+              (AsyncValue<Channel?> value) =>
+                  value.value?.isThreadOnly ?? false,
+            ),
+          ),
+          authorId: msg.authorId,
+        ) ||
+        !_forkOpTagApplies(msg)) {
+      return null;
+    }
+    return FluxerUserTag(label: FluxerLocalizations.of(context).userTagOp);
+  }
 
   Widget _buildPersonaAccountBadge(
     BuildContext context,
@@ -653,11 +715,14 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   }) {
     final String tagText = msg.personaTag?.trim() ?? '';
     final bool hasTagIcon = msg.personaTagIcon?.trim().isNotEmpty ?? false;
+    final Widget? personaOpTag = _personaOpTag(context, msg);
+    final String opTagText = FluxerLocalizations.of(context).userTagOp;
     return LayoutBuilder(
       builder: (context, constraints) {
         final TextScaler textScaler = MediaQuery.textScalerOf(context);
         final double scale =
             textScaler.scale(kMessageAuthorFontSize) / kMessageAuthorFontSize;
+        final double gap = 6 * scale;
         double textWidth(String text, TextStyle style) =>
             TextPainter.computeMaxIntrinsicWidth(
               text: TextSpan(text: text, style: style),
@@ -677,15 +742,33 @@ class _MessageItemState extends ConsumerState<MessageItem> {
             ? 20 + 4 * scale
             : 0;
         final double available =
-            constraints.maxWidth - nameWidth - roleIconWidth - 6 * scale;
+            constraints.maxWidth - nameWidth - roleIconWidth - gap;
+        final TextStyle tagStyle = context.textStyles.smallText.copyWith(
+          fontSize: 10,
+        );
 
         final double fullBadgeWidth = tagText.isEmpty
             ? 16
-            : textWidth(
-                    tagText.toUpperCase(),
-                    context.textStyles.smallText.copyWith(fontSize: 10),
-                  ) +
+            : textWidth(tagText.toUpperCase(), tagStyle) +
                   (hasTagIcon ? 25 : 13);
+
+        // The original poster's tag is shown only when the name, the full
+        // persona tag and it all fit; otherwise the layouts below apply.
+        if (personaOpTag != null &&
+            fullBadgeWidth +
+                    gap +
+                    textWidth(opTagText.toUpperCase(), tagStyle) +
+                    13 <=
+                available) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildPersonaAccountBadge(context, msg),
+              SizedBox(width: gap),
+              personaOpTag,
+            ],
+          );
+        }
         if (fullBadgeWidth <= available) {
           return _buildPersonaAccountBadge(context, msg);
         }
@@ -2062,7 +2145,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     child: MessageAuthorLine(
       compact: true,
       forkTags: <Widget>[
-        if (msg.isPersona) _buildPersonaAccountBadge(context, msg),
+        if (msg.isPersona) ...[
+          _buildPersonaAccountBadge(context, msg),
+          if (_personaOpTag(context, msg) case final Widget opTag) opTag,
+        ],
       ],
       tags: _forkAuthorTagKinds(msg),
       avatar: showAvatar
