@@ -553,15 +553,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     if (editingMessage == null)
-                      SignalBarStrip(
-                        channelId: channelId,
-                        guildId: guildId,
-                        backgroundColor: composerBackgroundColor,
-                        dividerColor: wideComposerRingColor(
-                          context,
-                          focused: false,
-                        ),
-                      ),
+                      _forkSignalBarStrip(context, channelId, guildId),
                     if (hasGiftOffer) GiftChatSendBar(channelId: channelId),
                     if (slashParamBarVisible)
                       SlashCommandParamBar(
@@ -653,7 +645,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
                         SignalBarStrip(
                           channelId: channelId,
                           guildId: guildId,
-                          backgroundColor: composerBackgroundColor,
+                          backgroundColor: context.colors.backgroundTextarea,
                           dividerColor: wideComposerRingColor(
                             context,
                             focused: false,
@@ -691,3 +683,16 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     );
   }
 }
+
+// Fork: the signal bar above the composer on mobile. A function, so the header in
+// buildComposerInput keeps upstream's layout; the strip measures nothing when empty.
+Widget _forkSignalBarStrip(
+  BuildContext context,
+  String channelId,
+  String guildId,
+) => SignalBarStrip(
+  channelId: channelId,
+  guildId: guildId,
+  backgroundColor: context.colors.backgroundTextarea,
+  dividerColor: wideComposerRingColor(context, focused: false),
+);
