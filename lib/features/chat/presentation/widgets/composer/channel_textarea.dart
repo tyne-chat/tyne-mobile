@@ -1325,6 +1325,9 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
             hasPendingSticker ||
             _slashSession.focusedSlot != null);
     final bool slashParamBarVisible = _slashSession.focusedSlot != null;
+    // Fork: the mobile header also carries the signal bar, shown whenever no
+    // message is being edited; it measures nothing when it has nothing in it.
+    final bool forkSignalBarVisible = editingMessage == null;
     Widget buildComposerInput({double mobileMaxHeight = double.infinity}) =>
         _buildComposerInput(
           context: context,
@@ -1335,7 +1338,8 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
           mobileMaxHeight: mobileMaxHeight,
           mobileHeader:
               mobileComposer &&
-                  (slashParamBarVisible ||
+                  (forkSignalBarVisible ||
+                      slashParamBarVisible ||
                       replyTo != null ||
                       editingMessage != null ||
                       hasAttachments ||
