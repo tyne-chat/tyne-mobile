@@ -530,6 +530,9 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
             hasGiftOffer ||
             _ctx.slashSession.focusedSlot != null);
     final bool slashParamBarVisible = _ctx.slashSession.focusedSlot != null;
+    // Fork: the mobile header also carries the signal bar, shown whenever no
+    // message is being edited; it measures nothing when it has nothing in it.
+    final bool forkSignalBarVisible = editingMessage == null;
     Widget buildComposerInput({double mobileMaxHeight = double.infinity}) =>
         ChannelTextareaInput(
           composer: _ctx,
@@ -539,7 +542,8 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
           mobileMaxHeight: mobileMaxHeight,
           mobileHeader:
               mobileComposer &&
-                  (slashParamBarVisible ||
+                  (forkSignalBarVisible ||
+                      slashParamBarVisible ||
                       replyTo != null ||
                       editingMessage != null ||
                       hasAttachments ||
