@@ -515,9 +515,11 @@ class MessageEdits {
     if (editMatch.shouldUpdatePersona) {
       if (editMatch.persona != null) {
         personaData = forkPersonaPayload(ref, editMatch.persona!);
-        ref
-            .read(activePersonaProvider.notifier)
-            .recordUsage(editMatch.persona!.id);
+        unawaited(
+          ref
+              .read(activePersonaProvider.notifier)
+              .recordUsage(editMatch.persona!.id),
+        );
       } else if (editMatch.isRootAccount) {
         personaData = null;
       }
@@ -820,9 +822,11 @@ class MessageEdits {
     if (editMatch.shouldUpdatePersona) {
       if (editMatch.persona != null) {
         personaData = forkPersonaPayload(ref, editMatch.persona!);
-        ref
-            .read(activePersonaProvider.notifier)
-            .recordUsage(editMatch.persona!.id);
+        unawaited(
+          ref
+              .read(activePersonaProvider.notifier)
+              .recordUsage(editMatch.persona!.id),
+        );
       } else if (editMatch.isRootAccount) {
         personaData = null;
       }
