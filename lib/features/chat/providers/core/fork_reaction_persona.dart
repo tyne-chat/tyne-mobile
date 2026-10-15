@@ -33,7 +33,12 @@ String? forkResolveEffectiveReactionPersona(
   final composerText = ctx.state.messageText;
   final activeState = ctx.ref.read(activePersonaProvider);
   final String? latchedId = activeState.latchedIdFor(ctx.state.channelId);
-  final preview = previewPersona(composerText, personas, latchedId, false);
+  final preview = previewPersona(
+    composerText,
+    personas,
+    latchedId,
+    hasAttachments: false,
+  );
   if (preview.isFromTag && preview.persona != null) {
     return preview.persona!.id;
   }
