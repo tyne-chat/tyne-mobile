@@ -4,6 +4,10 @@ import 'package:fluxer_app/features/search/domain/scope_filter.dart';
 import 'package:fluxer_app/features/search/domain/sort_filter.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/chat/data/persona_search_ids.dart';
+
 GlobalSearchMessagesRequest buildGlobalSearchMessagesRequest(
   MessageSearchQuery query,
 ) {
@@ -11,6 +15,10 @@ GlobalSearchMessagesRequest buildGlobalSearchMessagesRequest(
   final (MessageSortField, MessageSortOrder) sort = _messageSort(query.sort);
 
   return GlobalSearchMessagesRequest(
+    personaId: _nonEmpty(personaSearchIds(parsed.authorIds)),
+    excludePersonaId: _nonEmpty(personaSearchIds(parsed.excludeAuthorIds)),
+    personaMentions: _nonEmpty(personaSearchIds(parsed.mentions)),
+    excludePersonaMentions: _nonEmpty(personaSearchIds(parsed.excludeMentions)),
     page: query.page,
     maxId: _blankToNull(parsed.maxId),
     minId: _blankToNull(parsed.minId),
@@ -20,10 +28,10 @@ GlobalSearchMessagesRequest buildGlobalSearchMessagesRequest(
     channelId: _nonEmpty(parsed.channelIds),
     channelIds: _nonEmpty(parsed.channelIds),
     excludeChannelId: _nonEmpty(parsed.excludeChannelIds),
-    authorId: _nonEmpty(parsed.authorIds),
-    excludeAuthorId: _nonEmpty(parsed.excludeAuthorIds),
-    mentions: _nonEmpty(parsed.mentions),
-    excludeMentions: _nonEmpty(parsed.excludeMentions),
+    authorId: _nonEmpty(accountSearchIds(parsed.authorIds)),
+    excludeAuthorId: _nonEmpty(accountSearchIds(parsed.excludeAuthorIds)),
+    mentions: _nonEmpty(accountSearchIds(parsed.mentions)),
+    excludeMentions: _nonEmpty(accountSearchIds(parsed.excludeMentions)),
     mentionEveryone: parsed.mentionEveryone,
     pinned: parsed.pinned,
     has: _mapAll(parsed.has, _contentType),

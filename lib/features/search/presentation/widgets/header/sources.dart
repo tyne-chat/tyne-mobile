@@ -26,6 +26,10 @@ import 'package:fluxer_app/features/search/utils/suggestion_plans.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/search/presentation/widgets/header/fork_persona_sources.dart';
+
 class HeaderSearchSources {
   HeaderSearchSources(this._ref, this._host, {required this.onChanged});
 
@@ -39,6 +43,13 @@ class HeaderSearchSources {
   int _userRequest = 0;
   String? _userQueryKey;
   List<SearchUserCandidate> users = const <SearchUserCandidate>[];
+
+  /// Fork: the personas for the same values as [users] (tyne-chat/tyne#46).
+  late final ForkHeaderPersonaSources forkPersonas = ForkHeaderPersonaSources(
+    _ref,
+    _host,
+    onChanged: onChanged,
+  );
   String? _channelPoolKey;
   List<SearchChannelCandidate> _channelPool = const <SearchChannelCandidate>[];
   List<Channel> _guildThreads = const <Channel>[];
@@ -91,6 +102,7 @@ class HeaderSearchSources {
   }
 
   void scheduleUsers(String query) {
+    forkPersonas.schedule(query);
     _userDebounce?.cancel();
     final String key = '${_scope.name}|$query';
     if (key == _userQueryKey) {
