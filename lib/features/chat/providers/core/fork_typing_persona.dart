@@ -26,7 +26,7 @@ ForkTypingPersona forkTypingPersona(Ref ref, String channelId, String text) {
       text,
       personas,
       latchedId,
-      hasPendingAttachments,
+      hasAttachments: hasPendingAttachments,
     );
     // Fork: the text may still become another persona's tag. Until it is one
     // or stops looking like one, neither the signals nor the typing notice
