@@ -11,6 +11,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/ui/emoji_picker/fluxer_emoji_picker_sheet.dart';
+
 class QuickSwitcherBottomSheet {
   QuickSwitcherBottomSheet._();
 
@@ -58,6 +62,7 @@ class QuickSwitcherBottomSheet {
           )
         : FluxerBottomSheet.showScrollable<void>(
             context,
+            sheetHeight: reactionPickerSheetHeight(context),
             useRootNavigator: true,
             minChildSize: 0.5,
             builder: (sheetContext, scrollController, close) {
