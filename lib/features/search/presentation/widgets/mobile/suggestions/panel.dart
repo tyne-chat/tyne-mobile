@@ -12,6 +12,10 @@ import 'package:fluxer_app/features/search/presentation/widgets/mobile/suggestio
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/search/presentation/widgets/mobile/suggestions/fork_personas.dart';
+
 class ChannelSearchFilterSuggestions extends StatelessWidget {
   const ChannelSearchFilterSuggestions({
     required this.filter,
@@ -87,6 +91,12 @@ class ChannelSearchFilterSuggestions extends StatelessWidget {
       children: <Widget>[
         ChannelSearchSectionHeader(title: title),
         rows,
+        ...forkPersonaSuggestions(
+          filter: filter,
+          channelId: channelId,
+          guildId: guildId,
+          onPick: onPick,
+        ),
       ],
     );
   }
