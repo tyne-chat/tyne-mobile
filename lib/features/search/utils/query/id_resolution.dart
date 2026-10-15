@@ -2,6 +2,10 @@ import 'package:fluxer_app/features/search/domain/parse_context.dart';
 import 'package:fluxer_app/features/search/domain/parse_hints.dart';
 import 'package:fluxer_app/shared/utils/snowflake_id.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/chat/data/persona_search_ids.dart';
+
 final RegExp _userTagPattern = RegExp(r'^([A-Za-z0-9_]+)#(\d{4})$');
 final RegExp _bareUsernamePattern = RegExp(r'^[A-Za-z0-9_]+$');
 
@@ -26,9 +30,10 @@ String? resolveSearchUserId(
   }
   if (!_userTagPattern.hasMatch(trimmed) &&
       !_bareUsernamePattern.hasMatch(trimmed)) {
-    return null;
+    return resolvePersonaSearchName(trimmed);
   }
-  return context.resolveUserByTag?.call(trimmed);
+  return context.resolveUserByTag?.call(trimmed) ??
+      resolvePersonaSearchName(trimmed);
 }
 
 String? resolveSearchChannelId(
