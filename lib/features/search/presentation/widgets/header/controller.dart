@@ -60,6 +60,7 @@ class HeaderSearchFieldController {
   );
 
   void dispose() {
+    sources.forkPersonas.dispose();
     sources.dispose();
     query
       ..removeListener(_onQueryChanged)

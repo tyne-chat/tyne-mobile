@@ -15,6 +15,11 @@ import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/mention_display_utils.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/chat/data/persona_search_ids.dart';
+import 'package:fluxer_app/features/search/presentation/widgets/mobile/suggestions/fork_personas.dart';
+
 class ChannelSearchTokenChip extends ConsumerWidget {
   const ChannelSearchTokenChip({
     required this.token,
@@ -31,6 +36,9 @@ class ChannelSearchTokenChip extends ConsumerWidget {
     switch (token.kind) {
       case SearchTokenKind.from:
       case SearchTokenKind.mentions:
+        if (isPersonaSearchId(token.value)) {
+          return forkPersonaTokenLabel(ref, token);
+        }
         final GuildUserDisplay? display = ref
             .watch(guildUserDisplayProvider((token.value, guildId)))
             .value;
