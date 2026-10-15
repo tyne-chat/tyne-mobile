@@ -21,6 +21,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/search_text_matching.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class HeaderSearchEntries {
   const HeaderSearchEntries({
     required this.l10n,
@@ -58,12 +62,19 @@ class HeaderSearchEntries {
       ..._filters(historySearchFilterOptions(eligibility)),
       ..._history(),
     ],
-    SearchAutocompleteMode.users => _sectioned(
-      SearchSuggestionSection.users,
-      l10n.channelHeaderSearchUsersTitle,
-      PhosphorIconsFill.magnifyingGlass,
-      _users(_kMaxValueSuggestions, activeFilter?.key ?? 'from'),
-    ),
+    SearchAutocompleteMode.users => <HeaderSearchSuggestion>[
+      ..._sectioned(
+        SearchSuggestionSection.users,
+        l10n.channelHeaderSearchUsersTitle,
+        PhosphorIconsFill.magnifyingGlass,
+        _users(_kMaxValueSuggestions, activeFilter?.key ?? 'from'),
+      ),
+      ...sources.forkPersonas.section(
+        title: l10n.fork.personaSectionTitle,
+        filterKey: activeFilter?.key ?? 'from',
+        hidePersonalInformation: eligibility.hidePersonalInformation,
+      ),
+    ],
     SearchAutocompleteMode.channels => _sectioned(
       SearchSuggestionSection.channels,
       l10n.channelHeaderSearchChannelsTitle,
