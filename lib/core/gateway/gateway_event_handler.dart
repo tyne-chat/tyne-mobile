@@ -42,6 +42,10 @@ import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_dart/models/channel_type.dart' as sdk_channel_type;
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/profile/data/known_personas.dart';
+
 const int _messageTypeThreadStarter = 21;
 const int _cachedMessagesKeptPerChannel = 100;
 
@@ -1760,6 +1764,7 @@ class GatewayEventHandler {
 
     if (event.message.webhookId == null) {
       unawaited(upsertMessageUsersFromSdk(database, event.message));
+      unawaited(upsertKnownPersonasFromSdk(database, [event.message]));
     }
 
     final ReadStateIncomingMessageDecision decision =
@@ -2230,6 +2235,7 @@ class GatewayEventHandler {
     );
     if (event.message.webhookId == null) {
       unawaited(upsertMessageUsersFromSdk(database, event.message));
+      unawaited(upsertKnownPersonasFromSdk(database, [event.message]));
     }
     await database.transaction(() async {
       await database.messageDao.upsertMessage(msg.toCompanion());
@@ -2263,6 +2269,7 @@ class GatewayEventHandler {
     );
     if (event.message.webhookId == null) {
       unawaited(upsertMessageUsersFromSdk(database, event.message));
+      unawaited(upsertKnownPersonasFromSdk(database, [event.message]));
     }
     db.MessagesCompanion companion = msg
         .copyWith(isMentioned: mentionsCurrentUser)
