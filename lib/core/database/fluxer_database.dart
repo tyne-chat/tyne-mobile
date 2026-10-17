@@ -74,6 +74,7 @@ import 'package:fluxer_app/core/synced_preferences/usage_frecency.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/core/database/fork_schema.dart';
+import 'package:fluxer_app/core/database/tables/known_personas.dart';
 
 part 'fluxer_database.g.dart';
 
@@ -107,6 +108,7 @@ class AccountDatabaseOwnerMismatch implements Exception {
     Servers,
     Channels,
     Messages,
+    KnownPersonas,
     Roles,
     Members,
     MemberCacheAccess,
