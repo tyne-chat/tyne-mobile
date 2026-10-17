@@ -18,6 +18,7 @@ import 'package:fluxer_app/features/chat/providers/messages/abandoned_message_se
 import 'package:fluxer_app/features/chat/providers/messages/upload_sessions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/attachment_upload_client_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/user_upload_limits_provider.dart';
+// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_constants.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart'
     show
@@ -29,6 +30,11 @@ import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:path/path.dart' as path_lib;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
+import 'package:fluxer_app/core/limits/limit_key.dart';
 
 part 'cloud_upload_controller.g.dart';
 
@@ -72,7 +78,9 @@ class CloudUploadController extends _$CloudUploadController {
     }
     final int maxFileBytes = ref.read(maxAttachmentFileBytesProvider);
     final FileUploadValidator validator = FileUploadValidator(
-      maxAttachments: kMaxAttachmentsPerMessage,
+      maxAttachments: ref.read(
+        instanceLimitProvider(LimitKeys.maxAttachmentsPerMessage),
+      ),
       maxFileBytes: maxFileBytes,
       maxMultipartRequestBytes: maxFileBytes,
     );
