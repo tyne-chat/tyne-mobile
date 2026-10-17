@@ -24,6 +24,10 @@ import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/profile/data/known_personas.dart';
+
 const int _messageTypeThreadStarter = 21;
 
 class MessageHandler {
@@ -112,6 +116,7 @@ class MessageHandler {
 
     if (event.message.webhookId == null) {
       unawaited(upsertMessageUsersFromSdk(_gateway.database, event.message));
+      unawaited(upsertKnownPersonasFromSdk(_gateway.database, [event.message]));
     }
 
     final ReadStateIncomingMessageDecision decision = await _ctx.readState
@@ -336,6 +341,7 @@ class MessageHandler {
     );
     if (event.message.webhookId == null) {
       unawaited(upsertMessageUsersFromSdk(_gateway.database, event.message));
+      unawaited(upsertKnownPersonasFromSdk(_gateway.database, [event.message]));
     }
     db.MessagesCompanion companion = msg
         .copyWith(isMentioned: mentionsCurrentUser)
