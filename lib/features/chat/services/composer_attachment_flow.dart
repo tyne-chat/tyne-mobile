@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_prov
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/providers/upload/user_upload_limits_provider.dart';
 import 'package:fluxer_app/features/chat/services/composer_context.dart';
+// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_constants.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validation_l10n.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
@@ -39,10 +40,12 @@ import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/timestamp_picker_sheet.dart';
 import 'package:fluxer_app/features/chat/services/fork_composer_timestamp.dart';
 import 'package:fluxer_app/features/chat/services/fork_composer_voice.dart';
 import 'package:fluxer_app/features/settings/providers/quick_switcher_button_preferences_provider.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class ComposerAttachmentFlow {
   ComposerAttachmentFlow(this._ctx);
@@ -225,6 +228,9 @@ class ComposerAttachmentFlow {
                 ),
               )
               .items,
+          maxAttachments: ref.read(
+            instanceLimitProvider(LimitKeys.maxAttachmentsPerMessage),
+          ),
         );
         final FileUploadValidationResult result = await ref
             .read(
@@ -258,7 +264,9 @@ class ComposerAttachmentFlow {
     final FileUploadValidationCopy? copy = fileUploadValidationCopy(
       FluxerLocalizations.of(context),
       result,
-      maxAttachments: kMaxAttachmentsPerMessage,
+      maxAttachments: ref.read(
+        instanceLimitProvider(LimitKeys.maxAttachmentsPerMessage),
+      ),
       maxFileBytes: ref.read(maxAttachmentFileBytesProvider),
     );
     if (copy == null) {
