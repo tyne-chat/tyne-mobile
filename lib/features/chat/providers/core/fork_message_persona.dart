@@ -8,6 +8,8 @@ import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart'
 import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 /// The `subprofile` a message is sent or edited as for [persona].
@@ -38,6 +40,9 @@ Future<void> forkChangeMessagePersona(
           messageId: message.id,
           personaData: personaData,
         );
+    if (!ctx.ref.mounted) {
+      return;
+    }
     final List<Message>? nextMessages = ctx.replaceById(
       ctx.state.messages,
       updatedMessage,
@@ -56,8 +61,14 @@ Future<void> forkChangeMessagePersona(
     }
   } on Exception catch (e) {
     debugPrint('[ChatViewModel] Failed to change message persona: $e');
+    if (!ctx.ref.mounted) {
+      return;
+    }
     ctx.state = ctx.state.copyWith(
-      errorMessage: 'Failed to change message persona',
+      errorMessage: ctx.ref
+          .read(appLocalizationsProvider)
+          .fork
+          .personaChangeMessageFailed,
     );
   }
 }
