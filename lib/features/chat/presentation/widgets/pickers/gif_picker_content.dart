@@ -46,6 +46,11 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' as sdk;
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/fork_klipy_gif_picker_header.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 const _kSearchDebounce = Duration(milliseconds: 400);
 const _kMaxSearchLength = 100;
 const _kMasonryCacheExtent = 700.0;
@@ -312,7 +317,10 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
           : context.colors.chatInputBackground,
       child: Column(
         children: [
-          _buildHeader(context, provider),
+          ForkKlipyGifPickerHeader(
+            provider: provider,
+            child: _buildHeader(context, provider),
+          ),
           Expanded(
             child: _PickerGridMetricsScope(
               metrics: widget.desktopPopout
@@ -399,7 +407,7 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
       PickerSearchInput(
         controller: _searchController,
         hintText: switch (provider) {
-          GifProviderKind.klipy => l10n.gifPickerSearchKlipy,
+          GifProviderKind.klipy => l10n.fork.gifPickerSearchKlipyBrand,
           GifProviderKind.tenor => l10n.gifPickerSearchTenor,
           null => l10n.gifPickerSearch,
         },
