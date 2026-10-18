@@ -5,6 +5,8 @@ import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controlle
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 
 /// What a composer send goes out as once persona tags and the latched persona
@@ -26,13 +28,17 @@ Future<ForkPersonaSend> forkResolvePersonaSend(
   if (trimmed == r'\\') {
     final activeState = ref.read(activePersonaProvider);
     if (activeState.latchedIdFor(channelId) != null) {
+      final String clearedMessage = ref
+          .read(appLocalizationsProvider)
+          .fork
+          .personaActiveCleared;
       await ref
           .read(activePersonaProvider.notifier)
           .unlatch(channelId: channelId);
       FluxerHaptics.light();
       ref
           .read(toastProvider.notifier)
-          .show(const FluxerToast(message: 'Active persona cleared'));
+          .show(FluxerToast(message: clearedMessage));
       return (unlatched: true, text: baseContent, personaData: null);
     }
   }
