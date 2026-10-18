@@ -62,7 +62,6 @@ enum MessageAction {
   removeAllReactions,
   retry,
   edit,
-  changePersona,
   reply,
   forward,
   copyText,
@@ -82,6 +81,9 @@ enum MessageAction {
   translate,
   createThread,
   endPoll,
+
+  // Fork values.
+  changePersona,
 }
 
 Future<MessageAction?> showMessageBottomSheet(
