@@ -21,6 +21,8 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_dart/gateway_client/event_parser.dart';
+import 'package:fluxer_dart/gateway_client/fork_parse_skips.dart';
 
 import '../../helpers/open_test_database.dart';
 import 'gateway_event_handler_ready_snapshot_test.dart' hide main;
@@ -258,6 +260,45 @@ void main() {
           reason: channelId,
         );
       }
+    },
+  );
+
+  test(
+    'a guild member that does not parse in READY is reported on this isolate',
+    () async {
+      final List<String> skipped = <String>[];
+      ForkGatewayParseSkips.onSkipped = (String what, Object error) =>
+          skipped.add(what);
+      addTearDown(() => ForkGatewayParseSkips.onSkipped = null);
+      final FluxerDatabase database = openTestDatabase();
+      final Map<String, dynamic> guild = forkUpstream.guild(
+        channelIds: <String>[_channelId],
+        roleIds: <String>[_guildId],
+      );
+      guild['members'] = <Map<String, Object?>>[
+        <String, Object?>{
+          'user': <String, Object?>{'id': '100'},
+          'roles': <String>[],
+          'joined_at': 'not a date',
+        },
+      ];
+
+      // READY's guilds are parsed by the SDK's parser, as on the gateway.
+      final GatewayEvent ready = const EventParser().parse(
+        'READY',
+        <String, dynamic>{
+          'session_id': 'session-1',
+          'user':
+              jsonDecode(jsonEncode(forkUpstream.user()))
+                  as Map<String, dynamic>,
+          'guilds': <Map<String, dynamic>>[guild],
+        },
+      );
+      expect(ready, isA<ReadyEvent>());
+
+      await GatewayEventHandler(database: database).handle(ready);
+
+      expect(skipped, <String>['GuildMemberResponse']);
     },
   );
 }
