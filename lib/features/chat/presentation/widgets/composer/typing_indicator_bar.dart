@@ -21,6 +21,7 @@ import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/core/gateway/providers/typing_personas_provider.dart';
+import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
 
 class TypingIndicatorBar extends ConsumerWidget {
   const TypingIndicatorBar({this.compact = false, super.key});
@@ -205,7 +206,7 @@ class _TypingPillState extends ConsumerState<_TypingPill>
     return GuildUserDisplay(
       displayName: subprofile.name,
       accountDisplayName: subprofile.name,
-      avatarUrl: subprofile.avatar ?? baseDisplay.avatarUrl,
+      avatarUrl: personaImageHash(subprofile.avatar) ?? baseDisplay.avatarUrl,
       avatarColor: subprofile.avatarColor ?? baseDisplay.avatarColor,
     );
   }
