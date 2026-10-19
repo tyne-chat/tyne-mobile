@@ -9,6 +9,10 @@ import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_dart/gateway_client/fork_parse_skips.dart';
+
 String? presenceCustomStatusFromMap(Map<String, dynamic> presence) {
   final Map<String, dynamic>? customStatusMap =
       presence['custom_status'] as Map<String, dynamic>?;
@@ -22,7 +26,9 @@ UserPartialResponse? _presenceUserFromMap(Map<String, dynamic> presence) {
   }
   try {
     return UserPartialResponse.fromJson(user);
-  } on Object {
+  } on Object catch (error) {
+    // Fork: say what was skipped (tyne-chat/tyne#193).
+    ForkGatewayParseSkips.report('presence UserPartialResponse', error);
     return null;
   }
 }
