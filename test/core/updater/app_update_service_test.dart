@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cryptography/dart.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,15 @@ class _MockDioAdapter implements HttpClientAdapter {
   @override
   void close({bool force = false}) {}
 }
+
+const String _releaseUrl =
+    'https://github.com/tyne-chat/tyne-mobile/releases/download/v2.0.0/tyne-v2.0.0.apk';
+
+String _sha256Hex(String data) => const DartSha256()
+    .hashSync(utf8.encode(data))
+    .bytes
+    .map((int b) => b.toRadixString(16).padLeft(2, '0'))
+    .join();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -79,6 +89,7 @@ void main() {
         downloadUrl: 'https://example.com/app.apk',
         fileName: 'fluxer.apk',
         fileSizeBytes: 0,
+        sha256: '',
       );
       expect(infoZero.formattedFileSize, isEmpty);
 
@@ -90,6 +101,7 @@ void main() {
         downloadUrl: 'https://example.com/app.apk',
         fileName: 'fluxer.apk',
         fileSizeBytes: -100,
+        sha256: '',
       );
       expect(infoNegative.formattedFileSize, isEmpty);
 
@@ -101,6 +113,7 @@ void main() {
         downloadUrl: 'https://example.com/app.apk',
         fileName: 'fluxer.apk',
         fileSizeBytes: 20 * 1024 * 1024,
+        sha256: '',
       );
       expect(infoPositive.formattedFileSize, '20.0 MB');
     });
@@ -249,7 +262,8 @@ void main() {
       expect(result, isNull);
     });
 
-    test('returns null when response data is not a Map', () async {
+    // tyne-chat/tyne#352: a check that cannot tell is not "up to date".
+    test('throws when the answer is not a release', () async {
       AppUpdateService.platformOverride = true;
       final dio = Dio()
         ..httpClientAdapter = _MockDioAdapter((options) {
@@ -263,11 +277,13 @@ void main() {
         });
 
       final service = AppUpdateService(dio: dio);
-      final result = await service.checkForUpdate();
-      expect(result, isNull);
+      await expectLater(
+        service.checkForUpdate(),
+        throwsA(isA<AppUpdateCheckException>()),
+      );
     });
 
-    test('returns null when assets do not contain an .apk file', () async {
+    test('throws when the release has no .apk file', () async {
       AppUpdateService.platformOverride = true;
       final dio = Dio()
         ..httpClientAdapter = _MockDioAdapter((options) {
@@ -296,8 +312,10 @@ void main() {
         });
 
       final service = AppUpdateService(dio: dio);
-      final result = await service.checkForUpdate();
-      expect(result, isNull);
+      await expectLater(
+        service.checkForUpdate(),
+        throwsA(isA<AppUpdateCheckException>()),
+      );
     });
 
     test(
@@ -313,8 +331,11 @@ void main() {
               'assets': [
                 {
                   'name': 'fluxer.apk',
-                  'browser_download_url': 'https://example.com/fluxer.apk',
+                  // A verifiable asset, so that only the version decides
+                  // (tyne-chat/tyne#352).
+                  'browser_download_url': _releaseUrl,
                   'size': 123456,
+                  'digest': 'sha256:${'ab' * 32}',
                 },
               ],
             };
@@ -333,7 +354,7 @@ void main() {
       },
     );
 
-    test('returns null when dio throws an error', () async {
+    test('throws when the request fails', () async {
       AppUpdateService.platformOverride = true;
       final dio = Dio()
         ..httpClientAdapter = _MockDioAdapter((options) {
@@ -344,8 +365,35 @@ void main() {
         });
 
       final service = AppUpdateService(dio: dio);
-      final result = await service.checkForUpdate();
-      expect(result, isNull);
+      await expectLater(
+        service.checkForUpdate(),
+        throwsA(
+          isA<AppUpdateCheckException>().having(
+            (AppUpdateCheckException e) => e.cause,
+            'cause',
+            isA<DioException>(),
+          ),
+        ),
+      );
+    });
+
+    test('throws when GitHub refuses the request', () async {
+      AppUpdateService.platformOverride = true;
+      final dio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options) {
+          return ResponseBody.fromString(
+            jsonEncode({'message': 'API rate limit exceeded'}),
+            403,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+
+      await expectLater(
+        AppUpdateService(dio: dio).checkForUpdate(),
+        throwsA(isA<AppUpdateCheckException>()),
+      );
     });
 
     test(
@@ -362,9 +410,9 @@ void main() {
               'assets': [
                 {
                   'name': 'fluxer-release.apk',
-                  'browser_download_url':
-                      'https://github.com/fluxer/releases/fluxer-release.apk',
+                  'browser_download_url': _releaseUrl,
                   'size': 45 * 1024 * 1024,
+                  'digest': 'sha256:${'AB' * 32}',
                 },
               ],
             };
@@ -386,10 +434,8 @@ void main() {
         expect(result.buildNumber, 15);
         expect(result.title, 'Fluxer v2.0.0');
         expect(result.releaseNotes, 'Exciting new features and bugfixes.');
-        expect(
-          result.downloadUrl,
-          'https://github.com/fluxer/releases/fluxer-release.apk',
-        );
+        expect(result.downloadUrl, _releaseUrl);
+        expect(result.sha256, 'ab' * 32);
         expect(result.fileName, 'fluxer-release.apk');
         expect(result.fileSizeBytes, 45 * 1024 * 1024);
         expect(result.publishedAt, DateTime.utc(2026, 9, 20, 12));
@@ -397,44 +443,143 @@ void main() {
     );
   });
 
-  group('AppUpdateService.downloadUpdate', () {
-    test(
-      'downloads file and reports progress, deleting previous file if exists',
-      () async {
-        final dio = Dio();
-        const fileData = 'test-apk-binary-content';
-        dio.httpClientAdapter = _MockDioAdapter((options) {
+  group('AppUpdateService unverifiable releases', () {
+    Future<AppUpdateInfo?> check(Map<String, Object?> asset) {
+      AppUpdateService.platformOverride = true;
+      final dio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options) {
           return ResponseBody.fromString(
-            fileData,
+            jsonEncode({
+              'tag_name': 'v2.0.0',
+              'assets': [
+                {
+                  'name': 'tyne-v2.0.0.apk',
+                  'browser_download_url': _releaseUrl,
+                  'size': 1000,
+                  'digest': 'sha256:${'ab' * 32}',
+                  ...asset,
+                },
+              ],
+            }),
             200,
             headers: {
-              Headers.contentLengthHeader: ['${fileData.length}'],
+              Headers.contentTypeHeader: [Headers.jsonContentType],
             },
           );
         });
+      return AppUpdateService(dio: dio).checkForUpdate();
+    }
 
-        // Pre-create the file to test overwrite deletion branch
-        final existingFile = File('${tempDir!.path}/fluxer.apk')
-          ..writeAsStringSync('old-content');
-        expect(existingFile.existsSync(), isTrue);
+    test('offers a release with a trusted URL, a size and a digest', () async {
+      expect(await check({}), isNotNull);
+    });
 
-        const info = AppUpdateInfo(
-          tagName: 'v2.0.0',
-          version: '2.0.0',
-          title: 'Release 2.0.0',
-          releaseNotes: 'Notes',
-          downloadUrl: 'https://example.com/fluxer.apk',
-          fileName: 'fluxer.apk',
-          fileSizeBytes: 1000,
+    // Not offered, and not "up to date" either: the check failed
+    // (tyne-chat/tyne#352).
+    test('fails on a release whose APK is hosted elsewhere', () async {
+      await expectLater(
+        check({'browser_download_url': 'https://example.com/tyne-v2.0.0.apk'}),
+        throwsA(isA<AppUpdateCheckException>()),
+      );
+    });
+
+    test('fails on a release without a usable digest or size', () async {
+      for (final Map<String, Object?> asset in <Map<String, Object?>>[
+        {'digest': null},
+        {'digest': 'sha256:abcd'},
+        {'digest': 'md5:${'ab' * 32}'},
+        {'size': 0},
+      ]) {
+        await expectLater(
+          check(asset),
+          throwsA(isA<AppUpdateCheckException>()),
+          reason: '$asset',
         );
+      }
+    });
 
-        final service = AppUpdateService(dio: dio);
+    test(
+      'isTrustedDownloadUrl only accepts https assets of the release repo',
+      () {
+        expect(AppUpdateService.isTrustedDownloadUrl(_releaseUrl), isTrue);
+        for (final String url in <String>[
+          '',
+          'not a url',
+          _releaseUrl.replaceFirst('https', 'http'),
+          _releaseUrl.replaceFirst('github.com', 'github.com.evil.example'),
+          _releaseUrl.replaceFirst('github.com', 'evil@github.com'),
+          _releaseUrl.replaceFirst('github.com', 'github.com:8443'),
+          _releaseUrl.replaceFirst('tyne-chat', 'someone-else'),
+          'https://github.com/tyne-chat/tyne-mobile/releases/download/../../../../evil/x/releases/download/v1/a.apk',
+          'file:///sdcard/evil.apk',
+        ]) {
+          expect(
+            AppUpdateService.isTrustedDownloadUrl(url),
+            isFalse,
+            reason: url,
+          );
+        }
+      },
+    );
+  });
+
+  group('AppUpdateService.downloadUpdate', () {
+    const fileData = 'test-apk-binary-content';
+
+    AppUpdateInfo infoFor({
+      String downloadUrl = _releaseUrl,
+      String fileName = 'tyne-v2.0.0.apk',
+      int? fileSizeBytes,
+      String? sha256,
+    }) {
+      return AppUpdateInfo(
+        tagName: 'v2.0.0',
+        version: '2.0.0',
+        title: 'Release 2.0.0',
+        releaseNotes: 'Notes',
+        downloadUrl: downloadUrl,
+        fileName: fileName,
+        fileSizeBytes: fileSizeBytes ?? fileData.length,
+        sha256: sha256 ?? _sha256Hex(fileData),
+      );
+    }
+
+    Dio dioServing(String body, {void Function()? onRequest}) {
+      final dio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options) {
+          onRequest?.call();
+          return ResponseBody.fromString(
+            body,
+            200,
+            headers: {
+              Headers.contentLengthHeader: ['${body.length}'],
+            },
+          );
+        });
+      return dio;
+    }
+
+    List<String> tempFileNames() => tempDir!
+        .listSync(recursive: true)
+        .whereType<File>()
+        .map((File e) => e.path.substring(tempDir!.path.length + 1))
+        .toList();
+
+    test(
+      'downloads a matching file under a fixed name and reports progress',
+      () async {
+        // A previous download is replaced.
+        File('${tempDir!.path}/updates/tyne-update.apk')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('old-content');
+
+        final service = AppUpdateService(dio: dioServing(fileData));
         double lastProgress = 0;
         int lastReceived = 0;
         int lastTotal = 0;
 
         final File? downloaded = await service.downloadUpdate(
-          info,
+          infoFor(),
           onProgress: (progress, received, total) {
             lastProgress = progress;
             lastReceived = received;
@@ -443,13 +588,56 @@ void main() {
         );
 
         expect(downloaded, isNotNull);
-        expect(downloaded!.existsSync(), isTrue);
+        expect(downloaded!.path, '${tempDir!.path}/updates/tyne-update.apk');
         expect(downloaded.readAsStringSync(), fileData);
+        expect(tempFileNames(), ['updates/tyne-update.apk']);
         expect(lastReceived, fileData.length);
         expect(lastTotal, fileData.length);
         expect(lastProgress, 1.0);
       },
     );
+
+    test('does not use the asset name as a path', () async {
+      final service = AppUpdateService(dio: dioServing(fileData));
+      final File? downloaded = await service.downloadUpdate(
+        infoFor(fileName: '../../evil.apk'),
+      );
+      expect(downloaded!.path, '${tempDir!.path}/updates/tyne-update.apk');
+    });
+
+    test('discards a download whose hash does not match', () async {
+      final service = AppUpdateService(
+        dio: dioServing('tampered-binary-content'),
+      );
+      expect('tampered-binary-content'.length, fileData.length);
+      expect(await service.downloadUpdate(infoFor()), isNull);
+      expect(tempFileNames(), isEmpty);
+    });
+
+    test('discards a truncated or oversized download', () async {
+      for (final String body in <String>['test-apk', '$fileData-and-more']) {
+        final service = AppUpdateService(dio: dioServing(body));
+        final File? downloaded = await service.downloadUpdate(
+          infoFor(sha256: _sha256Hex(body)),
+        );
+        expect(downloaded, isNull, reason: body);
+        expect(tempFileNames(), isEmpty, reason: body);
+      }
+    });
+
+    test('does not request an untrusted URL', () async {
+      int requests = 0;
+      final service = AppUpdateService(
+        dio: dioServing(fileData, onRequest: () => requests++),
+      );
+      expect(
+        await service.downloadUpdate(
+          infoFor(downloadUrl: 'https://example.com/tyne-v2.0.0.apk'),
+        ),
+        isNull,
+      );
+      expect(requests, 0);
+    });
 
     test('returns null when download fails with error', () async {
       final dio = Dio()
@@ -460,19 +648,8 @@ void main() {
           );
         });
 
-      const info = AppUpdateInfo(
-        tagName: 'v2.0.0',
-        version: '2.0.0',
-        title: 'Release 2.0.0',
-        releaseNotes: 'Notes',
-        downloadUrl: 'https://example.com/fluxer.apk',
-        fileName: 'fluxer.apk',
-        fileSizeBytes: 1000,
-      );
-
       final service = AppUpdateService(dio: dio);
-      final File? result = await service.downloadUpdate(info);
-      expect(result, isNull);
+      expect(await service.downloadUpdate(infoFor()), isNull);
     });
   });
 
