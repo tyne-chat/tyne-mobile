@@ -66,6 +66,7 @@ import 'package:image_picker_platform_interface/image_picker_platform_interface.
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/gateway/fork_gateway_parse_skip_log.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -251,6 +252,8 @@ Future<void> _bootstrapFluxer(List<String> args) async {
       FluxerObservability.instance.prepare,
     );
   }
+  // Fork: log what the gateway parser skips (tyne-chat/tyne#193).
+  forkLogGatewayParseSkips();
 
   final AuthTokenStorage tokenStorage = SecureAuthTokenStorage();
   legacyTokenSaver = tokenStorage.saveToken;
