@@ -776,6 +776,10 @@ class ChannelSwitcher {
           !hasUnread &&
           channelRow != null &&
           channelRow.lastMessageId == null) {
+        // Fork: hasMoreMessages starts true: nothing has loaded, so the start
+        // of the channel is not proven. The latest page sets it from its
+        // length; a failed load must not leave "start of channel" behind
+        // (tyne-chat/tyne#199).
         _replaceLiveWindow(
           channelId: channelId,
           messages: _ctx.mutations.finalizeLoadedMessages(
@@ -785,7 +789,7 @@ class ChannelSwitcher {
           ),
           isLoading: false,
           isSyncingMessages: false,
-          hasMoreMessages: false,
+          hasMoreMessages: true,
           hasMoreNewerMessages: false,
         );
         unawaited(
