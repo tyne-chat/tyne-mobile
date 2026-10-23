@@ -405,4 +405,6 @@ void main() {
 // ignore: unreachable_from_main // Fork: used by account_manager_provider_fork_test.dart.
 typedef ForkFakeApiServer = _FakeApiServer;
 // ignore: unreachable_from_main // Fork: used by account_manager_provider_fork_test.dart.
+typedef ForkFakeAuthRepository = _FakeAuthRepository;
+// ignore: unreachable_from_main // Fork: used by account_manager_provider_fork_test.dart.
 const forkUpstream = (harness: _harness, signIn: _signIn);
