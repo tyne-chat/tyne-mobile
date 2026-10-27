@@ -478,4 +478,16 @@ class ForkLocalizationsTh extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'รายงานจะถูกส่งไปยังระบบติดตามข้อผิดพลาดของ Tyne เอง แม้ว่าคุณจะลงชื่อเข้าใช้อินสแตนซ์อื่นอยู่ก็ตาม รายงานไม่มีชื่ออินสแตนซ์ ID หรือเนื้อหาข้อความ';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'เข้าร่วมแชท Signal ของเราเพื่อรับข่าวสาร';
+
+  @override
+  String get instanceOutageBody => 'Tyne กำลังพยายามเชื่อมต่อใหม่อยู่เรื่อย ๆ';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain กำลังปิดปรับปรุง Tyne จะเชื่อมต่อใหม่เองเมื่อกลับมาใช้งานได้';
+  }
 }
