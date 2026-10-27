@@ -484,4 +484,17 @@ class ForkLocalizationsBg extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Отчетите отиват в собствената система за проследяване на грешки на Tyne, дори когато сте влезли в друга инстанция. Те не съдържат имена на инстанции, идентификатори или съдържание на съобщения.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Присъединете се към чата ни в Signal за новини';
+
+  @override
+  String get instanceOutageBody =>
+      'Tyne продължава да опитва да се свърже отново.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain е в процес на поддръжка. Tyne ще се свърже отново сам, щом се върне.';
+  }
 }

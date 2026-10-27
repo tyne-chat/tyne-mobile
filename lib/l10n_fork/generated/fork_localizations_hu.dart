@@ -481,4 +481,17 @@ class ForkLocalizationsHu extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'A jelentések a Tyne saját hibakövetőjébe kerülnek, akkor is, ha egy másik instanciába vagy bejelentkezve. Nem tartalmaznak instancianeveket, azonosítókat vagy üzenettartalmat.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Csatlakozz a Signal-csevegésünkhöz a friss hírekért';
+
+  @override
+  String get instanceOutageBody =>
+      'A Tyne folyamatosan próbál újracsatlakozni.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return 'A(z) $domain karbantartás alatt áll. A Tyne magától újracsatlakozik, amint újra elérhető.';
+  }
 }
