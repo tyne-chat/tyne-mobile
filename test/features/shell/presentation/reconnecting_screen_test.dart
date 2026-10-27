@@ -23,6 +23,10 @@ import '../../../helpers/open_test_database.dart';
 import '../../../helpers/pump_fluxer_app.dart';
 import '../../../helpers/test_l10n.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class _SignedIn extends AuthState {
   @override
   bool build() => true;
@@ -143,7 +147,9 @@ void main() {
       find.text(testL10n.instanceUnavailableTitle(_domain)),
       findsOneWidget,
     );
-    expect(find.text(testL10n.instanceUnavailableBody), findsOneWidget);
+    // Fork: Tyne's outage body replaces upstream's, which names Fluxer
+    // (tyne-chat/tyne#1005).
+    expect(find.text(testL10n.fork.instanceOutageBody), findsOneWidget);
 
     container.read(appUiForegroundProvider.notifier).setResumed(false);
     await tester.pump();
@@ -171,8 +177,10 @@ void main() {
     await tester.pump();
 
     expect(find.text(testL10n.instanceMaintenanceTitle), findsOneWidget);
+    // Fork: Tyne's maintenance body replaces upstream's, which names Fluxer
+    // (tyne-chat/tyne#1005).
     expect(
-      find.text(testL10n.instanceMaintenanceBody(_domain)),
+      find.text(testL10n.fork.instanceMaintenanceReconnectBody(_domain)),
       findsOneWidget,
     );
     expect(find.text(testL10n.instanceMaintenanceDetails), findsOneWidget);
