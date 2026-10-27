@@ -480,4 +480,16 @@ class ForkLocalizationsId extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Laporan dikirim ke pelacak kesalahan milik Tyne sendiri, bahkan saat Anda masuk ke instance lain. Laporan tidak mencakup nama instance, ID, atau isi pesan.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Gabung ke obrolan Signal kami untuk info terbaru';
+
+  @override
+  String get instanceOutageBody => 'Tyne terus mencoba menyambung kembali.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain sedang dalam pemeliharaan. Tyne akan tersambung kembali dengan sendirinya setelah server kembali.';
+  }
 }
