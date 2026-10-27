@@ -482,4 +482,17 @@ class ForkLocalizationsNb extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Rapporter sendes til Tynes egen feilsporing, også når du er logget inn på en annen instans. De inneholder ikke instansnavn, ID-er eller meldingsinnhold.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Bli med i Signal-chatten vår for oppdateringer';
+
+  @override
+  String get instanceOutageBody =>
+      'Tyne fortsetter å prøve å koble til på nytt.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain er under vedlikehold. Tyne kobler til igjen av seg selv når den er tilbake.';
+  }
 }

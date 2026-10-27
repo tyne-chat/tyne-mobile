@@ -470,4 +470,15 @@ class ForkLocalizationsJa extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'レポートは、別のインスタンスにサインインしている場合でも、Tyne 独自のエラートラッカーに送信されます。インスタンス名、ID、メッセージの内容は含まれません。';
+
+  @override
+  String get instanceStatusSignalLink => '最新情報は Signal のチャットでお知らせします';
+
+  @override
+  String get instanceOutageBody => 'Tyne は再接続を試み続けています。';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain はメンテナンス中です。復旧すると Tyne は自動的に再接続します。';
+  }
 }
