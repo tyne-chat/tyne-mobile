@@ -476,4 +476,16 @@ class ForkLocalizationsAr extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'تُرسَل التقارير إلى متتبّع الأخطاء الخاص بـ Tyne، حتى عند تسجيل الدخول إلى خادم آخر. ولا تتضمن أسماء الخوادم أو المعرّفات أو محتوى الرسائل.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'انضم إلى دردشتنا على Signal لمتابعة آخر الأخبار';
+
+  @override
+  String get instanceOutageBody => 'يواصل Tyne محاولة إعادة الاتصال.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain قيد الصيانة. سيعيد Tyne الاتصال تلقائيًا فور عودته.';
+  }
 }
