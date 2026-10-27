@@ -10,6 +10,10 @@ import 'package:fluxer_app/features/ui/text_link/fluxer_text_link.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class InstanceUnavailableMessage extends ConsumerWidget {
   const InstanceUnavailableMessage({super.key});
 
@@ -46,8 +50,8 @@ class InstanceUnavailableMessage extends ConsumerWidget {
         SizedBox(height: context.layout.s3),
         Text(
           maintenance != null
-              ? l10n.instanceMaintenanceBody(domain)
-              : l10n.instanceUnavailableBody,
+              ? l10n.fork.instanceMaintenanceReconnectBody(domain)
+              : l10n.fork.instanceOutageBody,
           style: bodyStyle,
           textAlign: TextAlign.center,
         ),

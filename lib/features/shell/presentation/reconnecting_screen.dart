@@ -107,6 +107,7 @@ class _ReconnectingScreenState extends ConsumerState<ReconnectingScreen> {
                           const InstanceUnavailableMessage(),
                           SizedBox(height: context.layout.s6),
                           ServiceStatusConnectionFooter(
+                            showPrompt: false,
                             promptStyle: context.textStyles.bodySmall.copyWith(
                               color: context.colors.textPrimaryMuted,
                             ),
