@@ -479,4 +479,16 @@ class ForkLocalizationsLt extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Ataskaitos siunčiamos į pačios „Tyne“ klaidų sekimo sistemą, net jei prisijungta prie kito serverio. Jose nėra serverių pavadinimų, ID ar žinučių turinio.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Prisijunk prie mūsų „Signal“ pokalbio ir sužinok naujienas';
+
+  @override
+  String get instanceOutageBody => '„Tyne“ vis bando prisijungti iš naujo.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return 'Serveryje $domain vyksta priežiūros darbai. „Tyne“ prisijungs iš naujo savaime, kai tik serveris vėl veiks.';
+  }
 }

@@ -482,4 +482,16 @@ class ForkLocalizationsCs extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Hlášení se odesílají do vlastního systému pro sledování chyb Tyne, i když jste přihlášeni k jiné instanci. Neobsahují názvy instancí, ID ani obsah zpráv.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Připojte se k našemu chatu na Signalu pro novinky';
+
+  @override
+  String get instanceOutageBody => 'Tyne se stále pokouší znovu připojit.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return 'Na $domain probíhá údržba. Tyne se znovu připojí sám, jakmile bude zpět.';
+  }
 }

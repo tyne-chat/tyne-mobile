@@ -483,4 +483,17 @@ class ForkLocalizationsUk extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Звіти надходять до власної системи відстеження помилок Tyne, навіть якщо ви ввійшли в інший інстанс. Вони не містять назв інстансів, ідентифікаторів чи вмісту повідомлень.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Приєднуйтеся до нашого чату в Signal, щоб стежити за новинами';
+
+  @override
+  String get instanceOutageBody =>
+      'Tyne продовжує намагатися перепідключитися.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return 'На $domain тривають технічні роботи. Tyne перепідключиться сам, щойно сервер знову запрацює.';
+  }
 }

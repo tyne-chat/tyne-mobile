@@ -136,5 +136,8 @@
     "personaPreviewNameFallback": "Bruger",
     "crashReportingConsentSubtitle": "Tyne lukkede uventet. Deling af anonyme nedbruds- og fejldata hjælper os med at rette problemer hurtigere.",
     "crashReportingSectionDescription": "Hjælp med at rette fejl i Tyne ved at dele nedbruds- og ydeevnedata. Dette er slået fra som standard.",
-    "crashReportingDescription": "Rapporter sendes til Tynes egen fejlsporing, også når du er logget ind på en anden instans. De indeholder ikke instansnavne, id'er eller beskedindhold."
+    "crashReportingDescription": "Rapporter sendes til Tynes egen fejlsporing, også når du er logget ind på en anden instans. De indeholder ikke instansnavne, id'er eller beskedindhold.",
+    "instanceStatusSignalLink": "Deltag i vores Signal-chat for at få opdateringer",
+    "instanceOutageBody": "Tyne bliver ved med at forsøge at genoprette forbindelsen.",
+    "instanceMaintenanceReconnectBody": "{domain} er under vedligeholdelse. Tyne genopretter selv forbindelsen, når den er tilbage."
 }

@@ -482,4 +482,17 @@ class ForkLocalizationsPl extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Raporty trafiają do własnego systemu śledzenia błędów Tyne, także po zalogowaniu się do innej instancji. Nie zawierają nazw instancji, identyfikatorów ani treści wiadomości.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Dołącz do naszego czatu na Signalu, aby być na bieżąco';
+
+  @override
+  String get instanceOutageBody =>
+      'Tyne cały czas próbuje ponownie się połączyć.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return 'Na $domain trwają prace konserwacyjne. Tyne połączy się ponownie samodzielnie, gdy serwer wróci.';
+  }
 }

@@ -478,4 +478,17 @@ class ForkLocalizationsHi extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'रिपोर्ट Tyne के अपने एरर ट्रैकर पर जाती हैं, भले ही आप किसी दूसरे इंस्टेंस में साइन इन हों। इनमें इंस्टेंस के नाम, आईडी या संदेशों की सामग्री शामिल नहीं होती।';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'अपडेट के लिए हमारी Signal चैट से जुड़ें';
+
+  @override
+  String get instanceOutageBody =>
+      'Tyne दोबारा कनेक्ट करने की कोशिश करता रहता है।';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain का रखरखाव चल रहा है। इसके वापस आते ही Tyne अपने आप दोबारा कनेक्ट हो जाएगा।';
+  }
 }

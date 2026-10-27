@@ -485,4 +485,16 @@ class ForkLocalizationsIt extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'I report vengono inviati al sistema di tracciamento degli errori di Tyne stesso, anche quando hai effettuato l\'accesso a un\'altra istanza. Non includono nomi di istanze, ID o contenuti dei messaggi.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Unisciti alla nostra chat Signal per gli aggiornamenti';
+
+  @override
+  String get instanceOutageBody => 'Tyne continua a provare a riconnettersi.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain è in manutenzione. Tyne si riconnetterà da solo appena tornerà disponibile.';
+  }
 }

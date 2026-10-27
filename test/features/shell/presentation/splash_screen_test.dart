@@ -30,8 +30,10 @@ import '../../../helpers/pump_fluxer_app.dart';
 import '../../../helpers/test_l10n.dart';
 
 // Fork imports.
-// ignore: directives_ordering
+// Fork: the fork's package imports come after upstream's relative ones.
+// ignore_for_file: directives_ordering
 import 'package:fluxer_app/core/instance/instance_constants.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
 class _PendingAppStartup extends AppStartup {
   @override
@@ -351,8 +353,17 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text(testL10n.splashConnectionLost), findsOneWidget);
-    expect(find.text(testL10n.reconnectingBody), findsOneWidget);
+    // Fork: the reconnecting screen's title and Tyne's outage body
+    // (tyne-chat/tyne#1005).
+    expect(
+      find.text(
+        testL10n.instanceUnavailableTitle(
+          InstanceConstants.defaultInstanceInputUrl,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(testL10n.fork.instanceOutageBody), findsOneWidget);
     expect(find.text(testL10n.splashStatusPageLink), findsOneWidget);
     expect(find.text(testL10n.retry), findsOneWidget);
     expect(find.textContaining('Failed to start'), findsNothing);
@@ -377,13 +388,15 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(find.text(testL10n.splashConnectionLost), findsOneWidget);
+    // Fork: Tyne's outage body (tyne-chat/tyne#1005).
+    expect(find.text(testL10n.fork.instanceOutageBody), findsOneWidget);
     expect(find.text(testL10n.retry), findsOneWidget);
 
     for (final int ms in <int>[200, 400, 800]) {
       await tester.pump(Duration(milliseconds: ms));
       await tester.pump();
-      expect(find.text(testL10n.splashConnectionLost), findsOneWidget);
+      // Fork: Tyne's outage body (tyne-chat/tyne#1005).
+      expect(find.text(testL10n.fork.instanceOutageBody), findsOneWidget);
       expect(find.text(testL10n.retry), findsOneWidget);
     }
     expect(_unavailableBuilds, greaterThanOrEqualTo(3));
@@ -538,3 +551,18 @@ void main() {
     handle.dispose();
   });
 }
+
+// Fork: upstream's helpers that splash_screen_fork_test.dart uses, named here
+// so they stay private and are not copied.
+// ignore: unreachable_from_main // Fork: used by splash_screen_fork_test.dart.
+typedef ForkUpstreamHelpers = ({
+  List<Override> Function(List<Override> overrides) splashOverrides,
+  AppStartup Function() unavailableAppStartup,
+  ServiceStatusIncidentRead Function() noopIncidentRead,
+});
+// ignore: unreachable_from_main // Fork: used by splash_screen_fork_test.dart.
+const ForkUpstreamHelpers forkUpstream = (
+  splashOverrides: _splashOverrides,
+  unavailableAppStartup: _UnavailableAppStartup.new,
+  noopIncidentRead: _NoopIncidentRead.new,
+);

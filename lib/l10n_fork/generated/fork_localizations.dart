@@ -988,6 +988,24 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'Reports go to Tyne\'s own error tracker, even when you\'re signed in to another instance. They don\'t include instance names, IDs or message content.'**
   String get crashReportingDescription;
+
+  /// Link to the instance's status page when that page is a Signal group chat; other status pages use upstream's splashStatusPageLink ("Status page").
+  ///
+  /// In en, this message translates to:
+  /// **'Join our Signal chat for updates'**
+  String get instanceStatusSignalLink;
+
+  /// Text under upstream's instanceUnavailableTitle ("Can't reach {domain}") on the reconnecting and splash screens while the instance cannot be reached. Replaces upstream's instanceUnavailableBody, which names Fluxer and points to other instances (tyne-chat/tyne#1005).
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne keeps trying to reconnect.'**
+  String get instanceOutageBody;
+
+  /// Text under upstream's instanceMaintenanceTitle on the reconnecting screen while the instance is under maintenance. Replaces upstream's instanceMaintenanceBody, which names Fluxer (tyne-chat/tyne#1005).
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} is undergoing maintenance. Tyne reconnects on its own once it\'s back.'**
+  String instanceMaintenanceReconnectBody(String domain);
 }
 
 class _ForkLocalizationsDelegate
