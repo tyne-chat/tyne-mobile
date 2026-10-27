@@ -482,4 +482,17 @@ class ForkLocalizationsDa extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Rapporter sendes til Tynes egen fejlsporing, også når du er logget ind på en anden instans. De indeholder ikke instansnavne, id\'er eller beskedindhold.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Deltag i vores Signal-chat for at få opdateringer';
+
+  @override
+  String get instanceOutageBody =>
+      'Tyne bliver ved med at forsøge at genoprette forbindelsen.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain er under vedligeholdelse. Tyne genopretter selv forbindelsen, når den er tilbage.';
+  }
 }
