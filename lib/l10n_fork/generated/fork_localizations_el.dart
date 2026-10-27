@@ -482,4 +482,17 @@ class ForkLocalizationsEl extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Οι αναφορές αποστέλλονται στο δικό σύστημα παρακολούθησης σφαλμάτων του Tyne, ακόμη και όταν είστε συνδεδεμένοι σε άλλη παρουσία. Δεν περιλαμβάνουν ονόματα παρουσιών, αναγνωριστικά ή περιεχόμενο μηνυμάτων.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Μπείτε στη συνομιλία μας στο Signal για ενημερώσεις';
+
+  @override
+  String get instanceOutageBody =>
+      'Το Tyne συνεχίζει να προσπαθεί να επανασυνδεθεί.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return 'Το $domain βρίσκεται υπό συντήρηση. Το Tyne θα επανασυνδεθεί μόνο του μόλις επιστρέψει.';
+  }
 }
