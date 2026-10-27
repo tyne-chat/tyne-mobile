@@ -480,4 +480,17 @@ class ForkLocalizationsTr extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Raporlar, başka bir sunucuda oturum açılmış olsa bile Tyne uygulamasının kendi hata izleyicisine gönderilir. Sunucu adları, kimlikler veya mesaj içerikleri dahil edilmez.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Güncellemeler için Signal sohbetimize katılın';
+
+  @override
+  String get instanceOutageBody =>
+      'Tyne yeniden bağlanmayı denemeye devam ediyor.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain bakımda. Tekrar erişilebilir olduğunda Tyne kendiliğinden yeniden bağlanır.';
+  }
 }

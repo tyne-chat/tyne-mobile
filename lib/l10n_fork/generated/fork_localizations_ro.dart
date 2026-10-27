@@ -481,4 +481,17 @@ class ForkLocalizationsRo extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Rapoartele ajung în sistemul propriu de urmărire a erorilor al Tyne, chiar și atunci când ești conectat la altă instanță. Nu includ nume de instanțe, ID-uri sau conținutul mesajelor.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Intră în chatul nostru de pe Signal pentru noutăți';
+
+  @override
+  String get instanceOutageBody =>
+      'Tyne încearcă în continuare să se reconecteze.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain este în mentenanță. Tyne se va reconecta singur când revine.';
+  }
 }

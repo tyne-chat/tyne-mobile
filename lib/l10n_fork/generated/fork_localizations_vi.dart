@@ -480,4 +480,16 @@ class ForkLocalizationsVi extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Báo cáo được gửi đến hệ thống theo dõi lỗi riêng của Tyne, ngay cả khi bạn đăng nhập vào máy chủ khác. Báo cáo không bao gồm tên máy chủ, ID hoặc nội dung tin nhắn.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Tham gia nhóm chat Signal của chúng tôi để nhận thông tin mới';
+
+  @override
+  String get instanceOutageBody => 'Tyne vẫn đang thử kết nối lại.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain đang được bảo trì. Tyne sẽ tự kết nối lại khi máy chủ hoạt động trở lại.';
+  }
 }
