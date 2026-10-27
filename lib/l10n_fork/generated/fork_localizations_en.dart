@@ -477,6 +477,17 @@ class ForkLocalizationsEn extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Reports go to Tyne\'s own error tracker, even when you\'re signed in to another instance. They don\'t include instance names, IDs or message content.';
+
+  @override
+  String get instanceStatusSignalLink => 'Join our Signal chat for updates';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -952,6 +963,17 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   @override
   String get crashReportingDescription =>
       'Reports go to Tyne\'s own error tracker, even when you\'re signed in to another instance. They don\'t include instance names, IDs or message content.';
+
+  @override
+  String get instanceStatusSignalLink => 'Join our Signal chat for updates';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -1427,4 +1449,15 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   @override
   String get crashReportingDescription =>
       'Reports go to Tyne\'s own error tracker, even when you\'re signed in to another instance. They don\'t include instance names, IDs or message content.';
+
+  @override
+  String get instanceStatusSignalLink => 'Join our Signal chat for updates';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 }

@@ -483,6 +483,19 @@ class ForkLocalizationsPt extends ForkLocalizations {
   @override
   String get crashReportingDescription =>
       'Os relatórios são enviados para o sistema de registo de erros do próprio Tyne, mesmo quando tem sessão iniciada noutro servidor. Não incluem nomes de servidores, IDs nem o conteúdo das mensagens.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Junte-se ao nosso chat do Signal para receber novidades';
+
+  @override
+  String get instanceOutageBody =>
+      'O Tyne continua a tentar voltar a ligar-se.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain está em manutenção. O Tyne volta a ligar-se sozinho assim que estiver de volta.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -964,4 +977,16 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   @override
   String get crashReportingDescription =>
       'Os relatórios vão para o rastreador de erros do próprio Tyne, mesmo quando você está conectado a outra instância. Eles não incluem nomes de instâncias, IDs nem o conteúdo das mensagens.';
+
+  @override
+  String get instanceStatusSignalLink =>
+      'Entre no nosso chat do Signal para receber novidades';
+
+  @override
+  String get instanceOutageBody => 'O Tyne continua tentando se reconectar.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain está em manutenção. O Tyne se reconecta sozinho assim que voltar.';
+  }
 }
