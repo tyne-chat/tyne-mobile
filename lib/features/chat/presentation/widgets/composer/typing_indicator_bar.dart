@@ -21,6 +21,7 @@ import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/core/gateway/providers/typing_personas_provider.dart';
+import 'package:fluxer_app/features/profile/domain/persona_color.dart';
 import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
 
 class TypingIndicatorBar extends ConsumerWidget {
@@ -215,7 +216,13 @@ class _TypingPillState extends ConsumerState<_TypingPill>
     final subprofile = ref.watch(
       channelTypingSubprofileProvider((widget.channelId, userId)),
     );
-    final int? color = subprofile?.avatarColor ?? subprofile?.color;
+    final int? color = subprofile == null
+        ? null
+        : resolvePersonaColor(
+            color: subprofile.color,
+            avatarColor: subprofile.avatarColor,
+            avatarHash: subprofile.avatar,
+          );
     return color == null ? null : Color(color | 0xFF000000);
   }
 
