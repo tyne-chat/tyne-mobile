@@ -498,4 +498,8 @@ class ForkLocalizationsFr extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain est en maintenance. Tyne se reconnectera tout seul dès son retour.';
   }
+
+  @override
+  String get convertEmoticonsLabel =>
+      'Activer la conversion des émoticônes en emojis';
 }

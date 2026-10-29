@@ -493,4 +493,7 @@ class ForkLocalizationsTr extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain bakımda. Tekrar erişilebilir olduğunda Tyne kendiliğinden yeniden bağlanır.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Metin emotikonlarını emojiye dönüştür';
 }

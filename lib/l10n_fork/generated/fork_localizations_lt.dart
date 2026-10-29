@@ -491,4 +491,7 @@ class ForkLocalizationsLt extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'Serveryje $domain vyksta priežiūros darbai. „Tyne“ prisijungs iš naujo savaime, kai tik serveris vėl veiks.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Keisti tekstines šypsenėles jaustukais';
 }

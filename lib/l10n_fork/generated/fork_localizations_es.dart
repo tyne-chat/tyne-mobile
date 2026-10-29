@@ -497,6 +497,10 @@ class ForkLocalizationsEs extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain está en mantenimiento. Tyne se volverá a conectar por sí solo cuando vuelva a estar disponible.';
   }
+
+  @override
+  String get convertEmoticonsLabel =>
+      'Convertir los emoticonos de texto en emojis';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -992,4 +996,8 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain está en mantenimiento. Tyne se volverá a conectar por sí solo cuando vuelva a estar disponible.';
   }
+
+  @override
+  String get convertEmoticonsLabel =>
+      'Convertir los emoticonos de texto en emojis';
 }
