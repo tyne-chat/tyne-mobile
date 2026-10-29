@@ -490,4 +490,7 @@ class ForkLocalizationsTh extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain กำลังปิดปรับปรุง Tyne จะเชื่อมต่อใหม่เองเมื่อกลับมาใช้งานได้';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'เปลี่ยนอิโมติคอนแบบข้อความให้เป็นอิโมจิ';
 }

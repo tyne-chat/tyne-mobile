@@ -139,5 +139,6 @@
     "crashReportingDescription": "Los informes se envían al sistema de seguimiento de errores propio de Tyne, incluso si iniciaste sesión en otro servidor. No incluyen nombres de servidores, identificadores ni el contenido de los mensajes.",
     "instanceStatusSignalLink": "Únete a nuestro chat de Signal para recibir novedades",
     "instanceOutageBody": "Tyne sigue intentando volver a conectarse.",
-    "instanceMaintenanceReconnectBody": "{domain} está en mantenimiento. Tyne se volverá a conectar por sí solo cuando vuelva a estar disponible."
+    "instanceMaintenanceReconnectBody": "{domain} está en mantenimiento. Tyne se volverá a conectar por sí solo cuando vuelva a estar disponible.",
+    "convertEmoticonsLabel": "Convertir los emoticonos de texto en emojis"
 }
