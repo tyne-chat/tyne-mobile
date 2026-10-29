@@ -494,4 +494,7 @@ class ForkLocalizationsFi extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain on huoltotilassa. Tyne muodostaa yhteyden itsestään uudelleen, kun palvelin palaa.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Muunna tekstihymiöt emojeiksi';
 }

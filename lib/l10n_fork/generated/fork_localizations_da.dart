@@ -495,4 +495,7 @@ class ForkLocalizationsDa extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain er under vedligeholdelse. Tyne genopretter selv forbindelsen, når den er tilbage.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Erstat tekstsmileyer med emojis';
 }

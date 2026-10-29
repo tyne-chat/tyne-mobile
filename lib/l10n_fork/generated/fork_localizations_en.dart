@@ -488,6 +488,9 @@ class ForkLocalizationsEn extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Turn text smileys into emoji';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -974,6 +977,9 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Turn text smileys into emoji';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -1460,4 +1466,7 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Turn text smileys into emoji';
 }
