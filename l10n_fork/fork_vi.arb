@@ -139,5 +139,6 @@
     "crashReportingDescription": "Báo cáo được gửi đến hệ thống theo dõi lỗi riêng của Tyne, ngay cả khi bạn đăng nhập vào máy chủ khác. Báo cáo không bao gồm tên máy chủ, ID hoặc nội dung tin nhắn.",
     "instanceStatusSignalLink": "Tham gia nhóm chat Signal của chúng tôi để nhận thông tin mới",
     "instanceOutageBody": "Tyne vẫn đang thử kết nối lại.",
-    "instanceMaintenanceReconnectBody": "{domain} đang được bảo trì. Tyne sẽ tự kết nối lại khi máy chủ hoạt động trở lại."
+    "instanceMaintenanceReconnectBody": "{domain} đang được bảo trì. Tyne sẽ tự kết nối lại khi máy chủ hoạt động trở lại.",
+    "convertEmoticonsLabel": "Chuyển mặt cười dạng văn bản thành biểu tượng cảm xúc"
 }

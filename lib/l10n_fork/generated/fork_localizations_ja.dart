@@ -481,4 +481,7 @@ class ForkLocalizationsJa extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain はメンテナンス中です。復旧すると Tyne は自動的に再接続します。';
   }
+
+  @override
+  String get convertEmoticonsLabel => '顔文字を絵文字に変換する';
 }

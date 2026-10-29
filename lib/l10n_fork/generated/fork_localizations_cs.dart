@@ -494,4 +494,7 @@ class ForkLocalizationsCs extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'Na $domain probíhá údržba. Tyne se znovu připojí sám, jakmile bude zpět.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Převádět textové emotikony na emoji';
 }

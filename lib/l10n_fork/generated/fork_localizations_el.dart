@@ -495,4 +495,7 @@ class ForkLocalizationsEl extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'Το $domain βρίσκεται υπό συντήρηση. Το Tyne θα επανασυνδεθεί μόνο του μόλις επιστρέψει.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Μετατροπή φατσούλων κειμένου σε emoji';
 }

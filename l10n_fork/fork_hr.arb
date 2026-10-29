@@ -139,5 +139,6 @@
     "crashReportingDescription": "Izvješća se šalju u vlastiti sustav za praćenje pogrešaka aplikacije Tyne, čak i kada ste prijavljeni na drugu instancu. Ne sadrže nazive instanci, ID-ove ni sadržaj poruka.",
     "instanceStatusSignalLink": "Pridružite se našem Signal chatu za novosti",
     "instanceOutageBody": "Tyne se i dalje pokušava ponovno povezati.",
-    "instanceMaintenanceReconnectBody": "{domain} je na održavanju. Tyne će se sam ponovno povezati čim se vrati."
+    "instanceMaintenanceReconnectBody": "{domain} je na održavanju. Tyne će se sam ponovno povezati čim se vrati.",
+    "convertEmoticonsLabel": "Pretvori tekstualne smajliće u emoji"
 }

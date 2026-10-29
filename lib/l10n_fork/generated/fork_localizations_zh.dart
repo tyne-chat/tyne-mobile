@@ -476,6 +476,9 @@ class ForkLocalizationsZh extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain 正在维护。恢复后 Tyne 会自动重新连接。';
   }
+
+  @override
+  String get convertEmoticonsLabel => '将颜文字转换为表情';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -950,4 +953,7 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain 正在維護。恢復後 Tyne 會自動重新連線。';
   }
+
+  @override
+  String get convertEmoticonsLabel => '將文字笑臉轉換為表情符號';
 }

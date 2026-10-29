@@ -493,4 +493,7 @@ class ForkLocalizationsHr extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain je na održavanju. Tyne će se sam ponovno povezati čim se vrati.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Pretvori tekstualne smajliće u emoji';
 }

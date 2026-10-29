@@ -488,4 +488,7 @@ class ForkLocalizationsAr extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain قيد الصيانة. سيعيد Tyne الاتصال تلقائيًا فور عودته.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'تحويل الوجوه النصية إلى رموز تعبيرية';
 }

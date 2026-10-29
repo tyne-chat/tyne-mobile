@@ -496,6 +496,10 @@ class ForkLocalizationsPt extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain está em manutenção. O Tyne volta a ligar-se sozinho assim que estiver de volta.';
   }
+
+  @override
+  String get convertEmoticonsLabel =>
+      'Converter os emoticons de texto em emojis';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -989,4 +993,8 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain está em manutenção. O Tyne se reconecta sozinho assim que voltar.';
   }
+
+  @override
+  String get convertEmoticonsLabel =>
+      'Ativar a conversão de emoticons em emojis';
 }

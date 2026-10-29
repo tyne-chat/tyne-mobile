@@ -480,4 +480,7 @@ class ForkLocalizationsKo extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain이(가) 점검 중입니다. 복구되면 Tyne이 자동으로 다시 연결됩니다.';
   }
+
+  @override
+  String get convertEmoticonsLabel => '텍스트 스마일리를 이모티콘으로 바꾸기';
 }

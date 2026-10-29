@@ -492,4 +492,8 @@ class ForkLocalizationsVi extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain đang được bảo trì. Tyne sẽ tự kết nối lại khi máy chủ hoạt động trở lại.';
   }
+
+  @override
+  String get convertEmoticonsLabel =>
+      'Chuyển mặt cười dạng văn bản thành biểu tượng cảm xúc';
 }

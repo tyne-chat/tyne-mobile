@@ -496,4 +496,8 @@ class ForkLocalizationsUk extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'На $domain тривають технічні роботи. Tyne перепідключиться сам, щойно сервер знову запрацює.';
   }
+
+  @override
+  String get convertEmoticonsLabel =>
+      'Увімкнути перетворення текстових смайликів на емоджі';
 }

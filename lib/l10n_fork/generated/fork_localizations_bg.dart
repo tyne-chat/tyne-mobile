@@ -497,4 +497,8 @@ class ForkLocalizationsBg extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain е в процес на поддръжка. Tyne ще се свърже отново сам, щом се върне.';
   }
+
+  @override
+  String get convertEmoticonsLabel =>
+      'Превръщане на текстовите усмивки в емоджита';
 }

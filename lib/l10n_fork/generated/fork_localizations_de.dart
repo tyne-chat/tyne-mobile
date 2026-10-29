@@ -494,4 +494,7 @@ class ForkLocalizationsDe extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain wird gerade gewartet. Tyne verbindet sich von selbst neu, sobald es wieder erreichbar ist.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Text-Smileys in Emojis umwandeln';
 }

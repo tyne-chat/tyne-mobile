@@ -494,4 +494,7 @@ class ForkLocalizationsRo extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain este în mentenanță. Tyne se va reconecta singur când revine.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Transformă smiley-urile text în emoji';
 }

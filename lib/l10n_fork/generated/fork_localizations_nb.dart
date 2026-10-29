@@ -495,4 +495,7 @@ class ForkLocalizationsNb extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain er under vedlikehold. Tyne kobler til igjen av seg selv når den er tilbake.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Gjør tekstsmilefjes om til emoji';
 }

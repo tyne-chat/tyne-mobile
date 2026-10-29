@@ -492,4 +492,7 @@ class ForkLocalizationsId extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain sedang dalam pemeliharaan. Tyne akan tersambung kembali dengan sendirinya setelah server kembali.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Ubah smiley teks menjadi emoji';
 }
