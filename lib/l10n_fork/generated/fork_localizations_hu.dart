@@ -494,4 +494,7 @@ class ForkLocalizationsHu extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'A(z) $domain karbantartás alatt áll. A Tyne magától újracsatlakozik, amint újra elérhető.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Szöveges emotikonok cseréje emojikra';
 }

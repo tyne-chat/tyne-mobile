@@ -493,4 +493,8 @@ class ForkLocalizationsRu extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'На $domain идут технические работы. Tyne переподключится сам, как только сервер снова заработает.';
   }
+
+  @override
+  String get convertEmoticonsLabel =>
+      'Преобразовывать текстовые смайлики в эмодзи';
 }
