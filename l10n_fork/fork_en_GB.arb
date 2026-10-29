@@ -139,5 +139,6 @@
     "crashReportingDescription": "Reports go to Tyne's own error tracker, even when you're signed in to another instance. They don't include instance names, IDs or message content.",
     "instanceStatusSignalLink": "Join our Signal chat for updates",
     "instanceOutageBody": "Tyne keeps trying to reconnect.",
-    "instanceMaintenanceReconnectBody": "{domain} is undergoing maintenance. Tyne reconnects on its own once it's back."
+    "instanceMaintenanceReconnectBody": "{domain} is undergoing maintenance. Tyne reconnects on its own once it's back.",
+    "convertEmoticonsLabel": "Turn text smileys into emoji"
 }
