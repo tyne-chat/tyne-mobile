@@ -493,4 +493,7 @@ class ForkLocalizationsNl extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain is in onderhoud. Tyne maakt vanzelf opnieuw verbinding zodra het weer bereikbaar is.';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'Zet tekstsmileys om in emoji';
 }
