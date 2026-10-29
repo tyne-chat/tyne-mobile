@@ -139,5 +139,6 @@
     "crashReportingDescription": "Rapporten gaan naar de eigen foutentracker van Tyne, ook als je bij een andere instantie bent ingelogd. Ze bevatten geen instantienamen, ID's of berichtinhoud.",
     "instanceStatusSignalLink": "Doe mee met onze Signal-chat voor updates",
     "instanceOutageBody": "Tyne blijft proberen opnieuw verbinding te maken.",
-    "instanceMaintenanceReconnectBody": "{domain} is in onderhoud. Tyne maakt vanzelf opnieuw verbinding zodra het weer bereikbaar is."
+    "instanceMaintenanceReconnectBody": "{domain} is in onderhoud. Tyne maakt vanzelf opnieuw verbinding zodra het weer bereikbaar is.",
+    "convertEmoticonsLabel": "Zet tekstsmileys om in emoji"
 }
