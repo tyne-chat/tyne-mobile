@@ -491,4 +491,7 @@ class ForkLocalizationsHi extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain का रखरखाव चल रहा है। इसके वापस आते ही Tyne अपने आप दोबारा कनेक्ट हो जाएगा।';
   }
+
+  @override
+  String get convertEmoticonsLabel => 'टेक्स्ट स्माइली को इमोजी में बदलें';
 }
