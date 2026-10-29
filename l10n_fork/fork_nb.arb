@@ -139,5 +139,6 @@
     "crashReportingDescription": "Rapporter sendes til Tynes egen feilsporing, også når du er logget inn på en annen instans. De inneholder ikke instansnavn, ID-er eller meldingsinnhold.",
     "instanceStatusSignalLink": "Bli med i Signal-chatten vår for oppdateringer",
     "instanceOutageBody": "Tyne fortsetter å prøve å koble til på nytt.",
-    "instanceMaintenanceReconnectBody": "{domain} er under vedlikehold. Tyne kobler til igjen av seg selv når den er tilbake."
+    "instanceMaintenanceReconnectBody": "{domain} er under vedlikehold. Tyne kobler til igjen av seg selv når den er tilbake.",
+    "convertEmoticonsLabel": "Gjør tekstsmilefjes om til emoji"
 }

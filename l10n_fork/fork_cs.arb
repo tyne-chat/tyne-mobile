@@ -139,5 +139,6 @@
     "crashReportingDescription": "Hlášení se odesílají do vlastního systému pro sledování chyb Tyne, i když jste přihlášeni k jiné instanci. Neobsahují názvy instancí, ID ani obsah zpráv.",
     "instanceStatusSignalLink": "Připojte se k našemu chatu na Signalu pro novinky",
     "instanceOutageBody": "Tyne se stále pokouší znovu připojit.",
-    "instanceMaintenanceReconnectBody": "Na {domain} probíhá údržba. Tyne se znovu připojí sám, jakmile bude zpět."
+    "instanceMaintenanceReconnectBody": "Na {domain} probíhá údržba. Tyne se znovu připojí sám, jakmile bude zpět.",
+    "convertEmoticonsLabel": "Převádět textové emotikony na emoji"
 }
