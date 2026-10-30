@@ -492,4 +492,17 @@ class ForkLocalizationsId extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain sedang dalam pemeliharaan. Tyne akan tersambung kembali dengan sendirinya setelah server kembali.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Tidak dapat menjalankan /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Skripnya bermasalah.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Yang Anda ketik setelah /$name harus muat dalam satu baris.';
+  }
 }

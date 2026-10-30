@@ -493,4 +493,17 @@ class ForkLocalizationsSv extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain genomgår underhåll. Tyne återansluter av sig självt när den är tillbaka.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Kunde inte köra /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Skriptet har ett problem.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Det du skriver efter /$name måste få plats på en rad.';
+  }
 }

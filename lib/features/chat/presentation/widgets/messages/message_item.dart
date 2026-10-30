@@ -129,6 +129,7 @@ export 'package:fluxer_app/features/chat/domain/message_semantics_input.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
+import 'package:fluxer_app/features/guild_commands/presentation/guild_command_chip.dart';
 import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
 import 'package:fluxer_app/features/threads/domain/fork_original_poster.dart';
 import 'package:fluxer_app/features/threads/providers/thread_owner_persona_provider.dart';
@@ -769,6 +770,12 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       },
     );
   }
+
+  /// Fork: the chip of the server command that made the message.
+  Widget? _forkCommandChip(Message msg) => switch (msg.commandName) {
+    final String commandName => GuildCommandChip(name: commandName),
+    null => null,
+  };
 
   void _handleAction(MessageAction? action, {required bool isMobile}) {
     if (action == null) {
@@ -2140,6 +2147,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           if (_personaOpTag(context, msg) case final Widget opTag) opTag,
         ],
       ],
+      forkCommandChip: _forkCommandChip(msg),
       tags: _forkAuthorTagKinds(msg),
       avatar: showAvatar
           ? MessageAuthorTapTarget(
@@ -2456,6 +2464,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                         iconRole: iconRole,
                       ),
                   ],
+                  forkCommandChip: _forkCommandChip(msg),
                   name: MessageAuthorTapTarget(
                     target: _authorMenuTarget(msg),
                     onPointerDown: (int pointer) =>

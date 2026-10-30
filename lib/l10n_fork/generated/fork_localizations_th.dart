@@ -490,4 +490,17 @@ class ForkLocalizationsTh extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain กำลังปิดปรับปรุง Tyne จะเชื่อมต่อใหม่เองเมื่อกลับมาใช้งานได้';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'ไม่สามารถเรียกใช้ /$name ได้: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'สคริปต์ของคำสั่งนี้มีปัญหา';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'ข้อความที่คุณพิมพ์หลัง /$name ต้องอยู่ในบรรทัดเดียว';
+  }
 }
