@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "加入我们的 Signal 群聊获取最新消息",
     "instanceOutageBody": "Tyne 正在持续尝试重新连接。",
     "instanceMaintenanceReconnectBody": "{domain} 正在维护。恢复后 Tyne 会自动重新连接。",
-    "convertEmoticonsLabel": "将颜文字转换为表情"
+    "convertEmoticonsLabel": "将颜文字转换为表情",
+    "guildCommandFailed": "无法运行 /{name}：{detail}",
+    "guildCommandBroken": "它的脚本有问题。",
+    "guildCommandOneLine": "/{name} 后输入的内容必须在一行之内。"
 }

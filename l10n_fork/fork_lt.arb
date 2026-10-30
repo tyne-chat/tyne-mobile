@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Prisijunk prie mūsų „Signal“ pokalbio ir sužinok naujienas",
     "instanceOutageBody": "„Tyne“ vis bando prisijungti iš naujo.",
     "instanceMaintenanceReconnectBody": "Serveryje {domain} vyksta priežiūros darbai. „Tyne“ prisijungs iš naujo savaime, kai tik serveris vėl veiks.",
-    "convertEmoticonsLabel": "Keisti tekstines šypsenėles jaustukais"
+    "convertEmoticonsLabel": "Keisti tekstines šypsenėles jaustukais",
+    "guildCommandFailed": "Nepavyko įvykdyti /{name}: {detail}",
+    "guildCommandBroken": "Jos scenarijuje yra problema.",
+    "guildCommandOneLine": "Tai, ką įvedate po /{name}, turi tilpti vienoje eilutėje."
 }

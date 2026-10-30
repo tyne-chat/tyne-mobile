@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "เข้าร่วมแชท Signal ของเราเพื่อรับข่าวสาร",
     "instanceOutageBody": "Tyne กำลังพยายามเชื่อมต่อใหม่อยู่เรื่อย ๆ",
     "instanceMaintenanceReconnectBody": "{domain} กำลังปิดปรับปรุง Tyne จะเชื่อมต่อใหม่เองเมื่อกลับมาใช้งานได้",
-    "convertEmoticonsLabel": "เปลี่ยนอิโมติคอนแบบข้อความให้เป็นอิโมจิ"
+    "convertEmoticonsLabel": "เปลี่ยนอิโมติคอนแบบข้อความให้เป็นอิโมจิ",
+    "guildCommandFailed": "ไม่สามารถเรียกใช้ /{name} ได้: {detail}",
+    "guildCommandBroken": "สคริปต์ของคำสั่งนี้มีปัญหา",
+    "guildCommandOneLine": "ข้อความที่คุณพิมพ์หลัง /{name} ต้องอยู่ในบรรทัดเดียว"
 }
