@@ -139,5 +139,8 @@
     "crashReportingDescription": "تُرسَل التقارير إلى متتبّع الأخطاء الخاص بـ Tyne، حتى عند تسجيل الدخول إلى خادم آخر. ولا تتضمن أسماء الخوادم أو المعرّفات أو محتوى الرسائل.",
     "instanceStatusSignalLink": "انضم إلى دردشتنا على Signal لمتابعة آخر الأخبار",
     "instanceOutageBody": "يواصل Tyne محاولة إعادة الاتصال.",
-    "instanceMaintenanceReconnectBody": "{domain} قيد الصيانة. سيعيد Tyne الاتصال تلقائيًا فور عودته."
+    "instanceMaintenanceReconnectBody": "{domain} قيد الصيانة. سيعيد Tyne الاتصال تلقائيًا فور عودته.",
+    "guildCommandFailed": "تعذر تنفيذ /{name}: {detail}",
+    "guildCommandBroken": "هناك مشكلة في نصه البرمجي.",
+    "guildCommandOneLine": "يجب أن يتسع ما تكتبه بعد /{name} في سطر واحد."
 }
