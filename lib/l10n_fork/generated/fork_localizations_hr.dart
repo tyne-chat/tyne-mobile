@@ -493,4 +493,17 @@ class ForkLocalizationsHr extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain je na održavanju. Tyne će se sam ponovno povezati čim se vrati.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Nije moguće pokrenuti /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Njezina skripta ima problem.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Ono što upišete nakon /$name mora stati u jedan redak.';
+  }
 }
