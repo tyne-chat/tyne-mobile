@@ -139,5 +139,8 @@
     "crashReportingDescription": "Os relatórios vão para o rastreador de erros do próprio Tyne, mesmo quando você está conectado a outra instância. Eles não incluem nomes de instâncias, IDs nem o conteúdo das mensagens.",
     "instanceStatusSignalLink": "Entre no nosso chat do Signal para receber novidades",
     "instanceOutageBody": "O Tyne continua tentando se reconectar.",
-    "instanceMaintenanceReconnectBody": "{domain} está em manutenção. O Tyne se reconecta sozinho assim que voltar."
+    "instanceMaintenanceReconnectBody": "{domain} está em manutenção. O Tyne se reconecta sozinho assim que voltar.",
+    "guildCommandFailed": "Não foi possível executar /{name}: {detail}",
+    "guildCommandBroken": "O script do comando tem um problema.",
+    "guildCommandOneLine": "O que você digitar depois de /{name} precisa caber em uma linha."
 }

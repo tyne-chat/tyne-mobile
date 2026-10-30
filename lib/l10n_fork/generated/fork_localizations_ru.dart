@@ -493,4 +493,17 @@ class ForkLocalizationsRu extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'На $domain идут технические работы. Tyne переподключится сам, как только сервер снова заработает.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Не удалось выполнить /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'В её скрипте есть проблема.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Текст после /$name должен помещаться в одну строку.';
+  }
 }

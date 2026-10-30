@@ -493,4 +493,17 @@ class ForkLocalizationsNl extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain is in onderhoud. Tyne maakt vanzelf opnieuw verbinding zodra het weer bereikbaar is.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Kon /$name niet uitvoeren: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Het script heeft een probleem.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Wat je na /$name typt, moet op één regel passen.';
+  }
 }
