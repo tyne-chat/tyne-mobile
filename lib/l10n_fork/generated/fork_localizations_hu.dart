@@ -494,4 +494,17 @@ class ForkLocalizationsHu extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'A(z) $domain karbantartás alatt áll. A Tyne magától újracsatlakozik, amint újra elérhető.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Nem sikerült futtatni: /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'A szkriptjével probléma van.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Amit a /$name után írsz, annak egy sorba kell férnie.';
+  }
 }
