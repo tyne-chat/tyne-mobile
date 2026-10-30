@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Присъединете се към чата ни в Signal за новини",
     "instanceOutageBody": "Tyne продължава да опитва да се свърже отново.",
     "instanceMaintenanceReconnectBody": "{domain} е в процес на поддръжка. Tyne ще се свърже отново сам, щом се върне.",
-    "convertEmoticonsLabel": "Превръщане на текстовите усмивки в емоджита"
+    "convertEmoticonsLabel": "Превръщане на текстовите усмивки в емоджита",
+    "guildCommandFailed": "/{name} не можа да бъде изпълнена: {detail}",
+    "guildCommandBroken": "Скриптът ѝ има проблем.",
+    "guildCommandOneLine": "Текстът след /{name} трябва да се побира на един ред."
 }
