@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "הצטרפו לצ׳אט שלנו ב-Signal לעדכונים",
     "instanceOutageBody": "Tyne ממשיכה לנסות להתחבר מחדש.",
     "instanceMaintenanceReconnectBody": "{domain} נמצא בתחזוקה. Tyne תתחבר מחדש מעצמה ברגע שהוא יחזור.",
-    "convertEmoticonsLabel": "המר סמיילים טקסטואליים לאימוג'י"
+    "convertEmoticonsLabel": "המר סמיילים טקסטואליים לאימוג'י",
+    "guildCommandFailed": "לא ניתן היה להריץ את /{name}: {detail}",
+    "guildCommandBroken": "יש בעיה בסקריפט שלה.",
+    "guildCommandOneLine": "מה שמקלידים אחרי /{name} חייב להיכנס בשורה אחת."
 }
