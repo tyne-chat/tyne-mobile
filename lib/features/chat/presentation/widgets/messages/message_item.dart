@@ -129,6 +129,7 @@ export 'package:fluxer_app/features/chat/domain/message_semantics_input.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
+import 'package:fluxer_app/features/guild_commands/presentation/guild_command_chip.dart';
 import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
 import 'package:fluxer_app/features/threads/domain/fork_original_poster.dart';
 import 'package:fluxer_app/features/threads/providers/thread_owner_persona_provider.dart';
@@ -2262,6 +2263,8 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           ] else
             for (final MessageAuthorTagKind kind in _forkAuthorTagKinds(msg))
               MessageAuthorTag(kind: kind),
+          if (msg.commandName case final String commandName)
+            GuildCommandChip(name: commandName),
           if (showAvatar)
             MessageAuthorTapTarget(
               target: _authorMenuTarget(msg),
@@ -2578,6 +2581,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                         0) ...[
                       const SizedBox(width: 6),
                       const MessageSilentIndicator(),
+                    ],
+                    if (msg.commandName case final String commandName) ...[
+                      const SizedBox(width: 6),
+                      Flexible(child: GuildCommandChip(name: commandName)),
                     ],
                   ],
                 ),
