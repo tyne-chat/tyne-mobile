@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Приєднуйтеся до нашого чату в Signal, щоб стежити за новинами",
     "instanceOutageBody": "Tyne продовжує намагатися перепідключитися.",
     "instanceMaintenanceReconnectBody": "На {domain} тривають технічні роботи. Tyne перепідключиться сам, щойно сервер знову запрацює.",
-    "convertEmoticonsLabel": "Увімкнути перетворення текстових смайликів на емоджі"
+    "convertEmoticonsLabel": "Увімкнути перетворення текстових смайликів на емоджі",
+    "guildCommandFailed": "Не вдалося виконати /{name}: {detail}",
+    "guildCommandBroken": "У її скрипті є проблема.",
+    "guildCommandOneLine": "Текст після /{name} має вміщатися в один рядок."
 }

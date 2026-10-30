@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Pridružite se našem Signal chatu za novosti",
     "instanceOutageBody": "Tyne se i dalje pokušava ponovno povezati.",
     "instanceMaintenanceReconnectBody": "{domain} je na održavanju. Tyne će se sam ponovno povezati čim se vrati.",
-    "convertEmoticonsLabel": "Pretvori tekstualne smajliće u emoji"
+    "convertEmoticonsLabel": "Pretvori tekstualne smajliće u emoji",
+    "guildCommandFailed": "Nije moguće pokrenuti /{name}: {detail}",
+    "guildCommandBroken": "Njezina skripta ima problem.",
+    "guildCommandOneLine": "Ono što upišete nakon /{name} mora stati u jedan redak."
 }
