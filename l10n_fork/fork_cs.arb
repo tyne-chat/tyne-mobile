@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Připojte se k našemu chatu na Signalu pro novinky",
     "instanceOutageBody": "Tyne se stále pokouší znovu připojit.",
     "instanceMaintenanceReconnectBody": "Na {domain} probíhá údržba. Tyne se znovu připojí sám, jakmile bude zpět.",
-    "convertEmoticonsLabel": "Převádět textové emotikony na emoji"
+    "convertEmoticonsLabel": "Převádět textové emotikony na emoji",
+    "guildCommandFailed": "Nepodařilo se spustit /{name}: {detail}",
+    "guildCommandBroken": "Jeho skript má problém.",
+    "guildCommandOneLine": "Co napíšete za /{name}, se musí vejít na jeden řádek."
 }

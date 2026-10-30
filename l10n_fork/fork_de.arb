@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Tritt unserem Signal-Chat bei, um auf dem Laufenden zu bleiben",
     "instanceOutageBody": "Tyne versucht weiterhin, die Verbindung wiederherzustellen.",
     "instanceMaintenanceReconnectBody": "{domain} wird gerade gewartet. Tyne verbindet sich von selbst neu, sobald es wieder erreichbar ist.",
-    "convertEmoticonsLabel": "Text-Smileys in Emojis umwandeln"
+    "convertEmoticonsLabel": "Text-Smileys in Emojis umwandeln",
+    "guildCommandFailed": "/{name} konnte nicht ausgeführt werden: {detail}",
+    "guildCommandBroken": "Sein Skript hat ein Problem.",
+    "guildCommandOneLine": "Was du nach /{name} eingibst, muss in eine Zeile passen."
 }

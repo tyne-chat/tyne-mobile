@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Dołącz do naszego czatu na Signalu, aby być na bieżąco",
     "instanceOutageBody": "Tyne cały czas próbuje ponownie się połączyć.",
     "instanceMaintenanceReconnectBody": "Na {domain} trwają prace konserwacyjne. Tyne połączy się ponownie samodzielnie, gdy serwer wróci.",
-    "convertEmoticonsLabel": "Zamieniaj emotikony tekstowe na emoji"
+    "convertEmoticonsLabel": "Zamieniaj emotikony tekstowe na emoji",
+    "guildCommandFailed": "Nie udało się uruchomić /{name}: {detail}",
+    "guildCommandBroken": "Jego skrypt ma problem.",
+    "guildCommandOneLine": "To, co wpiszesz po /{name}, musi zmieścić się w jednym wierszu."
 }

@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Unisciti alla nostra chat Signal per gli aggiornamenti",
     "instanceOutageBody": "Tyne continua a provare a riconnettersi.",
     "instanceMaintenanceReconnectBody": "{domain} è in manutenzione. Tyne si riconnetterà da solo appena tornerà disponibile.",
-    "convertEmoticonsLabel": "Trasforma le emoticon in emoji"
+    "convertEmoticonsLabel": "Trasforma le emoticon in emoji",
+    "guildCommandFailed": "Impossibile eseguire /{name}: {detail}",
+    "guildCommandBroken": "Il suo script ha un problema.",
+    "guildCommandOneLine": "Ciò che scrivi dopo /{name} deve stare su una riga."
 }

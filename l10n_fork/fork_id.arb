@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Gabung ke obrolan Signal kami untuk info terbaru",
     "instanceOutageBody": "Tyne terus mencoba menyambung kembali.",
     "instanceMaintenanceReconnectBody": "{domain} sedang dalam pemeliharaan. Tyne akan tersambung kembali dengan sendirinya setelah server kembali.",
-    "convertEmoticonsLabel": "Ubah smiley teks menjadi emoji"
+    "convertEmoticonsLabel": "Ubah smiley teks menjadi emoji",
+    "guildCommandFailed": "Tidak dapat menjalankan /{name}: {detail}",
+    "guildCommandBroken": "Skripnya bermasalah.",
+    "guildCommandOneLine": "Yang Anda ketik setelah /{name} harus muat dalam satu baris."
 }
