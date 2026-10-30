@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Join our Signal chat for updates",
     "instanceOutageBody": "Tyne keeps trying to reconnect.",
     "instanceMaintenanceReconnectBody": "{domain} is undergoing maintenance. Tyne reconnects on its own once it's back.",
-    "convertEmoticonsLabel": "Turn text smileys into emoji"
+    "convertEmoticonsLabel": "Turn text smileys into emoji",
+    "guildCommandFailed": "Couldn't run /{name}: {detail}",
+    "guildCommandBroken": "Its script has a problem.",
+    "guildCommandOneLine": "What you type after /{name} has to fit on one line."
 }
