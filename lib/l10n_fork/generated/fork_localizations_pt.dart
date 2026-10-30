@@ -496,6 +496,19 @@ class ForkLocalizationsPt extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain está em manutenção. O Tyne volta a ligar-se sozinho assim que estiver de volta.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Não foi possível executar /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'O script do comando tem um problema.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'O que você digitar depois de /$name precisa caber em uma linha.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -988,5 +1001,18 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   @override
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain está em manutenção. O Tyne se reconecta sozinho assim que voltar.';
+  }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Não foi possível executar /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'O script do comando tem um problema.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'O que você digitar depois de /$name precisa caber em uma linha.';
   }
 }
