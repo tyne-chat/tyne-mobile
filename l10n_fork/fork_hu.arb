@@ -140,5 +140,8 @@
     "instanceStatusSignalLink": "Csatlakozz a Signal-csevegésünkhöz a friss hírekért",
     "instanceOutageBody": "A Tyne folyamatosan próbál újracsatlakozni.",
     "instanceMaintenanceReconnectBody": "A(z) {domain} karbantartás alatt áll. A Tyne magától újracsatlakozik, amint újra elérhető.",
-    "convertEmoticonsLabel": "Szöveges emotikonok cseréje emojikra"
+    "convertEmoticonsLabel": "Szöveges emotikonok cseréje emojikra",
+    "guildCommandFailed": "Nem sikerült futtatni: /{name}: {detail}",
+    "guildCommandBroken": "A szkriptjével probléma van.",
+    "guildCommandOneLine": "Amit a /{name} után írsz, annak egy sorba kell férnie."
 }
