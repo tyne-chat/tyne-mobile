@@ -480,4 +480,17 @@ class ForkLocalizationsKo extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain이(가) 점검 중입니다. 복구되면 Tyne이 자동으로 다시 연결됩니다.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return '/$name을(를) 실행할 수 없습니다: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => '스크립트에 문제가 있습니다.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return '/$name 뒤에 입력하는 내용은 한 줄이어야 합니다.';
+  }
 }

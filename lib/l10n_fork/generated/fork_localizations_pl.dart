@@ -495,4 +495,17 @@ class ForkLocalizationsPl extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'Na $domain trwają prace konserwacyjne. Tyne połączy się ponownie samodzielnie, gdy serwer wróci.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Nie udało się uruchomić /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Jego skrypt ma problem.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'To, co wpiszesz po /$name, musi zmieścić się w jednym wierszu.';
+  }
 }
