@@ -488,4 +488,17 @@ class ForkLocalizationsHe extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain נמצא בתחזוקה. Tyne תתחבר מחדש מעצמה ברגע שהוא יחזור.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'לא ניתן היה להריץ את /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'יש בעיה בסקריפט שלה.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'מה שמקלידים אחרי /$name חייב להיכנס בשורה אחת.';
+  }
 }

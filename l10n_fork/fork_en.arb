@@ -667,5 +667,30 @@
                 "example": "tyne.chat"
             }
         }
+    },
+    "guildCommandFailed": "Couldn't run /{name}: {detail}",
+    "@guildCommandFailed": {
+        "description": "Shown in the channel when a community command fails. {name} is the command, {detail} the reason. Keep the same wording as the web app.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "detail": {
+                "type": "String"
+            }
+        }
+    },
+    "guildCommandBroken": "Its script has a problem.",
+    "@guildCommandBroken": {
+        "description": "Why a community command could not run, shown after \"Couldn't run /name:\"."
+    },
+    "guildCommandOneLine": "What you type after /{name} has to fit on one line.",
+    "@guildCommandOneLine": {
+        "description": "Shown in the channel when a community command is sent with a line break in its input. {name} is the command.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
     }
 }
