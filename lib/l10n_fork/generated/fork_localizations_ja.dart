@@ -481,4 +481,17 @@ class ForkLocalizationsJa extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain はメンテナンス中です。復旧すると Tyne は自動的に再接続します。';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return '/$name を実行できませんでした: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'スクリプトに問題があります。';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return '/$name の後に入力する内容は1行に収めてください。';
+  }
 }

@@ -139,5 +139,8 @@
     "crashReportingDescription": "Laporan dikirim ke pelacak kesalahan milik Tyne sendiri, bahkan saat Anda masuk ke instance lain. Laporan tidak mencakup nama instance, ID, atau isi pesan.",
     "instanceStatusSignalLink": "Gabung ke obrolan Signal kami untuk info terbaru",
     "instanceOutageBody": "Tyne terus mencoba menyambung kembali.",
-    "instanceMaintenanceReconnectBody": "{domain} sedang dalam pemeliharaan. Tyne akan tersambung kembali dengan sendirinya setelah server kembali."
+    "instanceMaintenanceReconnectBody": "{domain} sedang dalam pemeliharaan. Tyne akan tersambung kembali dengan sendirinya setelah server kembali.",
+    "guildCommandFailed": "Tidak dapat menjalankan /{name}: {detail}",
+    "guildCommandBroken": "Skripnya bermasalah.",
+    "guildCommandOneLine": "Yang Anda ketik setelah /{name} harus muat dalam satu baris."
 }

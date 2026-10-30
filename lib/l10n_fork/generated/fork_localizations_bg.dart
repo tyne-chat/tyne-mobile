@@ -497,4 +497,17 @@ class ForkLocalizationsBg extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain е в процес на поддръжка. Tyne ще се свърже отново сам, щом се върне.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return '/$name не можа да бъде изпълнена: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Скриптът ѝ има проблем.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Текстът след /$name трябва да се побира на един ред.';
+  }
 }

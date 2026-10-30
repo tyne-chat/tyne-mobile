@@ -139,5 +139,8 @@
     "crashReportingDescription": "Raportit lähetetään Tyne-sovelluksen omaan virheenseurantaan, vaikka olisit kirjautuneena toiseen instanssiin. Ne eivät sisällä instanssien nimiä, tunnisteita tai viestien sisältöä.",
     "instanceStatusSignalLink": "Liity Signal-keskusteluumme saadaksesi tietoa",
     "instanceOutageBody": "Tyne yrittää jatkuvasti muodostaa yhteyden uudelleen.",
-    "instanceMaintenanceReconnectBody": "{domain} on huoltotilassa. Tyne muodostaa yhteyden itsestään uudelleen, kun palvelin palaa."
+    "instanceMaintenanceReconnectBody": "{domain} on huoltotilassa. Tyne muodostaa yhteyden itsestään uudelleen, kun palvelin palaa.",
+    "guildCommandFailed": "Komentoa /{name} ei voitu suorittaa: {detail}",
+    "guildCommandBroken": "Sen skriptissä on ongelma.",
+    "guildCommandOneLine": "Komennon /{name} jälkeen kirjoittamasi tekstin on mahduttava yhdelle riville."
 }

@@ -57,6 +57,7 @@ class MessageAuthorLine extends StatelessWidget {
   const MessageAuthorLine({
     required this.name,
     this.forkTags = const <Widget>[],
+    this.forkCommandChip,
     this.tags = const <MessageAuthorTagKind>[],
     this.roleIcon,
     this.avatar,
@@ -72,6 +73,10 @@ class MessageAuthorLine extends StatelessWidget {
   /// Fork: tags of the fork's own (the persona badge), before [tags]. One that
   /// lays out with no width takes no gap either.
   final List<Widget> forkTags;
+
+  /// Fork: the server command's chip, after the tags of a [compact] line and at
+  /// the end of any other.
+  final Widget? forkCommandChip;
   final List<MessageAuthorTagKind> tags;
   final Widget? roleIcon;
   final Widget? avatar;
@@ -92,6 +97,7 @@ class MessageAuthorLine extends StatelessWidget {
       kMessageAuthorLineHeight * scale,
       textScaler.scale(context.textStyles.timestamp.fontSize!),
     );
+    final Widget? forkCommandChip = this.forkCommandChip;
     final List<Widget> lead = <Widget>[
       if (compact)
         for (final Widget tag in forkTags)
@@ -109,6 +115,13 @@ class MessageAuthorLine extends StatelessWidget {
             snap: true,
             child: MessageAuthorTag(kind: kind),
           ),
+      if (compact && forkCommandChip != null)
+        _AuthorLinePart(
+          gap: _kCompactPrefixGap * scale,
+          middle: xHeightMiddle,
+          snap: true,
+          child: forkCommandChip,
+        ),
       if (avatar case final Widget avatar)
         _AuthorLinePart(
           gap: _kCompactPrefixGap * scale,
@@ -167,6 +180,12 @@ class MessageAuthorLine extends StatelessWidget {
               gap: _kSilentIndicatorGap * scale,
               middle: xHeightMiddle,
               child: silentIndicator,
+            ),
+          if (!compact && forkCommandChip != null)
+            _AuthorLinePart(
+              gap: _kTagGap * scale,
+              breakBefore: true,
+              child: forkCommandChip,
             ),
         ],
       ),

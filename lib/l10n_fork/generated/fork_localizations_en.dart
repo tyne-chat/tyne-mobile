@@ -488,6 +488,19 @@ class ForkLocalizationsEn extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Couldn\'t run /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Its script has a problem.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'What you type after /$name has to fit on one line.';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -974,6 +987,19 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Couldn\'t run /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Its script has a problem.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'What you type after /$name has to fit on one line.';
+  }
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -1459,5 +1485,18 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   @override
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Couldn\'t run /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Its script has a problem.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'What you type after /$name has to fit on one line.';
   }
 }
