@@ -494,4 +494,17 @@ class ForkLocalizationsCs extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'Na $domain probíhá údržba. Tyne se znovu připojí sám, jakmile bude zpět.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Nepodařilo se spustit /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Jeho skript má problém.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Co napíšete za /$name, se musí vejít na jeden řádek.';
+  }
 }

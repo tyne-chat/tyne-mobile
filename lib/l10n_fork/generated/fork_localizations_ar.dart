@@ -488,4 +488,17 @@ class ForkLocalizationsAr extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain قيد الصيانة. سيعيد Tyne الاتصال تلقائيًا فور عودته.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'تعذر تنفيذ /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'هناك مشكلة في نصه البرمجي.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'يجب أن يتسع ما تكتبه بعد /$name في سطر واحد.';
+  }
 }
