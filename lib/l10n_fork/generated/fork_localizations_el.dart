@@ -495,4 +495,17 @@ class ForkLocalizationsEl extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'Το $domain βρίσκεται υπό συντήρηση. Το Tyne θα επανασυνδεθεί μόνο του μόλις επιστρέψει.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Δεν ήταν δυνατή η εκτέλεση της /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Το σενάριό της έχει πρόβλημα.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Ό,τι πληκτρολογείτε μετά την /$name πρέπει να χωράει σε μία γραμμή.';
+  }
 }

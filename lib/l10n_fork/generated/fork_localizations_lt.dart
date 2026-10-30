@@ -491,4 +491,17 @@ class ForkLocalizationsLt extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return 'Serveryje $domain vyksta priežiūros darbai. „Tyne“ prisijungs iš naujo savaime, kai tik serveris vėl veiks.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Nepavyko įvykdyti /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Jos scenarijuje yra problema.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Tai, ką įvedate po /$name, turi tilpti vienoje eilutėje.';
+  }
 }

@@ -492,4 +492,17 @@ class ForkLocalizationsVi extends ForkLocalizations {
   String instanceMaintenanceReconnectBody(String domain) {
     return '$domain đang được bảo trì. Tyne sẽ tự kết nối lại khi máy chủ hoạt động trở lại.';
   }
+
+  @override
+  String guildCommandFailed(String name, String detail) {
+    return 'Không thể chạy /$name: $detail';
+  }
+
+  @override
+  String get guildCommandBroken => 'Tập lệnh có vấn đề.';
+
+  @override
+  String guildCommandOneLine(String name) {
+    return 'Nội dung bạn gõ sau /$name phải nằm trên một dòng.';
+  }
 }
