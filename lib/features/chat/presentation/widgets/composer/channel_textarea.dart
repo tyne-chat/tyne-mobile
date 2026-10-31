@@ -65,8 +65,10 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/chat/providers/pickers/timestamp_insert_provider.dart';
+import 'package:fluxer_app/features/chat/services/fork_composer_guild_command.dart';
 import 'package:fluxer_app/features/chat/services/fork_composer_timestamp.dart';
 import 'package:fluxer_app/features/chat/services/fork_composer_voice.dart';
+import 'package:fluxer_app/features/guild_commands/providers/guild_command_editing.dart';
 import 'package:fluxer_app/features/signal_bar/presentation/signal_bar_strip.dart';
 
 final RegExp _customEmojiIdPattern = RegExp(r'<a?:[^:]+:(\d+)>');
@@ -283,6 +285,14 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
           return;
         }
         _ctx.controller.deleteBackward();
+      })
+      ..listen<GuildCommandInsert?>(pendingGuildCommandInsertProvider, (
+        _,
+        pending,
+      ) {
+        if (pending != null) {
+          _ctx.forkInsertGuildCommand(pending);
+        }
       })
       ..listen<({int epoch, String style})?>(pendingTimestampInsertProvider, (
         _,
