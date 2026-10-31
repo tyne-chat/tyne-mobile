@@ -220,6 +220,18 @@ class GuildCommandsNotifier extends Notifier<GuildCommandsState> {
     }
   }
 
+  GuildCommandResponseSchema? findById(String commandId) {
+    for (final List<GuildCommandResponseSchema> commands
+        in state.byGuild.values) {
+      for (final GuildCommandResponseSchema command in commands) {
+        if (command.id == commandId) {
+          return command;
+        }
+      }
+    }
+    return null;
+  }
+
   /// [ensureLoaded], without holding up the `/` list on a slow connection.
   Future<void> loadForList() async {
     try {
