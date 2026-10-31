@@ -772,10 +772,8 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   }
 
   /// Fork: the chip of the server command that made the message.
-  Widget? _forkCommandChip(Message msg) => switch (msg.commandName) {
-    final String commandName => GuildCommandChip(name: commandName),
-    null => null,
-  };
+  Widget? _forkCommandChip(Message msg) =>
+      msg.commandName != null ? GuildCommandChip(message: msg) : null;
 
   void _handleAction(MessageAction? action, {required bool isMobile}) {
     if (action == null) {
