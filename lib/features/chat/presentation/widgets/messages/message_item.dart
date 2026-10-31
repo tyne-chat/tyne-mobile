@@ -2259,8 +2259,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           ] else
             for (final MessageAuthorTagKind kind in _forkAuthorTagKinds(msg))
               MessageAuthorTag(kind: kind),
-          if (msg.commandName case final String commandName)
-            GuildCommandChip(name: commandName),
+          if (msg.commandName != null) GuildCommandChip(message: msg),
           if (showAvatar)
             MessageAuthorTapTarget(
               target: _authorMenuTarget(msg),
@@ -2580,9 +2579,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                       const SizedBox(width: 6),
                       const MessageSilentIndicator(),
                     ],
-                    if (msg.commandName case final String commandName) ...[
+                    if (msg.commandName != null) ...[
                       const SizedBox(width: 6),
-                      Flexible(child: GuildCommandChip(name: commandName)),
+                      Flexible(child: GuildCommandChip(message: msg)),
                     ],
                   ],
                 ),
