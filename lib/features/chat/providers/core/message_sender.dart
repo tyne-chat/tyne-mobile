@@ -83,6 +83,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // ignore: directives_ordering
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/messages/typing_sender.dart';
+import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/signal_bar/providers/signal_persona_affirmation.dart';
@@ -210,8 +211,10 @@ class MessageSender {
     final String authorName = hasGlobalName
         ? currentUser!.globalName!
         : currentUser?.username ?? 'You';
+    Map<String, dynamic>? forwardPersonaData;
     Message optimistic(String channelId, String content) =>
         _buildOptimisticMessage(
+          personaData: forwardPersonaData,
           channelId: channelId,
           content: content,
           replyToId: null,
@@ -227,6 +230,16 @@ class MessageSender {
         );
     final List<Message> shownHere = <Message>[];
     for (final String channelId in destinationChannelIds) {
+      final OutgoingMessageResolution outgoing = await resolveForwardPersona(
+        ref.read,
+        sourceChannelId: sourceChannelId,
+        channelId: channelId,
+        comment: normalizedComment?.content ?? '',
+      );
+      if (!ref.mounted) {
+        return;
+      }
+      forwardPersonaData = outgoing.personaData;
       final Message forward = optimistic(channelId, '').copyWith(
         messageReference: MessageReference(
           channelId: sourceChannelId,
@@ -238,7 +251,7 @@ class MessageSender {
             ? const <MessageSnapshot>[]
             : <MessageSnapshot>[snapshot],
       );
-      final String commentText = normalizedComment?.content ?? '';
+      final String commentText = outgoing.text;
       final Message? commentMessage = commentText.isEmpty
           ? null
           : optimistic(channelId, commentText);
@@ -298,6 +311,7 @@ class MessageSender {
       () => ref
           .read(messageRepositoryProvider)
           .sendForward(
+            personaId: forward.personaId,
             channelId: forward.channelId,
             sourceChannelId: source.channelId,
             sourceMessageId: source.messageId,
@@ -350,6 +364,9 @@ class MessageSender {
         () => ref
             .read(messageRepositoryProvider)
             .sendMessage(
+              personaData: comment.personaId == null
+                  ? null
+                  : <String, dynamic>{'id': comment.personaId},
               channelId: channelId,
               content: comment.content,
               clientNonce: comment.clientNonce,
