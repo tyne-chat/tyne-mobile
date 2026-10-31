@@ -3,6 +3,9 @@ import 'package:fluxer_app/features/settings/domain/guild/roles/guild_role_permi
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/constants.dart';
 
+// Fork imports.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
   FluxerLocalizations l10n,
   ChannelType channelType, {
@@ -102,6 +105,7 @@ List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
           _channelEntry(l10n, PermissionBits.updateRtcRegion),
         ],
       ),
+    forkChannelCommandsCategory(l10n),
   ];
 }
 
@@ -182,10 +186,26 @@ String? channelPermissionDescription(FluxerLocalizations l10n, int permission) {
       l10n.permissionViewChannelMembersChannelDescription,
     PermissionBits.createInstantInvite =>
       l10n.permissionCreateInviteLinksChannelDescription,
+    PermissionBits.useExternalCommands =>
+      l10n.fork.permissionUseExternalCommandsChannelDescription,
     PermissionBits.requestToSpeak =>
       l10n.permissionRequestToSpeakChannelDescription,
     PermissionBits.moderateStage =>
       l10n.permissionModerateStageChannelDescription,
     _ => permissionDescription(l10n, permission),
   };
+}
+
+// Fork: the server commands permission gets a section of its own, after
+// upstream's. Upstream's tests pin the exact rows of "Messages & media", so a
+// fork row there fails them wherever it sits (tyne-chat/tyne#915).
+GuildPermissionCategorySpec forkChannelCommandsCategory(
+  FluxerLocalizations l10n,
+) {
+  return GuildPermissionCategorySpec(
+    title: l10n.fork.guildSettingsCommands,
+    permissions: <GuildPermissionEntry>[
+      _channelEntry(l10n, PermissionBits.useExternalCommands),
+    ],
+  );
 }

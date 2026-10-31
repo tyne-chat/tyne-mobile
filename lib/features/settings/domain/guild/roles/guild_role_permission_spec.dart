@@ -1,6 +1,9 @@
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/constants.dart';
 
+// Fork imports.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class GuildPermissionEntry {
   const GuildPermissionEntry({
     required this.title,
@@ -50,6 +53,8 @@ List<GuildPermissionCategorySpec> generateGuildPermissionSpec(
         _entry(l10n, PermissionBits.manageNicknames),
         _entry(l10n, PermissionBits.createExpressions),
         _entry(l10n, PermissionBits.manageExpressions),
+        _entry(l10n, PermissionBits.createCommands),
+        _entry(l10n, PermissionBits.manageCommands),
         _entry(l10n, PermissionBits.manageWebhooks),
       ],
     ),
@@ -72,6 +77,7 @@ List<GuildPermissionCategorySpec> generateGuildPermissionSpec(
         _entry(l10n, PermissionBits.readMessageHistory),
         _entry(l10n, PermissionBits.mentionEveryone),
         _entry(l10n, PermissionBits.useExternalEmojis),
+        _entry(l10n, PermissionBits.useExternalCommands),
         _entry(l10n, PermissionBits.useExternalStickers),
         _entry(l10n, PermissionBits.addReactions),
         _entry(l10n, PermissionBits.bypassSlowmode),
@@ -142,6 +148,10 @@ String permissionTitle(FluxerLocalizations l10n, int permission) {
     PermissionBits.readMessageHistory => l10n.permissionReadMessageHistory,
     PermissionBits.mentionEveryone => l10n.permissionMentionEveryone,
     PermissionBits.useExternalEmojis => l10n.permissionUseExternalEmoji,
+    PermissionBits.createCommands => l10n.fork.permissionCreateCommands,
+    PermissionBits.manageCommands => l10n.fork.permissionManageCommands,
+    PermissionBits.useExternalCommands =>
+      l10n.fork.permissionUseExternalCommands,
     PermissionBits.useExternalStickers => l10n.permissionUseExternalStickers,
     PermissionBits.addReactions => l10n.permissionAddReactions,
     PermissionBits.bypassSlowmode => l10n.permissionBypassSlowmode,
@@ -190,6 +200,12 @@ String? permissionDescription(FluxerLocalizations l10n, int permission) {
     PermissionBits.mentionEveryone => l10n.permissionMentionEveryoneDescription,
     PermissionBits.useExternalEmojis =>
       l10n.permissionUseExternalEmojiDescription,
+    PermissionBits.createCommands =>
+      l10n.fork.permissionCreateCommandsDescription,
+    PermissionBits.manageCommands =>
+      l10n.fork.permissionManageCommandsDescription,
+    PermissionBits.useExternalCommands =>
+      l10n.fork.permissionUseExternalCommandsDescription,
     PermissionBits.addReactions => l10n.permissionAddReactionsDescription,
     PermissionBits.bypassSlowmode => l10n.permissionBypassSlowmodeDescription,
     PermissionBits.moderateMembers => l10n.permissionTimeOutMembersDescription,
