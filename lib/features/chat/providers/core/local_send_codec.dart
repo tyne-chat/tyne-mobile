@@ -53,6 +53,14 @@ String encodeLocalSend(
 }) {
   final ForwardSource? forward = options?.forward;
   return jsonEncode(<String, Object?>{
+    // Fork: a restored send still goes out as the persona it was sent as.
+    if (local.personaId != null) ...<String, Object?>{
+      'persona_id': local.personaId,
+      'persona_name': local.personaName,
+      'persona_avatar': local.personaAvatar,
+      'persona_tag': local.personaTag,
+      'persona_tag_icon': local.personaTagIcon,
+    },
     'author_name': local.authorName,
     'author_avatar': local.authorAvatar,
     'author_avatar_color': local.authorAvatarColor,
@@ -102,6 +110,11 @@ StoredLocalSend? decodeLocalSend(
     final Map<String, dynamic>? forward =
         json['forward'] as Map<String, dynamic>?;
     final Message message = Message(
+      personaId: json['persona_id'] as String?,
+      personaName: json['persona_name'] as String?,
+      personaAvatar: json['persona_avatar'] as String?,
+      personaTag: json['persona_tag'] as String?,
+      personaTagIcon: json['persona_tag_icon'] as String?,
       id: row.clientNonce,
       channelId: row.channelId,
       authorId: row.authorId,
