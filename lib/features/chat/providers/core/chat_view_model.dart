@@ -89,6 +89,7 @@ class ChatViewModel extends _$ChatViewModel {
     _removeReadAckStateListener?.call();
     _removeReadAckStateListener = listenSelf((_, _) {
       _ctx.reads.syncReadAckEligibility(ref.read(chatReadViewportProvider));
+      _ctx.edits.forkEditFiles.stopSavesOfClosedEdits();
     });
     ref
       ..listen<ChatReadViewportState>(
