@@ -35,6 +35,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_edit_files.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_reaction_persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
@@ -61,6 +63,9 @@ class MessageEdits {
       <String, List<_AttachmentOp>>{};
 
   final Map<String, Message> _confirmedAttachmentRows = <String, Message>{};
+
+  // Fork: edits whose files are landing (tyne-chat/tyne#293).
+  late final ForkEditFileSaves forkEditFiles = ForkEditFileSaves(_ctx);
 
   void deleteFailedMessage(String messageId) {
     final int messageIndex = state.messages.indexWhere(
@@ -406,6 +411,14 @@ class MessageEdits {
     required String text,
     required bool inline,
   }) async {
+    // Fork: files in the composer go with the edit, and Send waits for them (tyne-chat/tyne#293).
+    if (forkEditFiles.isSaving(editingMessage.id)) {
+      return;
+    }
+    final List<PendingAttachment> editFiles = forkEditFiles.filesFor(
+      editingMessage,
+      inline: inline,
+    );
     final String rawText = text.trim();
     final List<Persona> personas =
         ref.read(myPersonasProvider).asData?.value ?? const [];
@@ -415,7 +428,9 @@ class MessageEdits {
       personas: personas,
       currentPersonaId: editingMessage.personaId,
       hasAttachments:
-          editingMessage.attachments.isNotEmpty || editingMessage.hasStickers,
+          editingMessage.attachments.isNotEmpty ||
+          editingMessage.hasStickers ||
+          editFiles.isNotEmpty,
       originalContent: editingMessage.content,
     );
 
@@ -441,9 +456,13 @@ class MessageEdits {
             editMatch.persona!.id != editingMessage.personaId);
     final bool contentChanged = editedContent != editingMessage.content;
     final bool clearsContent =
-        editedContent.isEmpty && contentChanged && !keepAttachmentsOnly;
+        editedContent.isEmpty &&
+        contentChanged &&
+        !keepAttachmentsOnly &&
+        editFiles.isEmpty;
 
-    if ((!contentChanged && !personaChanged) || clearsContent) {
+    if ((!contentChanged && !personaChanged && editFiles.isEmpty) ||
+        clearsContent) {
       talker.debug(
         '[ChatViewModel] edit save noop messageId=${editingMessage.id}',
       );
@@ -462,7 +481,8 @@ class MessageEdits {
 
     if (editedContent.isEmpty &&
         !editingMessage.attachments.isNotEmpty &&
-        !editingMessage.hasStickers) {
+        !editingMessage.hasStickers &&
+        editFiles.isEmpty) {
       return;
     }
 
@@ -479,6 +499,15 @@ class MessageEdits {
       if (!confirmed) {
         return;
       }
+    }
+    if (editFiles.isNotEmpty) {
+      await forkEditFiles.save(
+        editing: editingMessage,
+        files: editFiles,
+        editedContent: editedContent,
+        editMatch: editMatch,
+      );
+      return;
     }
     final String channelId = editingMessage.channelId;
     final String messageId = editingMessage.id;
