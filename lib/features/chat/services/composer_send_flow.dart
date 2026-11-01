@@ -187,6 +187,9 @@ class ComposerSendFlow {
         emojiContext.lookupMarkdown,
       );
       FluxerHaptics.send();
+      if (_forkSendEditWithFiles(channelId, vm, resolved.trim())) {
+        return;
+      }
       _ctx.resetComposerInputAfterSend();
       unawaited(vm.sendMessage(text: resolved.trim()));
       return;
@@ -562,8 +565,37 @@ class ComposerSendFlow {
   }
 }
 
-// Fork: server commands in the composer (lib/features/guild_commands/AGENTS.md).
+// Fork: server commands in the composer (lib/features/guild_commands/AGENTS.md), and an edit's
+// files (tyne-chat/tyne#293).
 extension on ComposerSendFlow {
+  // Fork: an edit with files keeps its text in the composer until they land, so a failure loses
+  // nothing (tyne-chat/tyne#293). The server counts the message's own attachments too.
+  bool _forkSendEditWithFiles(String channelId, ChatViewModel vm, String text) {
+    final int fileCount = ref
+        .read(cloudUploadControllerProvider(readAccountUserId(ref), channelId))
+        .items
+        .length;
+    if (fileCount == 0) {
+      return false;
+    }
+    final int existingCount =
+        ref.read(chatViewModelProvider).editingMessage?.attachments.length ?? 0;
+    final int limit = ref.read(
+      instanceLimitProvider(LimitKeys.maxAttachmentsPerMessage),
+    );
+    if (existingCount + fileCount > limit) {
+      _ctx.attachments.toastUploadValidation(
+        const FileUploadValidationResult.failure(
+          FileUploadValidationError.tooManyAttachments,
+        ),
+      );
+      return true;
+    }
+    _ctx.closeAttachmentPanelAfterSend();
+    unawaited(vm.sendMessage(text: text));
+    return true;
+  }
+
   /// Whether [wireText] was a command, and so needs no further sending. A
   /// command sends only text: staged attachments and an open reply stay.
   Future<bool> _forkRunGuildCommand(String channelId, String wireText) async {
