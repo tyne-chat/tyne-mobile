@@ -21,14 +21,19 @@ abstract final class GuildFeatures {
   static const String selfAssignableRoles = 'SELF_ASSIGNABLE_ROLES';
   static const String selfAssignableRolesEnabled =
       'SELF_ASSIGNABLE_ROLES_ENABLED';
+
+  // Fork: the server dropped the *_DISABLED flags for these opt-in ones, which
+  // the web uses (tyne-chat/tyne#452).
+  static const String cloneEmojiEnabled = 'CLONE_EMOJI_ENABLED';
+  static const String cloneStickerEnabled = 'CLONE_STICKER_ENABLED';
 }
 
 bool isCloneEmojiAllowed(List<String> features) {
-  return !hasGuildFeature(features, GuildFeatures.cloneEmojiDisabled);
+  return hasGuildFeature(features, GuildFeatures.cloneEmojiEnabled);
 }
 
 bool isCloneStickerAllowed(List<String> features) {
-  return !hasGuildFeature(features, GuildFeatures.cloneStickerDisabled);
+  return hasGuildFeature(features, GuildFeatures.cloneStickerEnabled);
 }
 
 bool hasGuildFeature(List<String> features, String feature) {
