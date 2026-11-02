@@ -17,14 +17,19 @@ abstract final class GuildFeatures {
   static const String memberDmsDisabled = 'MEMBER_DMS_DISABLED';
   static const String stageChannels = 'STAGE_CHANNELS';
   static const String stageChannelsDisabled = 'STAGE_CHANNELS_DISABLED';
+
+  // Fork: the server dropped the *_DISABLED flags for these opt-in ones, which
+  // the web uses (tyne-chat/tyne#452).
+  static const String cloneEmojiEnabled = 'CLONE_EMOJI_ENABLED';
+  static const String cloneStickerEnabled = 'CLONE_STICKER_ENABLED';
 }
 
 bool isCloneEmojiAllowed(List<String> features) {
-  return !hasGuildFeature(features, GuildFeatures.cloneEmojiDisabled);
+  return hasGuildFeature(features, GuildFeatures.cloneEmojiEnabled);
 }
 
 bool isCloneStickerAllowed(List<String> features) {
-  return !hasGuildFeature(features, GuildFeatures.cloneStickerDisabled);
+  return hasGuildFeature(features, GuildFeatures.cloneStickerEnabled);
 }
 
 bool hasGuildFeature(List<String> features, String feature) {
