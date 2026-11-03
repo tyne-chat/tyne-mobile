@@ -28,6 +28,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 
 class Outbox {
@@ -203,6 +204,10 @@ class Outbox {
   }) {
     untrackLocalSend(optimisticMessageId);
     if (state.channelId != channelId) {
+      return;
+    }
+    // Fork: a delivered send leaves a list that does not reach the newest messages (tyne#212).
+    if (_ctx.forkTakeOutDetachedDelivery(optimisticMessageId)) {
       return;
     }
     final int optimisticIndex = state.messages.indexWhere(
