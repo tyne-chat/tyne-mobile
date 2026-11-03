@@ -975,6 +975,9 @@ class Pagination {
   void reset() {
     pendingTrimAround = null;
   }
+
+  // Fork: read by the fork's detached sends (fork_detached_send.dart, tyne-chat/tyne#212).
+  bool get forkJumpToLatestActive => _jumpToLatestActive;
 }
 
 const kPageSize = 50;
