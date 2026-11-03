@@ -21,6 +21,10 @@ import 'package:fluxer_app/shared/utils/guild_member_prefetch.dart';
 import 'package:fluxer_app/shared/utils/message_member_load_utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
+
 class RealtimeSync {
   RealtimeSync(this._ctx);
 
@@ -554,6 +558,14 @@ class RealtimeSync {
               return updated;
             }
             return null;
+          }
+          // Fork: a delivered send leaves a list that does not reach the newest messages (tyne#212).
+          final List<Message>? forkDetached = _ctx.forkDetachedDelivery(
+            messages,
+            existing.id,
+          );
+          if (forkDetached != null) {
+            return forkDetached;
           }
           return _ctx.sender.replaceOptimisticWithDelivered(
             messages: messages,

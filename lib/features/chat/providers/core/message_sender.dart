@@ -83,6 +83,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/messages/typing_sender.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
@@ -283,7 +284,7 @@ class MessageSender {
     }
     state = state.copyWith(
       write: (
-        messages: [...state.messages, ...shownHere],
+        messages: _ctx.forkWithOwnSend(shownHere),
         origin: MessagesOrigin.ownSend,
       ),
       errorMessage: null,
@@ -753,7 +754,7 @@ class MessageSender {
       replyingTo: null,
       replyMentioning: false,
       write: (
-        messages: [...state.messages, optimisticMessage],
+        messages: _ctx.forkWithOwnSend(<Message>[optimisticMessage]),
         origin: MessagesOrigin.ownSend,
       ),
       errorMessage: null,
@@ -966,7 +967,7 @@ class MessageSender {
         replyMentioning: false,
         messageText: clearMessageText ? '' : state.messageText,
         write: (
-          messages: [...state.messages, optimisticMessage],
+          messages: _ctx.forkWithOwnSend(<Message>[optimisticMessage]),
           origin: MessagesOrigin.ownSend,
         ),
         errorMessage: null,
