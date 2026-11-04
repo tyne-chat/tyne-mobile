@@ -2237,7 +2237,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
                           }
                           final bool hasAttachments = ref.watch(
                             cloudUploadControllerProvider(
-                              readAccountUserId(ref),
+                              watchAccountUserId(ref),
                               channelId,
                             ).select(
                               (CloudComposerAttachments a) =>
