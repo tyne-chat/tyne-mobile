@@ -34,7 +34,7 @@ class ForkMobilePersonaPill extends ConsumerWidget {
         }
         final bool hasAttachments = ref.watch(
           cloudUploadControllerProvider(
-            readAccountUserId(ref),
+            watchAccountUserId(ref),
             channelId,
           ).select((CloudComposerAttachments a) => a.items.isNotEmpty),
         );
