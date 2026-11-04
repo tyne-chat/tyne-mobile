@@ -8144,7 +8144,9 @@ class ChatViewModel extends _$ChatViewModel {
       final activeState = ref.read(activePersonaProvider);
       final String? latchedId = activeState.latchedIdFor(channelId);
       final bool hasPendingAttachments = ref
-          .read(cloudUploadControllerProvider(channelId))
+          .read(
+            cloudUploadControllerProvider(readAccountUserId(ref), channelId),
+          )
           .items
           .isNotEmpty;
       final PreviewResult preview = previewPersona(
