@@ -10,6 +10,13 @@ import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/services/message_list/context.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list_scroll_metrics.dart';
+
+// Fork: tyne-chat/tyne#495.
+part 'fork_unread_open_fill.dart';
+
 class MessageListUnreadOpen {
   MessageListUnreadOpen(this._ctx);
 
@@ -119,6 +126,7 @@ class MessageListUnreadOpen {
       setState(() => unreadOpenSettling = false);
     }
     _ctx.scroll.syncReadViewport();
+    _forkWatchUnreadOpenFill();
   }
 
   void pinWhenRestingAtLiveTail({
