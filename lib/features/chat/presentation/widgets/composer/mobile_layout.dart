@@ -30,7 +30,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 // Fork imports.
 // ignore: directives_ordering
-import 'package:fluxer_app/features/chat/presentation/widgets/composer/fork_mobile_persona_pill.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/persona_composer_pill_slot.dart';
 
 class ComposerMobileLayout extends ConsumerWidget {
   const ComposerMobileLayout({
@@ -157,7 +157,11 @@ class ComposerMobileLayout extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      ForkMobilePersonaPill(composer: c, channelId: channelId),
+                      PersonaComposerPillSlot(
+                        controller: c.controller,
+                        wireText: c.send.sendableWireText,
+                        channelId: channelId,
+                      ),
                       Expanded(
                         child: MobileComposerTextGrowth(
                           child: ChannelTextareaField(
