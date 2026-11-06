@@ -52,7 +52,15 @@ class ComposerExpressionInsert {
         rawText: _ctx.send.sendableWireText(),
         channelId: ref.read(chatViewModelProvider).channelId,
         allowEmptyContent: true,
+        onSendAsAccount: () {
+          if (mounted) {
+            unawaited(_forkHandleGifSelection(selection));
+          }
+        },
       );
+      if (resolution == null || !mounted) {
+        return;
+      }
       clearSlashSession();
       _ctx.controller.clear();
       ref.read(chatViewModelProvider.notifier).updateMessageText('');
@@ -101,8 +109,13 @@ class ComposerExpressionInsert {
       rawText: _ctx.send.sendableWireText(),
       channelId: ref.read(chatViewModelProvider).channelId,
       allowEmptyContent: true,
+      onSendAsAccount: () {
+        if (mounted) {
+          unawaited(_forkHandleStickerSelection(sticker));
+        }
+      },
     );
-    if (!mounted) {
+    if (resolution == null || !mounted) {
       return;
     }
     unawaited(
@@ -127,7 +140,15 @@ class ComposerExpressionInsert {
         rawText: _ctx.send.sendableWireText(),
         channelId: ref.read(chatViewModelProvider).channelId,
         allowEmptyContent: true,
+        onSendAsAccount: () {
+          if (mounted) {
+            unawaited(_processFavoriteMemeSelection(selection));
+          }
+        },
       );
+      if (resolution == null || !mounted) {
+        return;
+      }
       clearSlashSession();
       _ctx.controller.clear();
       ref.read(chatViewModelProvider.notifier).updateMessageText('');
