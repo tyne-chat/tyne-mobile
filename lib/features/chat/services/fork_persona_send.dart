@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
@@ -12,16 +15,19 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 /// What a composer send goes out as once persona tags and the latched persona
 /// are applied. [unlatched] is true when the text was only the `\\` command
 /// that clears the active persona: nothing is sent, the composer is cleared.
+/// Null when the send is held until the personas load (tyne-chat/tyne#30);
+/// [forkResolvePersonaSend]'s `onSendAsAccount` then starts it again.
 typedef ForkPersonaSend = ({
   bool unlatched,
   String text,
   Map<String, dynamic>? personaData,
 });
 
-Future<ForkPersonaSend> forkResolvePersonaSend(
+Future<ForkPersonaSend?> forkResolvePersonaSend(
   WidgetRef ref, {
   required String channelId,
   required String baseContent,
+  required VoidCallback onSendAsAccount,
 }) async {
   // Check in-chat unlatch command: "\\" clears active persona latch
   final String trimmed = baseContent.trim();
@@ -32,9 +38,13 @@ Future<ForkPersonaSend> forkResolvePersonaSend(
           .read(appLocalizationsProvider)
           .fork
           .personaActiveCleared;
-      await ref
-          .read(activePersonaProvider.notifier)
-          .unlatch(channelId: channelId);
+      // Not waited for: a second tap would find `\\` still there and send
+      // it (tyne-chat/tyne#882).
+      unawaited(
+        ref
+            .read(activePersonaProvider.notifier)
+            .unlatch(channelId: channelId),
+      );
       FluxerHaptics.light();
       ref
           .read(toastProvider.notifier)
@@ -51,12 +61,16 @@ Future<ForkPersonaSend> forkResolvePersonaSend(
     ).select((CloudComposerAttachments a) => a.items.isNotEmpty),
   );
 
-  final OutgoingMessageResolution resolution = await resolveOutgoingPersona(
+  final OutgoingMessageResolution? resolution = await resolveOutgoingPersona(
     ref: ref,
     rawText: baseContent,
     channelId: channelId,
     allowEmptyContent: hasPendingAttachments,
+    onSendAsAccount: onSendAsAccount,
   );
+  if (resolution == null) {
+    return null;
+  }
 
   return (
     unlatched: false,
