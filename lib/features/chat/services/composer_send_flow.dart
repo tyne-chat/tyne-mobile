@@ -312,11 +312,19 @@ class ComposerSendFlow {
     }
     // Fork: persona tags and the latched persona pick the outgoing text and
     // the persona data it is sent as.
-    final ForkPersonaSend persona = await forkResolvePersonaSend(
+    final ForkPersonaSend? persona = await forkResolvePersonaSend(
       ref,
       channelId: channelId,
       baseContent: baseContent,
+      onSendAsAccount: () {
+        if (mounted) {
+          unawaited(onSendPressed());
+        }
+      },
     );
+    if (persona == null || !mounted) {
+      return;
+    }
     if (persona.unlatched) {
       _ctx.insert.clearSlashSession();
       _ctx.controller.clear();
