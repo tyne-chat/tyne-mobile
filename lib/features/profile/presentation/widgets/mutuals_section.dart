@@ -17,11 +17,15 @@ class UserProfileMutualsSection extends StatelessWidget {
     required this.communities,
     required this.onFriendTap,
     required this.onCommunityTap,
+    this.forkLeadingRows = const <Widget>[],
     this.groups = const <DmConversation>[],
     this.onGroupTap,
     super.key,
   });
 
+  // Fork: rows above the mutual friends, the "Personas (N)" row
+  // (tyne-chat/tyne#189).
+  final List<Widget> forkLeadingRows;
   final List<UserPartialResponse> friends;
   final List<UserProfileFullResponseMutualGuilds> communities;
   final List<DmConversation> groups;
@@ -50,6 +54,7 @@ class UserProfileMutualsSection extends StatelessWidget {
     return FluxerListSection(
       backgroundColor: context.colors.backgroundSecondary,
       children: <Widget>[
+        ...forkLeadingRows,
         FluxerListRow(
           leading: const FluxerAvatar.icon(icon: PhosphorIconsFill.users),
           title: l10n.userProfileMutualFriends(friends.length),
