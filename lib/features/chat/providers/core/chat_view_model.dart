@@ -500,4 +500,20 @@ class ChatViewModel extends _$ChatViewModel {
 
   Future<void> removeAllReactionsOnMessage(String messageId) =>
       _ctx.edits.removeAllReactionsOnMessage(messageId);
+
+  /// Fork: React as… with "React as several personas at once" off
+  /// (tyne-chat/tyne#86).
+  Future<void> reactAsOnly(
+    String messageId,
+    String emoji, {
+    required String? personaId,
+    String? emojiId,
+    bool animated = false,
+  }) => _ctx.edits.reactAsOnly(
+    messageId,
+    emoji,
+    personaId: personaId,
+    emojiId: emojiId,
+    animated: animated,
+  );
 }
