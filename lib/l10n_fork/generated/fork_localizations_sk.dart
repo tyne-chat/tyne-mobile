@@ -504,14 +504,16 @@ class ForkLocalizationsSk extends ForkLocalizations {
       'Hlásenia sa odosielajú do vlastného nástroja Tyne na sledovanie chýb, aj keď ste prihlásení k inej inštancii. Neobsahujú názvy inštancií, ID ani obsah správ.';
 
   @override
-  String get instanceOfflineTitle => 'Tyne je offline!';
-
-  @override
-  String get instanceOfflineBody => 'Zisťujeme, čo sa deje.';
-
-  @override
   String get instanceStatusSignalLink =>
       'Pridajte sa do nášho chatu na Signale a sledujte novinky';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 
   @override
   String get convertEmoticonsLabel => 'Meniť textové smajlíky na emoji';
@@ -1037,4 +1039,29 @@ class ForkLocalizationsSk extends ForkLocalizations {
 
   @override
   String get personaUndo => 'Vrátiť späť';
+
+  @override
+  String get personaReactionsTitle => 'Vaše reakcie';
+
+  @override
+  String get personaReactionsEveryoneElse => 'OSTATNÍ';
+
+  @override
+  String get personaReactionsCurrent => 'AKTUÁLNA';
+
+  @override
+  String get personaReactionsAccount => 'Účet';
+
+  @override
+  String get personaReactionsSomeoneElse => 'Reagovať ako niekto iný…';
+
+  @override
+  String get personaReactionsDone => 'Hotovo';
+
+  @override
+  String get personaSettingsReactionsHeader => 'Reakcie';
+
+  @override
+  String get personaSettingsMultiReactions =>
+      'Reagovať ako viacero persón naraz';
 }

@@ -501,14 +501,16 @@ class ForkLocalizationsSl extends ForkLocalizations {
       'Poročila se pošiljajo v lastni sistem za sledenje napakam aplikacije Tyne, tudi ko ste prijavljeni na drugi instanci. Ne vsebujejo imen instanc, ID-jev ali vsebine sporočil.';
 
   @override
-  String get instanceOfflineTitle => 'Tyne ni dosegljiv!';
-
-  @override
-  String get instanceOfflineBody => 'Raziskujemo, kaj se dogaja.';
-
-  @override
   String get instanceStatusSignalLink =>
       'Za novosti se pridružite naši skupini v aplikaciji Signal';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 
   @override
   String get convertEmoticonsLabel => 'Pretvori besedilne smeške v emojije';
@@ -1035,4 +1037,28 @@ class ForkLocalizationsSl extends ForkLocalizations {
 
   @override
   String get personaUndo => 'Razveljavi';
+
+  @override
+  String get personaReactionsTitle => 'Vaši odzivi';
+
+  @override
+  String get personaReactionsEveryoneElse => 'VSI DRUGI';
+
+  @override
+  String get personaReactionsCurrent => 'TRENUTNA';
+
+  @override
+  String get personaReactionsAccount => 'Račun';
+
+  @override
+  String get personaReactionsSomeoneElse => 'Odzovi se kot nekdo drug …';
+
+  @override
+  String get personaReactionsDone => 'Končano';
+
+  @override
+  String get personaSettingsReactionsHeader => 'Odzivi';
+
+  @override
+  String get personaSettingsMultiReactions => 'Odzivanje kot več person hkrati';
 }
