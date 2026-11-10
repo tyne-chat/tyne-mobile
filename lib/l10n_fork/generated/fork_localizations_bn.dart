@@ -499,14 +499,16 @@ class ForkLocalizationsBn extends ForkLocalizations {
       'অন্য কোনো ইনস্ট্যান্সে সাইন ইন করা থাকলেও রিপোর্টগুলো Tyne-এর নিজস্ব এরর ট্র্যাকারে যায়। এগুলোতে ইনস্ট্যান্সের নাম, আইডি বা মেসেজের বিষয়বস্তু থাকে না।';
 
   @override
-  String get instanceOfflineTitle => 'Tyne অফলাইন!';
-
-  @override
-  String get instanceOfflineBody => 'আমরা বিষয়টি খতিয়ে দেখছি।';
-
-  @override
   String get instanceStatusSignalLink =>
       'আপডেট পেতে আমাদের Signal চ্যাটে যোগ দিন';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 
   @override
   String get convertEmoticonsLabel => 'টেক্সট স্মাইলিকে ইমোজিতে বদলান';
@@ -1019,4 +1021,30 @@ class ForkLocalizationsBn extends ForkLocalizations {
 
   @override
   String get personaUndo => 'পূর্বাবস্থায় ফেরান';
+
+  @override
+  String get personaReactionsTitle => 'আপনার প্রতিক্রিয়া';
+
+  @override
+  String get personaReactionsEveryoneElse => 'অন্য সবাই';
+
+  @override
+  String get personaReactionsCurrent => 'বর্তমান';
+
+  @override
+  String get personaReactionsAccount => 'অ্যাকাউন্ট';
+
+  @override
+  String get personaReactionsSomeoneElse =>
+      'অন্য কারও হিসেবে প্রতিক্রিয়া জানান…';
+
+  @override
+  String get personaReactionsDone => 'সম্পন্ন';
+
+  @override
+  String get personaSettingsReactionsHeader => 'প্রতিক্রিয়া';
+
+  @override
+  String get personaSettingsMultiReactions =>
+      'একসঙ্গে একাধিক পারসোনা হিসেবে প্রতিক্রিয়া জানান';
 }

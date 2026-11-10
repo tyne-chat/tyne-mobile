@@ -502,14 +502,16 @@ class ForkLocalizationsSq extends ForkLocalizations {
       'Raportet shkojnë te gjurmuesi i gabimeve që mban vetë Tyne, edhe kur ke hyrë në një instancë tjetër. Ato nuk përfshijnë emra instancash, ID ose përmbajtje mesazhesh.';
 
   @override
-  String get instanceOfflineTitle => 'Tyne është jashtë linje!';
-
-  @override
-  String get instanceOfflineBody => 'Po e hetojmë.';
-
-  @override
   String get instanceStatusSignalLink =>
       'Bashkohu në bisedën tonë në Signal për përditësime';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 
   @override
   String get convertEmoticonsLabel => 'Shndërro emotikonat tekstuale në emoji';
@@ -1023,4 +1025,28 @@ class ForkLocalizationsSq extends ForkLocalizations {
 
   @override
   String get personaUndo => 'Zhbëj';
+
+  @override
+  String get personaReactionsTitle => 'Reagimet e tua';
+
+  @override
+  String get personaReactionsEveryoneElse => 'TË GJITHË TË TJERËT';
+
+  @override
+  String get personaReactionsCurrent => 'AKTUALE';
+
+  @override
+  String get personaReactionsAccount => 'Llogaria';
+
+  @override
+  String get personaReactionsSomeoneElse => 'Reago si dikush tjetër…';
+
+  @override
+  String get personaReactionsDone => 'U krye';
+
+  @override
+  String get personaSettingsReactionsHeader => 'Reagimet';
+
+  @override
+  String get personaSettingsMultiReactions => 'Reago si disa persona njëherësh';
 }
