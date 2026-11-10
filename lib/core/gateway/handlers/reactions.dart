@@ -270,14 +270,19 @@ class ReactionHandler {
       if (emoji == null) {
         continue;
       }
+      // Fork: whose reaction it is, and as which persona (tyne-chat/tyne#597,
+      // tyne-chat/tyne#120); upstream counted every entry as someone else's.
       applyMessageReactionDelta(
         reactions,
         ReactionEmoji(
           name: emoji['name'] as String? ?? '',
           id: emoji['id'] as String?,
         ),
+        personaId: r['persona_id'] as String?,
         isAdd: true,
-        isCurrentUser: false,
+        isCurrentUser:
+            _gateway.currentUserId != null &&
+            r['user_id'] == _gateway.currentUserId,
       );
     }
     await _gateway.database.messageDao.updateReactions(
