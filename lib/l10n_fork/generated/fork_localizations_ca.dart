@@ -506,14 +506,16 @@ class ForkLocalizationsCa extends ForkLocalizations {
       'Els informes van al servei de seguiment d’errors propi de Tyne, fins i tot si has iniciat la sessió en una altra instància. No inclouen noms d’instàncies, identificadors ni el contingut dels missatges.';
 
   @override
-  String get instanceOfflineTitle => 'Tyne està fora de línia!';
-
-  @override
-  String get instanceOfflineBody => 'Ho estem investigant.';
-
-  @override
   String get instanceStatusSignalLink =>
       'Uneix-te al nostre xat de Signal per estar al dia';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 
   @override
   String get convertEmoticonsLabel =>
@@ -1043,4 +1045,29 @@ class ForkLocalizationsCa extends ForkLocalizations {
 
   @override
   String get personaUndo => 'Desfés';
+
+  @override
+  String get personaReactionsTitle => 'Les teves reaccions';
+
+  @override
+  String get personaReactionsEveryoneElse => 'LA RESTA';
+
+  @override
+  String get personaReactionsCurrent => 'ACTUAL';
+
+  @override
+  String get personaReactionsAccount => 'Compte';
+
+  @override
+  String get personaReactionsSomeoneElse => 'Reacciona com a algú altre…';
+
+  @override
+  String get personaReactionsDone => 'Fet';
+
+  @override
+  String get personaSettingsReactionsHeader => 'Reaccions';
+
+  @override
+  String get personaSettingsMultiReactions =>
+      'Reacciona com a diverses persones alhora';
 }
