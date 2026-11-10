@@ -504,14 +504,16 @@ class ForkLocalizationsFil extends ForkLocalizations {
       'Napupunta ang mga ulat sa sariling error tracker ng Tyne, kahit naka-sign in ka sa ibang instance. Hindi kasama rito ang mga pangalan ng instance, mga ID, o ang nilalaman ng mga mensahe.';
 
   @override
-  String get instanceOfflineTitle => 'Offline ang Tyne!';
-
-  @override
-  String get instanceOfflineBody => 'Iniimbestigahan namin ito.';
-
-  @override
   String get instanceStatusSignalLink =>
       'Sumali sa aming Signal chat para sa mga update';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 
   @override
   String get convertEmoticonsLabel => 'Gawing emoji ang mga smiley na teksto';
@@ -1030,4 +1032,29 @@ class ForkLocalizationsFil extends ForkLocalizations {
 
   @override
   String get personaUndo => 'I-undo';
+
+  @override
+  String get personaReactionsTitle => 'Ang iyong mga reaksyon';
+
+  @override
+  String get personaReactionsEveryoneElse => 'ANG IBA PA';
+
+  @override
+  String get personaReactionsCurrent => 'KASALUKUYAN';
+
+  @override
+  String get personaReactionsAccount => 'Account';
+
+  @override
+  String get personaReactionsSomeoneElse => 'Mag-react bilang ibang tao…';
+
+  @override
+  String get personaReactionsDone => 'Tapos na';
+
+  @override
+  String get personaSettingsReactionsHeader => 'Mga reaksyon';
+
+  @override
+  String get personaSettingsMultiReactions =>
+      'Mag-react bilang ilang persona nang sabay-sabay';
 }

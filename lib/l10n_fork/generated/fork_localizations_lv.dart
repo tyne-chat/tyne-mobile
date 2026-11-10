@@ -500,14 +500,16 @@ class ForkLocalizationsLv extends ForkLocalizations {
       'Pārskati tiek sūtīti uz paša Tyne kļūdu izsekošanas sistēmu, pat ja izmantojat citu serveri. Tajos nav serveru nosaukumu, ID vai ziņu satura.';
 
   @override
-  String get instanceOfflineTitle => 'Tyne ir bezsaistē!';
-
-  @override
-  String get instanceOfflineBody => 'Mēs jau noskaidrojam, kas noticis.';
-
-  @override
   String get instanceStatusSignalLink =>
       'Pievienojieties mūsu Signal tērzēšanai, lai saņemtu jaunumus';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 
   @override
   String get convertEmoticonsLabel => 'Pārvērst teksta smaidiņus emocijzīmēs';
@@ -1028,4 +1030,29 @@ class ForkLocalizationsLv extends ForkLocalizations {
 
   @override
   String get personaUndo => 'Atsaukt';
+
+  @override
+  String get personaReactionsTitle => 'Jūsu reakcijas';
+
+  @override
+  String get personaReactionsEveryoneElse => 'VISI PĀRĒJIE';
+
+  @override
+  String get personaReactionsCurrent => 'PAŠREIZĒJĀ';
+
+  @override
+  String get personaReactionsAccount => 'Konts';
+
+  @override
+  String get personaReactionsSomeoneElse => 'Reaģēt kā kādam citam...';
+
+  @override
+  String get personaReactionsDone => 'Gatavs';
+
+  @override
+  String get personaSettingsReactionsHeader => 'Reakcijas';
+
+  @override
+  String get personaSettingsMultiReactions =>
+      'Reaģēt kā vairākas personas vienlaikus';
 }
