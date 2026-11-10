@@ -502,14 +502,16 @@ class ForkLocalizationsArt extends ForkLocalizations {
       'sona ni li tawa ilo pakala pi ilo Tyne. sina lon ma ante la ni li sama. ona li jo ala e nimi ma, e nanpa ID, e toki.';
 
   @override
-  String get instanceOfflineTitle => 'ilo Tyne li lon ala linluwi!';
-
-  @override
-  String get instanceOfflineBody => 'mi alasa e pakala.';
-
-  @override
   String get instanceStatusSignalLink =>
       'o kama lon tomo toki mi lon ilo Signal tawa sona sin';
+
+  @override
+  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+
+  @override
+  String instanceMaintenanceReconnectBody(String domain) {
+    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+  }
 
   @override
   String get convertEmoticonsLabel =>
@@ -1019,4 +1021,29 @@ class ForkLocalizationsArt extends ForkLocalizations {
 
   @override
   String get personaUndo => 'o weka e ante';
+
+  @override
+  String get personaReactionsTitle => 'pilin sina';
+
+  @override
+  String get personaReactionsEveryoneElse => 'ANTE ALE';
+
+  @override
+  String get personaReactionsCurrent => 'TENPO NI';
+
+  @override
+  String get personaReactionsAccount => 'lipu jan';
+
+  @override
+  String get personaReactionsSomeoneElse => 'o pilin kepeken nimi ante...';
+
+  @override
+  String get personaReactionsDone => 'pini';
+
+  @override
+  String get personaSettingsReactionsHeader => 'pilin';
+
+  @override
+  String get personaSettingsMultiReactions =>
+      'jan insa mute li ken pilin lon tenpo sama';
 }
