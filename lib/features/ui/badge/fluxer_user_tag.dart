@@ -6,8 +6,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 // Fork imports.
-// ignore: directives_ordering
-import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:fluxer_app/shared/widgets/fork_repaint_only_image.dart';
 
 const double _kTagFontSize = 10;
 const double _kTagMinHeight = 15;
@@ -99,12 +98,10 @@ class FluxerUserTag extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(2),
-                child: CachedNetworkImage(
-                  imageUrl: icon,
-                  width: 11,
-                  height: 11,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                child: forkPersonaTagIcon(
+                  url: icon,
+                  size: 11,
+                  errorBuilder: (_) => const SizedBox.shrink(),
                 ),
               ),
               if (!forceIconOnly) ...[
