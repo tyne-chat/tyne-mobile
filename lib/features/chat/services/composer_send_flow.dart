@@ -325,7 +325,7 @@ class ComposerSendFlow {
     if (persona == null || !mounted) {
       return;
     }
-    if (persona.unlatched) {
+    if (persona.composerOnly) {
       _ctx.insert.clearSlashSession();
       _ctx.controller.clear();
       vm.updateMessageText('');
