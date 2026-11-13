@@ -6,6 +6,8 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
+import 'package:fluxer_app/features/chat/utils/composer/fork_persona_tag_selection.dart';
+import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -13,12 +15,14 @@ import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 
 /// What a composer send goes out as once persona tags and the latched persona
-/// are applied. [unlatched] is true when the text was only the `\\` command
-/// that clears the active persona: nothing is sent, the composer is cleared.
+/// are applied. `composerOnly` is true when the text was a command to the
+/// composer rather than a message: only `\\`, which clears the active persona,
+/// or only a persona's tags, which select that persona (tyne-chat/tyne#628).
+/// Nothing is sent, and the composer is cleared.
 /// Null when the send is held until the personas load (tyne-chat/tyne#30);
 /// [forkResolvePersonaSend]'s `onSendAsAccount` then starts it again.
 typedef ForkPersonaSend = ({
-  bool unlatched,
+  bool composerOnly,
   String text,
   Map<String, dynamic>? personaData,
 });
@@ -49,8 +53,14 @@ Future<ForkPersonaSend?> forkResolvePersonaSend(
       ref
           .read(toastProvider.notifier)
           .show(FluxerToast(message: clearedMessage));
-      return (unlatched: true, text: baseContent, personaData: null);
+      return (composerOnly: true, text: baseContent, personaData: null);
     }
+  }
+
+  // Fork: a message of only a persona's tags selects that persona instead
+  // of being sent (tyne-chat/tyne#628).
+  if (await _forkSelectPersonaByTagsOnly(ref, channelId, baseContent)) {
+    return (composerOnly: true, text: baseContent, personaData: null);
   }
 
   // Match persona tags or active latched persona
@@ -73,8 +83,36 @@ Future<ForkPersonaSend?> forkResolvePersonaSend(
   }
 
   return (
-    unlatched: false,
+    composerOnly: false,
     text: resolution.text,
     personaData: resolution.personaData,
   );
+}
+
+// True when [text] was only a persona's tags and selected that persona, so
+// nothing is sent. No toast: the pill shows who the composer now sends as.
+Future<bool> _forkSelectPersonaByTagsOnly(
+  WidgetRef ref,
+  String channelId,
+  String text,
+) async {
+  final bool hasAttachments = ref.read(
+    cloudUploadControllerProvider(
+      readAccountUserId(ref),
+      channelId,
+    ).select((CloudComposerAttachments a) => a.items.isNotEmpty),
+  );
+  if (hasAttachments) {
+    return false;
+  }
+  final Persona? persona = forkPersonaSelectedByTags(
+    text,
+    ref.read(myPersonasProvider).asData?.value ?? const <Persona>[],
+  );
+  if (persona == null) {
+    return false;
+  }
+  await forkSelectPersonaByTags(ref, persona, channelId: channelId);
+  FluxerHaptics.light();
+  return true;
 }
