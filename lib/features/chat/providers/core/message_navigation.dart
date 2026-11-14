@@ -18,6 +18,10 @@ import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/core/fork_around_page.dart';
+
 class MessageNavigation {
   MessageNavigation(this._ctx);
 
@@ -202,6 +206,14 @@ class MessageNavigation {
           'pageSize=${page.messages.length}',
         );
       }
+      // Fork: only the page's older side says whether older messages remain;
+      // near the newest message the page is short for lack of newer ones
+      // (tyne-chat/tyne#199, fork_around_page.dart).
+      final bool forkPageHasOlder = forkAroundPageHasOlder(
+        page.messages,
+        targetId: messageId,
+        limit: aroundLimit,
+      );
       final ({bool hasMoreNewer, bool needsTailProbe}) newerConsult = await _ctx
           .pagination
           .hasNewerMessagesThanChannel(
@@ -239,8 +251,7 @@ class MessageNavigation {
               ),
               origin: MessagesOrigin.windowSwap,
             ),
-            hasMoreMessages:
-                aroundTargetMissing || page.messages.length >= kPageSize,
+            hasMoreMessages: aroundTargetMissing || forkPageHasOlder,
             hasMoreNewerMessages: hasMoreNewer,
             windowEpoch: state.windowEpoch + 1,
             isLoading: false,
