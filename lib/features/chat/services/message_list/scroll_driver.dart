@@ -1183,6 +1183,15 @@ class MessageListScrollDriver {
     );
     scheduleJumpHighlightConfirm(messageId);
   }
+
+  // Fork: read by the fork's skeleton trim (fork_skeleton_trim.dart, tyne-chat/tyne#633).
+  bool get forkJumpOwnsViewport => _isJumpOwningViewport();
+
+  double forkCenterLeadingDistance(ScrollPosition position) =>
+      _centerLeadingDistance(position);
+
+  double forkRawTrailingDistance(ScrollPosition position) =>
+      _rawTrailingDistance(position);
 }
 
 const double _kMessageListStatusOverlayInsetMobile =
