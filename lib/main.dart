@@ -70,6 +70,7 @@ import 'package:fluxer_app/core/gateway/fork_gateway_parse_skip_log.dart';
 import 'package:fluxer_app/core/instance/fork_discovery_failure_report.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/observability/fork_measure_start_on_resume.dart';
+import 'package:fluxer_app/features/signal_bar/data/signal_bar_snapshot.dart';
 import 'package:window_manager/window_manager.dart';
 
 void _configureImagePicker() {
@@ -303,6 +304,8 @@ Future<void> _bootstrapFluxer(List<String> args) async {
         'app.bootstrap.settings',
         loadMessageStickerAspectRatios,
       );
+      // Fork: the signal bar's device copy, read before the first strip (tyne-chat/tyne#645).
+      await preloadSignalBarSnapshots();
       await _bootstrapStep('app.bootstrap.fcm', bootstrapFcmIfNeeded);
     }(),
   ]);
