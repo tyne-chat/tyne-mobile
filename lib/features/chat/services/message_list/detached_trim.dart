@@ -11,6 +11,13 @@ import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/services/message_list/context.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/unread_dividers.dart';
+
+// Fork: tyne-chat/tyne#633.
+part 'fork_skeleton_trim.dart';
+
 class MessageListDetachedTrim {
   MessageListDetachedTrim(this._ctx);
 
@@ -78,6 +85,9 @@ class MessageListDetachedTrim {
     }
     final AttachedRows? rows = measureAttachedRows(state);
     if (rows == null) {
+      // Fork: on the skeleton past the loaded messages no row is laid out,
+      // and room still has to be made (tyne-chat/tyne#633).
+      _forkTrimPastLoadedRows(state);
       return;
     }
     final List<Message> messages = state.messages;
