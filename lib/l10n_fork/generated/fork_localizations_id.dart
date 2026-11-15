@@ -1181,4 +1181,9 @@ class ForkLocalizationsId extends ForkLocalizations {
   String deletedPersonaRestoreLabel(String name) {
     return 'Pulihkan $name';
   }
+
+  @override
+  String stickerUploadRequirements(String maxSize) {
+    return 'Stiker mempertahankan ukuran aslinya, hingga 2048 piksel di setiap sisi, dan harus berukuran kurang dari $maxSize. Gambar statis yang lebih besar akan diperkecil dan dikompresi secara otomatis. Stiker animasi dan SVG harus sudah sesuai dengan batas ukuran.';
+  }
 }
