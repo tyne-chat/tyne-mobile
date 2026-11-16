@@ -69,6 +69,7 @@ import 'package:fluxer_app/features/chat/services/fork_composer_timestamp.dart';
 import 'package:fluxer_app/features/chat/services/fork_composer_voice.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_command_editing.dart';
 import 'package:fluxer_app/features/signal_bar/presentation/signal_bar_strip.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
 final RegExp _customEmojiIdPattern = RegExp(r'<a?:[^:]+:(\d+)>');
 
@@ -370,6 +371,14 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     final ComposerWatch? dm = ref.watch(composerWatchProvider(channelId));
     if (dm != null && dm.isSystemDm) {
       return const SystemDmComposerBarrier();
+    }
+    // Fork: nobody is behind a placeholder from the Discord import (tyne-chat/tyne#685).
+    if (dm != null && dm.forkImportedRecipient) {
+      return SystemDmComposerBarrier(
+        message: FluxerLocalizations.of(
+          context,
+        ).fork.importedDmBarrier(dm.recipientDisplayName),
+      );
     }
     final bool directMessagesDisabled = ref.watch(
       instanceRuntimeConfigProvider.select(
