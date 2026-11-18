@@ -11,6 +11,7 @@ import 'package:fluxer_dart/gateway.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/gateway/fork_member_confirmation.dart';
 import 'package:fluxer_dart/gateway_client/fork_parse_skips.dart';
 
 String? presenceCustomStatusFromMap(Map<String, dynamic> presence) {
@@ -78,7 +79,13 @@ class MemberHandler {
       member.user.id,
       guildId,
     );
-    if (existing != null) {
+    // Fork: a row this connection has not confirmed may be stale (tyne-chat/tyne#614).
+    if (existing != null &&
+        !forkCachedMemberUnconfirmed(
+          _gateway.database,
+          guildId,
+          member.user.id,
+        )) {
       return;
     }
     await handleMemberUpsert(guildId, member);
@@ -112,6 +119,10 @@ class MemberHandler {
         <db.MembersCompanion>[memberCompanionFromSdk(member, guildId: guildId)],
       );
     });
+    // Fork: confirmed for this connection (tyne-chat/tyne#614).
+    ForkMemberConfirmation.of(
+      _gateway.database,
+    ).confirm(guildId, <String>[member.user.id]);
   }
 
   Future<void> handleMemberRemove(GuildMemberRemoveEvent event) async {
