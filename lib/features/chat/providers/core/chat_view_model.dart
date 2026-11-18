@@ -24,6 +24,7 @@ export 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/domain/forward_as.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_reaction_persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
@@ -307,6 +308,7 @@ class ChatViewModel extends _$ChatViewModel {
   }) => _ctx.sender.sendPoll(channelId: channelId, poll: poll);
 
   Future<void> forwardMessage({
+    ForwardAs? forwardAs,
     required String sourceChannelId,
     required String sourceMessageId,
     required List<String> destinationChannelIds,
@@ -315,6 +317,7 @@ class ChatViewModel extends _$ChatViewModel {
     List<int>? embedIndices,
     String? comment,
   }) => _ctx.sender.forwardMessage(
+    forwardAs: forwardAs,
     sourceChannelId: sourceChannelId,
     sourceMessageId: sourceMessageId,
     destinationChannelIds: destinationChannelIds,
