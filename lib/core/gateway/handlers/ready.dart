@@ -23,6 +23,7 @@ import 'package:fluxer_dart/gateway.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/gateway/fork_member_confirmation.dart';
 import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_gateway.dart';
 
 const int _cachedMessagesKeptPerChannel = 100;
@@ -65,6 +66,13 @@ class ReadyHandler {
     if (!isSameUserReconnect) {
       _ctx.emit(_gateway.onSessionChanging);
     }
+    // Fork: which cached members this connection confirms (tyne-chat/tyne#614).
+    forkStartMemberConfirmation(
+      _gateway.database,
+      fullWipe: shouldFullWipe,
+      guilds: event.guilds,
+      unavailableGuilds: event.unavailableGuilds,
+    );
     _gateway.stageChannelIndex?.clear();
     for (final GuildCreateData guild in event.guilds) {
       _gateway.stageChannelIndex?.replaceGuild(guild.guild.id, guild.channels);
@@ -218,6 +226,10 @@ class ReadyHandler {
         if (readyRows.members.isNotEmpty) {
           await _gateway.database.memberDao.upsertMembers(readyRows.members);
         }
+        // Fork: READY's members are confirmed (tyne-chat/tyne#614).
+        ForkMemberConfirmation.of(
+          _gateway.database,
+        ).confirmCompanions(readyRows.members);
         final Map<String, List<String>> staleThreadIds = await _gateway
             .database
             .threadDao
