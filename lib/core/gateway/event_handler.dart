@@ -23,6 +23,10 @@ import 'package:fluxer_dart/models/channel_type.dart' as sdk_channel_type;
 
 export 'package:fluxer_app/core/gateway/callbacks.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_gateway.dart';
+
 class GatewayEventHandler {
   GatewayEventHandler({
     required this.database,
@@ -637,6 +641,8 @@ class GatewayEventHandler {
         );
         if (event.user.id == _ctx.selfUserId) {
           await database.dmChannelDao.deleteDmChannel(event.channelId);
+          // Fork: and its threads (tyne-chat/tyne#699).
+          unawaited(forkLeaveDmThreads(this, event.channelId));
         } else {
           await database.dmChannelDao.removeRecipientId(
             event.channelId,
@@ -1013,6 +1019,10 @@ class GatewayEventHandler {
           if (guildId is String) {
             _ctx.emit(() => onGuildCommandsUpdate?.call(guildId));
           }
+        } else if (event.eventType == forkDmThreadEventName) {
+          // Fork: threads in DMs, unwrapped for the cases above
+          // (tyne-chat/tyne#699).
+          await forkHandleDmThreadEvent(this, event.data);
         } else if (event.parseError != null) {
           talker.warning(
             '[Gateway] Failed to parse ${event.eventType}: ${event.parseError}',
