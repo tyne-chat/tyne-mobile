@@ -542,7 +542,13 @@ List<Widget> buildMessageActionMenuGroups({
         label: l10n.pollEnd,
         onTap: () => onAction(MessageAction.endPoll),
       ),
-    if (canShowEdit && hasPersonas)
+    // Fork: also for a forward, whose sender is the one thing about it that can
+    // change (tyne-chat/tyne#817).
+    if (permissions.isOwnMessage &&
+        isUserMessage &&
+        supportsInteractiveActions &&
+        !message.isSending &&
+        hasPersonas)
       FluxerBottomSheetMenuItem(
         icon: PhosphorIconsFill.userSwitch,
         label: l10n.fork.chatMessageChangePersona,
