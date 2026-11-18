@@ -14,6 +14,10 @@ import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_threads.dart';
+
 class ChannelHandler {
   ChannelHandler(this._ctx);
 
@@ -133,6 +137,7 @@ class ChannelHandler {
       _gateway.readStateWriteBatcher?.discard(threadId);
       _gateway.messageMentionContextCache?.invalidateChannel(threadId);
       _ctx.emit(() => _gateway.onChannelDelete?.call(threadId));
+      forkForgetDmThread(threadId);
     }
   }
 
