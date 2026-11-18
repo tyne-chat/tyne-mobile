@@ -39,6 +39,10 @@ import 'package:fluxer_app/features/ui/tappable/fluxer_key_modifiers.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_providers.dart';
+
 class MessageListTile extends StatelessWidget {
   factory MessageListTile({
     required MessageListContext listContext,
@@ -305,18 +309,21 @@ class _MessageTile extends StatelessWidget {
           message.type == messageTypeChannelPinnedMessage;
       final bool isPollResult = message.type == messageTypePollResult;
       final bool isThreadCreated = message.type == messageTypeThreadCreated;
+      // Fork: a thread started in a DM has the DM threads' key (tyne-chat/tyne#699).
+      final String? threadGuildId =
+          guildId ?? forkDmThreadKeyForChannel(ref, message.channelId);
       final Widget systemMessage = SystemMessage(
         key: ValueKey(message.id),
         message: message,
         guildId: guildId,
         onJumpToPinnedMessage: isPinSystemMessage || isPollResult
             ? () => unawaited(jumpToPinnedSystemMessage(ref, message: message))
-            : isThreadCreated && guildId != null
+            : isThreadCreated && threadGuildId != null
             ? () => unawaited(
                 openThreadById(
                   listBuildContext,
                   ref,
-                  guildId: guildId,
+                  guildId: threadGuildId,
                   threadId: message.messageReference?.channelId ?? '',
                   fromParent: true,
                 ),

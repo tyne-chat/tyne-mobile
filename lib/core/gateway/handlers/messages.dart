@@ -27,6 +27,8 @@ import 'package:fluxer_dart/gateway.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_gateway.dart';
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_threads.dart';
 
 const int _messageTypeThreadStarter = 21;
 
@@ -133,11 +135,17 @@ class MessageHandler {
         decision.kind == ReadStateIncomingMessageKind.ackAutomaticMessage ||
         decision.kind == ReadStateIncomingMessageKind.ackBlockedMessage;
 
+    // Fork: every message in a followed DM thread counts, as in a DM
+    // (tyne-chat/tyne#699).
+    final bool forkDmThreadCounts = await forkDmThreadMessageCounts(
+      _gateway.database,
+      channelResolution.guildChannel,
+    );
     if (!unknownThread) {
       await _ctx.readState.applyReadStateDecisionForCreatedMessage(
         msg,
         isDm: isDm,
-        mentionsCurrentUser: mentionsCurrentUser,
+        mentionsCurrentUser: mentionsCurrentUser || forkDmThreadCounts,
         previousChannelLastMessageId: previousChannelLastMessageId,
         decision: decision,
       );
@@ -228,6 +236,10 @@ class MessageHandler {
             now: now,
           );
 
+    // Fork: a DM thread is quiet when its DM is muted (tyne-chat/tyne#699).
+    final bool forkMuted =
+        isChannelMuted ||
+        await forkDmThreadParentMuted(_gateway.database, channelId, now);
     _ctx.emit(
       () => _gateway.onMessageCreate?.call(
         MessageCreateDispatch(
@@ -237,7 +249,7 @@ class MessageHandler {
             isDm: isDm,
             acknowledgedByGateway: acknowledgedByGateway,
             notificationLevel: notificationLevel,
-            isChannelMuted: isChannelMuted,
+            isChannelMuted: forkMuted,
             previousChannelLastMessageId: liveTailPredecessorId,
           ),
         ),
@@ -441,7 +453,8 @@ class MessageHandler {
     required String channelId,
     required List<String> messageIds,
   }) async {
-    if (guildId == null) {
+    // Fork: a DM thread's events have no guild id (tyne-chat/tyne#699).
+    if (guildId == null && forkDmThreadParentOf(channelId) == null) {
       return;
     }
     final int counted = messageIds.where((String id) => id != channelId).length;
