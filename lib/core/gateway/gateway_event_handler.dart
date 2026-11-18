@@ -43,6 +43,7 @@ import 'package:fluxer_dart/gateway.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/gateway/fork_member_confirmation.dart';
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
 import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_gateway.dart';
 import 'package:fluxer_app/features/threads/fork_dm_threads/dm_threads.dart';
@@ -989,6 +990,13 @@ class GatewayEventHandler {
     if (!isSameUserReconnect) {
       _emit(onSessionChanging);
     }
+    // Fork: which cached members this connection confirms (tyne-chat/tyne#614).
+    forkStartMemberConfirmation(
+      database,
+      fullWipe: shouldFullWipe,
+      guilds: event.guilds,
+      unavailableGuilds: event.unavailableGuilds,
+    );
     stageChannelIndex?.clear();
     for (final GuildCreateData guild in event.guilds) {
       stageChannelIndex?.replaceGuild(guild.guild.id, guild.channels);
@@ -1134,6 +1142,10 @@ class GatewayEventHandler {
         if (readyRows.members.isNotEmpty) {
           await database.memberDao.upsertMembers(readyRows.members);
         }
+        // Fork: READY's members are confirmed (tyne-chat/tyne#614).
+        ForkMemberConfirmation.of(
+          database,
+        ).confirmCompanions(readyRows.members);
         final Map<String, List<String>> staleThreadIds = await database
             .threadDao
             .reconcileJoinedForGuilds(readyRows.joinedThreads);
@@ -2407,7 +2419,9 @@ class GatewayEventHandler {
       member.user.id,
       guildId,
     );
-    if (existing != null) {
+    // Fork: a row this connection has not confirmed may be stale (tyne-chat/tyne#614).
+    if (existing != null &&
+        !forkCachedMemberUnconfirmed(database, guildId, member.user.id)) {
       return;
     }
     await _handleMemberUpsert(guildId, member);
@@ -2438,6 +2452,10 @@ class GatewayEventHandler {
         <db.MembersCompanion>[memberCompanionFromSdk(member, guildId: guildId)],
       );
     });
+    // Fork: confirmed for this connection (tyne-chat/tyne#614).
+    ForkMemberConfirmation.of(
+      database,
+    ).confirm(guildId, <String>[member.user.id]);
   }
 
   Future<void> _handleMemberRemove(GuildMemberRemoveEvent event) async {
@@ -2992,6 +3010,13 @@ class GatewayEventHandler {
       );
       return pruned;
     });
+    // Fork: confirmed once stored; available to ask for again (tyne-chat/tyne#614).
+    forkGuildCreateStored(
+      database,
+      guildId,
+      members,
+      current: _guildAvailabilityGenerations[guildId] == availabilityGeneration,
+    );
     _forgetPrunedChannels(pruned.channelIds);
     messageMentionContextCache?.invalidateGuild(guildId);
     if (_guildAvailabilityGenerations[guildId] == availabilityGeneration) {
@@ -3115,6 +3140,8 @@ class GatewayEventHandler {
   Future<void> _handleGuildDelete(GuildDeleteEvent event) async {
     final String guildId = event.guildId;
     _bumpGuildAvailability(guildId);
+    // Fork: its member rows go (tyne-chat/tyne#614).
+    ForkMemberConfirmation.of(database).forgetGuild(guildId);
     _emit(
       () => onGuildAvailabilityChanged?.call(
         guildId,
