@@ -13,6 +13,10 @@ import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/gateway/fork_member_confirmation.dart';
+
 class GuildHandler {
   GuildHandler(this._ctx);
 
@@ -156,6 +160,14 @@ class GuildHandler {
       );
       return pruned;
     });
+    // Fork: confirmed once stored; available to ask for again (tyne-chat/tyne#614).
+    forkGuildCreateStored(
+      _gateway.database,
+      guildId,
+      members,
+      current:
+          _ctx.guildAvailabilityGenerations[guildId] == availabilityGeneration,
+    );
     forgetPrunedChannels(pruned.channelIds);
     _gateway.messageMentionContextCache?.invalidateGuild(guildId);
     if (_ctx.guildAvailabilityGenerations[guildId] == availabilityGeneration) {
@@ -298,6 +310,8 @@ class GuildHandler {
   Future<void> handleGuildDelete(GuildDeleteEvent event) async {
     final String guildId = event.guildId;
     _bumpGuildAvailability(guildId);
+    // Fork: its member rows go (tyne-chat/tyne#614).
+    ForkMemberConfirmation.of(_gateway.database).forgetGuild(guildId);
     _ctx.emit(
       () => _gateway.onGuildAvailabilityChanged?.call(
         guildId,
