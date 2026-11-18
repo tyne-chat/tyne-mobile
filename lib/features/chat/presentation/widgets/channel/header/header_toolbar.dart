@@ -50,6 +50,10 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_dart/constants.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_widgets.dart';
+
 class ChannelHeaderToolbar extends ConsumerWidget {
   const ChannelHeaderToolbar({
     required this.channelId,
@@ -146,6 +150,8 @@ class ChannelHeaderToolbar extends ConsumerWidget {
     final bool showUpdater =
         isWideLayout(context) &&
         ref.watch(oxygenUpdateProvider) != OxygenUpdateStatus.none;
+    // Fork: a DM's threads (tyne-chat/tyne#699).
+    final bool forkShowDmThreads = dm != null && !isPersonalNotes;
     final List<Widget> callButtons = _buildCallButtons(context, ref);
     final ChannelHeaderOverflowLayout overflow = ChannelHeaderOverflowLayout(
       slots: <ChannelHeaderOverflowSlot>[
@@ -156,6 +162,7 @@ class ChannelHeaderToolbar extends ConsumerWidget {
         if (showFavorite) ChannelHeaderOverflowSlot.favorites,
       ],
       fixedCount:
+          (forkShowDmThreads ? 1 : 0) +
           callButtons.length +
           (showCreateGroup ? 1 : 0) +
           (showAddFriends ? 1 : 0) +
@@ -205,6 +212,8 @@ class ChannelHeaderToolbar extends ConsumerWidget {
                 unawaited(showThreadMenuSheet(context, ref, channel)),
           ),
         ...callButtons,
+        // Fork: a DM's threads (tyne-chat/tyne#699).
+        if (forkShowDmThreads) ForkDmThreadsToolbarButton(dmId: dm.id),
         if (showFollow)
           ChannelHeaderIconButton(
             icon: PhosphorIconsFill.megaphone,

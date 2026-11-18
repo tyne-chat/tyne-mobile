@@ -21,6 +21,12 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_providers.dart';
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_widgets.dart';
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_threads.dart';
+
 Future<void> showThreadBrowserSheet(
   BuildContext context,
   WidgetRef hostRef,
@@ -45,7 +51,7 @@ Future<void> showThreadBrowserSheet(
           : null,
     ),
     subtitle: Text(
-      '#${parent.name}',
+      forkThreadBrowserParentLabel(parent),
       style: context.textStyles.bodySmall.copyWith(
         color: context.colors.textSecondary,
       ),
@@ -77,13 +83,17 @@ Future<void> showThreadBrowserForChannel(
       .read(fluxerDatabaseProvider)
       .channelDao
       .getChannelById(channelId);
-  if (row == null || !context.mounted) {
+  // Fork: a DM is not in channels; its stand-in parent (tyne-chat/tyne#699).
+  final Channel? forkDmParent = row == null
+      ? ref.read(forkDmThreadParentProvider(channelId))
+      : null;
+  if ((row == null && forkDmParent == null) || !context.mounted) {
     return;
   }
   await showThreadBrowserSheet(
     context,
     ref,
-    Channel.fromRow(row),
+    forkDmParent ?? Channel.fromRow(row!),
     anchorContext: anchorContext,
   );
 }
@@ -264,6 +274,7 @@ class _ThreadBrowserBodyState extends ConsumerState<_ThreadBrowserBody> {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String title = watchThreadTitleText(ref, thread, l10n);
     return FluxerListRow(
+      titleAdornments: <Widget>[ForkThreadRowUnread(threadId: thread.id)],
       semanticLabel: <String>[
         title,
         if (thread.type == ChannelType.privateThread) l10n.threadPrivate,
@@ -421,6 +432,9 @@ class _ThreadBrowserBodyState extends ConsumerState<_ThreadBrowserBody> {
       for (final Channel t in visible)
         if (!joined.contains(t.id)) t,
     ];
+    // Fork: threads with news first in each section (tyne-chat/tyne#699).
+    forkSortThreadsWithNewsFirst(ref, mine);
+    forkSortThreadsWithNewsFirst(ref, others);
     return <Widget>[
       if (mine.isNotEmpty)
         FluxerListSection(
