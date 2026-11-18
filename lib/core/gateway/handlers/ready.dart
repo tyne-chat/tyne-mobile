@@ -20,6 +20,10 @@ import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_gateway.dart';
+
 const int _cachedMessagesKeptPerChannel = 100;
 
 Map<String, List<T>> _withoutEmptyLists<T>(Map<String, List<T>> lists) =>
@@ -304,6 +308,12 @@ class ReadyHandler {
           closedDmIds,
         );
         prunedChannelIds.addAll(closedDmIds);
+        // Fork: and their threads (tyne-chat/tyne#699).
+        final List<String> forkClosedThreadIds = await forkDeleteDmThreadsOf(
+          _gateway.database,
+          closedDmIds,
+        );
+        prunedChannelIds.addAll(forkClosedThreadIds);
       }
 
       final relUsers = <db.UsersCompanion>[];
@@ -353,6 +363,8 @@ class ReadyHandler {
       await _persistAccountSettings(event);
 
       await _gateway.database.threadDao.pruneArchived(now: DateTime.now());
+      // Fork: threads in DMs (tyne-chat/tyne#699), indexed once archived ones are pruned.
+      await forkApplyReadyDmThreads(_gateway, event);
 
       if (trimCachedMessages) {
         await _gateway.database.messageDao.deleteMessagesOutsideKnownChannels();
