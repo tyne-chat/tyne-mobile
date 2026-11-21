@@ -3,6 +3,10 @@ import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/database/fork_database_close.dart';
+
 part 'database_provider.g.dart';
 
 final Provider<String?> sessionAccountIdProvider = Provider<String?>(
@@ -12,7 +16,8 @@ final Provider<String?> sessionAccountIdProvider = Provider<String?>(
 @Riverpod(keepAlive: true)
 DeviceDatabase deviceDatabase(Ref ref) {
   final DeviceDatabase database = DeviceDatabase();
-  ref.onDispose(database.close);
+  // Fork: close() fails late when the database never opened (tyne-chat/tyne#823).
+  ref.onDispose(database.closeOnDispose);
   return database;
 }
 
@@ -22,7 +27,8 @@ FluxerDatabase fluxerDatabase(Ref ref) {
     ref.read(deviceDatabaseProvider),
     ref.read(sessionAccountIdProvider),
   );
-  ref.onDispose(database.close);
+  // Fork: close() fails late when the database never opened (tyne-chat/tyne#823).
+  ref.onDispose(database.closeOnDispose);
   return database;
 }
 
