@@ -1392,6 +1392,9 @@ class ForkLocalizationsEn extends ForkLocalizations {
   @override
   String get personaNotMentionable =>
       'Nobody gets this persona in mention suggestions';
+
+  @override
+  String get bookmarkRemoveConfirmDescription => 'Remove this bookmark?';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2782,6 +2785,9 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   @override
   String get personaNotMentionable =>
       'Nobody gets this persona in mention suggestions';
+
+  @override
+  String get bookmarkRemoveConfirmDescription => 'Remove this bookmark?';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4172,4 +4178,7 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   @override
   String get personaNotMentionable =>
       'Nobody gets this persona in mention suggestions';
+
+  @override
+  String get bookmarkRemoveConfirmDescription => 'Remove this bookmark?';
 }
