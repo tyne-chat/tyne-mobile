@@ -23,6 +23,7 @@ import 'package:fluxer_app/features/forum/providers/media_download_policy_provid
 import 'package:fluxer_app/features/mature_content/presentation/widgets/mature_media_overlay.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
+// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'package:fluxer_app/features/shell/foldable/tabletop_hinge_column.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_item.dart';
@@ -49,6 +50,10 @@ import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
 export 'package:fluxer_app/features/ui/media_viewer/attachment_item.dart';
+
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/media_viewer/media_viewer_controls_fork.dart';
 
 const double _kDesktopMinZoom = 1;
 const double _kDesktopMaxZoom = 5;
@@ -861,7 +866,8 @@ class _AttachmentMediaViewerShellState
     return Opacity(
       opacity: useTouchGestures ? dismissChromeOpacity : 1,
       child: SafeArea(
-        child: TabletopHingeColumn(
+        child: ForkMediaViewerTouchControls(
+          enabled: useTouchGestures,
           upper: Align(
             alignment: Alignment.topCenter,
             child: Padding(
@@ -1072,7 +1078,7 @@ class _AttachmentMediaViewerShellState
           _handleKeyEvent(event, desktopHud: desktopHud),
       child: Material(
         color: Colors.transparent,
-        child: Stack(
+        child: ForkMediaViewerControlsStack(
           fit: StackFit.expand,
           children: [
             FluxerGestureDetector(
