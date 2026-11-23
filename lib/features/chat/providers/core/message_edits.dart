@@ -35,13 +35,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_edit_files.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_reaction_persona.dart';
-import 'package:fluxer_app/features/profile/domain/persona.dart';
-import 'package:fluxer_app/features/chat/data/message_repository.dart';
+import 'package:fluxer_app/features/chat/utils/composer/fork_edit_sendable.dart';
 import 'package:fluxer_app/features/chat/utils/reactions/own_reactions.dart';
+import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
 import 'package:fluxer_app/features/profile/providers/multi_persona_reactions_provider.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
@@ -462,6 +463,13 @@ class MessageEdits {
         editedContent.isEmpty &&
         contentChanged &&
         !keepAttachmentsOnly &&
+        !forkStickersKeepEmptyEdit(
+          editing: editingMessage,
+          editedContent: editedContent,
+          keepAttachments: ref.read(
+            interfaceExtrasPreferencesProvider,
+          )[InterfaceExtraFlag.keepAttachmentsOnEmptyEdit],
+        ) &&
         editFiles.isEmpty;
 
     if ((!contentChanged && !personaChanged && editFiles.isEmpty) ||
