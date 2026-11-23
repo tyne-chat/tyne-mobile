@@ -87,6 +87,10 @@ import 'package:fluxer_app/shared/widgets/debug_bottom_sheet.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's imports follow upstream's.
+import 'package:fluxer_app/features/signal_bar/presentation/signal_bar_dm_menu_item.dart';
+
 part 'channel_details_dm_members.dart';
 part 'channel_details_identity.dart';
 part 'channel_details_more_sheet.dart';
