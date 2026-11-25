@@ -59,7 +59,8 @@ class MediaViewerThumbnailCarousel extends StatelessWidget {
                     selected: index == currentIndex,
                     isFirst: index == 0,
                     isLast: index == items.length - 1,
-                    hideMature: items[index].isMatureMedia && channelId != null,
+                    // Fork: mature media stays hidden here (tyne-chat/tyne#887).
+                    hideMature: items[index].isMatureMedia,
                     onSelect: () => onSelectIndex(index),
                   ),
               ],
