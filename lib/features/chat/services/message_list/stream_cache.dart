@@ -16,6 +16,10 @@ import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.
 import 'package:fluxer_app/features/moderation/providers/local_user_spam_override_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/profile/providers/persona_blocks_provider.dart';
+
 // Riverpod does not export the concrete auto-dispose family type.
 // ignore: specify_nonobvious_property_types
 final _channelLastMessageIdProvider = StreamProvider.autoDispose
@@ -50,6 +54,8 @@ class MessageListStreamCache {
         : null;
     final ChannelCollapseContext collapse = collapseContext();
     final Object key = (
+      // Fork: a new list of blocked personas regroups (tyne-chat/tyne#921).
+      collapse.forkBlockedPersonaKeys,
       messages,
       oldestUnreadMessageId,
       boundaryId,
@@ -76,6 +82,8 @@ class MessageListStreamCache {
 
   ChannelCollapseContext collapseContext() {
     return ChannelCollapseContext(
+      // Fork: blocked personas collapse too (tyne-chat/tyne#921).
+      forkBlockedPersonaKeys: ref.read(blockedPersonaKeysProvider),
       treatSpam: true,
       currentUserId: ref.read(currentUserIdProvider),
       blockedUserIds: ref.read(blockedUserIdsProvider),
