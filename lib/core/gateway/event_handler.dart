@@ -1026,7 +1026,8 @@ class GatewayEventHandler {
         talker.warning('[Gateway] Error: [${e.code}] ${e.message}');
         _ctx.emit(() => onGatewayError?.call(e));
       case UnknownGatewayEvent():
-        // Fork: the persona events, groups included (tyne-chat/tyne#829).
+        // Fork: the persona events, groups (tyne-chat/tyne#829) and blocked
+        // personas (tyne-chat/tyne#921) included.
         if (event.eventType == 'USER_PERSONA_CREATE' ||
             event.eventType == 'USER_PERSONA_UPDATE' ||
             event.eventType == 'USER_PERSONA_DELETE' ||
@@ -1034,6 +1035,7 @@ class GatewayEventHandler {
             event.eventType == 'USER_PERSONA_SETTINGS_UPDATE' ||
             event.eventType == 'USER_PERSONA_CHANNEL_STATE_UPDATE' ||
             event.eventType == 'USER_PERSONA_GROUPS_UPDATE' ||
+            event.eventType == 'USER_PERSONA_BLOCKS_UPDATE' ||
             event.eventType == 'GUILD_PERSONAS_DIRTY') {
           _ctx.emit(
             () => onUserPersonasUpdate?.call(event.eventType, event.data),
