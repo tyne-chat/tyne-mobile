@@ -79,6 +79,10 @@ import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/profile/providers/persona_blocks_provider.dart';
+
 part 'message_list_settings_layer.dart';
 
 const _kMessageListScrollCacheExtent = 1200.0;
@@ -365,6 +369,15 @@ class _MessageListState extends ConsumerState<MessageList> {
           _ctx.trim.holdReadingRowAcrossRegroup();
         }
       })
+      // Fork: blocked personas regroup the list too (tyne-chat/tyne#921).
+      ..listen<Set<String>>(blockedPersonaKeysProvider, (
+        Set<String>? previous,
+        Set<String> next,
+      ) {
+        if (previous != null && !setEquals(previous, next)) {
+          _ctx.trim.holdReadingRowAcrossRegroup();
+        }
+      })
       ..listen<(String, int)?>(
         chatViewModelProvider.select(
           (ChatViewState s) => s.scrollToMessageSignal,
@@ -418,6 +431,8 @@ class _MessageListState extends ConsumerState<MessageList> {
       ),
     );
     final Set<String> blockedUserIds = ref.watch(blockedUserIdsProvider);
+    // Fork: rebuild when the blocked personas change (tyne-chat/tyne#921).
+    ref.watch(blockedPersonaKeysProvider);
     _ctx.hideBlockedMessages = ref.watch(
       interfaceExtrasPreferencesProvider.select(
         (InterfaceExtrasState state) =>
