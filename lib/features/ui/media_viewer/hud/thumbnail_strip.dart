@@ -33,8 +33,8 @@ class MediaViewerThumbnailStrip extends StatelessWidget {
         itemBuilder: (BuildContext context, int index) {
           final bool isSelected = index == currentIndex;
           final AttachmentMediaViewerItem item = items[index];
-          final bool hideMatureThumbnail =
-              item.isMatureMedia && channelId != null;
+          // Fork: mature media stays hidden in the strip (tyne-chat/tyne#887).
+          final bool hideMatureThumbnail = item.isMatureMedia;
           return Semantics(
             button: true,
             selected: isSelected,
