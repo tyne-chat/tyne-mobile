@@ -3,10 +3,15 @@ import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_ut
 import 'package:fluxer_app/features/chat/utils/media/gif_preview_media_policy.dart';
 import 'package:fluxer_app/features/chat/utils/media/hdr_aware_image_url.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/utils/media/fork_rendered_thumbnail_registry.dart';
+
 class AttachmentMediaViewerItem {
   const AttachmentMediaViewerItem({
     required this.url,
     required this.filename,
+    this.forkPreview,
     this.width,
     this.height,
     this.size,
@@ -47,6 +52,7 @@ class AttachmentMediaViewerItem {
     );
   }
 
+  final ForkThumbnailDescriptor? forkPreview;
   final String url;
   final String filename;
   final int? width;
