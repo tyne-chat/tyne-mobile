@@ -1,12 +1,17 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'package:fluxer_app/features/chat/presentation/widgets/media/load_error_placeholder.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/network_image.dart';
 import 'package:fluxer_app/features/chat/utils/media/hdr_aware_image_url.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_item.dart';
 import 'package:fluxer_app/material_ui.dart';
+
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/media_viewer/fork_viewer_progressive_image.dart';
 
 class MediaViewerThumbnailImage extends ConsumerWidget {
   const MediaViewerThumbnailImage({
@@ -49,16 +54,14 @@ class MediaViewerThumbnailImage extends ConsumerWidget {
         ? null
         : (side * MediaQuery.devicePixelRatioOf(context)).ceil();
     final bool isLandscape = (item.width ?? 0) > (item.height ?? 0);
-    return ChatNetworkImage(
-      imageUrl: imageUrl,
-      filename: item.filename,
-      contentType: item.contentType,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      memCacheWidth: isLandscape ? null : decodeCap,
-      memCacheHeight: isLandscape ? decodeCap : null,
-      errorPlaceholder: errorPlaceholder,
+    // Fork: the thumbnail the chat already cached, else a sized one
+    // (tyne-chat/tyne#887).
+    return ForkViewerStripThumbnail(
+      item: item,
+      hdrDisplayMode: hdrDisplayMode,
+      decodeCap: decodeCap,
+      isLandscape: isLandscape,
+      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
     );
   }
 }
