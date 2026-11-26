@@ -1060,6 +1060,17 @@ class MessageEdits {
       animated: animated,
       count: 0,
     );
+    // Fork: retain in-flight/just-acked reactions across concurrent fetches (tyne#940).
+    final int reactionMutationOrdinal = _ctx.mutations.forkReactionMutations
+        .recordToggle(
+          messageId,
+          startOrdinal: _ctx.mutations.forkNextFetchOrdinal(),
+          emoji: emoji,
+          emojiId: emojiId,
+          animated: animated,
+          isAdd: !hasReactedTarget,
+          personaId: reactionPersonaId,
+        );
 
     try {
       final repo = ref.read(messageRepositoryProvider);
@@ -1078,7 +1089,17 @@ class MessageEdits {
           personaId: isRootTarget ? null : effectivePersonaId,
         );
       }
+      _ctx.mutations.forkReactionMutations.acknowledge(
+        messageId,
+        reactionMutationOrdinal,
+        ackOrdinal: _ctx.mutations.forkNextFetchOrdinal(),
+      );
+      _ctx.mutations.retireLocalMutations();
     } on Exception catch (e) {
+      _ctx.mutations.forkReactionMutations.withdraw(
+        messageId,
+        reactionMutationOrdinal,
+      );
       talker.error('[ChatViewModel] Reaction failed', e);
       _restoreMessageReactions(messageId, previousReactions);
       unawaited(
@@ -1129,6 +1150,11 @@ class MessageEdits {
       return;
     }
     final previousReactions = msg.reactions;
+    final int mutationOrdinal = _ctx.mutations.forkReactionMutations
+        .recordClearAll(
+          messageId,
+          startOrdinal: _ctx.mutations.forkNextFetchOrdinal(),
+        );
     final updatedMessages = List<Message>.from(state.messages);
     updatedMessages[msgIndex] = msg.copyWith(reactions: const <Reaction>[]);
     state = state.copyWith(
@@ -1138,7 +1164,14 @@ class MessageEdits {
       await ref
           .read(messageRepositoryProvider)
           .removeAllReactions(channelId: state.channelId, messageId: messageId);
+      _ctx.mutations.forkReactionMutations.acknowledge(
+        messageId,
+        mutationOrdinal,
+        ackOrdinal: _ctx.mutations.forkNextFetchOrdinal(),
+      );
+      _ctx.mutations.retireLocalMutations();
     } on Exception catch (e, st) {
+      _ctx.mutations.forkReactionMutations.withdraw(messageId, mutationOrdinal);
       talker.error('[ChatViewModel] removeAllReactions failed', e, st);
       final rollbackIndex = state.messages.indexWhere((m) => m.id == messageId);
       if (rollbackIndex != -1) {
@@ -1209,6 +1242,17 @@ class MessageEdits {
       ids: removed,
     );
     _restoreMessageReactions(messageId, without(ids));
+    final List<int> mutationOrdinals = <int>[
+      for (final String? id in ids)
+        _ctx.mutations.forkReactionMutations.recordToggle(
+          messageId,
+          startOrdinal: _ctx.mutations.forkNextFetchOrdinal(),
+          emoji: emoji,
+          emojiId: emojiId,
+          isAdd: false,
+          personaId: id,
+        ),
+    ];
     final MessageRepository repo = ref.read(messageRepositoryProvider);
     for (int i = 0; i < ids.length; i++) {
       try {
@@ -1218,7 +1262,19 @@ class MessageEdits {
           emoji: reaction.apiParam,
           personaId: ids[i] ?? '0',
         );
+        _ctx.mutations.forkReactionMutations.acknowledge(
+          messageId,
+          mutationOrdinals[i],
+          ackOrdinal: _ctx.mutations.forkNextFetchOrdinal(),
+        );
+        _ctx.mutations.retireLocalMutations();
       } on Exception catch (e) {
+        for (int j = i; j < mutationOrdinals.length; j++) {
+          _ctx.mutations.forkReactionMutations.withdraw(
+            messageId,
+            mutationOrdinals[j],
+          );
+        }
         talker.error('[ChatViewModel] Removing own reactions failed', e);
         if (ref.mounted && state.channelId == channelId) {
           _restoreMessageReactions(messageId, without(ids.take(i)));

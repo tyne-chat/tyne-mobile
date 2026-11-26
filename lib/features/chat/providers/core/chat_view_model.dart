@@ -153,6 +153,11 @@ class ChatViewModel extends _$ChatViewModel {
   @visibleForTesting
   int get pendingLocalMutationCount => _ctx.mutations.pendingLocalMutationCount;
 
+  // Fork: exposes active/unretired reaction mutation count for unit tests.
+  @visibleForTesting
+  int get forkPendingReactionMutationCount =>
+      _ctx.mutations.forkPendingReactionMutationCount;
+
   bool loadedTailBehindServer({
     required String channelId,
     required String messageId,
