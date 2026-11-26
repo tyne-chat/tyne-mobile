@@ -130,6 +130,8 @@ Future<MessageAction?> showMessageBottomSheet(
     canPublish: canPublish,
     isPreviewing: isPreviewing,
   );
+  final BuildContext forkHostContext = forkResolveActionHostContext(context);
+  final WidgetRef? forkHostRef = forkResolveActionHostRef(context, hostRef);
   return FluxerBottomSheet.showScrollable<MessageAction>(
     context,
     initialChildSize: FluxerBottomSheet.scrollableSheetHalfSize,
@@ -143,8 +145,8 @@ Future<MessageAction?> showMessageBottomSheet(
       onQuickReaction: forkGuardedQuickReaction(onQuickReaction),
       attachmentCallbacks: attachmentCallbacks,
       scrollController: scrollController,
-      hostContext: context,
-      hostRef: hostRef,
+      hostContext: forkHostContext,
+      hostRef: forkHostRef,
       linkUrl: linkUrl,
       mediaTarget: mediaTarget,
     ),
