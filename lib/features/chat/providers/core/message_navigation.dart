@@ -190,6 +190,11 @@ class MessageNavigation {
             around: messageId,
             limit: aroundLimit,
           );
+      await _ctx.mutations.forkSyncOverlaidReactionsToDatabase(
+        channelId,
+        page.messages,
+        fetchOrdinal,
+      );
       if (!isCurrentJump()) {
         return;
       }
