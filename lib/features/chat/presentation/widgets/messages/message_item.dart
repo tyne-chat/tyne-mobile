@@ -1030,10 +1030,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         onMarkAsUnread: widget.onMarkAsUnread,
         onRemoveAllReactions: widget.onRemoveAllReactions,
         onReport: widget.onReport,
-        onAddReaction: () => _openReactionPickerSheet(
-          context,
-          channelId: widget.message.channelId,
-        ),
+        onAddReaction: _forkMediaAddReaction(context),
         onDeleteAttachment: widget.onDeleteAttachment,
         onEditAttachmentAltText: widget.onEditAttachmentAltText,
       ),
@@ -1121,8 +1118,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         mediaTarget: mediaTarget,
         hostRef: ref,
       );
-      if (!mounted) {
-        forkSession.dispatchAfterUnmounted(action, onDelete: onDelete);
+      if (forkSession.dispatch(
+        action,
+        itemMounted: mounted,
+        onDelete: onDelete,
+      )) {
         return;
       }
       _dispatchMenuAction(
@@ -1186,8 +1186,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         openFlag.value = false;
       }
     }
-    if (!mounted) {
-      forkSession.dispatchAfterUnmounted(selection?.action, onDelete: onDelete);
+    if (forkSession.dispatch(
+      selection?.action,
+      itemMounted: mounted,
+      onDelete: onDelete,
+    )) {
       return;
     }
     _dispatchMenuAction(
@@ -2313,6 +2316,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   }
 
   void _toggleTranslationOriginal(Message msg) {
+    // Fork: keep translation toggle working if row unmounts mid-await (tyne-chat/tyne#943).
+    if (forkToggleTranslationOriginal(context, ref, msg)) {
+      return;
+    }
     unawaited(() async {
       final Message updated = await ref
           .read(messageTranslationServiceProvider)
@@ -3314,7 +3321,15 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     );
   }
 
-  // Fork: tyne-chat/tyne#942.
+  // Fork: tyne-chat/tyne#942, tyne-chat/tyne#943.
+  VoidCallback _forkMediaAddReaction(BuildContext context) {
+    final BuildContext hostContext = forkResolveActionHostContext(context);
+    return () => _openReactionPickerSheet(
+      hostContext,
+      channelId: widget.message.channelId,
+    );
+  }
+
   ForkMessageActionSession _forkCaptureActionSession(BuildContext context) {
     return ForkMessageActionSession(
       itemContext: context,
