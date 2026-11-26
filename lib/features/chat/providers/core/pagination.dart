@@ -195,6 +195,11 @@ class Pagination {
         before: requestedBeforeId,
         limit: kPageSize,
       );
+      await _ctx.mutations.forkSyncOverlaidReactionsToDatabase(
+        channelId,
+        page.messages,
+        fetchOrdinal,
+      );
       if (isStale()) {
         return older(
           status: PageLoadStatus.superseded,
@@ -432,6 +437,11 @@ class Pagination {
         channelId: channelId,
         after: requestedAfterId,
         limit: kPageSize,
+      );
+      await _ctx.mutations.forkSyncOverlaidReactionsToDatabase(
+        channelId,
+        page.messages,
+        fetchOrdinal,
       );
       if (isStale()) {
         return newer(
