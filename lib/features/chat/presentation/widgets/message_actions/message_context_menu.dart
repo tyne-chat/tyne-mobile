@@ -45,6 +45,7 @@ import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/fork_message_action_host.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
@@ -87,7 +88,7 @@ Future<MessageMenuSelection?> showMessageContextMenu(
               message: message,
               permissions: permissions,
               callbacks: callbacks,
-              onQuickReaction: onQuickReaction,
+              onQuickReaction: forkGuardedQuickReaction(onQuickReaction),
               quickItems: quickItems,
               quickReactionChannelId: quickReactionChannelId,
               quickReactionGuildId: quickReactionGuildId,
