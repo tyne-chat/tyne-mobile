@@ -350,6 +350,14 @@ class MessageSync {
           }
         }
       }
+      await _ctx.mutations.forkSyncOverlaidReactionsToDatabase(
+        channelId,
+        page.messages,
+        effectiveFetchOrdinal,
+      );
+      if (!stillCurrent() || !ownsSwap()) {
+        return;
+      }
       if (preserveLoadedWindow &&
           !networkPageOverlapsWindow(
             window: state.messages,
