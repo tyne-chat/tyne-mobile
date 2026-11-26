@@ -6,6 +6,11 @@ import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_pending_reaction_mutations.dart';
+
 class LocalMutations {
   LocalMutations(this._ctx);
 
@@ -23,6 +28,10 @@ class LocalMutations {
 
   final Map<String, List<LocalMutation>> localMutations =
       <String, List<LocalMutation>>{};
+
+  // Fork: tracks in-flight/unretired reaction mutations alongside localMutations.
+  final ForkPendingReactionMutations forkReactionMutations =
+      ForkPendingReactionMutations();
 
   int get pendingLocalMutationCount => localMutations.values.fold<int>(
     0,
@@ -91,7 +100,7 @@ class LocalMutations {
   }
 
   void retireLocalMutations() {
-    if (localMutations.isEmpty) {
+    if (localMutations.isEmpty && forkReactionMutations.isEmpty) {
       return;
     }
     int? oldestOutstanding;
@@ -116,6 +125,7 @@ class LocalMutations {
       });
       return ops.isEmpty;
     });
+    forkReactionMutations.retire(oldestOutstanding: boundary);
   }
 
   List<Message> _applyPendingLocalMutations(
@@ -179,9 +189,12 @@ class LocalMutations {
     return collapseDeliveredLocalSends(
       _ctx.outbox.mergeInFlightSends(
         channelId,
-        _applyPendingLocalMutations(
-          _retainMessagesForChannel(channelId, messages),
-          fetchOrdinal,
+        forkReactionMutations.apply(
+          _applyPendingLocalMutations(
+            _retainMessagesForChannel(channelId, messages),
+            fetchOrdinal,
+          ),
+          fetchOrdinal: fetchOrdinal,
         ),
       ),
     );
@@ -206,6 +219,30 @@ class LocalMutations {
 
   void reset() {
     localMutations.clear();
+    forkReactionMutations.clear();
+  }
+
+  // Fork: the reaction tracker's ordinals come from the same counter as the
+  // page fetches' (tyne-chat/tyne#940).
+  int forkNextFetchOrdinal() => ++_pageFetchOrdinal;
+
+  // Fork: exposes active/unretired reaction mutation count for unit tests.
+  int get forkPendingReactionMutationCount => forkReactionMutations.count;
+
+  Future<void> forkSyncOverlaidReactionsToDatabase(
+    String channelId,
+    List<Message> pageMessages,
+    int fetchOrdinal,
+  ) async {
+    if (!ref.mounted || forkReactionMutations.isEmpty) {
+      return;
+    }
+    await forkReactionMutations.syncOverlaidToDatabase(
+      dao: ref.read(fluxerDatabaseProvider).messageDao,
+      channelId: channelId,
+      pageMessages: pageMessages,
+      fetchOrdinal: fetchOrdinal,
+    );
   }
 }
 
