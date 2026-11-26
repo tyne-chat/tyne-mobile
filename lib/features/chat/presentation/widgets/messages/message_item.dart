@@ -120,6 +120,7 @@ import 'package:fluxer_markdown/fluxer_markdown.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/fork_message_action_host.dart';
 import 'package:fluxer_app/features/guild_commands/presentation/guild_command_chip.dart';
 import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
 import 'package:fluxer_app/features/threads/domain/fork_original_poster.dart';
@@ -1091,6 +1092,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           : null;
       FluxerHaptics.medium();
       final String? guildId = _guildIdForMessageActions();
+      final VoidCallback? onDelete = widget.onDelete;
+      final ForkMessageActionSession forkSession = _forkCaptureActionSession(
+        context,
+      );
       final MessageAction? action = await showMessageBottomSheet(
         context,
         message: widget.message,
@@ -1109,13 +1114,17 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         canPublish: _canPublish(widget.message),
         quickReactionChannelId: widget.message.channelId,
         quickReactionGuildId: guildId,
-        onQuickReaction: _dispatchQuickReaction,
+        onQuickReaction: forkSession.dispatchQuickReaction,
         attachmentCallbacks: _videoActionScope.callbacks,
         isPreviewing: widget.isPreviewing,
         linkUrl: linkUrl,
         mediaTarget: mediaTarget,
         hostRef: ref,
       );
+      if (!mounted) {
+        forkSession.dispatchAfterUnmounted(action, onDelete: onDelete);
+        return;
+      }
       _dispatchMenuAction(
         action,
         modifiers: FluxerKeyModifiers.none,
@@ -1148,6 +1157,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final MessageMediaMenuTarget? mediaTarget = renderObject is RenderBox
         ? messageMediaMenuTargetAt(renderObject, position)
         : null;
+    final VoidCallback? onDelete = widget.onDelete;
+    final ForkMessageActionSession forkSession = _forkCaptureActionSession(
+      context,
+    );
     final ValueNotifier<bool> openFlag =
         (anchorRect == null ? _contextMenuOpen : _moreMenuOpen)..value = true;
     MessageMenuSelection? selection;
@@ -1160,7 +1173,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         message: widget.message,
         permissions: _videoActionScope.permissions,
         callbacks: _videoActionScope.callbacks,
-        onQuickReaction: _dispatchQuickReaction,
+        onQuickReaction: forkSession.dispatchQuickReaction,
         quickReactionChannelId: widget.message.channelId,
         quickReactionGuildId: guildId,
         linkUrl: linkUrl,
@@ -1174,6 +1187,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       }
     }
     if (!mounted) {
+      forkSession.dispatchAfterUnmounted(selection?.action, onDelete: onDelete);
       return;
     }
     _dispatchMenuAction(
@@ -3297,6 +3311,17 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           child: const PhosphorIcon(PhosphorIconsFill.trash),
         ),
       ],
+    );
+  }
+
+  // Fork: tyne-chat/tyne#942.
+  ForkMessageActionSession _forkCaptureActionSession(BuildContext context) {
+    return ForkMessageActionSession(
+      itemContext: context,
+      message: widget.message,
+      previewRoleGuildId: widget.previewRoleGuildId,
+      onReaction: widget.onReaction,
+      baseCallbacks: _videoActionScope.callbacks,
     );
   }
 }
