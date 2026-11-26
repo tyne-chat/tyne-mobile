@@ -703,6 +703,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final bool hasTagIcon = msg.personaTagIcon?.trim().isNotEmpty ?? false;
     final Widget? personaOpTag = _personaOpTag(context, msg);
     final String opTagText = FluxerLocalizations.of(context).userTagOp;
+    // safety-lint-ignore: leaf author header row; subtree never holds MessageList
     return LayoutBuilder(
       builder: (context, constraints) {
         final TextScaler textScaler = MediaQuery.textScalerOf(context);
