@@ -81,6 +81,7 @@ import 'package:fluxer_dart/export.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/fork_message_action_host.dart';
 import 'package:fluxer_app/features/profile/providers/persona_blocks_provider.dart';
 
 part 'message_list_settings_layer.dart';
@@ -1010,7 +1011,7 @@ class _MessageListState extends ConsumerState<MessageList> {
                   scrollPosition: _ctx.scrollController.listPosition,
                   pinTrailingEdge: _ctx.scroll.holdsLiveTailEdge(),
                   bottomInset: _ctx.scroll.statusOverlayInset,
-                  child: MessageListBody(child: body),
+                  child: forkHostBody(MessageListBody(child: body)),
                 ),
                 showUnreadBar: showUnreadBar,
                 unreadCount: unreadCount,
