@@ -62,6 +62,9 @@ Future<ForkPersonaSend?> forkResolvePersonaSend(
   if (await _forkSelectPersonaByTagsOnly(ref, channelId, baseContent)) {
     return (composerOnly: true, text: baseContent, personaData: null);
   }
+  if (!ref.context.mounted) {
+    return null;
+  }
 
   // Match persona tags or active latched persona
   final bool hasPendingAttachments = ref.read(
