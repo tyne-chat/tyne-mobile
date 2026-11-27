@@ -136,19 +136,23 @@ class HeaderSearchSubmitter {
       ).hasSearchTerms;
 
   Future<void> run(MessageSearchQuery query, String text) async {
+    // Fork: what the history entry needs, read before the search's await: the
+    // field can close meanwhile, and its WidgetRef with it (tyne-chat/tyne#946).
+    final SearchHistoryRepository? history = _history;
+    final ChannelHeaderSearchState state = _state;
     _ref
         .read(channelHeaderSearchProvider.notifier)
         .activateSearch(channelId: _host.channelId, guildId: _host.guildId);
     await _ref
         .read(searchResultsProvider(_host.channelId, _host.guildId).notifier)
         .search(query: query);
-    await _history?.addEntry(
+    await history?.addEntry(
       SearchHistoryEntry(
         contextKey: contextKey,
         displayText: text.trim(),
         authorId: query.authorId,
-        scopeIndex: _state.scope.index,
-        sortIndex: _state.sort.index,
+        scopeIndex: state.scope.index,
+        sortIndex: state.sort.index,
         contentTypeIndices: <int>[
           for (final MessageSearchContentFilter filter in query.contentTypes)
             filter.index,
