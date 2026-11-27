@@ -27,6 +27,8 @@ const LazyRequestSubscription kGuildPassiveSubscription =
 class GuildSync extends _$GuildSync {
   @override
   Set<String> build(String accountUserId) {
+    _ownMemberSyncRequested.clear();
+    _pendingGuildId = null;
     ref.listen<SessionVisibility>(sessionVisibilityProvider, (
       SessionVisibility? previous,
       SessionVisibility next,
