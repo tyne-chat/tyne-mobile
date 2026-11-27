@@ -24,6 +24,12 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_confirm_preview.dart';
+import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_confirm_sheet.dart';
+
 Future<void> showSystemMessageActionsSheet(
   BuildContext context,
   WidgetRef ref, {
@@ -38,6 +44,9 @@ Future<void> showSystemMessageActionsSheet(
   final developerMode = ref.read(
     userSettingsViewModelProvider.select((s) => s.developerMode),
   );
+  // Fork: pre-capture notifier before awaiting the sheet so quick reactions and
+  // deletions succeed even if the originating chat host unmounts (tyne#946).
+  final ChatViewModel chatNotifier = ref.read(chatViewModelProvider.notifier);
   final action = await showMessageBottomSheet(
     context,
     message: message,
@@ -53,7 +62,7 @@ Future<void> showSystemMessageActionsSheet(
     quickReactionChannelId: message.channelId,
     quickReactionGuildId: guildId,
     onQuickReaction: (item) =>
-        toggleSystemMessageQuickReaction(ref, message, item),
+        _forkToggleQuickReaction(chatNotifier, message, item),
   );
   if (action == null || (action != MessageAction.delete && !context.mounted)) {
     return;
@@ -65,6 +74,7 @@ Future<void> showSystemMessageActionsSheet(
     message: message,
     guildId: guildId,
     currentUserId: currentUserId,
+    forkChatNotifier: chatNotifier,
   );
 }
 
@@ -75,12 +85,25 @@ void handleSystemMessageAction(
   required Message message,
   required String? guildId,
   required String? currentUserId,
+  // Fork: read before the sheet was awaited, for when its host has unmounted (tyne#946).
+  ChatViewModel? forkChatNotifier,
   FluxerKeyModifiers modifiers = FluxerKeyModifiers.none,
 }) {
   if (action == MessageAction.delete) {
     if (modifiers.shift) {
       unawaited(
         ref.read(chatViewModelProvider.notifier).deleteMessage(message.id),
+      );
+      return;
+    }
+    // Fork: confirm without reading ref, which may belong to an unmounted host (tyne#946).
+    if (forkChatNotifier != null) {
+      unawaited(
+        _forkConfirmDeleteSystemMessage(
+          forkChatNotifier,
+          message: message,
+          guildId: guildId,
+        ),
       );
       return;
     }
@@ -227,4 +250,52 @@ void toggleSystemMessageReactionFromEmoji(
     return;
   }
   unawaited(notifier.toggleReaction(message.id, emoji.surrogates));
+}
+
+// Fork: tyne-chat/tyne#946 — pre-captured ChatViewModel helpers so system
+// message quick reactions and delete confirmations survive caller unmount.
+
+void _forkToggleQuickReaction(
+  ChatViewModel notifier,
+  Message message,
+  QuickReactionItem item,
+) {
+  switch (item) {
+    case UnicodeQuickReaction(:final emoji):
+      unawaited(notifier.toggleReaction(message.id, emoji));
+    case CustomQuickReaction(:final emoji):
+      unawaited(
+        notifier.toggleReaction(
+          message.id,
+          emoji.name,
+          emojiId: emoji.id,
+          animated: emoji.animated,
+        ),
+      );
+  }
+}
+
+Future<void> _forkConfirmDeleteSystemMessage(
+  ChatViewModel chatNotifier, {
+  required Message message,
+  String? guildId,
+}) async {
+  final BuildContext? root = rootNavigatorKey.currentContext;
+  if (root == null || !root.mounted) {
+    return;
+  }
+  final FluxerLocalizations l10n = FluxerLocalizations.of(root);
+  final bool? confirmed = await FluxerConfirmSheet.show(
+    root,
+    title: l10n.chatMessageDeleteConfirmTitle,
+    description: message.isCrossposted
+        ? l10n.chatMessageDeletePublished
+        : l10n.chatMessageDeleteConfirmDescription,
+    body: MessageConfirmPreview(message: message, guildId: guildId),
+    confirmLabel: l10n.chatMessageDelete,
+    isDanger: true,
+  );
+  if (confirmed ?? false) {
+    unawaited(chatNotifier.deleteMessage(message.id));
+  }
 }
