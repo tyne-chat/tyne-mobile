@@ -128,6 +128,9 @@ class _ChannelHeaderSearchFieldState
     _controller.addListener(_onQueryChanged);
     _attachFocusNode(_focusNode);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
       ref
           .read(channelHeaderSearchProvider.notifier)
           .bindChannel(channelId: widget.channelId, guildId: widget.guildId);
