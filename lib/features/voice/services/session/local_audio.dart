@@ -488,4 +488,14 @@ class LocalAudio {
   bool isInStageChannel() => ref
       .read(stageChannelIndexProvider(readAccountUserId(ref)))
       .isStage(state.channelId);
+
+  // Fork: per-session fields reset when VoiceSession rebuilds (tyne-chat/tyne#946).
+  void forkResetOnBuild() {
+    _localAudioReconcileRerun = null;
+    lastSelfAudioKey = null;
+    lastCanPublishAudio = null;
+    micPublishFailureRetryTimer?.cancel();
+    micPublishFailureRetryTimer = null;
+    micPublishFailureRetryCount = 0;
+  }
 }
