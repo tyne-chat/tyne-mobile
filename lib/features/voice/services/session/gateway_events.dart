@@ -352,4 +352,12 @@ class GatewayEvents {
     talker.info('[Voice] Leaving voice: channel was deleted ($channelId).');
     unawaited(_ctx.teardown.leaveVoice(endCall: false));
   }
+
+  // Fork: per-session fields reset when VoiceSession rebuilds (tyne-chat/tyne#946).
+  void forkResetOnBuild() {
+    _queuedJoinAttemptGeneration = -1;
+    _queuedJoinRetries = 0;
+    postReadyReassertTimer?.cancel();
+    postReadyReassertTimer = null;
+  }
 }
