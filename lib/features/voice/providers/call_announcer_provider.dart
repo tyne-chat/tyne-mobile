@@ -192,6 +192,22 @@ class VoiceCallAnnouncer extends _$VoiceCallAnnouncer {
 
   @override
   String? build() {
+    _batchTimer?.cancel();
+    _batchTimer = null;
+    _settleTimer?.cancel();
+    _settleTimer = null;
+    _clearTimer?.cancel();
+    _clearTimer = null;
+    _repeatTimer?.cancel();
+    _repeatTimer = null;
+    _pendingJoins.clear();
+    _pendingLeaves.clear();
+    _pendingMedia.clear();
+    _settling = true;
+    _rosterKey = null;
+    _roster = const VoiceCallParticipantRoster();
+    _poorAnnounced = false;
+    _poorAnnouncedAt = null;
     ref
       ..onDispose(() {
         _batchTimer?.cancel();
