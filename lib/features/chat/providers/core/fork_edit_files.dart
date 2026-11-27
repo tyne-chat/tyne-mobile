@@ -204,6 +204,14 @@ class ForkEditFileSaves {
     }
   }
 
+  /// ChatViewModel rebuilt: every save stops (tyne-chat/tyne#946).
+  void stopAll() {
+    for (final CancelToken stop in _saves.values) {
+      stop.cancel();
+    }
+    _saves.clear();
+  }
+
   void _showEditFailure(Exception error) {
     if (error is DioException &&
         apiErrorCodeFromDioException(error) ==
