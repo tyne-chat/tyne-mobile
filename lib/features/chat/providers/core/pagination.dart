@@ -988,6 +988,16 @@ class Pagination {
 
   // Fork: read by the fork's detached sends (fork_detached_send.dart, tyne-chat/tyne#212).
   bool get forkJumpToLatestActive => _jumpToLatestActive;
+
+  // Fork: per-session fields reset when ChatViewModel rebuilds (tyne-chat/tyne#946).
+  void forkResetOnBuild() {
+    userScrollActive = false;
+    _jumpToLatestActive = false;
+    _loadingMoreOwner = null;
+    _loadingNewerOwner = null;
+    _tailProbeLedger = null;
+    _pointerDeletionProbe = null;
+  }
 }
 
 const kPageSize = 50;

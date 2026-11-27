@@ -659,6 +659,15 @@ class ReadTracker {
   void reset() {
     _loadedUnreadBoundaryKeys.clear();
   }
+
+  // Fork: per-session fields reset when ChatViewModel rebuilds (tyne-chat/tyne#946).
+  void forkResetOnBuild() {
+    readAckRetryTimer?.cancel();
+    readAckRetryTimer = null;
+    stickySnapshotArmed = false;
+    _viewportWasAtTail = false;
+    _autoAckEligible = false;
+  }
 }
 
 const Duration _kReadAckMinInterval = Duration.zero;

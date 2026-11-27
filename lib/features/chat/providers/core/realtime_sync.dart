@@ -736,6 +736,13 @@ class RealtimeSync {
     swapCommits.clear();
     armedSwap = null;
   }
+
+  // Fork: advanced when ChatViewModel rebuilds, so writes and swaps that began
+  // before it are dropped (tyne-chat/tyne#946).
+  void forkResetOnBuild() {
+    ++_ingressOrdinal;
+    ++_windowSwapToken;
+  }
 }
 
 const int _kRecentlyDeletedIdLimit = 512;
