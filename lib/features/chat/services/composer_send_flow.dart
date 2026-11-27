@@ -474,6 +474,7 @@ class ComposerSendFlow {
         !kRoleMentionWirePattern.hasMatch(content)) {
       return true;
     }
+    final db.FluxerDatabase database = ref.read(fluxerDatabaseProvider);
     final int bits = await readEffectiveGuildChannelPermissionBits(
       container: ref.container,
       channelId: channelId,
@@ -482,7 +483,6 @@ class ComposerSendFlow {
       bits,
       PermissionBits.mentionEveryone,
     );
-    final db.FluxerDatabase database = ref.read(fluxerDatabaseProvider);
     final List<db.Member> members = await database.memberDao.getMembers(
       guildId,
     );
@@ -500,6 +500,9 @@ class ComposerSendFlow {
     if (!mentionsEveryone && !mentionsHere && roleImpact == null) {
       return true;
     }
+    if (!context.mounted) {
+      return false;
+    }
     if (mentionsEveryone || mentionsHere) {
       try {
         ref
@@ -511,9 +514,6 @@ class ComposerSendFlow {
       } on Object {
         // Fall back to stored guild counts.
       }
-    }
-    if (!context.mounted) {
-      return false;
     }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final ChannelMemberCounts? liveCounts = ref
