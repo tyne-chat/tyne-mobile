@@ -23,6 +23,10 @@ import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
+
 part 'session_provider.g.dart';
 
 const Duration kVoiceJoinWatchdogDuration = Duration(seconds: 15);
@@ -82,6 +86,7 @@ class VoiceSession extends _$VoiceSession {
 
   @override
   VoiceSessionState build() {
+    _forkResetOnBuild();
     final String? accountUserId = accountUserIdOrNull(ref, watch: true);
 
     ref.onDispose(_ctx.teardown.teardownOnDispose);
@@ -323,4 +328,65 @@ class VoiceSession extends _$VoiceSession {
 
   Future<void> refreshLocalCameraAfterOrientationChange() =>
       _ctx.roomEvents.refreshLocalCameraAfterOrientationChange();
+
+  // Fork: reset per-session fields and advance connectGeneration when
+  // VoiceSession rebuilds (e.g. account switch or provider invalidation) so
+  // prior-account expected channels, throttles, timers, and cached audio/E2EE
+  // state do not leak across rebuilds (tyne-chat/tyne#946).
+  void _forkResetOnBuild() {
+    ++_ctx.connectGeneration;
+    _ctx.expectedGuildId = null;
+    _ctx.expectedChannelId = null;
+    _ctx.watchdogs.forkResetOnBuild();
+    _ctx.lastConnectRequestAt = null;
+    _ctx.pendingRingAfterConnect = false;
+    _ctx.pendingRingSilently = false;
+    _ctx.outboundRingRecipients = null;
+    _ctx.screenShare.selfStreamReconcileDirty = false;
+    _ctx.screenShare.lastReportedSelfStream = null;
+    _ctx.handledRoomConnectedAttempt = null;
+    _ctx.startWithVideoAfterConnect = false;
+    _ctx.lastCameraOrientationRefresh = null;
+    _ctx.media.detachLocalParticipantListener();
+    _ctx.observedLocalParticipant = null;
+    _ctx.roomEvents.detachRoomEventsListener();
+    final Room? roomToDisconnect = _ctx.managedLiveKitRoom;
+    _ctx.managedLiveKitRoom = null;
+    if (roomToDisconnect != null) {
+      unawaited(_ctx.teardown.disconnectAndDisposeRoom(roomToDisconnect));
+    }
+    final VoiceMeshTransport? meshToClose = _ctx.managedMesh;
+    _ctx.managedMesh = null;
+    if (meshToClose != null) {
+      unawaited(meshToClose.close());
+    }
+    _ctx.mesh.meshConversionTimer?.cancel();
+    _ctx.mesh.meshConversionTimer = null;
+    _ctx.voiceMovePreviousChannelId = null;
+    _ctx.lastChannelBitrate = null;
+    _ctx.voiceServerRoom = null;
+    _ctx.events.forkResetOnBuild();
+    _ctx.intentionalLiveKitTeardown = false;
+    _ctx.e2ee.lastLoggedE2eeChannelStatus = null;
+    _ctx.recovery.clearE2eeSyncCache();
+    _ctx.hotSwap.cancelRegionHotSwapTimeout();
+    final Room? pendingHotSwapRoom = _ctx.hotSwap.regionHotSwapPendingRoom;
+    _ctx.hotSwap.regionHotSwapPendingRoom = null;
+    if (pendingHotSwapRoom != null) {
+      unawaited(
+        _ctx.hotSwap.abortRegionHotSwap(pendingRoom: pendingHotSwapRoom),
+      );
+    }
+    _ctx.endCallRequested = false;
+    _ctx.leaveChannelId = null;
+    _ctx.recovery.cancelDeferredServerDisconnect();
+    _ctx.pendingSelfMute = false;
+    _ctx.pendingSelfDeaf = false;
+    _ctx.audioRoutes.detachMediaDeviceChangeListener();
+    _ctx.channelPermissions = null;
+    _ctx.joinTiming = null;
+    _ctx.recovery.transportRecoveryGeneration = null;
+    _ctx.recovery.completeTransportRecoveryAttempt(success: false);
+    _ctx.localAudio.forkResetOnBuild();
+  }
 }
