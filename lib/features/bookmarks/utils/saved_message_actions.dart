@@ -19,7 +19,10 @@ Future<void> toggleSavedMessageBookmark({
   required String channelId,
   required String messageId,
 }) async {
-  final SavedMessagesRepository repository = ref.read(
+  // Fork: pre-capture container before `await` / optimistic list removal so an
+  // unmounted row never throws StateError on toast/error (tyne-chat/tyne#946).
+  final ProviderContainer container = ref.container;
+  final SavedMessagesRepository repository = container.read(
     savedMessagesRepositoryProvider,
   );
   final FluxerDatabase database = ref.read(fluxerDatabaseProvider);
@@ -28,42 +31,48 @@ Future<void> toggleSavedMessageBookmark({
     await _refreshSavedState(ref, channelId: channelId, messageId: messageId);
   }
   if (await database.savedMessageDao.isSaved(messageId)) {
-    await _unsaveMessageBookmark(ref: ref, l10n: l10n, messageId: messageId);
+    await _unsaveMessageBookmark(
+      container: container,
+      l10n: l10n,
+      messageId: messageId,
+    );
     return;
   }
   try {
     await repository.saveMessage(channelId: channelId, messageId: messageId);
   } on Object catch (error) {
-    await _showBookmarkError(ref, error);
+    await _showBookmarkError(container, error);
     return;
   }
-  _showBookmarkToast(ref, l10n, added: true);
+  _showBookmarkToast(container, l10n, added: true);
 }
 
 Future<void> _unsaveMessageBookmark({
-  required WidgetRef ref,
+  required ProviderContainer container,
   required FluxerLocalizations l10n,
   required String messageId,
 }) async {
   try {
-    await ref.read(savedMessagesRepositoryProvider).unsaveMessage(messageId);
+    await container
+        .read(savedMessagesRepositoryProvider)
+        .unsaveMessage(messageId);
   } on Object catch (error) {
-    await _showBookmarkError(ref, error);
+    await _showBookmarkError(container, error);
     return;
   }
-  _showBookmarkToast(ref, l10n, added: false);
+  _showBookmarkToast(container, l10n, added: false);
 }
 
-Future<void> _showBookmarkError(WidgetRef ref, Object error) {
+Future<void> _showBookmarkError(ProviderContainer container, Object error) {
   return showApiErrorFromRoot(ApiErrorAction.saveBookmark, error);
 }
 
 void _showBookmarkToast(
-  WidgetRef ref,
+  ProviderContainer container,
   FluxerLocalizations l10n, {
   required bool added,
 }) {
-  ref
+  container
       .read(toastProvider.notifier)
       .show(
         FluxerToast(
