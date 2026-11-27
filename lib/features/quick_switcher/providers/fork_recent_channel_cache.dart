@@ -20,11 +20,24 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 /// populated at boot and on each navigation, so the Quick Switcher can show
 /// its recents synchronously when it opens, before upstream's warm-up has
 /// queried the database.
+///
+/// It reads the notifier's current [Ref] each time: the notifier outlives a
+/// rebuild, and the [Ref] of the build before is disposed.
 class ForkRecentGuildChannelCache {
-  ForkRecentGuildChannelCache(this._ref);
+  ForkRecentGuildChannelCache(this._readRef);
 
-  final Ref _ref;
+  final Ref Function() _readRef;
   final Map<String, Channel> _channelsById = <String, Channel>{};
+  int _epoch = 0;
+
+  Ref get _ref => _readRef();
+
+  /// Forgets the cached channels, and the answers of warm-ups still on their
+  /// way, when the switcher's notifier rebuilds (tyne-chat/tyne#946).
+  void reset() {
+    _epoch += 1;
+    _channelsById.clear();
+  }
 
   /// Warms the cache now and whenever the recent visits change (their load
   /// from disk and each recorded visit).
@@ -85,6 +98,7 @@ class ForkRecentGuildChannelCache {
   /// Fetches the guild channels of any recent visits not cached yet; only
   /// queries the database when there are new channel IDs to resolve.
   Future<void> _warm(List<RecentChannelVisit> visits) async {
+    final int epoch = _epoch;
     final Set<String> neededIds = <String>{
       for (final RecentChannelVisit visit in visits)
         if (visit.guildId != null &&
@@ -97,6 +111,9 @@ class ForkRecentGuildChannelCache {
     final List<Channel> channels = await _ref
         .read(quickSwitcherRepositoryProvider)
         .getGuildChannels();
+    if (!_ref.mounted || epoch != _epoch) {
+      return;
+    }
     for (final Channel channel in channels) {
       if (neededIds.contains(channel.id)) {
         _channelsById[channel.id] = channel;

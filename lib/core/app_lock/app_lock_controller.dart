@@ -105,11 +105,24 @@ class AppLockController extends _$AppLockController {
   bool _loading = false;
   Timer? _loadRetry;
   int _failedLoads = 0;
+  int _forkBuildEpoch = 0;
 
   @override
   AppLockState build() {
+    // Fork: reset instance fields on rebuild and ignore stale in-flight
+    // storage reads across rebuilds (tyne-chat/tyne#946).
+    _forkResetForBuild();
     ref.onDispose(_cancelLoadRetry);
     return const AppLockState();
+  }
+
+  void _forkResetForBuild() {
+    _forkBuildEpoch += 1;
+    _backgroundedAt = null;
+    _loadRequested = false;
+    _loading = false;
+    _cancelLoadRetry();
+    _failedLoads = 0;
   }
 
   Future<void> load() async {
@@ -117,16 +130,19 @@ class AppLockController extends _$AppLockController {
     if (state.loaded || _loading) {
       return;
     }
+    final int epoch = _forkBuildEpoch;
     _loading = true;
     _cancelLoadRetry();
     try {
-      await _load().timeout(kAppLockLoadTimeout);
+      await _load(epoch).timeout(kAppLockLoadTimeout);
       _failedLoads = 0;
     } on Object catch (error) {
       talker.warning('[AppLock] Failed to load app lock settings: $error');
       _scheduleLoadRetry();
     } finally {
-      _loading = false;
+      if (epoch == _forkBuildEpoch) {
+        _loading = false;
+      }
     }
   }
 
@@ -149,7 +165,7 @@ class AppLockController extends _$AppLockController {
     _loadRetry = null;
   }
 
-  Future<void> _load() async {
+  Future<void> _load(int epoch) async {
     final AppLockStore store = ref.read(appLockStoreProvider);
     final AppLockInstallMarker marker = ref.read(appLockInstallMarkerProvider);
     if (!await marker.isMarked()) {
@@ -157,7 +173,7 @@ class AppLockController extends _$AppLockController {
       await marker.mark();
     }
     final AppLockSnapshot snapshot = await store.read();
-    if (!ref.mounted || state.loaded) {
+    if (!ref.mounted || state.loaded || epoch != _forkBuildEpoch) {
       return;
     }
     state = AppLockState(
