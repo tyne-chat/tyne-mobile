@@ -52,12 +52,16 @@ class QuickSwitcher extends _$QuickSwitcher {
 
   // Fork: recents show instantly when the switcher opens.
   late final ForkRecentGuildChannelCache _forkRecentChannels =
-      ForkRecentGuildChannelCache(ref);
+      ForkRecentGuildChannelCache(() => ref);
 
   @override
   QuickSwitcherState build() {
+    // Fork: clear stale caches and timers on rebuild so previous workspace/
+    // account entries cannot leak into instant results (tyne-chat/tyne#946).
+    _forkResetForBuild();
     ref.onDispose(() {
       _memberSearchDebounce?.cancel();
+      _memberSearchDebounce = null;
     });
     _forkRecentChannels.listen();
     return const QuickSwitcherState();
@@ -89,6 +93,15 @@ class QuickSwitcher extends _$QuickSwitcher {
     _warm = const QuickSwitcherWarmData();
     _otherAccounts = const <QuickSwitcherOtherAccountIndex>[];
     _otherAccountsRequested = false;
+  }
+
+  // Fork: reset mutable fields when the kept-alive notifier rebuilds
+  // (tyne-chat/tyne#946).
+  void _forkResetForBuild() {
+    _memberSearchDebounce?.cancel();
+    _memberSearchDebounce = null;
+    _resetCaches();
+    _forkRecentChannels.reset();
   }
 
   Channel? guildChannel(String channelId) => _warm.guildChannelsById[channelId];
