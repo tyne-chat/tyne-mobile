@@ -62,6 +62,7 @@ class ChatViewModel extends _$ChatViewModel {
 
   @override
   ChatViewState build() {
+    _forkResetOnBuild();
     ref.listen<String?>(currentUserIdProvider, (
       String? previous,
       String? next,
@@ -70,6 +71,7 @@ class ChatViewModel extends _$ChatViewModel {
         return;
       }
       _resetAccountLocalState();
+      _forkResetAdditionalState();
       state = ChatViewState.empty;
       if (next != null) {
         unawaited(_ctx.outbox.restoreLocalSends(next));
@@ -520,4 +522,29 @@ class ChatViewModel extends _$ChatViewModel {
     emojiId: emojiId,
     animated: animated,
   );
+
+  // Fork: reset per-session fields and advance monotonic ordinals on build()
+  // and account switches so pre-rebuild timers, flags, and in-flight fetches
+  // cannot leak into the new session (tyne-chat/tyne#946).
+  void _forkResetOnBuild() {
+    _resetAccountLocalState();
+    _forkResetAdditionalState();
+  }
+
+  void _forkResetAdditionalState() {
+    _ctx.reads.forkResetOnBuild();
+    _ctx.drafts.draftSaveTimer?.cancel();
+    _ctx.drafts.draftSaveTimer = null;
+    _ctx.switcher.jumpHighlightTimer?.cancel();
+    _ctx.switcher.jumpHighlightTimer = null;
+    _ctx.navigation.userComposerModeMessageId = null;
+    ++_ctx.sync.foregroundResyncGeneration;
+    ++_ctx.sync.connectivityGapGeneration;
+    _ctx.pagination.forkResetOnBuild();
+    _ctx.realtime.forkResetOnBuild();
+    ++_ctx.windowWrites;
+    _ctx.mutations.forkNextFetchOrdinal();
+    _ctx.edits.endingEdit = null;
+    _ctx.edits.forkEditFiles.stopAll();
+  }
 }
