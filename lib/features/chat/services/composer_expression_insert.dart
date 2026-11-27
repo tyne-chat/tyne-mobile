@@ -159,7 +159,11 @@ class ComposerExpressionInsert {
       return;
     }
 
+    final expressionPanel = ref.read(expressionPanelProvider.notifier);
     final perms = await _currentPermissions();
+    if (!mounted) {
+      return;
+    }
     if (_hasProviderShareUrl(meme)) {
       await ref
           .read(chatViewModelProvider.notifier)
@@ -175,8 +179,10 @@ class ComposerExpressionInsert {
       _insertGifUrl(meme.url);
     }
 
-    ref.read(expressionPanelProvider.notifier).close();
-    _ctx.focusNode.requestFocus();
+    expressionPanel.close();
+    if (mounted) {
+      _ctx.focusNode.requestFocus();
+    }
   }
 
   void handleFavoriteItemSelection(FavoriteItemSelection selection) {
