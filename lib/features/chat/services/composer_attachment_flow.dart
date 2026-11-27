@@ -219,6 +219,12 @@ class ComposerAttachmentFlow {
     switch (source) {
       case ComposerAttachSource.gallery:
         final String channelId = ref.read(chatViewModelProvider).channelId;
+        final uploadController = ref.read(
+          cloudUploadControllerProvider(
+            readAccountUserId(ref),
+            channelId,
+          ).notifier,
+        );
         final GallerySelectionChange change = await pickNativeGallerySelection(
           attachments: ref
               .read(
@@ -232,13 +238,7 @@ class ComposerAttachmentFlow {
             instanceLimitProvider(LimitKeys.maxAttachmentsPerMessage),
           ),
         );
-        final FileUploadValidationResult result = await ref
-            .read(
-              cloudUploadControllerProvider(
-                readAccountUserId(ref),
-                channelId,
-              ).notifier,
-            )
+        final FileUploadValidationResult result = await uploadController
             .applyGallerySelection(change);
         if (mounted) {
           toastUploadValidation(result);
