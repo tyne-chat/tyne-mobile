@@ -116,4 +116,12 @@ class ConnectWatchdogs {
       );
     });
   }
+
+  // Fork: per-session fields reset when VoiceSession rebuilds (tyne-chat/tyne#946).
+  void forkResetOnBuild() {
+    cancelConnectWatchdog();
+    _connectWatchdogArmedGeneration = 0;
+    cancelLiveKitConnectWatchdog();
+    _liveKitConnectWatchdogArmedGeneration = 0;
+  }
 }
