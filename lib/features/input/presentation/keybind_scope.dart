@@ -479,6 +479,9 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     );
     for (final KeybindAction action in actions) {
       final bool handled = await registry.invoke(action);
+      if (!mounted) {
+        return;
+      }
       if (handled && kHoldKeybindActions.contains(action)) {
         _heldActions.add(action);
       }

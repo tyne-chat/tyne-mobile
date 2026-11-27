@@ -32,6 +32,9 @@ mixin _ChannelMenuActions {
         await ref
             .read(favoriteChannelsRepositoryProvider)
             .isFavorite(channel.id);
+    if (!context.mounted) {
+      return;
+    }
     final int? cachedPermissionBits = ref.read(
       channelPermissionCacheProvider(readAccountUserId(ref)),
     )[channel.id];
@@ -40,10 +43,16 @@ mixin _ChannelMenuActions {
         await ref.read(
           effectiveGuildChannelPermissionBitsProvider(channel.id).future,
         );
+    if (!context.mounted) {
+      return;
+    }
     final Set<String> mutedIds =
         ref.read(mutedChannelIdsProvider(guildId)).value ?? const <String>{};
     final bool isMuted = mutedIds.contains(channel.id);
     final muteConfig = await _loadChannelMuteConfig(ref, guildId, channel.id);
+    if (!context.mounted) {
+      return;
+    }
     final String? mutedHint = isMuted
         ? formatMutedHintText(muteConfig, l10n)
         : null;
@@ -56,6 +65,9 @@ mixin _ChannelMenuActions {
         .agreedChannelIds
         .contains(channel.id);
     final Channel? parentCategory = await _loadParentCategory(ref, channel);
+    if (!context.mounted) {
+      return;
+    }
     final int? forumFlags = channel.isThreadOnly
         ? await _loadChannelOverrideFlags(ref)
         : null;

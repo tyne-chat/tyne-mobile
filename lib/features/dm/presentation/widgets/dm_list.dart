@@ -259,19 +259,18 @@ class _DMListState extends ConsumerState<DMList> {
       if (!mounted || !context.mounted) {
         return;
       }
+      final Toast toasts = ref.read(toastProvider.notifier);
       if (ref.read(chatViewModelProvider).channelId == channelId) {
         await ref.read(chatViewModelProvider.notifier).reloadCurrentChannel();
       }
-      ref
-          .read(toastProvider.notifier)
-          .show(
-            FluxerToast(
-              message: deletedCount > 0
-                  ? l10n.purgePersonalNotesSuccess(deletedCount)
-                  : l10n.purgePersonalNotesAlreadyEmpty,
-              variant: FluxerToastVariant.success,
-            ),
-          );
+      toasts.show(
+        FluxerToast(
+          message: deletedCount > 0
+              ? l10n.purgePersonalNotesSuccess(deletedCount)
+              : l10n.purgePersonalNotesAlreadyEmpty,
+          variant: FluxerToastVariant.success,
+        ),
+      );
     } on Exception {
       if (!mounted || !context.mounted) {
         return;
@@ -1607,6 +1606,9 @@ class _DMListState extends ConsumerState<DMList> {
     final isMuted = mutedIds.contains(convo.id);
     final db = ref.read(fluxerDatabaseProvider);
     final rels = await db.relationshipDao.getRelationships();
+    if (!mounted) {
+      return;
+    }
     final rel = rels.where((r) => r.userId == convo.recipientId).firstOrNull;
     final devMode = ref.read(userSettingsViewModelProvider).developerMode;
     final showFavorites = ref.read(
