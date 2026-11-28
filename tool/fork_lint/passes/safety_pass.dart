@@ -4,20 +4,30 @@
 // ignore_for_file: depend_on_referenced_packages
 
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/source/line_info.dart';
 
-import '../../fork_lint_reviewed.dart';
 import '../ir.dart';
+import '../rules.dart' show kAllSafetyRules;
 import '../source_unit.dart';
 
-const Set<String> kAllSafetyRules = <String>{
-  'dispose-ref',
-  'unmounted-listener',
-  'chat-layout',
-  'build-network',
-  'keepalive-reset',
-};
+export '../rules.dart' show kAllSafetyRules;
+
+typedef SafetyEmit =
+    bool Function({
+      required String linter,
+      required String rule,
+      required int line,
+      required int col,
+      required String message,
+      required String formatted,
+      required List<String> ignoreKinds,
+      String enclosing,
+      String? symbol,
+      String? target,
+      List<int>? ignoreLines,
+    });
 
 final RegExp _chatPath = RegExp('(^|/)lib/features/chat/');
 final RegExp _chatPanelOrListPath = RegExp(
@@ -30,91 +40,31 @@ final RegExp _repoNetworkVerb = RegExp(
   r'^(fetch|get|load|list|search|query|create|update|edit|delete|remove|send|add|put|patch|post|sync|ensure|resolve)\w*$',
 );
 
-Set<String> _collectAssignedOrResetFields(
-  FunctionBody body,
-  Map<String, MethodDeclaration> methodsByName, [
-  Set<String>? visitedHelpers,
-]) {
-  final Set<String> touched = <String>{};
-  final Set<String> seen = visitedHelpers ?? <String>{};
-  body.accept(
-    _FieldResetCollector(
-      onFieldTouched: touched.add,
-      onHelperCalled: (String helper) {
-        if (seen.add(helper)) {
-          final MethodDeclaration? m = methodsByName[helper];
-          if (m != null) {
-            touched.addAll(
-              _collectAssignedOrResetFields(m.body, methodsByName, seen),
-            );
-          }
-        }
-      },
-    ),
-  );
-  return touched;
-}
-
-class _FieldResetCollector extends RecursiveAstVisitor<void> {
-  _FieldResetCollector({
-    required this.onFieldTouched,
-    required this.onHelperCalled,
-  });
-
-  final void Function(String field) onFieldTouched;
-  final void Function(String helper) onHelperCalled;
-
-  @override
-  void visitFunctionExpression(FunctionExpression node) {}
-
-  void _touchTarget(Expression? expr) {
-    final String? name = DartFileIR.fieldTargetName(expr);
-    if (name != null) {
-      onFieldTouched(name);
+Set<String> _collectFormalParamNames(FunctionBody body) {
+  final Set<String> names = <String>{};
+  final AstNode? parent = body.parent;
+  final NodeList<FormalParameter>? params = parent is MethodDeclaration
+      ? parent.parameters?.parameters
+      : (parent is FunctionExpression ? parent.parameters?.parameters : null);
+  if (params != null) {
+    for (final FormalParameter p in params) {
+      if (p is FieldFormalParameter || p is SuperFormalParameter) {
+        continue;
+      }
+      final String? n = p.name?.lexeme;
+      if (n != null && n.isNotEmpty) {
+        names.add(n);
+      }
     }
   }
-
-  @override
-  void visitAssignmentExpression(AssignmentExpression node) {
-    _touchTarget(node.leftHandSide);
-    super.visitAssignmentExpression(node);
-  }
-
-  @override
-  void visitPrefixExpression(PrefixExpression node) {
-    final String op = node.operator.lexeme;
-    if (op == '++' || op == '--') {
-      _touchTarget(node.operand);
-    }
-    super.visitPrefixExpression(node);
-  }
-
-  @override
-  void visitPostfixExpression(PostfixExpression node) {
-    final String op = node.operator.lexeme;
-    if (op == '++' || op == '--') {
-      _touchTarget(node.operand);
-    }
-    super.visitPostfixExpression(node);
-  }
-
-  @override
-  void visitMethodInvocation(MethodInvocation node) {
-    final String method = node.methodName.name;
-    final Expression? target = node.target;
-    if (method == 'clear' || method == 'reset' || method == 'cancel') {
-      _touchTarget(target);
-    }
-    if (target == null || target is ThisExpression) {
-      onHelperCalled(method);
-    }
-    super.visitMethodInvocation(node);
-  }
+  return names;
 }
 
 void _collectOnDisposeInvocationResets(
   MethodInvocation call,
   Map<String, MethodDeclaration> methodsByName,
+  Set<String> declaredFields,
+  Set<String> enclosingShadows,
   Set<String> out,
 ) {
   if (call.methodName.name != 'onDispose' ||
@@ -123,16 +73,35 @@ void _collectOnDisposeInvocationResets(
   }
   final Argument arg = call.argumentList.arguments.first;
   if (arg is FunctionExpression) {
-    out.addAll(_collectAssignedOrResetFields(arg.body, methodsByName));
+    out.addAll(
+      definitelyResetFieldsInBody(
+        arg.body,
+        methodsByName,
+        null,
+        declaredFields,
+        enclosingShadows,
+      ),
+    );
     return;
   }
   if (arg is Expression) {
-    final String? methodName = DartFileIR.fieldTargetName(arg.unParenthesized);
-    final MethodDeclaration? helper = methodName == null
+    final Expression unwrapped = arg.unParenthesized;
+    final String? methodName = DartFileIR.fieldTargetName(unwrapped);
+    final bool shadowedLocal =
+        unwrapped is SimpleIdentifier &&
+        enclosingShadows.contains(unwrapped.name);
+    final MethodDeclaration? helper = (methodName == null || shadowedLocal)
         ? null
         : methodsByName[methodName];
     if (helper != null) {
-      out.addAll(_collectAssignedOrResetFields(helper.body, methodsByName));
+      out.addAll(
+        definitelyResetFieldsInBody(
+          helper.body,
+          methodsByName,
+          null,
+          declaredFields,
+        ),
+      );
     }
   }
 }
@@ -141,10 +110,25 @@ Set<String> _collectUnconditionalOnDisposeResets(
   DartFileIR ir,
   FunctionBody buildBody,
   Map<String, MethodDeclaration> methodsByName,
+  Set<String> declaredFields,
 ) {
   final Set<String> reset = <String>{};
   if (buildBody is! BlockFunctionBody) {
     return reset;
+  }
+  final Set<String> enclosingShadows = _collectFormalParamNames(buildBody);
+  for (final Statement stmt in buildBody.block.statements) {
+    if (stmt is VariableDeclarationStatement) {
+      for (final VariableDeclaration v in stmt.variables.variables) {
+        enclosingShadows.add(v.name.lexeme);
+      }
+    } else if (stmt is FunctionDeclarationStatement) {
+      enclosingShadows.add(stmt.functionDeclaration.name.lexeme);
+    } else if (stmt is PatternVariableDeclarationStatement) {
+      final _DeclaredPatternNameCollector collector =
+          _DeclaredPatternNameCollector(enclosingShadows);
+      stmt.declaration.pattern.accept(collector);
+    }
   }
   for (final Statement stmt in buildBody.block.statements) {
     if (ir.containsSyncControlExitOrAwait(stmt)) {
@@ -155,11 +139,23 @@ Set<String> _collectUnconditionalOnDisposeResets(
     }
     final Expression expr = stmt.expression.unParenthesized;
     if (expr is MethodInvocation && expr.target?.toSource() == 'ref') {
-      _collectOnDisposeInvocationResets(expr, methodsByName, reset);
+      _collectOnDisposeInvocationResets(
+        expr,
+        methodsByName,
+        declaredFields,
+        enclosingShadows,
+        reset,
+      );
     } else if (expr is CascadeExpression && expr.target.toSource() == 'ref') {
       for (final Expression section in expr.cascadeSections) {
         if (section is MethodInvocation) {
-          _collectOnDisposeInvocationResets(section, methodsByName, reset);
+          _collectOnDisposeInvocationResets(
+            section,
+            methodsByName,
+            declaredFields,
+            enclosingShadows,
+            reset,
+          );
         }
       }
     }
@@ -232,7 +228,8 @@ bool _isPureMonotonicIntCounter(
       usage.increments >= 1 &&
       usage.decrements == 0 &&
       usage.assignments.isEmpty &&
-      usage.methodResets == 0;
+      usage.methodResets == 0 &&
+      !usage.hasNonFenceRead;
 }
 
 bool _isIdentityComparisonWithField(
@@ -767,14 +764,13 @@ bool _isWhenCompleteWorkerField(
 class _SafetyVisitor extends RecursiveAstVisitor<void> {
   _SafetyVisitor({
     required this.ir,
-    required this.reviewed,
+    required this.emit,
     required this.enabledRules,
   });
 
   final DartFileIR ir;
-  final ReviewedLintCatalog? reviewed;
+  final SafetyEmit emit;
   final Set<String> enabledRules;
-  final List<String> problems = <String>[];
 
   bool _inStateClass = false;
   bool _inConsumerStateClass = false;
@@ -790,25 +786,17 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
     final DartSourceUnit unit = ir.sourceUnit;
     final CharacterLocation loc = unit.lineInfo!.getLocation(node.offset);
     final int line = loc.lineNumber;
-    if (!unit.isLineEnabled(line) ||
-        unit.directives.safetyIgnoredLines.contains(line)) {
-      return;
-    }
-    if (reviewed != null) {
-      if (reviewed!.matches(
-        ReviewedLintCandidate(
-          linter: 'safety',
-          rule: rule,
-          file: unit.file,
-          enclosing: ir.enclosingSymbol(node),
-          symbol: symbol,
-          sourceLine: unit.sourceLineAt(line),
-        ),
-      )) {
-        return;
-      }
-    }
-    problems.add('${unit.file}:$line:${loc.columnNumber}: [$rule] $message');
+    emit(
+      linter: 'safety',
+      rule: rule,
+      line: line,
+      col: loc.columnNumber,
+      message: message,
+      formatted: '${unit.file}:$line:${loc.columnNumber}: [$rule] $message',
+      ignoreKinds: const <String>['safety-lint-ignore'],
+      enclosing: ir.enclosingSymbol(node),
+      symbol: symbol,
+    );
   }
 
   void _checkKeepAliveClass(ClassIR classIR) {
@@ -822,14 +810,19 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
       return;
     }
     final Set<String> resetInBuild =
-        _collectAssignedOrResetFields(buildMethod.body, classIR.methodsByName)
-          ..addAll(
-            _collectUnconditionalOnDisposeResets(
-              ir,
-              buildMethod.body,
-              classIR.methodsByName,
-            ),
-          );
+        definitelyResetFieldsInBody(
+          buildMethod.body,
+          classIR.methodsByName,
+          null,
+          classIR.mutableFieldNames,
+        )..addAll(
+          _collectUnconditionalOnDisposeResets(
+            ir,
+            buildMethod.body,
+            classIR.methodsByName,
+            classIR.mutableFieldNames,
+          ),
+        );
 
     final List<({VariableDeclaration field, String? typeSrc})> unreset = classIR
         .mutableFields
@@ -972,16 +965,37 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
     }
     final String method = call.methodName.name;
     final String targetSrc = call.target?.toSource() ?? '';
+    final NodeList<Argument> rawArgs = call.argumentList.arguments;
+    final List<Argument> positionalArgs = rawArgs
+        .where((Argument a) => a is! NamedArgument)
+        .toList();
     if (method == 'listenManual' && targetSrc == 'ref') {
-      final NodeList<Argument> args = call.argumentList.arguments;
-      return args.length >= 2 && identical(args[1], closure);
+      return positionalArgs.length >= 2 &&
+          identical(positionalArgs[1], closure);
     }
     if (method == 'addPostFrameCallback') {
       return true;
     }
-    if (method == 'delayed' && targetSrc == 'Future') {
-      final NodeList<Argument> args = call.argumentList.arguments;
-      return args.length >= 2 && identical(args[1], closure);
+    if (method == 'delayed' &&
+        (targetSrc == 'Future' || targetSrc.startsWith('Future<'))) {
+      return positionalArgs.length >= 2 &&
+          identical(positionalArgs[1], closure);
+    }
+    if (method == 'then') {
+      if (positionalArgs.isNotEmpty && identical(positionalArgs[0], closure)) {
+        return true;
+      }
+      for (final Argument a in rawArgs) {
+        if (a is NamedArgument &&
+            a.name.lexeme == 'onError' &&
+            identical(a.argumentExpression, closure)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    if (method == 'catchError' || method == 'whenComplete') {
+      return positionalArgs.isNotEmpty && identical(positionalArgs[0], closure);
     }
     if (method == 'listen') {
       final bool isRiverpodRefListen =
@@ -990,6 +1004,9 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
               call.parent is CascadeExpression &&
               (call.parent! as CascadeExpression).target.toSource() == 'ref');
       return !isRiverpodRefListen;
+    }
+    if (DartFileIR.isAsyncStreamHofCallback(call)) {
+      return positionalArgs.isNotEmpty && identical(positionalArgs[0], closure);
     }
     return false;
   }
@@ -1006,50 +1023,11 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
           in closure.parameters?.parameters ?? const <FormalParameter>[])
         if (p.name != null) p.name!.lexeme,
     };
-    closure.body.accept(
-      _CallbackBodyInspector(
-        onSetState: (MethodInvocation m) {
-          if (!GuardSemantics.hasMountedCheckBefore(closure.body, m.offset)) {
-            _report(
-              m,
-              'unmounted-listener',
-              '`setState` in `$sourceDesc` callback without `mounted` check',
-            );
-          }
-        },
-        onIdentifier: (SimpleIdentifier id) {
-          if (!DartFileIR.isValueRead(id) ||
-              GuardSemantics.isCheckingMountedProperty(id) ||
-              paramNames.contains(id.name)) {
-            return;
-          }
-          if (_inConsumerStateClass && id.name == 'ref') {
-            if (!GuardSemantics.hasMountedCheckBefore(
-              closure.body,
-              id.offset,
-            )) {
-              _report(
-                id,
-                'unmounted-listener',
-                '`ref` read in `$sourceDesc` callback without `mounted` check',
-              );
-            }
-          } else if (id.name == 'context') {
-            if (!GuardSemantics.hasMountedCheckBefore(
-              closure.body,
-              id.offset,
-            )) {
-              _report(
-                id,
-                'unmounted-listener',
-                '`context` read in `$sourceDesc` callback without `mounted` '
-                    'check',
-              );
-            }
-          }
-        },
-      ),
-    );
+    _DeferredCallbackChecker(
+      visitor: this,
+      sourceDesc: sourceDesc,
+      initialShadowedNames: paramNames,
+    ).checkBody(closure.body);
   }
 
   void _checkLayoutSensitiveClosure(AstNode body, String contextDesc) {
@@ -1108,13 +1086,28 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
       }
     }
 
+    if (_inStateClass &&
+        typeName == 'Future' &&
+        node.constructorName.name?.name == 'delayed') {
+      final List<Argument> positional = node.argumentList.arguments
+          .where((Argument a) => a is! NamedArgument)
+          .toList();
+      if (positional.length >= 2 && positional[1] is Expression) {
+        final Expression callback =
+            (positional[1] as Expression).unParenthesized;
+        if (callback is FunctionExpression) {
+          _checkDeferredCallbackBody(callback, 'Future.delayed');
+        }
+      }
+    }
+
     if (typeName == 'LayoutBuilder' || typeName == 'SliverLayoutBuilder') {
       if (typeName == 'LayoutBuilder' && _chatPanelOrListPath.hasMatch(file)) {
         _report(
           node.constructorName,
           'chat-layout',
           'bare `LayoutBuilder` in chat list/panel path (use '
-              '`RebuildSafeLayoutBuilder`, or mark `// safety-lint-ignore: '
+              '`RebuildSafeLayoutBuilder`, or mark `// safety-lint-ignore[chat-layout]: '
               '<reason>` if this subtree never holds `MessageList`)',
         );
       }
@@ -1171,7 +1164,7 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
           node.methodName,
           'chat-layout',
           'bare `LayoutBuilder` in chat list/panel path (use '
-              '`RebuildSafeLayoutBuilder`, or mark `// safety-lint-ignore: '
+              '`RebuildSafeLayoutBuilder`, or mark `// safety-lint-ignore[chat-layout]: '
               '<reason>` if this subtree never holds `MessageList`)',
         );
       }
@@ -1208,11 +1201,14 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
         _checkDeferredCallbackBody(arg, method);
       } else if (arg is NamedArgument &&
           arg.argumentExpression is FunctionExpression &&
-          method == 'listen' &&
-          _inStateClass) {
+          ((method == 'listen' && _inStateClass) ||
+              _isDeferredStateCallback(
+                node,
+                arg.argumentExpression as FunctionExpression,
+              ))) {
         _checkDeferredCallbackBody(
           arg.argumentExpression as FunctionExpression,
-          'listen(${arg.name.lexeme})',
+          '$method(${arg.name.lexeme})',
         );
       }
     }
@@ -1262,31 +1258,1108 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
   }
 }
 
-class _CallbackBodyInspector extends RecursiveAstVisitor<void> {
-  _CallbackBodyInspector({
-    required this.onSetState,
-    required this.onIdentifier,
+class _DeferredOutcome {
+  const _DeferredOutcome({
+    this.normal,
+    this.breaks = const <String?, bool>{},
+    this.continues = const <String?, bool>{},
   });
 
-  final void Function(MethodInvocation node) onSetState;
-  final void Function(SimpleIdentifier node) onIdentifier;
+  factory _DeferredOutcome.normalOnly(bool? mountedProven) =>
+      _DeferredOutcome(normal: mountedProven);
 
-  @override
-  void visitFunctionExpression(FunctionExpression node) {}
+  final bool? normal;
+  final Map<String?, bool> breaks;
+  final Map<String?, bool> continues;
+}
 
-  @override
-  void visitMethodInvocation(MethodInvocation node) {
-    if (node.methodName.name == 'setState' &&
-        (node.target == null || node.target is ThisExpression)) {
-      onSetState(node);
+bool? _joinMounted(bool? a, bool? b) {
+  if (a == null) {
+    return b;
+  }
+  if (b == null) {
+    return a;
+  }
+  return a && b;
+}
+
+bool? _joinAllMounted(Iterable<bool?> values) {
+  bool? acc;
+  for (final bool? v in values) {
+    acc = _joinMounted(acc, v);
+  }
+  return acc;
+}
+
+Map<String?, bool> _mergeMountedMaps(
+  Map<String?, bool> a,
+  Map<String?, bool> b,
+) {
+  if (a.isEmpty) {
+    return b;
+  }
+  if (b.isEmpty) {
+    return a;
+  }
+  final Map<String?, bool> out = Map<String?, bool>.from(a);
+  for (final MapEntry<String?, bool> e in b.entries) {
+    out[e.key] = _joinMounted(out[e.key], e.value)!;
+  }
+  return out;
+}
+
+class _DeferredTryScope {
+  bool? catchEntry;
+  bool? abruptExitMounted;
+  bool insideCatch = false;
+  bool? uncaughtCatchExit;
+
+  void recordAwait() {
+    if (insideCatch) {
+      uncaughtCatchExit = false;
+    } else {
+      catchEntry = false;
     }
-    super.visitMethodInvocation(node);
   }
 
-  @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
-    onIdentifier(node);
-    super.visitSimpleIdentifier(node);
+  void recordAbrupt(bool? mountedProven) {
+    abruptExitMounted = _joinMounted(abruptExitMounted, mountedProven);
+  }
+}
+
+/// Flow-sensitive dominant `mounted` checker for deferred State callbacks.
+///
+/// Tracks `mountedProven` along actual control-flow paths rather than raw
+/// character offset `<`, so guards inside un-taken branches or preceding an
+/// `await` do not protect later `setState` / `ref` / `context` reads.
+class _DeferredCallbackChecker {
+  _DeferredCallbackChecker({
+    required this.visitor,
+    required this.sourceDesc,
+    required Set<String> initialShadowedNames,
+  }) : _shadowedNames = Set<String>.from(initialShadowedNames);
+
+  final _SafetyVisitor visitor;
+  final String sourceDesc;
+  Set<String> _shadowedNames;
+  final List<_DeferredTryScope> _tryStack = <_DeferredTryScope>[];
+  final Set<String> _reported = <String>{};
+  bool _suppressEmit = false;
+
+  void checkBody(FunctionBody body) {
+    if (body is BlockFunctionBody) {
+      _execStatement(body.block, false);
+    } else if (body is ExpressionFunctionBody) {
+      _evalExpression(body.expression, false);
+    }
+  }
+
+  T _withScope<T>(Set<String> extraShadows, T Function() fn) {
+    final Set<String> prev = _shadowedNames;
+    if (extraShadows.isNotEmpty) {
+      _shadowedNames = <String>{...prev, ...extraShadows};
+    }
+    try {
+      return fn();
+    } finally {
+      _shadowedNames = prev;
+    }
+  }
+
+  T _withSuppress<T>(bool suppress, T Function() fn) {
+    final bool prev = _suppressEmit;
+    _suppressEmit = prev || suppress;
+    try {
+      return fn();
+    } finally {
+      _suppressEmit = prev;
+    }
+  }
+
+  void _notifyAwait() {
+    for (final _DeferredTryScope t in _tryStack) {
+      t.recordAwait();
+    }
+  }
+
+  void _notifyAbrupt(bool? mountedProven) {
+    for (final _DeferredTryScope t in _tryStack) {
+      t.recordAbrupt(mountedProven);
+    }
+  }
+
+  void _emitUnmounted(AstNode node, String message) {
+    if (_suppressEmit) {
+      return;
+    }
+    final String key = '${node.offset}:$message';
+    if (_reported.add(key)) {
+      visitor._report(node, 'unmounted-listener', message);
+    }
+  }
+
+  _DeferredOutcome _execStatement(Statement stmt, bool? entry) {
+    if (entry == null) {
+      return const _DeferredOutcome();
+    }
+
+    if (stmt is Block) {
+      return _withScope(const <String>{}, () {
+        bool? cur = entry;
+        Map<String?, bool> breaks = const <String?, bool>{};
+        Map<String?, bool> continues = const <String?, bool>{};
+        for (final Statement s in stmt.statements) {
+          if (cur == null) {
+            break;
+          }
+          final _DeferredOutcome out = _execStatement(s, cur);
+          cur = out.normal;
+          breaks = _mergeMountedMaps(breaks, out.breaks);
+          continues = _mergeMountedMaps(continues, out.continues);
+        }
+        return _DeferredOutcome(
+          normal: cur,
+          breaks: breaks,
+          continues: continues,
+        );
+      });
+    }
+
+    if (stmt is VariableDeclarationStatement) {
+      bool? cur = entry;
+      for (final VariableDeclaration v in stmt.variables.variables) {
+        final Expression? init = v.initializer;
+        if (init != null && cur != null) {
+          cur = _evalExpression(init, cur);
+        }
+        _shadowedNames = <String>{..._shadowedNames, v.name.lexeme};
+      }
+      return _DeferredOutcome.normalOnly(cur);
+    }
+
+    if (stmt is ExpressionStatement) {
+      return _DeferredOutcome.normalOnly(
+        _evalExpression(stmt.expression, entry),
+      );
+    }
+
+    if (stmt is ReturnStatement) {
+      final Expression? expr = stmt.expression;
+      final bool? after = expr != null ? _evalExpression(expr, entry) : entry;
+      if (after != null) {
+        _notifyAbrupt(after);
+      }
+      return const _DeferredOutcome();
+    }
+
+    if (stmt is BreakStatement) {
+      return _DeferredOutcome(
+        breaks: <String?, bool>{stmt.label?.name.lexeme: entry},
+      );
+    }
+
+    if (stmt is ContinueStatement) {
+      return _DeferredOutcome(
+        continues: <String?, bool>{stmt.label?.name.lexeme: entry},
+      );
+    }
+
+    if (stmt is YieldStatement) {
+      _evalExpression(stmt.expression, entry);
+      return _DeferredOutcome.normalOnly(entry);
+    }
+
+    if (stmt is EmptyStatement) {
+      return _DeferredOutcome.normalOnly(entry);
+    }
+
+    if (stmt is AssertStatement) {
+      final bool? c = _evalExpression(stmt.condition, entry);
+      final Expression? m = stmt.message;
+      final bool? after = (m != null && c != null) ? _evalExpression(m, c) : c;
+      return _DeferredOutcome.normalOnly(after);
+    }
+
+    if (stmt is IfStatement) {
+      final CaseClause? caseClause = stmt.caseClause;
+      if (caseClause == null) {
+        final ({bool? ifTrue, bool? ifFalse}) cond = _evalCondition(
+          stmt.expression,
+          entry,
+        );
+        final _DeferredOutcome t = _execStatement(
+          stmt.thenStatement,
+          cond.ifTrue,
+        );
+        final Statement? elseStmt = stmt.elseStatement;
+        final _DeferredOutcome e = elseStmt != null
+            ? _execStatement(elseStmt, cond.ifFalse)
+            : _DeferredOutcome.normalOnly(cond.ifFalse);
+        return _DeferredOutcome(
+          normal: _joinMounted(t.normal, e.normal),
+          breaks: _mergeMountedMaps(t.breaks, e.breaks),
+          continues: _mergeMountedMaps(t.continues, e.continues),
+        );
+      }
+      final bool? cur = _evalExpression(stmt.expression, entry);
+      final Expression? whenExpr =
+          caseClause.guardedPattern.whenClause?.expression;
+      bool? thenEntry = cur;
+      bool? elseEntry = cur;
+      if (whenExpr != null && cur != null) {
+        final ({bool? ifTrue, bool? ifFalse}) w = _evalCondition(whenExpr, cur);
+        thenEntry = w.ifTrue;
+        elseEntry = _joinMounted(cur, w.ifFalse);
+      }
+      final _DeferredOutcome t = _execStatement(stmt.thenStatement, thenEntry);
+      final Statement? elseStmt = stmt.elseStatement;
+      final _DeferredOutcome e = elseStmt != null
+          ? _execStatement(elseStmt, elseEntry)
+          : _DeferredOutcome.normalOnly(elseEntry);
+      return _DeferredOutcome(
+        normal: _joinMounted(t.normal, e.normal),
+        breaks: _mergeMountedMaps(t.breaks, e.breaks),
+        continues: _mergeMountedMaps(t.continues, e.continues),
+      );
+    }
+
+    if (stmt is WhileStatement) {
+      return _execWhile(stmt, entry, label: null);
+    }
+
+    if (stmt is DoStatement) {
+      return _execDo(stmt, entry, label: null);
+    }
+
+    if (stmt is ForStatement) {
+      return _execFor(stmt, entry, label: null);
+    }
+
+    if (stmt is SwitchStatement) {
+      return _execSwitch(stmt, entry, label: null);
+    }
+
+    if (stmt is LabeledStatement) {
+      final String label = stmt.labels.first.name.lexeme;
+      final Statement inner = stmt.statement;
+      if (inner is WhileStatement) {
+        return _execWhile(inner, entry, label: label);
+      }
+      if (inner is DoStatement) {
+        return _execDo(inner, entry, label: label);
+      }
+      if (inner is ForStatement) {
+        return _execFor(inner, entry, label: label);
+      }
+      if (inner is SwitchStatement) {
+        return _execSwitch(inner, entry, label: label);
+      }
+      final _DeferredOutcome out = _execStatement(inner, entry);
+      final Map<String?, bool> breaks = Map<String?, bool>.from(out.breaks);
+      final bool? lblBreak = breaks.remove(label);
+      return _DeferredOutcome(
+        normal: _joinMounted(out.normal, lblBreak),
+        breaks: breaks,
+        continues: out.continues,
+      );
+    }
+
+    if (stmt is TryStatement) {
+      final _DeferredTryScope tryScope = _DeferredTryScope();
+      _tryStack.add(tryScope);
+      late _DeferredOutcome tryOut;
+      late bool? postTryNormal;
+      Map<String?, bool> breaks = const <String?, bool>{};
+      Map<String?, bool> continues = const <String?, bool>{};
+      try {
+        tryOut = _execStatement(stmt.body, entry);
+        final bool catchEntry =
+            _joinMounted(entry, tryScope.catchEntry) ?? entry;
+        tryScope.insideCatch = true;
+        if (!catchEntry && stmt.catchClauses.isNotEmpty) {
+          tryScope.uncaughtCatchExit = false;
+        }
+        final List<bool?> catchNormals = <bool?>[];
+        breaks = tryOut.breaks;
+        continues = tryOut.continues;
+        for (final CatchClause c in stmt.catchClauses) {
+          final _DeferredOutcome co = _execStatement(c.body, catchEntry);
+          catchNormals.add(co.normal);
+          breaks = _mergeMountedMaps(breaks, co.breaks);
+          continues = _mergeMountedMaps(continues, co.continues);
+        }
+        postTryNormal = stmt.catchClauses.isEmpty
+            ? tryOut.normal
+            : _joinMounted(tryOut.normal, _joinAllMounted(catchNormals));
+      } finally {
+        _tryStack.removeLast();
+      }
+      final Block? finallyBlock = stmt.finallyBlock;
+      if (finallyBlock == null) {
+        return _DeferredOutcome(
+          normal: postTryNormal,
+          breaks: breaks,
+          continues: continues,
+        );
+      }
+      final bool finallyEntry =
+          _joinAllMounted(<bool?>[
+            postTryNormal,
+            tryScope.abruptExitMounted,
+            ...breaks.values,
+            ...continues.values,
+            if (stmt.catchClauses.isEmpty) tryScope.catchEntry,
+            tryScope.uncaughtCatchExit,
+          ]) ??
+          entry;
+      final _DeferredOutcome finOut = _execStatement(
+        finallyBlock,
+        finallyEntry,
+      );
+      Map<String?, bool> transferredBreaks = const <String?, bool>{};
+      Map<String?, bool> transferredContinues = const <String?, bool>{};
+      if (finOut.normal != null) {
+        for (final MapEntry<String?, bool> b in breaks.entries) {
+          late _DeferredOutcome bOut;
+          _withSuppress(true, () {
+            bOut = _execStatement(finallyBlock, b.value);
+          });
+          if (bOut.normal != null) {
+            transferredBreaks = _mergeMountedMaps(
+              transferredBreaks,
+              <String?, bool>{b.key: bOut.normal!},
+            );
+          }
+          transferredBreaks = _mergeMountedMaps(transferredBreaks, bOut.breaks);
+          transferredContinues = _mergeMountedMaps(
+            transferredContinues,
+            bOut.continues,
+          );
+        }
+        for (final MapEntry<String?, bool> c in continues.entries) {
+          late _DeferredOutcome cOut;
+          _withSuppress(true, () {
+            cOut = _execStatement(finallyBlock, c.value);
+          });
+          if (cOut.normal != null) {
+            transferredContinues = _mergeMountedMaps(
+              transferredContinues,
+              <String?, bool>{c.key: cOut.normal!},
+            );
+          }
+          transferredBreaks = _mergeMountedMaps(transferredBreaks, cOut.breaks);
+          transferredContinues = _mergeMountedMaps(
+            transferredContinues,
+            cOut.continues,
+          );
+        }
+      }
+      breaks = _mergeMountedMaps(transferredBreaks, finOut.breaks);
+      continues = _mergeMountedMaps(transferredContinues, finOut.continues);
+      if (postTryNormal == null || finOut.normal == null) {
+        return _DeferredOutcome(breaks: breaks, continues: continues);
+      }
+      late _DeferredOutcome normalThroughFinally;
+      _withSuppress(true, () {
+        normalThroughFinally = _execStatement(finallyBlock, postTryNormal);
+      });
+      return _DeferredOutcome(
+        normal: normalThroughFinally.normal,
+        breaks: breaks,
+        continues: continues,
+      );
+    }
+
+    return _DeferredOutcome.normalOnly(entry);
+  }
+
+  ({bool? matched, Map<String?, bool> remaining}) _extractTarget(
+    Map<String?, bool> map,
+    String? label,
+  ) {
+    if (map.isEmpty) {
+      return (matched: null, remaining: map);
+    }
+    final Map<String?, bool> copy = Map<String?, bool>.from(map);
+    final bool? u = copy.remove(null);
+    final bool? l = label != null ? copy.remove(label) : null;
+    return (matched: _joinMounted(u, l), remaining: copy);
+  }
+
+  _DeferredOutcome _execWhile(
+    WhileStatement stmt,
+    bool entry, {
+    required String? label,
+  }) {
+    bool header = entry;
+    _withSuppress(true, () {
+      final ({bool? ifTrue, bool? ifFalse}) c1 = _evalCondition(
+        stmt.condition,
+        header,
+      );
+      final _DeferredOutcome b1 = _execStatement(stmt.body, c1.ifTrue);
+      final ({bool? matched, Map<String?, bool> remaining}) cont =
+          _extractTarget(b1.continues, label);
+      header = _joinAllMounted(<bool?>[entry, b1.normal, cont.matched])!;
+    });
+    final ({bool? ifTrue, bool? ifFalse}) c2 = _evalCondition(
+      stmt.condition,
+      header,
+    );
+    final _DeferredOutcome b2 = _execStatement(stmt.body, c2.ifTrue);
+    final ({bool? matched, Map<String?, bool> remaining}) brk = _extractTarget(
+      b2.breaks,
+      label,
+    );
+    final ({bool? matched, Map<String?, bool> remaining}) cont = _extractTarget(
+      b2.continues,
+      label,
+    );
+    return _DeferredOutcome(
+      normal: _joinMounted(c2.ifFalse, brk.matched),
+      breaks: brk.remaining,
+      continues: cont.remaining,
+    );
+  }
+
+  _DeferredOutcome _execDo(
+    DoStatement stmt,
+    bool entry, {
+    required String? label,
+  }) {
+    bool start = entry;
+    _withSuppress(true, () {
+      final _DeferredOutcome b1 = _execStatement(stmt.body, start);
+      final ({bool? matched, Map<String?, bool> remaining}) cont =
+          _extractTarget(b1.continues, label);
+      final bool? ce = _joinMounted(b1.normal, cont.matched);
+      if (ce != null) {
+        start = _joinMounted(entry, _evalCondition(stmt.condition, ce).ifTrue)!;
+      }
+    });
+    final _DeferredOutcome b2 = _execStatement(stmt.body, start);
+    final ({bool? matched, Map<String?, bool> remaining}) cont = _extractTarget(
+      b2.continues,
+      label,
+    );
+    final ({bool? matched, Map<String?, bool> remaining}) brk = _extractTarget(
+      b2.breaks,
+      label,
+    );
+    final bool? ce = _joinMounted(b2.normal, cont.matched);
+    final bool? fExit = ce != null
+        ? _evalCondition(stmt.condition, ce).ifFalse
+        : null;
+    return _DeferredOutcome(
+      normal: _joinMounted(fExit, brk.matched),
+      breaks: brk.remaining,
+      continues: cont.remaining,
+    );
+  }
+
+  _DeferredOutcome _execFor(
+    ForStatement stmt,
+    bool entry, {
+    required String? label,
+  }) {
+    return _withScope(const <String>{}, () {
+      final ForLoopParts parts = stmt.forLoopParts;
+      if (parts is ForParts) {
+        bool initState = entry;
+        if (parts is ForPartsWithDeclarations) {
+          for (final VariableDeclaration v in parts.variables.variables) {
+            if (v.initializer != null) {
+              initState =
+                  _evalExpression(v.initializer!, initState) ?? initState;
+            }
+            _shadowedNames = <String>{..._shadowedNames, v.name.lexeme};
+          }
+        } else if (parts is ForPartsWithExpression &&
+            parts.initialization != null) {
+          initState =
+              _evalExpression(parts.initialization!, initState) ?? initState;
+        }
+        bool header = initState;
+        _withSuppress(true, () {
+          final ({bool? ifTrue, bool? ifFalse}) c1 = parts.condition != null
+              ? _evalCondition(parts.condition!, header)
+              : (ifTrue: header, ifFalse: null);
+          final _DeferredOutcome b1 = _execStatement(stmt.body, c1.ifTrue);
+          final ({bool? matched, Map<String?, bool> remaining}) cont =
+              _extractTarget(b1.continues, label);
+          bool? upd = _joinMounted(b1.normal, cont.matched);
+          if (upd != null) {
+            for (final Expression u in parts.updaters) {
+              upd = _evalExpression(u, upd) ?? upd;
+            }
+          }
+          header = _joinMounted(initState, upd)!;
+        });
+        final ({bool? ifTrue, bool? ifFalse}) c2 = parts.condition != null
+            ? _evalCondition(parts.condition!, header)
+            : (ifTrue: header, ifFalse: null);
+        final _DeferredOutcome b2 = _execStatement(stmt.body, c2.ifTrue);
+        final ({bool? matched, Map<String?, bool> remaining}) cont =
+            _extractTarget(b2.continues, label);
+        final ({bool? matched, Map<String?, bool> remaining}) brk =
+            _extractTarget(b2.breaks, label);
+        bool? upd = _joinMounted(b2.normal, cont.matched);
+        if (upd != null) {
+          for (final Expression u in parts.updaters) {
+            upd = _evalExpression(u, upd) ?? upd;
+          }
+        }
+        return _DeferredOutcome(
+          normal: _joinMounted(c2.ifFalse, brk.matched),
+          breaks: brk.remaining,
+          continues: cont.remaining,
+        );
+      }
+
+      if (parts is ForEachParts) {
+        bool iterState = _evalExpression(parts.iterable, entry) ?? entry;
+        if (stmt.awaitKeyword != null) {
+          iterState = false;
+          _notifyAwait();
+        }
+        bool header = iterState;
+        _withSuppress(true, () {
+          final _DeferredOutcome b1 = _execStatement(stmt.body, header);
+          final ({bool? matched, Map<String?, bool> remaining}) cont =
+              _extractTarget(b1.continues, label);
+          header = _joinAllMounted(<bool?>[
+            iterState,
+            b1.normal,
+            cont.matched,
+          ])!;
+        });
+        final _DeferredOutcome b2 = _execStatement(stmt.body, header);
+        final ({bool? matched, Map<String?, bool> remaining}) cont =
+            _extractTarget(b2.continues, label);
+        final ({bool? matched, Map<String?, bool> remaining}) brk =
+            _extractTarget(b2.breaks, label);
+        return _DeferredOutcome(
+          normal: _joinMounted(header, brk.matched),
+          breaks: brk.remaining,
+          continues: cont.remaining,
+        );
+      }
+      return _DeferredOutcome.normalOnly(entry);
+    });
+  }
+
+  _DeferredOutcome _execSwitch(
+    SwitchStatement stmt,
+    bool entry, {
+    required String? label,
+  }) {
+    final bool scrutinee = _evalExpression(stmt.expression, entry) ?? entry;
+    bool hasDefaultOrWildcard = false;
+    final List<bool?> exitNormals = <bool?>[];
+    Map<String?, bool> breaks = const <String?, bool>{};
+    Map<String?, bool> continues = const <String?, bool>{};
+    final List<Expression> pendingWhen = <Expression>[];
+    bool groupDefault = false;
+    bool groupHasUnguardedCase = false;
+
+    for (final SwitchMember m in stmt.members) {
+      if (m is SwitchDefault) {
+        groupDefault = true;
+        groupHasUnguardedCase = true;
+      } else if (m is SwitchCase) {
+        groupHasUnguardedCase = true;
+      } else if (m is SwitchPatternCase) {
+        final DartPattern pattern = m.guardedPattern.pattern;
+        final Expression? w = m.guardedPattern.whenClause?.expression;
+        if (w != null) {
+          pendingWhen.add(w);
+        } else {
+          groupHasUnguardedCase = true;
+          if (pattern is WildcardPattern && pattern.type == null) {
+            groupDefault = true;
+          }
+        }
+      }
+      if (m.statements.isEmpty) {
+        continue;
+      }
+      if (groupDefault) {
+        hasDefaultOrWildcard = true;
+      }
+
+      bool armEntry = scrutinee;
+      if (pendingWhen.isNotEmpty) {
+        final List<bool?> entries = <bool?>[];
+        for (final Expression w in pendingWhen) {
+          entries.add(_evalCondition(w, scrutinee).ifTrue);
+        }
+        armEntry =
+            ((groupDefault || groupHasUnguardedCase)
+                ? _joinMounted(scrutinee, _joinAllMounted(entries))
+                : _joinAllMounted(entries)) ??
+            scrutinee;
+      }
+      pendingWhen.clear();
+      groupDefault = false;
+      groupHasUnguardedCase = false;
+
+      bool? cur = armEntry;
+      for (final Statement s in m.statements) {
+        if (cur == null) {
+          break;
+        }
+        final _DeferredOutcome out = _execStatement(s, cur);
+        cur = out.normal;
+        breaks = _mergeMountedMaps(breaks, out.breaks);
+        continues = _mergeMountedMaps(continues, out.continues);
+      }
+      exitNormals.add(cur);
+    }
+
+    final ({bool? matched, Map<String?, bool> remaining}) brk = _extractTarget(
+      breaks,
+      label,
+    );
+    exitNormals.add(brk.matched);
+    if (!hasDefaultOrWildcard) {
+      exitNormals.add(scrutinee);
+    }
+
+    return _DeferredOutcome(
+      normal: _joinAllMounted(exitNormals),
+      breaks: brk.remaining,
+      continues: continues,
+    );
+  }
+
+  ({bool? ifTrue, bool? ifFalse}) _evalCondition(Expression expr, bool? entry) {
+    if (entry == null) {
+      return (ifTrue: null, ifFalse: null);
+    }
+    final Expression e = expr.unParenthesized;
+
+    if (e is BooleanLiteral) {
+      return e.value
+          ? (ifTrue: entry, ifFalse: null)
+          : (ifTrue: null, ifFalse: entry);
+    }
+
+    if (e is PrefixExpression && e.operator.type == TokenType.BANG) {
+      final ({bool? ifTrue, bool? ifFalse}) inner = _evalCondition(
+        e.operand,
+        entry,
+      );
+      return (ifTrue: inner.ifFalse, ifFalse: inner.ifTrue);
+    }
+
+    if (e is BinaryExpression) {
+      final TokenType op = e.operator.type;
+      if (op == TokenType.AMPERSAND_AMPERSAND) {
+        final ({bool? ifTrue, bool? ifFalse}) left = _evalCondition(
+          e.leftOperand,
+          entry,
+        );
+        final ({bool? ifTrue, bool? ifFalse}) right = left.ifTrue != null
+            ? _evalCondition(e.rightOperand, left.ifTrue)
+            : (ifTrue: null, ifFalse: null);
+        return (
+          ifTrue: right.ifTrue,
+          ifFalse: _joinMounted(left.ifFalse, right.ifFalse),
+        );
+      }
+      if (op == TokenType.BAR_BAR) {
+        final ({bool? ifTrue, bool? ifFalse}) left = _evalCondition(
+          e.leftOperand,
+          entry,
+        );
+        final ({bool? ifTrue, bool? ifFalse}) right = left.ifFalse != null
+            ? _evalCondition(e.rightOperand, left.ifFalse)
+            : (ifTrue: null, ifFalse: null);
+        return (
+          ifTrue: _joinMounted(left.ifTrue, right.ifTrue),
+          ifFalse: right.ifFalse,
+        );
+      }
+      if (op == TokenType.EQ_EQ || op == TokenType.BANG_EQ) {
+        final Expression lu = e.leftOperand.unParenthesized;
+        final Expression ru = e.rightOperand.unParenthesized;
+        if (ru is BooleanLiteral) {
+          final ({bool? ifTrue, bool? ifFalse}) inner = _evalCondition(
+            lu,
+            entry,
+          );
+          final bool wantTrue = (op == TokenType.EQ_EQ) == ru.value;
+          return wantTrue
+              ? inner
+              : (ifTrue: inner.ifFalse, ifFalse: inner.ifTrue);
+        }
+        if (lu is BooleanLiteral) {
+          final ({bool? ifTrue, bool? ifFalse}) inner = _evalCondition(
+            ru,
+            entry,
+          );
+          final bool wantTrue = (op == TokenType.EQ_EQ) == lu.value;
+          return wantTrue
+              ? inner
+              : (ifTrue: inner.ifFalse, ifFalse: inner.ifTrue);
+        }
+      }
+    }
+
+    if (e is ConditionalExpression) {
+      final ({bool? ifTrue, bool? ifFalse}) c = _evalCondition(
+        e.condition,
+        entry,
+      );
+      final ({bool? ifTrue, bool? ifFalse}) t = _evalCondition(
+        e.thenExpression,
+        c.ifTrue,
+      );
+      final ({bool? ifTrue, bool? ifFalse}) f = _evalCondition(
+        e.elseExpression,
+        c.ifFalse,
+      );
+      return (
+        ifTrue: _joinMounted(t.ifTrue, f.ifTrue),
+        ifFalse: _joinMounted(t.ifFalse, f.ifFalse),
+      );
+    }
+
+    if (_isPositiveMountedExpr(e)) {
+      return (ifTrue: true, ifFalse: entry);
+    }
+
+    final bool? after = _evalExpression(e, entry);
+    return (ifTrue: after, ifFalse: after);
+  }
+
+  bool _isPositiveMountedExpr(Expression expr) {
+    final Expression e = expr.unParenthesized;
+    if (e is SimpleIdentifier && e.name == 'mounted') {
+      return !_shadowedNames.contains('mounted');
+    }
+    if (e is PrefixedIdentifier && e.identifier.name == 'mounted') {
+      final String p = e.prefix.name;
+      if (p == 'this') {
+        return true;
+      }
+      if (p == 'context') {
+        return !_shadowedNames.contains('context');
+      }
+      if (visitor._inConsumerStateClass && p == 'ref') {
+        return !_shadowedNames.contains('ref');
+      }
+      return false;
+    }
+    if (e is PropertyAccess && e.propertyName.name == 'mounted') {
+      final Expression? t = e.target;
+      if (t == null || t is ThisExpression) {
+        return true;
+      }
+      if (t is SimpleIdentifier) {
+        if (t.name == 'context') {
+          return !_shadowedNames.contains('context');
+        }
+        if (visitor._inConsumerStateClass && t.name == 'ref') {
+          return !_shadowedNames.contains('ref');
+        }
+        return false;
+      }
+      if (t is PrefixedIdentifier && t.identifier.name == 'context') {
+        if (t.prefix.name == 'this') {
+          return true;
+        }
+        return visitor._inConsumerStateClass &&
+            t.prefix.name == 'ref' &&
+            !_shadowedNames.contains('ref');
+      }
+      if (t is PropertyAccess && t.propertyName.name == 'context') {
+        return t.target is ThisExpression ||
+            (visitor._inConsumerStateClass &&
+                DartFileIR.fieldTargetName(t.target) == 'ref' &&
+                !_shadowedNames.contains('ref'));
+      }
+    }
+    return false;
+  }
+
+  bool? _evalExpression(Expression expr, bool? entry) {
+    if (entry == null) {
+      return null;
+    }
+    final Expression e = expr.unParenthesized;
+
+    if (e is AwaitExpression) {
+      _evalExpression(e.expression, entry);
+      _notifyAwait();
+      return false;
+    }
+    if (e is ThrowExpression || e is RethrowExpression) {
+      if (e is ThrowExpression) {
+        final bool? after = _evalExpression(e.expression, entry);
+        if (after != null) {
+          _notifyAbrupt(after);
+        }
+      } else {
+        _notifyAbrupt(entry);
+      }
+      return null;
+    }
+    if (e is FunctionExpression) {
+      return entry;
+    }
+
+    if (e is SimpleIdentifier) {
+      if (!entry &&
+          DartFileIR.isValueRead(e) &&
+          !GuardSemantics.isCheckingMountedProperty(e) &&
+          !_shadowedNames.contains(e.name)) {
+        if (visitor._inConsumerStateClass && e.name == 'ref') {
+          _emitUnmounted(
+            e,
+            '`ref` read in `$sourceDesc` callback without `mounted` check',
+          );
+        } else if (e.name == 'context') {
+          _emitUnmounted(
+            e,
+            '`context` read in `$sourceDesc` callback without `mounted` check',
+          );
+        }
+      }
+      return entry;
+    }
+
+    if (e is PrefixedIdentifier) {
+      if (_isPositiveMountedExpr(e)) {
+        return entry;
+      }
+      return _evalExpression(e.prefix, entry);
+    }
+
+    if (e is PropertyAccess) {
+      if (_isPositiveMountedExpr(e)) {
+        return entry;
+      }
+      return e.target != null ? _evalExpression(e.target!, entry) : entry;
+    }
+
+    if (e is MethodInvocation) {
+      if (e.methodName.name == 'setState' &&
+          (e.target == null || e.target is ThisExpression) &&
+          !entry) {
+        _emitUnmounted(
+          e,
+          '`setState` in `$sourceDesc` callback without `mounted` check',
+        );
+      }
+      bool? cur = entry;
+      if (e.target != null) {
+        cur = _evalExpression(e.target!, cur);
+      }
+      final bool isSyncHof = DartFileIR.isSynchronousHofInvocation(e);
+      for (final Argument arg in e.argumentList.arguments) {
+        if (cur == null) {
+          break;
+        }
+        final Expression argExpr = arg is NamedArgument
+            ? arg.argumentExpression
+            : arg as Expression;
+        final Expression argUnwrapped = argExpr.unParenthesized;
+        if (isSyncHof &&
+            argUnwrapped is FunctionExpression &&
+            argUnwrapped.body.keyword?.lexeme != 'async') {
+          cur = _joinMounted(cur, _evalSyncClosure(argUnwrapped, cur));
+        } else {
+          cur = _evalExpression(argExpr, cur);
+        }
+      }
+      return cur;
+    }
+
+    if (e is FunctionExpressionInvocation) {
+      bool? cur = entry;
+      final Expression fn = e.function.unParenthesized;
+      for (final Argument arg in e.argumentList.arguments) {
+        if (cur == null) {
+          break;
+        }
+        final Expression argExpr = arg is NamedArgument
+            ? arg.argumentExpression
+            : arg as Expression;
+        cur = _evalExpression(argExpr, cur);
+      }
+      if (cur != null &&
+          fn is FunctionExpression &&
+          fn.body.keyword?.lexeme != 'async') {
+        return _evalSyncClosure(fn, cur);
+      }
+      return cur != null ? _evalExpression(e.function, cur) : null;
+    }
+
+    if (e is InstanceCreationExpression) {
+      bool? cur = entry;
+      for (final Argument arg in e.argumentList.arguments) {
+        if (cur == null) {
+          break;
+        }
+        final Expression argExpr = arg is NamedArgument
+            ? arg.argumentExpression
+            : arg as Expression;
+        cur = _evalExpression(argExpr, cur);
+      }
+      return cur;
+    }
+
+    if (e is BinaryExpression) {
+      final TokenType op = e.operator.type;
+      if (op == TokenType.AMPERSAND_AMPERSAND || op == TokenType.BAR_BAR) {
+        final ({bool? ifTrue, bool? ifFalse}) cond = _evalCondition(e, entry);
+        return _joinMounted(cond.ifTrue, cond.ifFalse);
+      }
+      if (op == TokenType.QUESTION_QUESTION) {
+        final bool? l = _evalExpression(e.leftOperand, entry);
+        final bool? r = l != null ? _evalExpression(e.rightOperand, l) : null;
+        return _joinMounted(l, r);
+      }
+      final bool? l = _evalExpression(e.leftOperand, entry);
+      return l != null ? _evalExpression(e.rightOperand, l) : null;
+    }
+
+    if (e is ConditionalExpression) {
+      final ({bool? ifTrue, bool? ifFalse}) cond = _evalCondition(
+        e.condition,
+        entry,
+      );
+      final bool? t = _evalExpression(e.thenExpression, cond.ifTrue);
+      final bool? f = _evalExpression(e.elseExpression, cond.ifFalse);
+      return _joinMounted(t, f);
+    }
+
+    if (e is AssignmentExpression) {
+      if (e.operator.type == TokenType.QUESTION_QUESTION_EQ) {
+        final bool? l = _evalExpression(e.leftHandSide, entry);
+        final bool? r = l != null ? _evalExpression(e.rightHandSide, l) : null;
+        return _joinMounted(l, r);
+      }
+      bool? cur = entry;
+      if (e.leftHandSide is! SimpleIdentifier) {
+        cur = _evalExpression(e.leftHandSide, cur);
+      }
+      return cur != null ? _evalExpression(e.rightHandSide, cur) : null;
+    }
+
+    if (e is CascadeExpression) {
+      bool? cur = _evalExpression(e.target, entry);
+      for (final Expression s in e.cascadeSections) {
+        if (cur == null) {
+          break;
+        }
+        cur = _evalExpression(s, cur);
+      }
+      return cur;
+    }
+
+    if (e is SwitchExpression) {
+      final bool? s = _evalExpression(e.expression, entry);
+      if (s == null) {
+        return null;
+      }
+      final List<bool?> exits = <bool?>[];
+      for (final SwitchExpressionCase c in e.cases) {
+        final Expression? w = c.guardedPattern.whenClause?.expression;
+        final bool armEntry = w != null
+            ? (_evalCondition(w, s).ifTrue ?? s)
+            : s;
+        exits.add(_evalExpression(c.expression, armEntry));
+      }
+      return _joinAllMounted(exits);
+    }
+
+    if (e is PrefixExpression) {
+      return _evalExpression(e.operand, entry);
+    }
+    if (e is PostfixExpression) {
+      return _evalExpression(e.operand, entry);
+    }
+    if (e is AsExpression) {
+      return _evalExpression(e.expression, entry);
+    }
+    if (e is IsExpression) {
+      return _evalExpression(e.expression, entry);
+    }
+    if (e is IndexExpression) {
+      final bool? cur = e.target != null
+          ? _evalExpression(e.target!, entry)
+          : entry;
+      return cur != null ? _evalExpression(e.index, cur) : null;
+    }
+    if (e is ListLiteral || e is SetOrMapLiteral) {
+      final NodeList<CollectionElement> elements = e is ListLiteral
+          ? e.elements
+          : (e as SetOrMapLiteral).elements;
+      bool? cur = entry;
+      for (final CollectionElement el in elements) {
+        if (cur == null) {
+          break;
+        }
+        if (el is Expression) {
+          cur = _evalExpression(el, cur);
+        } else if (el is MapLiteralEntry) {
+          cur = _evalExpression(el.key, cur);
+          if (cur != null) {
+            cur = _evalExpression(el.value, cur);
+          }
+        } else if (el is SpreadElement) {
+          cur = _evalExpression(el.expression, cur);
+        }
+      }
+      return cur;
+    }
+    if (e is RecordLiteral) {
+      bool? cur = entry;
+      for (final RecordLiteralField f in e.fields) {
+        if (cur == null) {
+          break;
+        }
+        final Expression fieldExpr = f is RecordLiteralNamedField
+            ? f.fieldExpression
+            : f as Expression;
+        cur = _evalExpression(fieldExpr, cur);
+      }
+      return cur;
+    }
+    if (e is StringInterpolation) {
+      bool? cur = entry;
+      for (final InterpolationElement el in e.elements) {
+        if (cur == null) {
+          break;
+        }
+        if (el is InterpolationExpression) {
+          cur = _evalExpression(el.expression, cur);
+        }
+      }
+      return cur;
+    }
+
+    return entry;
+  }
+
+  bool _evalSyncClosure(FunctionExpression fn, bool entry) {
+    final Set<String> params = <String>{
+      for (final FormalParameter p
+          in fn.parameters?.parameters ?? const <FormalParameter>[])
+        if (p.name != null) p.name!.lexeme,
+    };
+    return _withScope(params, () {
+      final FunctionBody body = fn.body;
+      if (body is BlockFunctionBody) {
+        return _execStatement(body.block, entry).normal ?? entry;
+      }
+      if (body is ExpressionFunctionBody) {
+        return _evalExpression(body.expression, entry) ?? entry;
+      }
+      return entry;
+    });
   }
 }
 
@@ -1321,19 +2394,30 @@ class _LayoutMutationInspector extends RecursiveAstVisitor<void> {
 }
 
 /// Runs the Stage 4 `safety` pass over a shared [DartFileIR].
-List<String> runSafetyPass(
-  DartFileIR ir, {
+void runSafetyPass(
+  DartFileIR ir,
+  SafetyEmit emit, {
   Set<String> rules = kAllSafetyRules,
-  ReviewedLintCatalog? reviewed,
 }) {
   if (ir.sourceUnit.isGenerated || ir.sourceUnit.unit == null) {
-    return const <String>[];
+    return;
   }
   final _SafetyVisitor visitor = _SafetyVisitor(
     ir: ir,
-    reviewed: reviewed,
+    emit: emit,
     enabledRules: rules,
   );
   ir.sourceUnit.unit!.accept(visitor);
-  return visitor.problems;
+}
+
+class _DeclaredPatternNameCollector extends RecursiveAstVisitor<void> {
+  _DeclaredPatternNameCollector(this.names);
+
+  final Set<String> names;
+
+  @override
+  void visitDeclaredVariablePattern(DeclaredVariablePattern node) {
+    names.add(node.name.lexeme);
+    super.visitDeclaredVariablePattern(node);
+  }
 }
