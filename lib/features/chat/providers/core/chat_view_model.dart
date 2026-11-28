@@ -25,6 +25,7 @@ export 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/features/chat/domain/forward_as.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_reaction_persona.dart';
@@ -133,6 +134,12 @@ class ChatViewModel extends _$ChatViewModel {
           }
           _ctx.sync.onSessionNeedsMessageResync();
         }
+      })
+      ..listen<int>(forkAuthSessionEpochProvider, (int? previous, int next) {
+        if (previous == null || previous == next) {
+          return;
+        }
+        _ctx.outbox.forkOrigins.handleSessionEpochChange(next);
       })
       ..onDispose(() {
         _ctx.reads.readAckRetryTimer?.cancel();
@@ -337,11 +344,18 @@ class ChatViewModel extends _$ChatViewModel {
     required String filePath,
     required int duration,
     required String waveform,
+    // Fork: bind queued voice sends to their originating channel, user, & epoch (tyne-chat/tyne#955).
+    String? forkExpectedChannelId,
+    String? forkExpectedUserId,
+    int? forkExpectedEpoch,
   }) => _ctx.sender.sendVoiceMessage(
     personaData: personaData,
     filePath: filePath,
     duration: duration,
     waveform: waveform,
+    forkExpectedChannelId: forkExpectedChannelId,
+    forkExpectedUserId: forkExpectedUserId,
+    forkExpectedEpoch: forkExpectedEpoch,
   );
 
   void insertClientSystemMessage(String content) =>
@@ -550,5 +564,6 @@ class ChatViewModel extends _$ChatViewModel {
     _ctx.mutations.forkNextFetchOrdinal();
     _ctx.edits.endingEdit = null;
     _ctx.edits.forkEditFiles.stopAll();
+    _ctx.outbox.forkOrigins.channelDraftRevisions.clear();
   }
 }
