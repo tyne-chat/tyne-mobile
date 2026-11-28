@@ -1,9 +1,9 @@
 // Fork: shared rebase-safe allowlist for upstream findings reported in `--all`
 // scans of Tyne's mobile AST linters (`fork_async_ref_lint.dart`,
-// `fork_safety_lint.dart`, `fork_string_lint.dart`). Keeping reviewed upstream
-// exceptions in `tool/fork_lint_reviewed.json` avoids inserting inline
-// `*-ignore:` comments into untouched upstream files that would cause nightly
-// rebase conflicts (tyne-chat/tyne#946).
+// `fork_safety_lint.dart`, `fork_string_lint.dart`). Aligned 1:1 with the
+// monorepo reviewed catalogue (`version: 1`, optional exact `count` matching,
+// fork-line non-suppression, `--include-reviewed`, `--check-reviewed`, `--reviewed`,
+// tyne-chat/tyne#946, tyne-chat/tyne#955).
 // ignore_for_file: avoid_print, depend_on_referenced_packages
 
 import 'dart:convert';
@@ -11,21 +11,17 @@ import 'dart:io';
 
 import 'package:analyzer/dart/ast/ast.dart';
 
+import 'fork_lint/rules.dart';
+
+export 'fork_lint/rules.dart'
+    show
+        kAllAsyncRefRules,
+        kAllSafetyRules,
+        kAllStringRules,
+        kValidReviewedLinters;
+
 const String kDefaultReviewedLintPath = 'tool/fork_lint_reviewed.json';
-
-const Set<String> kValidReviewedLinters = <String>{
-  'async-ref',
-  'safety',
-  'string',
-};
-
-const Set<String> kValidSafetyRuleNames = <String>{
-  'dispose-ref',
-  'unmounted-listener',
-  'chat-layout',
-  'build-network',
-  'keepalive-reset',
-};
+const Set<String> kValidSafetyRuleNames = kAllSafetyRules;
 
 const Set<String> _validTopLevelKeys = <String>{'version', 'entries'};
 
@@ -37,6 +33,7 @@ const Set<String> _validEntryKeys = <String>{
   'symbol',
   'target',
   'code',
+  'count',
   'reason',
 };
 
@@ -109,6 +106,7 @@ class ReviewedLintCandidate {
     required this.sourceLine,
     this.symbol,
     this.target,
+    this.isForkLine = false,
   });
 
   final String linter;
@@ -118,6 +116,7 @@ class ReviewedLintCandidate {
   final String sourceLine;
   final String? symbol;
   final String? target;
+  final bool isForkLine;
 }
 
 String _requireNonEmptyString(Map<String, Object?> map, String key, int index) {
@@ -147,10 +146,20 @@ String? _optionalNonEmptyString(
   return value.trim();
 }
 
+int? _optionalPositiveInt(Map<String, Object?> map, String key, int index) {
+  if (!map.containsKey(key) || map[key] == null) {
+    return null;
+  }
+  final Object? value = map[key];
+  if (value is! int || value < 1) {
+    throw FormatException(
+      'Entry #$index `$key` in reviewed lint catalog must be an integer >= 1 when provided.',
+    );
+  }
+  return value;
+}
+
 /// One reviewed upstream exception recorded outside upstream source files.
-///
-/// `symbol` supports a `ClassName.*` trailing wildcard and `target` supports
-/// `"*"` to cover every UI sink kind in a reviewed developer-only file.
 class ReviewedLintEntry {
   const ReviewedLintEntry({
     required this.linter,
@@ -161,6 +170,7 @@ class ReviewedLintEntry {
     this.symbol,
     this.target,
     this.code,
+    this.count,
   });
 
   factory ReviewedLintEntry.fromJson(Object? raw, int index) {
@@ -195,12 +205,19 @@ class ReviewedLintEntry {
     final String? symbol = _optionalNonEmptyString(raw, 'symbol', index);
     final String? target = _optionalNonEmptyString(raw, 'target', index);
     final String? code = _optionalNonEmptyString(raw, 'code', index);
+    final int? count = _optionalPositiveInt(raw, 'count', index);
 
-    if (linter == 'safety') {
-      if (rule == null || !kValidSafetyRuleNames.contains(rule)) {
+    final Set<String> allowedRules = kRulesByLinter[linter]!;
+    if (target == '*' && linter != 'string') {
+      throw FormatException(
+        'Entry #$index (`$file`): wildcard `target: "*"` is only supported for `string`.',
+      );
+    }
+    if (kMultiRuleLinters.contains(linter)) {
+      if (rule == null || !allowedRules.contains(rule)) {
         throw FormatException(
-          'Entry #$index for `safety` must specify a valid `rule` '
-          '(${kValidSafetyRuleNames.join(', ')}).',
+          'Entry #$index for `$linter` must specify a valid `rule` '
+          '(${allowedRules.join(', ')}).',
         );
       }
       if (enclosing == null && symbol == null && code == null) {
@@ -210,9 +227,7 @@ class ReviewedLintEntry {
         );
       }
     } else {
-      if (rule != null &&
-          !((linter == 'async-ref' && rule == 'async-ref') ||
-              (linter == 'string' && rule == 'string-lint'))) {
+      if (rule != null && !allowedRules.contains(rule)) {
         throw FormatException(
           'Entry #$index has invalid `rule` `$rule` for linter `$linter`.',
         );
@@ -237,6 +252,7 @@ class ReviewedLintEntry {
       symbol: symbol,
       target: target,
       code: code,
+      count: count,
     );
   }
 
@@ -247,7 +263,10 @@ class ReviewedLintEntry {
   final String? symbol;
   final String? target;
   final String? code;
+  final int? count;
   final String reason;
+
+  int get expectedCount => count ?? 1;
 
   bool matches(ReviewedLintCandidate candidate) {
     if (candidate.linter != linter || candidate.file != file) {
@@ -296,11 +315,14 @@ class ReviewedLintEntry {
     if (code != null) {
       parts.add('code=$code');
     }
+    if (count != null) {
+      parts.add('count=$count');
+    }
     return parts.join(' ');
   }
 }
 
-/// Loaded allowlist catalog with per-entry hit counters for staleness checks.
+/// Loaded allowlist catalog with exact count enforcement and staleness checks.
 class ReviewedLintCatalog {
   ReviewedLintCatalog._(this.entries, this.sourcePath);
 
@@ -368,18 +390,26 @@ class ReviewedLintCatalog {
   final Map<String, int> _suppressedByLinter = <String, int>{};
 
   bool matches(ReviewedLintCandidate candidate) {
-    bool matched = false;
+    // Reviewed upstream entries must never suppress fork-introduced/modified lines.
+    if (candidate.isForkLine) {
+      return false;
+    }
+    bool suppressed = false;
     for (int i = 0; i < entries.length; i++) {
-      if (entries[i].matches(candidate)) {
-        _matchCounts[i] = (_matchCounts[i] ?? 0) + 1;
-        matched = true;
+      final ReviewedLintEntry entry = entries[i];
+      if (entry.matches(candidate)) {
+        final int nextCount = (_matchCounts[i] ?? 0) + 1;
+        _matchCounts[i] = nextCount;
+        if (nextCount <= entry.expectedCount) {
+          suppressed = true;
+        }
       }
     }
-    if (matched) {
+    if (suppressed) {
       _suppressedByLinter[candidate.linter] =
           (_suppressedByLinter[candidate.linter] ?? 0) + 1;
     }
-    return matched;
+    return suppressed;
   }
 
   int suppressedCount(String linter) => _suppressedByLinter[linter] ?? 0;
@@ -392,11 +422,21 @@ class ReviewedLintCatalog {
       )
       .length;
 
+  String formatStaleEntry(int index) {
+    final ReviewedLintEntry entry = entries[index];
+    final int matched = _matchCounts[index] ?? 0;
+    final int expected = entry.expectedCount;
+    if (matched == 0) {
+      return 'Stale reviewed entry: ${entry.describe()}';
+    }
+    return 'Stale reviewed entry (expected count=$expected, matched=$matched): ${entry.describe()}';
+  }
+
   List<ReviewedLintEntry> unmatchedEntries(
     String linter, {
     Set<String>? rules,
   }) {
-    final List<ReviewedLintEntry> unmatched = <ReviewedLintEntry>[];
+    final List<ReviewedLintEntry> stale = <ReviewedLintEntry>[];
     for (int i = 0; i < entries.length; i++) {
       final ReviewedLintEntry entry = entries[i];
       if (entry.linter != linter) {
@@ -405,11 +445,30 @@ class ReviewedLintCatalog {
       if (entry.rule != null && rules != null && !rules.contains(entry.rule)) {
         continue;
       }
-      if ((_matchCounts[i] ?? 0) == 0) {
-        unmatched.add(entry);
+      final int matched = _matchCounts[i] ?? 0;
+      if (matched != entry.expectedCount) {
+        stale.add(entry);
       }
     }
-    return unmatched;
+    return stale;
+  }
+
+  List<String> staleDescriptions(String linter, {Set<String>? rules}) {
+    final List<String> descriptions = <String>[];
+    for (int i = 0; i < entries.length; i++) {
+      final ReviewedLintEntry entry = entries[i];
+      if (entry.linter != linter) {
+        continue;
+      }
+      if (entry.rule != null && rules != null && !rules.contains(entry.rule)) {
+        continue;
+      }
+      final int matched = _matchCounts[i] ?? 0;
+      if (matched != entry.expectedCount) {
+        descriptions.add(formatStaleEntry(i));
+      }
+    }
+    return descriptions;
   }
 }
 
@@ -491,18 +550,14 @@ void finishReviewedCheckOrNotes({
       );
       exit(2);
     }
-    final List<ReviewedLintEntry> stale = catalog.unmatchedEntries(
-      linter,
-      rules: rules,
-    );
+    final List<String> stale = catalog.staleDescriptions(linter, rules: rules);
     if (stale.isNotEmpty) {
-      for (final ReviewedLintEntry entry in stale) {
-        stderr.writeln('Stale reviewed entry: ${entry.describe()}');
+      for (final String desc in stale) {
+        stderr.writeln(desc);
       }
       stderr.writeln(
-        '\n${stale.length} stale reviewed entry/entries in '
-        '`${catalog.sourcePath}` for `$linter`. Remove entries that upstream '
-        'fixed, or adjust selectors if upstream renamed the symbol.',
+        '\n${stale.length} stale or count-mismatched reviewed entry/entries in '
+        '`${catalog.sourcePath}` for `$linter`. Update entries to match current upstream code.',
       );
       exit(1);
     }
@@ -526,14 +581,11 @@ void finishReviewedCheckOrNotes({
     );
   }
   if (allFilesScanned) {
-    final List<ReviewedLintEntry> stale = catalog.unmatchedEntries(
-      linter,
-      rules: rules,
-    );
+    final List<String> stale = catalog.staleDescriptions(linter, rules: rules);
     if (stale.isNotEmpty) {
       stderr.writeln(
         'Note: ${stale.length} reviewed entry/entries in '
-        '`${catalog.sourcePath}` for `$linter` matched 0 findings (run '
+        '`${catalog.sourcePath}` for `$linter` did not match expected count (run '
         '--check-reviewed to inspect).',
       );
     }
@@ -544,12 +596,14 @@ typedef ReviewedLinterStats = ({
   int entryCount,
   int suppressed,
   List<ReviewedLintEntry> staleEntries,
+  List<String> staleDescriptions,
 });
 
 typedef ReviewedMultiSummary = ({
   Map<String, ReviewedLinterStats> byLinter,
   int totalSuppressed,
   List<ReviewedLintEntry> allStaleEntries,
+  List<String> allStaleDescriptions,
 });
 
 /// Evaluates reviewed catalog coverage and staleness across multiple linters
@@ -562,6 +616,7 @@ ReviewedMultiSummary evaluateReviewedForLinters(
   final Map<String, ReviewedLinterStats> byLinter =
       <String, ReviewedLinterStats>{};
   final List<ReviewedLintEntry> allStaleEntries = <ReviewedLintEntry>[];
+  final List<String> allStaleDescriptions = <String>[];
   int totalSuppressed = 0;
 
   if (catalog == null) {
@@ -569,6 +624,7 @@ ReviewedMultiSummary evaluateReviewedForLinters(
       byLinter: byLinter,
       totalSuppressed: 0,
       allStaleEntries: allStaleEntries,
+      allStaleDescriptions: allStaleDescriptions,
     );
   }
 
@@ -580,19 +636,26 @@ ReviewedMultiSummary evaluateReviewedForLinters(
       linter,
       rules: rules,
     );
+    final List<String> staleDescriptions = catalog.staleDescriptions(
+      linter,
+      rules: rules,
+    );
     byLinter[linter] = (
       entryCount: entryCount,
       suppressed: suppressed,
       staleEntries: staleEntries,
+      staleDescriptions: staleDescriptions,
     );
     totalSuppressed += suppressed;
     allStaleEntries.addAll(staleEntries);
+    allStaleDescriptions.addAll(staleDescriptions);
   }
 
   return (
     byLinter: byLinter,
     totalSuppressed: totalSuppressed,
     allStaleEntries: allStaleEntries,
+    allStaleDescriptions: allStaleDescriptions,
   );
 }
 
