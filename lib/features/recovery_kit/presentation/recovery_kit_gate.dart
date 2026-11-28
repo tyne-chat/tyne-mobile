@@ -18,6 +18,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:go_router/go_router.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/features/settings/utils/replacement_session.dart';
+
 const Duration _kReminderDelay = Duration(seconds: 5);
 
 class RecoveryKitGate extends ConsumerStatefulWidget {
@@ -101,6 +105,13 @@ class _RecoveryKitGateState extends ConsumerState<RecoveryKitGate> {
   }
 
   Future<void> _present(RecoveryKit kit) async {
+    final ForkReplacementSessionOrigin presentOrigin =
+        ref.read(pendingRecoveryKitProvider.notifier).forkPendingOrigin ??
+        captureForkReplacementSessionOrigin(ref.container);
+    if (!presentOrigin.matchesCurrentSession) {
+      ref.read(pendingRecoveryKitProvider.notifier).clear();
+      return;
+    }
     final BuildContext? modalContext = rootNavigatorKey.currentContext;
     if (modalContext == null || !modalContext.mounted) {
       return;
@@ -108,7 +119,11 @@ class _RecoveryKitGateState extends ConsumerState<RecoveryKitGate> {
     _isPresenting = true;
     ref.read(pendingRecoveryKitProvider.notifier).clear();
     try {
-      await RecoveryKitSheet.show(modalContext, kit);
+      await RecoveryKitSheet.forkShow(
+        modalContext,
+        kit,
+        forkOrigin: presentOrigin,
+      );
     } finally {
       _isPresenting = false;
       if (mounted) {
@@ -168,6 +183,8 @@ class _RecoveryKitGateState extends ConsumerState<RecoveryKitGate> {
   }
 
   Future<void> _showReminder() async {
+    final ForkReplacementSessionOrigin reminderOrigin =
+        captureForkReplacementSessionOrigin(ref.container);
     final BuildContext? modalContext = rootNavigatorKey.currentContext;
     if (modalContext == null || !modalContext.mounted) {
       return;
@@ -185,13 +202,18 @@ class _RecoveryKitGateState extends ConsumerState<RecoveryKitGate> {
     } finally {
       _isPresenting = false;
     }
-    if (confirmed != true || !mounted) {
+    if (confirmed != true ||
+        !mounted ||
+        !reminderOrigin.matchesCurrentSession) {
       return;
     }
     try {
       await ref
           .read(pendingRecoveryKitProvider.notifier)
-          .createAndPresent(reason: RecoveryKitReason.created);
+          .forkCreateAndPresent(
+            forkOrigin: reminderOrigin,
+            reason: RecoveryKitReason.created,
+          );
     } on Exception catch (e) {
       talker.warning('[RecoveryKitGate] Create from reminder failed: $e');
     }

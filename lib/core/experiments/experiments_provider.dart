@@ -22,6 +22,8 @@ class Experiments extends _$Experiments {
 
   @override
   ExperimentAssignmentsResponseAssignments? build() {
+    // Fork: reset poll interval on account/instance rebuild so failures do not carry a prior interval (tyne-chat/tyne#955).
+    _pollInterval = _kDefaultExperimentsPollInterval;
     final String? userId = ref.watch(currentUserIdProvider);
     final int generation = ++_generation;
     ref.onDispose(_cancelPoll);
