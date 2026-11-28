@@ -3,10 +3,107 @@
   "entries": [
     {
       "linter": "async-ref",
+      "file": "lib/features/channels/presentation/modals/show_channel_invite_modal.dart",
+      "enclosing": "showChannelInviteModal",
+      "target": "ref",
+      "count": 3,
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream InvitePeopleFlow callbacks (createInvite, getRecipients, sendInvite) close over caller WidgetRef across modal await after context.mounted guard."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/channels/presentation/widgets/guild_sidebar/guild_sidebar_category_header.dart",
+      "enclosing": "_CategoryHeader._showCategoryActions",
+      "target": "ref",
+      "count": 2,
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream bottom sheet / action menu onAction callbacks close over ConsumerWidget ref across sheet/menu presentation."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/channels/presentation/widgets/guild_sidebar/guild_sidebar_channel_tile.dart",
+      "enclosing": "_ChannelTile._showChannelActions",
+      "target": "ref",
+      "count": 2,
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream bottom sheet / action menu onAction callbacks close over ConsumerWidget ref across sheet/menu presentation."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/chat/presentation/sheets/system_message_actions_sheet.dart",
+      "enclosing": "showSystemMessageActionsSheet",
+      "target": "ref",
+      "reason": "Checked in source (tyne-chat/tyne#955): upstream emoji picker onEmojiSelected callback calls _toggleReactionFromEmoji(ref, ...) after awaiting showMessageBottomSheet and context.mounted check."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/chat/presentation/widgets/composer/voice_message_recording_controller.dart",
+      "enclosing": "VoiceMessageRecordingController._stopUpstream",
+      "target": "_ref",
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream _stopUpstream passes _ref to sendPreparedVoiceMessage, which resolves to VoiceMessageRecordingController.sendPreparedVoiceMessage and uses pre-captured _forkStopContainer."
+    },
+    {
+      "linter": "async-ref",
       "file": "lib/features/chat/presentation/widgets/messages/message_item.dart",
       "enclosing": "_MessageItemState._toggleTranslationOriginal",
       "target": "ref",
       "reason": "Checked in source (tyne-chat/tyne#943, tyne-chat/tyne#946, tyne-chat/tyne#950): unreachable upstream fallback bypassed by cross-file `forkToggleTranslationOriginal` early return at the top of `_toggleTranslationOriginal`."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/dm/presentation/widgets/dm_list.dart",
+      "enclosing": "_DMListState._showDmContextMenu",
+      "target": "ref",
+      "count": 6,
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream confirm modal and _runRelationshipAction callbacks capture State.ref after context menu await and mounted/context.mounted guard."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/forum/presentation/sheets/forum_post_composer_sheet.dart",
+      "enclosing": "_ForumPostComposerState._submit",
+      "count": 2,
+      "reason": "Checked in source (tyne-chat/tyne#955): upstream _submit guards !mounted || !widget.hostContext.mounted before passing widget.hostRef to openThreadById."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/friends/presentation/widgets/friends_list.dart",
+      "enclosing": "FriendsList._confirmRemoveRelationship",
+      "target": "ref",
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream confirm action closure invokes friendRepositoryProvider via _runRelationshipAction immediately after context.mounted check."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/friends/presentation/widgets/friends_list.dart",
+      "enclosing": "FriendsList._confirmCancelOutgoingRequest",
+      "target": "ref",
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream confirm action closure invokes friendRepositoryProvider via _runRelationshipAction immediately after context.mounted check."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/guilds/presentation/widgets/guild_navbar.dart",
+      "enclosing": "_GuildNavbarState._confirmCloseDm",
+      "target": "ref",
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream FluxerConfirmModal onConfirm callback reads dmViewModelProvider from State.ref after !context.mounted guard."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/members/presentation/menus/guild_member_context_menu.dart",
+      "enclosing": "GuildMemberContextMenu.show",
+      "target": "ref",
+      "count": 2,
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream FluxerActionMenu builder closes over ref while menu is displayed after initial permission load await."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/threads/presentation/thread_browser_sheet.dart",
+      "enclosing": "showThreadBrowserSheet",
+      "target": "hostRef",
+      "count": 2,
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream showThreadBrowserSheet guards generic context.mounted before passing hostRef into trailing button and sheet builder."
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/voice/presentation/widgets/participant_grid/grid_tile_actions.dart",
+      "enclosing": "VoiceGridTileActions.openMenu",
+      "target": "ref",
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream finally block guards stored _context.mounted before calling ref.read(voiceCallOverlayProvider.notifier)."
     },
     {
       "linter": "safety",
@@ -130,15 +227,163 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
+      "file": "lib/core/deep_links/deep_link_handler.dart",
+      "symbol": "DeepLinkHandler._pendingDeepLink",
+      "reason": "Checked in source (tyne-chat/tyne#955): pending deep link intentionally retained when keepAlive `build()` returns so cold-start navigation runs once home is ready."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/push/unified_push/unified_push_mobile_device_registration.dart",
+      "symbol": "UnifiedPushMobileDeviceRegistration._endpointSubscription",
+      "reason": "Checked in source (tyne-chat/tyne#955): cancels any prior `_endpointSubscription` via `unawaited(_endpointSubscription?.cancel())` before assigning `endpointStream.listen(...)` in `build()`, and cancels/clears via `ref.onDispose`."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._foregroundResyncGeneration",
+      "reason": "Checked in source (tyne-chat/tyne#955): monotonic foreground-resync epoch counter compared with `<` against `_lastReconciledForegroundGenerationByChannel` in `_messagesNeedResync`."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._connectivityGapGeneration",
+      "reason": "Checked in source (tyne-chat/tyne#955): monotonic connectivity-gap epoch counter compared with `<` against `_lastReconciledConnectivityGapGenerationByChannel` in `_messagesNeedResync`."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/guilds/providers/organized_guild_list_provider.dart",
+      "symbol": "OrganizedGuildList._serverFoldersAtLocalOrder",
+      "reason": "Checked in source (tyne-chat/tyne#955): persists optimistic reorder snapshot across same-user rebuilds (`_forkReconcileOptimisticNavbarItems`), cleared when `_serverFoldersAtLocalOrder != jsonEncode(folders)` or when `currentUserIdProvider` changes (`_forkLastUserId` reset in `build()`)."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._emittedSpeakingKeys",
+      "reason": "Checked in source (tyne-chat/tyne#955): reset behind early return when left call and intentionally preserved while in-room so audio ducking state does not flicker across rebuilds."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._emittedRecentlySpokeKeys",
+      "reason": "Checked in source (tyne-chat/tyne#955): reset behind early return when left call and intentionally preserved while in-room across rebuilds."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_activity_gate_provider.dart",
+      "symbol": "VoiceActivityGateController._track",
+      "reason": "Checked in source (tyne-chat/tyne#955): active mic capture track is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and torn down via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_activity_gate_provider.dart",
+      "symbol": "VoiceActivityGateController._visualizer",
+      "reason": "Checked in source (tyne-chat/tyne#955): audio visualizer handle is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and stopped via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_activity_gate_provider.dart",
+      "symbol": "VoiceActivityGateController._listener",
+      "reason": "Checked in source (tyne-chat/tyne#955): visualizer event listener is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and disposed via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_activity_gate_provider.dart",
+      "symbol": "VoiceActivityGateController._hangover",
+      "reason": "Checked in source (tyne-chat/tyne#955): voice activity hangover timer is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and cancelled via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_session_provider.dart",
+      "symbol": "VoiceSession._connectGeneration",
+      "reason": "Checked in source (tyne-chat/tyne#955): connect-attempt generation fence incremented on `join()`/`leave()`/`_forkResetOnBuild()`, decremented if sending the join opcode fails (`voice_session_provider.dart:874`), and compared by equality against captured `attempt`/`generation` across rebuilds."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_session_provider.dart",
+      "symbol": "VoiceSession._liveKitTeardownTail",
+      "reason": "Checked in source (tyne-chat/tyne#955): in-flight LiveKit room teardown future serialized across leave/rejoin and rebuilds so overlapping joins wait for room cleanup."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_call_overlay_provider.dart",
       "symbol": "VoiceCallOverlay._phoneExitHosts",
       "reason": "Checked in source (tyne-chat/tyne#946): ref-count of currently mounted VoiceCallPhoneSurface hosts maintained by registerPhoneExitHost/unregisterPhoneExitHost."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/desktop/downloads/desktop_downloads_provider.dart",
+      "symbol": "DesktopDownloads._nextId",
+      "reason": "Checked in source (tyne-chat/tyne#955): monotonic download entry ID counter (`_nextId++`); resetting in `build()` could collide with active download IDs."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
+      "symbol": "CloudUploadController._nextAttachmentId",
+      "reason": "Checked in source (tyne-chat/tyne#955): monotonic pending-attachment ID counter scoped per `(accountUserId, channelId)` family notifier instance."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/ui/toast/toast_provider.dart",
+      "symbol": "Toast._nextId",
+      "reason": "Checked in source (tyne-chat/tyne#955): monotonic ephemeral toast key ID counter (`_nextId++`); resetting in `build()` would reuse keys across live toasts."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/dm/providers/unread_dm_provider.dart",
+      "symbol": "UnreadDmChannels._reconcileGeneration",
+      "reason": "Checked in source (tyne-chat/tyne#955): reconciliation generation fence incremented at top of `build()` and on disposal while `_drainingGeneration` is reset to `null` in `build()`."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._windowGeneration",
+      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_resetAccountLocalState()` from `build()` and compared by equality against `_TailProbe.windowGeneration` to discard stale tail probes."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._ingressOrdinal",
+      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()` while `_realtimeQueue.clear()` runs; monotonic sequence tag on `_RealtimeWrite`."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._windowSwapToken",
+      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()` while `_armedSwap` and `_swapCommits` are cleared; monotonic swap-commit token."
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._pageFetchOrdinal",
+      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()`; monotonic ordering ordinal across page fetches."
     },
     {
       "linter": "string",
       "rule": "string-lint",
       "file": "lib/features/chat/data/message_repository.dart",
       "target": "userFacingErrorMessage()",
+      "count": 2,
       "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream repository fallback strings passed without BuildContext/FluxerLocalizations (`l10n_fork` is strictly for fork-only strings)."
     },
     {
@@ -162,6 +407,7 @@
       "rule": "string-lint",
       "file": "lib/features/chat/providers/channel/channel_details_providers.dart",
       "target": "argument errorMessage",
+      "count": 5,
       "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage strings without BuildContext/FluxerLocalizations."
     },
     {
@@ -209,6 +455,7 @@
       "rule": "string-lint",
       "file": "lib/features/settings/presentation/widgets/native_markdown_tester.dart",
       "target": "*",
+      "count": 4,
       "reason": "Checked in source (tyne-chat/tyne#946, tyne-chat/tyne#950): developer-only native Rust markdown AST debug tester widget, intentionally untranslated."
     },
     {
@@ -216,6 +463,7 @@
       "rule": "string-lint",
       "file": "lib/features/settings/presentation/widgets/theme_colors/theme_colors_preview_content.dart",
       "enclosing": "ThemeColorsPreviewContent",
+      "count": 5,
       "reason": "Checked in source (tyne-chat/tyne#946): static mock community and chat preview fixture strings (`Fluxerverse`, `#general`, `Mateo`, `Erin`)."
     },
     {
@@ -223,6 +471,7 @@
       "rule": "string-lint",
       "file": "lib/features/settings/presentation/widgets/user_developer_tools.dart",
       "target": "*",
+      "count": 34,
       "reason": "Checked in source (tyne-chat/tyne#946, tyne-chat/tyne#950): developer-only debug tools screen, intentionally untranslated per AGENTS.md."
     },
     {
@@ -230,6 +479,7 @@
       "rule": "string-lint",
       "file": "lib/features/shell/utils/splash_quotes.dart",
       "target": "argument text",
+      "count": 39,
       "reason": "Checked in source (tyne-chat/tyne#946): upstream const loading-screen easter-egg quotes, intentionally untranslated."
     },
     {
@@ -252,6 +502,7 @@
       "rule": "string-lint",
       "file": "lib/features/voice/providers/voice_session_provider.dart",
       "target": "argument errorMessage",
+      "count": 5,
       "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough)."
     },
     {

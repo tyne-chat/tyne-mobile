@@ -2,17 +2,33 @@
 // WidgetRef and BuildContext reads after `await` in the fork's code
 // (tyne-chat/tyne#943).
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/fork_async_ref_lint.dart';
+import '../../tool/fork_lint/engine.dart';
 import '../../tool/fork_lint_reviewed.dart';
 
-List<String> _lint(String source, [Set<int>? lines]) =>
-    lintAsyncRefSource('lib/example.dart', source, lines);
+Future<List<String>> _lint(
+  String source, [
+  Set<int>? lines,
+  ReviewedLintCatalog? reviewed,
+  bool resolveWithAnalyzer = true,
+]) => lintAsyncRefSource(
+  'lib/example.dart',
+  source,
+  lines,
+  reviewed: reviewed,
+  resolveWithAnalyzer: resolveWithAnalyzer,
+);
 
 void main() {
-  test('flags unguarded WidgetRef and BuildContext reads after await', () {
-    final List<String> problems = _lint('''
+  test(
+    'flags unguarded WidgetRef reads after await across syntax and ConsumerState',
+    () async {
+      final List<String> problems = await _lint('''
 Future<List<String>> withEmojiPins(WidgetRef ref, String channelId) async {
   final pins = await ref.read(emojiPinsProvider.future);
   return rankingWithEmojiPins(ref.read(otherProvider), channelId);
@@ -31,17 +47,18 @@ class _RowState extends ConsumerState<RowWidget> {
   }
 }
 ''');
-    expect(problems, <String>[
-      'lib/example.dart:3:31: unguarded WidgetRef `ref` after `await`',
-      'lib/example.dart:8:16: unguarded BuildContext `context` after `await`',
-      'lib/example.dart:14:5: unguarded WidgetRef `ref` after `await`',
-      'lib/example.dart:15:26: unguarded BuildContext `context` after `await`',
-    ]);
-  });
+      expect(problems, <String>[
+        "lib/example.dart:3:31: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (withEmojiPins)",
+        "lib/example.dart:14:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_RowState.toggle)",
+      ]);
+    },
+  );
 
-  test('accepts mounted, context.mounted, and ref.context.mounted guards', () {
-    expect(
-      _lint('''
+  test(
+    'accepts mounted, context.mounted, and ref.context.mounted guards',
+    () async {
+      expect(
+        await _lint('''
 Future<List<String>> withEmojiPins(WidgetRef ref, String channelId) async {
   final pins = await ref.read(emojiPinsProvider.future);
   if (pins.isEmpty || !ref.context.mounted) {
@@ -50,10 +67,10 @@ Future<List<String>> withEmojiPins(WidgetRef ref, String channelId) async {
   return rankingWithEmojiPins(ref.read(otherProvider), channelId);
 }
 
-Future<void> openSheet(BuildContext context) async {
+Future<void> openSheet(BuildContext context, WidgetRef ref) async {
   await handOffFluxerSheet(context);
   if (context.mounted) {
-    Navigator.of(context).pop();
+    ref.read(otherProvider);
   }
 }
 
@@ -68,12 +85,13 @@ class _RowState extends ConsumerState<RowWidget> {
   }
 }
 '''),
-      isEmpty,
-    );
-  });
+        isEmpty,
+      );
+    },
+  );
 
-  test('invalidates earlier mounted guard after a subsequent await', () {
-    final List<String> problems = _lint('''
+  test('invalidates earlier mounted guard after a subsequent await', () async {
+    final List<String> problems = await _lint('''
 class _RowState extends ConsumerState<RowWidget> {
   Future<void> twoSteps() async {
     await Future<void>.delayed(Duration.zero);
@@ -87,13 +105,15 @@ class _RowState extends ConsumerState<RowWidget> {
 }
 ''');
     expect(problems, <String>[
-      'lib/example.dart:9:5: unguarded WidgetRef `ref` after `await`',
+      "lib/example.dart:9:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_RowState.twoSteps)",
     ]);
   });
 
-  test('ignores Riverpod Notifier Ref (not a WidgetRef) and sync closures', () {
-    expect(
-      _lint(r'''
+  test(
+    'ignores Riverpod Notifier Ref (not a WidgetRef) and immediate sync closures',
+    () async {
+      expect(
+        await _lint(r'''
 class MyNotifier extends _$MyNotifier {
   Future<void> refreshData(Ref helperRef) async {
     await Future<void>.delayed(Duration.zero);
@@ -109,37 +129,51 @@ class _RowState extends ConsumerState<RowWidget> {
       ref.read(firstProvider);
     });
   }
+
+  Future<void> safeImmediateHof(List<int> items) async {
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
+    items.forEach((int _) => ref.read(firstProvider));
+  }
 }
 '''),
-      isEmpty,
-    );
-  });
+        isEmpty,
+      );
+    },
+  );
 
-  test('respects async-ref-ignore with a non-empty reason and line filter', () {
-    expect(
-      _lint(
-        '''
-Future<void> f(BuildContext a, BuildContext b) async {
+  test(
+    'respects async-ref-ignore with a non-empty reason, reports unused-ignore, and obeys line filter',
+    () async {
+      expect(
+        await _lint(
+          '''
+Future<void> f(WidgetRef a, WidgetRef b) async {
   await Future<void>.delayed(Duration.zero);
-  // async-ref-ignore: root navigator context stays mounted for app lifetime
-  Navigator.of(a);
+  // async-ref-ignore: root overlay ref stays mounted for app lifetime
+  a.read(firstProvider);
   // async-ref-ignore:
-  Navigator.of(b);
+  b.read(secondProvider);
+  // async-ref-ignore: dead comment over clean statement
+  final int x = 1;
 }
 ''',
-        <int>{4, 6},
-      ),
-      <String>[
-        'lib/example.dart:6:16: unguarded BuildContext `b` after `await`',
-      ],
-    );
-  });
+          <int>{4, 6, 8},
+        ),
+        <String>[
+          'lib/example.dart:5:1: [invalid-ignore] `async-ref-ignore` directive must include a non-empty reason after `:`',
+          "lib/example.dart:6:3: [async-ref] WidgetRef 'b' used across an async gap without a mounted check (f)",
+          'lib/example.dart:7:1: [unused-ignore] unused `async-ref-ignore` directive (no matching async-ref violation suppressed)',
+        ],
+      );
+    },
+  );
 
   test(
     'handles switch cases, conditional-await joins, and State context params',
-    () {
+    () async {
       expect(
-        _lint('''
+        await _lint('''
 Future<void> helper(BuildContext context, WidgetRef ref, int kind) async {
   switch (kind) {
     case 1:
@@ -168,24 +202,22 @@ class _SettingsState extends ConsumerState<SettingsWidget> {
   );
 
   test(
-    'suppresses reviewed upstream findings across line shifts while keeping unreviewed siblings',
-    () {
+    'suppresses reviewed upstream findings across line shifts while keeping unreviewed siblings and fork lines',
+    () async {
       final ReviewedLintCatalog catalog =
           ReviewedLintCatalog.fromEntries(<ReviewedLintEntry>[
             const ReviewedLintEntry(
               linter: 'async-ref',
               file: 'lib/example.dart',
               enclosing: 'safeFlow',
-              target: 'ctx',
+              target: 'ref',
               reason: 'known-safe external lifetime',
             ),
           ]);
       const String source = '''
-Future<void> safeFlow(BuildContext? ctx) async {
+Future<void> safeFlow(WidgetRef ref) async {
   await Future<void>.delayed(Duration.zero);
-  if (ctx != null) {
-    Navigator.of(ctx).pop();
-  }
+  ref.read(otherProvider);
 }
 
 Future<void> unreviewedSibling(WidgetRef ref) async {
@@ -193,79 +225,84 @@ Future<void> unreviewedSibling(WidgetRef ref) async {
   ref.read(someProvider);
 }
 ''';
-      final List<String> problems = lintAsyncRefSource(
+      final List<String> problems = await lintAsyncRefSource(
         'lib/example.dart',
         source,
         null,
         reviewed: catalog,
       );
       expect(problems, <String>[
-        'lib/example.dart:10:3: unguarded WidgetRef `ref` after `await`',
+        "lib/example.dart:8:3: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (unreviewedSibling)",
       ]);
       expect(catalog.unmatchedEntries('async-ref'), isEmpty);
 
       // Simulate an upstream rebase shifting line numbers downward.
       final ReviewedLintCatalog shiftedCatalog =
           ReviewedLintCatalog.fromEntries(catalog.entries);
-      final List<String> shiftedProblems = lintAsyncRefSource(
+      final List<String> shiftedProblems = await lintAsyncRefSource(
         'lib/example.dart',
         '\n\n\n$source',
         null,
         reviewed: shiftedCatalog,
       );
       expect(shiftedProblems, <String>[
-        'lib/example.dart:13:3: unguarded WidgetRef `ref` after `await`',
+        "lib/example.dart:11:3: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (unreviewedSibling)",
       ]);
       expect(shiftedCatalog.unmatchedEntries('async-ref'), isEmpty);
+
+      // Reviewed entries must never suppress fork-modified lines.
+      final ReviewedLintCatalog forkLineCatalog =
+          ReviewedLintCatalog.fromEntries(catalog.entries);
+      final DartPipelineResult forkLineResult = await lintDartFileWithPipeline(
+        'lib/example.dart',
+        source,
+        null,
+        linters: const <String>['async-ref'],
+        forkLines: const <int>{3, 8},
+        reviewed: forkLineCatalog,
+      );
+      expect(forkLineResult.problems, hasLength(2));
     },
   );
 
   test(
-    'allows null checks, = reassignments that clear old guards, De Morgan exits, || chains, and dead exit code (tyne-chat/tyne#950)',
-    () {
+    'allows null checks, = reassignments that clear old guards, De Morgan exits, || chains, and dead exit code',
+    () async {
       expect(
-        _lint('''
+        await _lint('''
 Future<void> safePatterns(
-  BuildContext? context,
-  WidgetRef ref,
+  WidgetRef? ref,
   bool flag,
 ) async {
   await Future<void>.delayed(Duration.zero);
-  if (context == null || !context.mounted) {
+  if (ref == null || !ref.context.mounted) {
     return;
   }
-  if (identical(context, null)) {
+  await Future<void>.delayed(Duration.zero);
+  final WidgetRef? other = ref != null && ref.context.mounted ? ref : null;
+  if (other == null || !other.context.mounted) {
     return;
   }
-  await handOffFluxerSheet(
-    context != null && context.mounted ? context : null,
-  );
-  final BuildContext? other = context != null && context.mounted
-      ? context
-      : null;
-  if (other == null || !other.mounted) {
-    return;
-  }
-  Navigator.of(other).pop();
+  other.read(otherProvider);
 }
 
 Future<void> deMorganAndReassignment(
-  BuildContext? context,
-  BuildContext? Function() nextRoot,
+  WidgetRef? ref,
+  WidgetRef? Function() nextRoot,
 ) async {
   await Future<void>.delayed(Duration.zero);
-  if (context != null && !context.mounted) {
+  if (ref != null && !ref.context.mounted) {
     return;
   }
-  BuildContext? ctx = context;
-  if (ctx == null || !ctx.mounted) {
+  WidgetRef? current = ref;
+  if (current == null || !current.context.mounted) {
     await Future<void>.delayed(Duration.zero);
-    ctx = nextRoot();
+    current = nextRoot();
   }
-  if (ctx == null || !ctx.mounted) {
+  if (current == null || !current.context.mounted) {
     return;
   }
-  Navigator.of(ctx).pop();
+  current.read(otherProvider);
 }
 
 class _GateState extends ConsumerState<GateWidget> {
@@ -279,39 +316,135 @@ class _GateState extends ConsumerState<GateWidget> {
   }
 }
 
-Future<void> switchDeadCode(BuildContext context, int kind) async {
+Future<void> switchDeadCode(WidgetRef ref, int kind) async {
   switch (kind) {
     case 1:
-      await handOffFluxerSheet(context);
+      await Future<void>.delayed(Duration.zero);
       return;
-      Navigator.of(context).pop();
+      ref.read(deadProvider);
   }
 }
 '''),
         isEmpty,
       );
 
-      final List<String> unsoundCases = _lint('''
+      final List<String> unsoundCases = await _lint('''
 Future<void> reassignedWithoutRecheck(
-  BuildContext? ctx,
-  BuildContext? Function() nextRoot,
+  WidgetRef? current,
+  WidgetRef? Function() nextRoot,
 ) async {
   await Future<void>.delayed(Duration.zero);
-  if (ctx == null || !ctx.mounted) {
+  if (current == null || !current.context.mounted) {
     return;
   }
-  ctx = nextRoot();
-  Navigator.of(ctx!).pop();
+  current = nextRoot();
+  current!.read(otherProvider);
 }
 
-Future<void> compoundAssignmentStillReads(BuildContext? ctx) async {
+Future<void> compoundAssignmentStillReads(WidgetRef? current) async {
   await Future<void>.delayed(Duration.zero);
-  ctx ??= fallbackContext();
+  current ??= fallbackRef();
 }
 ''');
       expect(unsoundCases, <String>[
-        'lib/example.dart:10:16: unguarded BuildContext `ctx` after `await`',
-        'lib/example.dart:15:3: unguarded BuildContext `ctx` after `await`',
+        "lib/example.dart:10:3: [async-ref] WidgetRef 'current' used across an async gap without a mounted check (reassignedWithoutRecheck)",
+        "lib/example.dart:15:3: [async-ref] WidgetRef 'current' used across an async gap without a mounted check (compoundAssignmentStillReads)",
+      ]);
+    },
+  );
+
+  test(
+    'analyzes resolved WidgetRef async_ref.dart.fixture covering loops, catch, deferred closures, _ref fields, Ref vs WidgetRef, and container pre-capture',
+    () async {
+      final String fixtureSource = File(
+        'tool/fork_lint/fixtures/async_ref.dart.fixture',
+      ).readAsStringSync();
+      final List<String> problems = await lintAsyncRefSource(
+        'lib/__fork_lint_virtual__/async_ref_fixture.dart',
+        fixtureSource,
+        null,
+      );
+      expect(problems, <String>[
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:23:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_FixtureConsumerWidgetState.simpleAfterAwait)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:29:7: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_FixtureConsumerWidgetState.loopReadAtTop)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:39:7: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_FixtureConsumerWidgetState.catchAfterAwait)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:46:18: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_FixtureConsumerWidgetState.deferredClosureAfterAwait)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:57:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_FixtureConsumerWidgetState.secondAwaitInvalidatesGuard)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:86:5: [async-ref] WidgetRef '_ref' used across an async gap without a mounted check (_RefFieldController.loadUnsafe)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:108:3: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (helperWithWidgetRef)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:118:18: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_FixtureExt.escapingUnderOuterGuard)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:129:7: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_FixtureExt.catchAwaitRethrowFinally)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:141:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_FixtureExt.forEachGuardDoesNotLeak)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:150:53: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_FixtureExt.lazyVsImmediateIterable)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:175:3: [async-ref] WidgetRef 'sheetRef' used across an async gap without a mounted check (mismatchedOwners)",
+        "lib/__fork_lint_virtual__/async_ref_fixture.dart:184:3: [async-ref] WidgetRef 'secondRef' used across an async gap without a mounted check (twoDistinctRefs)",
+      ]);
+    },
+  );
+
+  test(
+    'supports ConsumerState extensions, safety-lint-ignore[async-ref], await-for, and fresh inner Consumer builders',
+    () async {
+      expect(
+        await _lint('''
+class _HostWidget extends ConsumerStatefulWidget {
+  const _HostWidget();
+
+  @override
+  ConsumerState<_HostWidget> createState() => _HostWidgetState();
+}
+
+class _HostWidgetState extends ConsumerState<_HostWidget> {
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+extension _HostActions on _HostWidgetState {
+  Future<void> safeExtensionRead() async {
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
+    // safety-lint-ignore[async-ref]: test exemption on clean guarded call
+    ref.read(counterProvider);
+    await Future<void>.delayed(Duration.zero);
+    ref.read(counterProvider);
+  }
+}
+
+Future<void> innerConsumerBuilderIsFresh(WidgetRef outerRef) async {
+  await Future<void>.delayed(Duration.zero);
+  final Consumer widget = Consumer(
+    builder: (BuildContext context, WidgetRef innerRef, Widget? child) {
+      innerRef.watch(counterProvider);
+      return const SizedBox.shrink();
+    },
+  );
+  widget.hashCode;
+}
+'''),
+        <String>[
+          'lib/example.dart:17:1: [unused-ignore] unused `safety-lint-ignore` for rule(s) [async-ref] (no matching violation suppressed)',
+          "lib/example.dart:20:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_HostActions.safeExtensionRead)",
+        ],
+      );
+
+      final List<String> awaitForAndSuppressed = await _lint('''
+class _StreamState extends ConsumerState<ConsumerStatefulWidget> {
+  Future<void> streamLoop(Stream<int> stream) async {
+    if (!mounted) return;
+    await for (final int _ in stream) {
+      ref.read(counterProvider);
+    }
+  }
+
+  Future<void> suppressedWithRule(WidgetRef ref) async {
+    await Future<void>.delayed(Duration.zero);
+    // safety-lint-ignore[async-ref]: verified safe lifetime
+    ref.read(counterProvider);
+  }
+}
+''');
+      expect(awaitForAndSuppressed, <String>[
+        "lib/example.dart:5:7: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_StreamState.streamLoop)",
       ]);
     },
   );
@@ -339,4 +472,262 @@ Future<void> compoundAssignmentStillReads(BuildContext? ctx) async {
     final ReviewedLintCatalog checkedIn = ReviewedLintCatalog.load();
     expect(checkedIn.entries, isNotEmpty);
   });
+
+  test(
+    'flags async-ref after typed/guarded wildcards, await-for-only files, local async declarations, and Stream HOFs (F-103, F-104)',
+    () async {
+      final List<String> problems = await _lint('''
+class _SwitchAndStreamState extends ConsumerState<ConsumerStatefulWidget> {
+  Future<void> switchPaths(Object payload) async {
+    await Future<void>.delayed(Duration.zero);
+    switch (payload) {
+      case String _:
+        return;
+    }
+    ref.read(counterProvider);
+
+    switch (payload) {
+      case _ when mounted:
+        return;
+    }
+    ref.read(counterProvider);
+
+    switch (payload) {
+      case 1 when mounted:
+      case 2:
+        ref.read(counterProvider);
+    }
+
+    switch (payload) {
+      case 1:
+      case 2 when mounted:
+        ref.read(counterProvider);
+    }
+  }
+
+  Future<void> streamHofs(Stream<int> stream) async {
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
+    stream.forEach((int _) {
+      ref.read(counterProvider);
+    });
+    unawaited(
+      stream.map((int e) {
+        ref.read(counterProvider);
+        return e;
+      }).toList(),
+    );
+    [1, 2].map((int e) {
+      ref.read(counterProvider);
+      return e;
+    }).toList();
+  }
+
+  Future<void> localAsyncDeclInSyncClosure() async {
+    await Future<void>.delayed(Duration.zero);
+    [1].forEach((int _) {
+      Future<void> inner() async {
+        await Future<void>.delayed(Duration.zero);
+        ref.read(counterProvider);
+      }
+
+      unawaited(inner());
+    });
+  }
+}
+''');
+      expect(problems, <String>[
+        "lib/example.dart:8:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_SwitchAndStreamState.switchPaths)",
+        "lib/example.dart:14:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_SwitchAndStreamState.switchPaths)",
+        "lib/example.dart:19:9: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_SwitchAndStreamState.switchPaths)",
+        "lib/example.dart:25:9: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_SwitchAndStreamState.switchPaths)",
+        "lib/example.dart:33:7: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_SwitchAndStreamState.streamHofs)",
+        "lib/example.dart:37:9: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_SwitchAndStreamState.streamHofs)",
+        "lib/example.dart:52:9: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (_SwitchAndStreamState.localAsyncDeclInSyncClosure)",
+      ]);
+
+      // File whose ONLY suspension point is `await for` still triggers analyzer resolution.
+      final List<String> awaitForOnly = await _lint('''
+import 'dart:async';
+
+Future<void> aliasStreamOnly(r, Stream<int> stream) async {
+  await for (final int _ in stream) {
+    r.read(counterProvider);
+  }
+}
+''');
+      expect(awaitForOnly, isEmpty);
+
+      final List<String> typedAwaitForOnly = await _lint('''
+class _WidgetRef {
+  Object? read(Object p) => p;
+}
+
+class WidgetRef extends _WidgetRef {}
+
+Future<void> typedStreamOnly(WidgetRef r, Stream<int> stream) async {
+  await for (final int _ in stream) {
+    r.read(counterProvider);
+  }
+}
+''');
+      expect(typedAwaitForOnly, <String>[
+        "lib/example.dart:9:5: [async-ref] WidgetRef 'r' used across an async gap without a mounted check (typedStreamOnly)",
+      ]);
+    },
+  );
+
+  test('analyzer use_build_context_synchronously covers BuildContext gaps', () {
+    final String repoAnalysisOptions = File(
+      'analysis_options.yaml',
+    ).readAsStringSync();
+    expect(repoAnalysisOptions, contains('package:lint_hard/all.yaml'));
+    expect(
+      RegExp(
+        r'use_build_context_synchronously\s*:\s*false',
+      ).hasMatch(repoAnalysisOptions),
+      isFalse,
+    );
+
+    const String source = '''
+import 'package:flutter/widgets.dart';
+
+class _ProbeHost extends StatelessWidget {
+  const _ProbeHost();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+
+  Future<void> straightLine(BuildContext context) async {
+    await Future<void>.value();
+    Directionality.of(context);
+  }
+
+  Future<void> inCatch(BuildContext context) async {
+    try {
+      await Future<void>.value();
+    } catch (_) {
+      Directionality.of(context);
+    }
+  }
+
+  Future<void> inLoop(BuildContext context) async {
+    for (var i = 0; i < 2; i++) {
+      Directionality.of(context);
+      await Future<void>.value();
+    }
+  }
+
+  Future<void> inAsyncClosure(BuildContext context) async {
+    Future<void> fn() async {
+      await Future<void>.value();
+      Directionality.of(context);
+    }
+
+    await fn();
+  }
+
+  Future<void> guarded(BuildContext context) async {
+    await Future<void>.value();
+    if (!context.mounted) return;
+    Directionality.of(context);
+  }
+}
+''';
+    final Directory tempDir = Directory.systemTemp.createTempSync(
+      'fork_lint_ubs_probe_',
+    );
+    try {
+      Directory('${tempDir.path}/lib').createSync();
+      Directory('${tempDir.path}/.dart_tool').createSync();
+      File(
+        '${tempDir.path}/pubspec.yaml',
+      ).writeAsStringSync('name: fork_lint_ubs_probe\n');
+      File(
+        '${tempDir.path}/analysis_options.yaml',
+      ).writeAsStringSync('include: package:lint_hard/all.yaml\n');
+
+      final Map<String, Object?> pkgConfig =
+          jsonDecode(File('.dart_tool/package_config.json').readAsStringSync())
+              as Map<String, Object?>;
+      final Uri baseConfigUri = Directory.current.uri.resolve('.dart_tool/');
+      final List<Map<String, Object?>> rewrittenPackages =
+          <Map<String, Object?>>[];
+      for (final Object? entry
+          in (pkgConfig['packages'] as List<Object?>? ?? const <Object?>[])) {
+        if (entry is! Map<String, Object?>) {
+          continue;
+        }
+        final String? rootUri = entry['rootUri'] as String?;
+        if (rootUri == null) {
+          continue;
+        }
+        rewrittenPackages.add(<String, Object?>{
+          ...entry,
+          'rootUri': baseConfigUri.resolve(rootUri).toString(),
+        });
+      }
+      rewrittenPackages.add(<String, Object?>{
+        'name': 'fork_lint_ubs_probe',
+        'rootUri': tempDir.uri.toString(),
+        'packageUri': 'lib/',
+        'languageVersion': '3.11',
+      });
+      File('${tempDir.path}/.dart_tool/package_config.json').writeAsStringSync(
+        jsonEncode(<String, Object?>{
+          ...pkgConfig,
+          'packages': rewrittenPackages,
+        }),
+      );
+
+      final File probeFile = File('${tempDir.path}/lib/probe.dart')
+        ..writeAsStringSync(source);
+      final ProcessResult res = Process.runSync('dart', <String>[
+        'analyze',
+        '--format=machine',
+        probeFile.path,
+      ], workingDirectory: tempDir.path);
+      final List<int> lines = <int>[];
+      for (final String row in '${res.stdout}\n${res.stderr}'.split('\n')) {
+        final List<String> parts = row.split('|');
+        if (parts.length >= 5 &&
+            parts[2].toLowerCase() == 'use_build_context_synchronously') {
+          lines.add(int.parse(parts[4]));
+        }
+      }
+      expect(lines, containsAll(<int>[11, 18, 24, 32]));
+      expect(lines, isNot(contains(41)));
+    } finally {
+      if (tempDir.existsSync()) {
+        tempDir.deleteSync(recursive: true);
+      }
+    }
+  }, timeout: const Timeout(Duration(seconds: 90)));
+
+  test(
+    'propagates loop break and continue across an awaiting finally block (F-155)',
+    () async {
+      final List<String> problems = await _lint('''
+class _WidgetRef {
+  Object? read(Object p) => p;
+}
+
+class WidgetRef extends _WidgetRef {}
+
+Future<void> breakAcrossFinally(WidgetRef ref, bool cond) async {
+  for (int i = 0; i < 2; i++) {
+    try {
+      if (cond) break;
+    } finally {
+      await Future<void>.value();
+    }
+  }
+  ref.read(counterProvider);
+}
+''');
+      expect(problems, <String>[
+        "lib/example.dart:15:3: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (breakAcrossFinally)",
+      ]);
+    },
+  );
 }
