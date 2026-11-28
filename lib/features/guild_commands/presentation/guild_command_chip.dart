@@ -104,6 +104,10 @@ class GuildCommandChip extends ConsumerWidget {
         )) {
       return;
     }
+    final GuildCommandEditRequest editRequest = ref.read(
+      guildCommandEditRequestProvider.notifier,
+    );
+    final GoRouter router = GoRouter.of(context);
     await FluxerActionMenu.show(
       context,
       position: position,
@@ -113,11 +117,9 @@ class GuildCommandChip extends ConsumerWidget {
           icon: PhosphorIconsBold.pencilSimple,
           onPressed: () {
             close();
-            ref
-                .read(guildCommandEditRequestProvider.notifier)
-                .request(guildId, command.id);
+            editRequest.request(guildId, command.id);
             unawaited(
-              context.push(
+              router.push(
                 guildSettingsTabPath(guildId, GuildSettingsTab.commands),
               ),
             );
@@ -142,7 +144,7 @@ class GuildCommandChip extends ConsumerWidget {
             borderRadius: BorderRadius.circular(4),
           ),
           child: Text(
-            '/${message.commandName}', // i18n-ignore: a name its community typed.
+            '/${message.commandName}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: context.textStyles.timestamp.copyWith(
