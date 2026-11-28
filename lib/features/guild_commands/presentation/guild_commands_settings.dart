@@ -208,7 +208,7 @@ class _CommandList extends StatelessWidget {
               ),
             ),
             Text(
-              '${commands.length} / $_maxCommands', // i18n-ignore: two numbers.
+              '${commands.length} / $_maxCommands',
               style: TextStyle(color: context.colors.textTertiary),
             ),
           ],
@@ -252,7 +252,7 @@ class _CommandList extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    '/${command.name}', // i18n-ignore: a name its community typed.
+                    '/${command.name}',
                     style: context.textStyles.bodyMedium.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
