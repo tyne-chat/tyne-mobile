@@ -2,11 +2,23 @@ import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/session_authorization_header.dart';
 import 'package:fluxer_app/core/api/skip_auth_interceptor.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+
 class SessionAuthInterceptor extends Interceptor {
-  SessionAuthInterceptor({required this.readToken, this.readTokenBaseUrl});
+  SessionAuthInterceptor({
+    required this.readToken,
+    this.readTokenBaseUrl,
+    // Fork: optional expected-session verifiers for multi-await requests.
+    this.readCurrentUserId,
+    this.readSessionEpoch,
+  });
 
   final String? Function() readToken;
   final String? Function()? readTokenBaseUrl;
+  final String? Function()? readCurrentUserId;
+  final int Function()? readSessionEpoch;
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -14,11 +26,21 @@ class SessionAuthInterceptor extends Interceptor {
       handler.next(options);
       return;
     }
+    forkBindExpectedSessionFromZone(options);
     final String? token = readToken();
+    if (forkRejectMismatchedRequestSession(
+      options,
+      handler,
+      readCurrentUserId: readCurrentUserId,
+      readSessionEpoch: readSessionEpoch,
+    )) {
+      return;
+    }
     if (token != null && token.isNotEmpty && _targetsTokenInstance(options)) {
       options.headers['Authorization'] = formatSessionAuthorizationHeader(
         token,
       );
+      forkRecordDispatchedSessionToken(options, token);
     } else {
       options.headers.remove('Authorization');
     }

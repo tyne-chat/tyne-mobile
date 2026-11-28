@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/api_exception.dart';
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/chat/utils/messages/client_nonce.dart';
@@ -53,6 +54,21 @@ final RegExp _commandText = RegExp(r'^/([a-z0-9_-]{1,32})(?:\s+([\s\S]*))?$');
 /// A retry of the same text in this time keeps its nonce, so it cannot post twice.
 const Duration _nonceLifetime = Duration(minutes: 2);
 
+/// One logical command dispatch lifecycle shared across retries of the same text
+/// within [_nonceLifetime], even across same-account session epoch bumps.
+class _CommandSubmission {
+  _CommandSubmission({
+    required this.text,
+    required this.nonce,
+    required this.at,
+  });
+
+  final String text;
+  final String nonce;
+  final DateTime at;
+  bool succeeded = false;
+}
+
 /// Fork: runs `/name input` when the composer sends
 /// (the server repository's docs/design/server-commands.md, "The composer").
 class GuildCommandRunner {
@@ -60,21 +76,33 @@ class GuildCommandRunner {
 
   final Ref _ref;
   final Set<String> _inFlight = <String>{};
-  final Map<String, ({String text, String nonce, DateTime at})> _attempts =
-      <String, ({String text, String nonce, DateTime at})>{};
+  final Set<String> _inFlightDiscovery = <String>{};
+  final Map<String, int> _completedDispatches = <String, int>{};
+  final Map<String, _CommandSubmission> _attempts =
+      <String, _CommandSubmission>{};
 
-  String _nonceFor(String channelId, String text) {
-    final DateTime now = _ref.read(guildCommandsClockProvider)();
-    final ({String text, String nonce, DateTime at})? attempt =
-        _attempts[channelId];
-    if (attempt != null &&
-        attempt.text == text &&
-        now.difference(attempt.at) < _nonceLifetime) {
-      return attempt.nonce;
+  String _attemptKey(
+    String? expectedUserId,
+    int expectedEpoch,
+    String channelId,
+  ) => '${expectedUserId ?? ''}\u0000$expectedEpoch\u0000$channelId';
+
+  String _nonceKey(String? expectedUserId, String channelId) =>
+      '${expectedUserId ?? ''}\u0000$channelId';
+
+  _CommandSubmission? _activeSubmission(
+    String nonceKey,
+    String wireText,
+    DateTime now,
+  ) {
+    final _CommandSubmission? sub = _attempts[nonceKey];
+    if (sub != null &&
+        !sub.succeeded &&
+        sub.text == wireText &&
+        now.difference(sub.at) < _nonceLifetime) {
+      return sub;
     }
-    final String nonce = clientNonceGenerator.next();
-    _attempts[channelId] = (text: text, nonce: nonce, at: now);
-    return nonce;
+    return null;
   }
 
   /// [resolveEmoji] turns typed `:name:` into custom emoji, as a normal send does.
@@ -83,62 +111,132 @@ class GuildCommandRunner {
     required String? channelGuildId,
     required String wireText,
     required String Function(String text) resolveEmoji,
+    ForkCapturedComposerSendOrigin? forkOrigin,
+    bool Function()? isOriginValid,
   }) async {
     final RegExpMatch? match = _commandText.firstMatch(wireText.trim());
     if (match == null) {
       return const GuildCommandNotACommand();
     }
-    final String name = match.group(1)!;
-    final GuildCommandsNotifier commands = _ref.read(
-      guildCommandsProvider.notifier,
+    final String? expectedUserId = forkOrigin != null
+        ? forkOrigin.userId
+        : accountUserIdOrNull(_ref);
+    final int expectedEpoch =
+        forkOrigin?.sessionEpoch ?? _ref.read(forkAuthSessionEpochProvider);
+    final String? initialPersonaId = _ref
+        .read(activePersonaProvider)
+        .latchedIdFor(channelId);
+    final String attemptKey = _attemptKey(
+      expectedUserId,
+      expectedEpoch,
+      channelId,
     );
-    // The list may not have loaded yet: `/tuck @Yami` must not go out as text.
-    await commands.ensureLoaded();
-    final GuildCommandResponseSchema? command = commands.resolve(
-      name,
-      channelGuildId: channelGuildId,
-      channelPermissionBits:
-          _ref.read(
-            channelPermissionCacheProvider(readAccountUserId(_ref)),
-          )[channelId] ??
-          0,
-    );
-    if (command == null) {
-      return const GuildCommandNotACommand();
-    }
-    final String input = resolveEmoji(match.group(2) ?? '').trim();
-    if (input.contains('\n') || input.contains('\r')) {
-      return GuildCommandNeedsOneLine(name);
-    }
-    if (!_inFlight.add(channelId)) {
+    final String discoveryKey = '$attemptKey\u0000$wireText';
+    if (!_inFlightDiscovery.add(discoveryKey)) {
       return const GuildCommandIgnored();
     }
+    final bool dispatchBusyAtEntry = _inFlight.contains(attemptKey);
+    final int completedDispatchesAtEntry =
+        _completedDispatches[attemptKey] ?? 0;
+    final String nonceKey = _nonceKey(expectedUserId, channelId);
+    final _CommandSubmission? joinedSubmission = _activeSubmission(
+      nonceKey,
+      wireText,
+      _ref.read(guildCommandsClockProvider)(),
+    );
     try {
-      await _ref
-          .read(guildCommandsRepositoryProvider)
-          .run(
-            channelId: channelId,
-            commandId: command.id,
-            input: input,
-            personaId: _ref.read(activePersonaProvider).latchedIdFor(channelId),
-            nonce: _nonceFor(channelId, wireText),
-          );
-      _attempts.remove(channelId);
-      return const GuildCommandPosted();
-    } on Exception catch (error) {
-      debugPrint('[GuildCommands] Failed to run /$name: $error');
-      final ApiException api = ApiException.from(error);
-      // The command is gone, or the user left its community.
-      if (api.code == 'UNKNOWN_GUILD_COMMAND') {
-        commands.markStale(command.guildId);
-      }
-      return GuildCommandFailed(
-        name,
-        broken: api.code == 'GUILD_COMMAND_TEMPLATE_INVALID',
-        detail: api.message,
+      final String name = match.group(1)!;
+      final GuildCommandsNotifier commands = _ref.read(
+        guildCommandsProvider.notifier,
       );
+      // The list may not have loaded yet: `/tuck @Yami` must not go out as text.
+      await commands.ensureLoaded();
+      if (!_ref.mounted ||
+          accountUserIdOrNull(_ref) != expectedUserId ||
+          _ref.read(forkAuthSessionEpochProvider) != expectedEpoch ||
+          (isOriginValid != null && !isOriginValid()) ||
+          (joinedSubmission != null && joinedSubmission.succeeded)) {
+        return const GuildCommandIgnored();
+      }
+      final String userKey =
+          (expectedUserId != null && expectedUserId.isNotEmpty)
+          ? expectedUserId
+          : readAccountUserId(_ref);
+      final GuildCommandResponseSchema? command = commands.resolve(
+        name,
+        channelGuildId: channelGuildId,
+        channelPermissionBits:
+            _ref.read(channelPermissionCacheProvider(userKey))[channelId] ?? 0,
+      );
+      if (command == null) {
+        return const GuildCommandNotACommand();
+      }
+      final String input = resolveEmoji(match.group(2) ?? '').trim();
+      if (input.contains('\n') || input.contains('\r')) {
+        return GuildCommandNeedsOneLine(name);
+      }
+      if (dispatchBusyAtEntry ||
+          (_completedDispatches[attemptKey] ?? 0) !=
+              completedDispatchesAtEntry ||
+          !_inFlight.add(attemptKey)) {
+        return const GuildCommandIgnored();
+      }
+      try {
+        final DateTime now = _ref.read(guildCommandsClockProvider)();
+        final _CommandSubmission submission =
+            joinedSubmission ??
+            _activeSubmission(nonceKey, wireText, now) ??
+            _CommandSubmission(
+              text: wireText,
+              nonce: clientNonceGenerator.next(),
+              at: now,
+            );
+        _attempts[nonceKey] = submission;
+        try {
+          await forkRunWithExpectedSession(
+            userId: expectedUserId,
+            sessionEpoch: expectedEpoch,
+            action: () => _ref
+                .read(guildCommandsRepositoryProvider)
+                .run(
+                  channelId: channelId,
+                  commandId: command.id,
+                  input: input,
+                  personaId: initialPersonaId,
+                  nonce: submission.nonce,
+                ),
+          );
+          submission.succeeded = true;
+          if (identical(_attempts[nonceKey], submission)) {
+            _attempts.remove(nonceKey);
+          }
+          return const GuildCommandPosted();
+        } on Exception catch (error) {
+          if (submission.succeeded) {
+            return const GuildCommandIgnored();
+          }
+          debugPrint('[GuildCommands] Failed to run /$name: $error');
+          final ApiException api = ApiException.from(error);
+          // The command is gone, or the user left its community.
+          if (api.code == 'UNKNOWN_GUILD_COMMAND' &&
+              _ref.mounted &&
+              accountUserIdOrNull(_ref) == expectedUserId &&
+              _ref.read(forkAuthSessionEpochProvider) == expectedEpoch) {
+            commands.markStale(command.guildId);
+          }
+          return GuildCommandFailed(
+            name,
+            broken: api.code == 'GUILD_COMMAND_TEMPLATE_INVALID',
+            detail: api.message,
+          );
+        }
+      } finally {
+        _completedDispatches[attemptKey] =
+            (_completedDispatches[attemptKey] ?? 0) + 1;
+        _inFlight.remove(attemptKey);
+      }
     } finally {
-      _inFlight.remove(channelId);
+      _inFlightDiscovery.remove(discoveryKey);
     }
   }
 }

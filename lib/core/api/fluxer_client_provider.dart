@@ -38,8 +38,15 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
 // Fork imports.
-// ignore: directives_ordering
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/core/api/fork_call_site_interceptor.dart';
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/features/settings/utils/replacement_session.dart'
+    show
+        ForkReplacementSessionOrigin,
+        captureForkReplacementSessionOrigin,
+        forkApplyInSessionTokenRotation;
 
 export 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 
@@ -97,6 +104,8 @@ Dio _buildFluxerDio({
   String? readToken() => ref.read(fluxerAuthTokenProvider);
   dio.interceptors.add(
     SessionAuthInterceptor(
+      readCurrentUserId: () => accountUserIdOrNull(container),
+      readSessionEpoch: () => container.read(forkAuthSessionEpochProvider),
       readToken: readToken,
       readTokenBaseUrl: () =>
           container.read(fluxerAuthTokenProvider.notifier).issuerBaseUrl,
@@ -167,14 +176,26 @@ Dio _buildFluxerDio({
 }
 
 Future<bool?> _reauthenticateWithSso(ProviderContainer container) async {
+  final ForkReplacementSessionOrigin ssoOrigin =
+      captureForkReplacementSessionOrigin(container);
+  final String? expectedUserId = ssoOrigin.userId;
+  if (expectedUserId == null || expectedUserId.isEmpty) {
+    return null;
+  }
   final AuthRepository repository = container.read(authRepositoryProvider);
   try {
     final SsoStartResponse start = await repository.startSso(
       redirectUri: 'fluxer://auth/sso/callback',
     );
+    if (!ssoOrigin.matchesCurrentSession) {
+      return false;
+    }
     final Uri callback = await container
         .read(ssoAuthServiceProvider)
         .authenticate(authorizationUrl: start.authorizationUrl);
+    if (!ssoOrigin.matchesCurrentSession) {
+      return false;
+    }
     final String? code = callback.queryParameters['code'];
     final String? state = callback.queryParameters['state'];
     if (code == null || code.isEmpty || state == null || state.isEmpty) {
@@ -185,13 +206,14 @@ Future<bool?> _reauthenticateWithSso(ProviderContainer container) async {
     if (session == null) {
       return null;
     }
-    if (session.userId != container.read(currentUserIdProvider)) {
+    if (!ssoOrigin.matchesCurrentSession || session.userId != expectedUserId) {
       return false;
     }
-    container.read(gatewayConnectionProvider).setToken(session.token);
-    container.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
-    await repository.persistRotatedToken(session.token);
-    return true;
+    return await forkApplyInSessionTokenRotation(
+      container,
+      forkOrigin: ssoOrigin,
+      token: session.token,
+    );
   } on SsoAuthCancelledException {
     return null;
   } on Exception catch (error) {
@@ -293,7 +315,23 @@ class FluxerAuthToken extends _$FluxerAuthToken {
     return null;
   }
 
-  void setToken(String? token, {String? issuerBaseUrl}) {
+  void setToken(String? token, {String? issuerBaseUrl}) =>
+      _forkApplyToken(token, issuerBaseUrl: issuerBaseUrl);
+
+  // Fork: updates a refreshed bearer token for the active user without bumping
+  // forkAuthSessionEpochProvider (tyne-chat/tyne#955).
+  void forkRotateToken(String? token, {String? issuerBaseUrl}) =>
+      _forkApplyToken(
+        token,
+        issuerBaseUrl: issuerBaseUrl,
+        sameSessionRotation: true,
+      );
+
+  void _forkApplyToken(
+    String? token, {
+    String? issuerBaseUrl,
+    bool sameSessionRotation = false,
+  }) {
     final String? issuer = token == null || token.isEmpty
         ? null
         : issuerBaseUrl ?? ref.read(fluxerBaseUrlProvider);
@@ -301,6 +339,9 @@ class FluxerAuthToken extends _$FluxerAuthToken {
       return;
     }
     _issuerBaseUrl = issuer;
+    if (!sameSessionRotation) {
+      ref.read(forkAuthSessionEpochProvider.notifier).bump();
+    }
     if (state == token) {
       ref.notifyListeners();
       return;
