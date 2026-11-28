@@ -111,15 +111,23 @@ plus `dart run tool/fork_string_lint.dart` (annotate intentional non-UI literals
 
 ## Flutter and Riverpod rules
 
-Enforced statically by `tool/fork_safety_lint.dart` and `tool/fork_async_ref_lint.dart`:
+Enforced statically by `tool/fork_lint.dart` (`safety` and `async-ref` passes, plus legacy
+`fork_safety_lint.dart` / `fork_async_ref_lint.dart`):
 
 - **Never read `ref` or `context` in `State.dispose()`** (`dispose-ref`): cache providers/coordinators
   in `initState` and dispose through those fields.
-- **Guard deferred callbacks and post-`await` reads** (`unmounted-listener`, `fork_async_ref_lint`):
-  check `mounted` / `context.mounted` / `ref.context.mounted` or pre-capture `ref.container` before `await`.
-- **Reset mutable fields in `@Riverpod(keepAlive: true)` `build()`** (`keepalive-reset`, or clear
-  in unconditional top-of-`build()` `ref.onDispose()` / listeners); early-return guards must also
-  verify subscriptions and initial data are actually live before short-circuiting.
+- **Guard deferred callbacks and post-`await` reads** (`unmounted-listener` covers timers, listeners
+  and `.then`/`.catchError`/`.whenComplete` with dominant `mounted` flow; `async-ref` tracks resolved
+  `WidgetRef` across CFG flow including `try`/`catch`, loops, reassignments and deferred closures;
+  `use_build_context_synchronously` covers `BuildContext`): check `mounted` / `context.mounted` /
+  `ref.context.mounted` or pre-capture `ref.container` before `await`.
+- **Reset mutable fields in `@Riverpod(keepAlive: true)` `build()`** (`keepalive-reset` checks
+  dominant resets along `build()`/same-class `this`-helper/loop/`switch` return paths and skips
+  pure monotonic `++`/`+= 1` generation/epoch fences read only in `==`/`!=`/`identical` checks
+  against captured local/same-class-helper aliases of that field — literal/constant comparisons,
+  returns, and other value reads count as non-fence reads; known gap: external-receiver helpers
+  and assignments inside loops): reset fields unconditionally at the top of `build()` before any
+  early return, or clear in top-of-`build()` `ref.onDispose()` / listeners.
 
 ## Fragile areas
 
@@ -145,11 +153,11 @@ Routine alongside every regression test: check whether a bug fix, post-mortem or
 an AST-detectable shape (or propose a rule on the issue). Add/tighten a pass in `tool/fork_lint.dart`
 + `tool/fork_lint/` (`safety_pass.dart`, `async_ref_pass.dart`, `string_pass.dart`; legacy
 `tool/fork_*_lint.dart` wrappers delegate to the same pipeline) reusing `DartFileIR`: verify it fires
-on the unfixed file (`git show <fix>^:<file>` for past bugs) and clears with the fix, add
-positive/negative unit tests (`test/tool/`, `test/l10n_fork/`), sweep `--all` (proving real siblings
-with failing tests, recording verified upstream semantic exceptions in `tool/fork_lint_reviewed.json`
-with `--check-reviewed`, and refining AST precision to minimize suppressions), and keep enforced prose
-here to one line.
+on the unfixed file (`git show <fix>^:<file>`), keep a reduced `tool/fork_lint/fixtures/*.dart.fixture`
+reproduction, add positive/negative/near-miss unit tests (`try`, loops, deferred closures under
+`test/tool/`, `test/l10n_fork/`), sweep `--all` (proving real siblings with failing tests,
+cataloguing verified benign upstream idioms in `tool/fork_lint_reviewed.json` with `--check-reviewed`),
+and keep enforced prose concise alongside any material static gap.
 
 ## Before committing
 
@@ -176,7 +184,9 @@ the working tree, untracked files included:
 
 The nightly gate skips no test; never skip or weaken one to get a change through.
 
-Reviewed upstream `--all` lint exceptions go in `tool/fork_lint_reviewed.json` (`--check-reviewed`,
-`--include-reviewed`), never as `*-ignore:` comments inside untouched upstream files. Changes under
-`tool/fork_lint*` must also pass `dart run tool/fork_lint.dart --all --check-reviewed` and their
-unit tests under `test/tool/` and `test/l10n_fork/`.
+Multi-rule fork inline ignores require rule scope (`// safety-lint-ignore[<rule>]: <reason>`);
+unused or unscoped directives fail. Reviewed upstream `--all` lint exceptions go in
+`tool/fork_lint_reviewed.json` (`--check-reviewed`, `--include-reviewed`, optional `count`; never
+suppresses fork lines), never as `*-ignore` comments inside untouched upstream files. Changes under
+`tool/fork_lint*` or `tool/fork_*_lint.dart` must also pass `dart run tool/fork_lint.dart --all
+--check-reviewed` and their unit tests under `test/tool/` and `test/l10n_fork/`.
