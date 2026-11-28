@@ -23,6 +23,8 @@ import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/features/chat/services/fork_composer_send_origin.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 
 class ComposerExpressionInsert {
@@ -47,30 +49,63 @@ class ComposerExpressionInsert {
 
   Future<void> _forkHandleGifSelection(FluxerSelectedGif selection) async {
     if (selection.autoSend) {
+      // Fork: a held send goes out only for the draft it started from
+      // (tyne-chat/tyne#955).
+      final ForkCapturedComposerSendOrigin forkOrigin = _ctx
+          .forkCaptureComposerSendOrigin(
+            ref.read(chatViewModelProvider).channelId,
+          );
+      final String expectedWireText = _ctx.send.sendableWireText();
+      final bool expectedSlashActive = _ctx.slashSession.isActive;
+      final List<int> expectedAttachmentIds = _ctx.forkStagedAttachmentIds(
+        forkOrigin,
+      );
+      bool canRetryHeldGifSend() => _ctx.forkMatchesHeldComposerSend(
+        forkOrigin,
+        expectedWireText: expectedWireText,
+        expectedSlashActive: expectedSlashActive,
+        expectedAttachmentIds: expectedAttachmentIds,
+      );
       final resolution = await resolveOutgoingPersona(
         ref: ref,
-        rawText: _ctx.send.sendableWireText(),
-        channelId: ref.read(chatViewModelProvider).channelId,
+        rawText: expectedWireText,
+        channelId: forkOrigin.channelId,
         allowEmptyContent: true,
+        canProceed: canRetryHeldGifSend,
+        canRetryAsAccount: canRetryHeldGifSend,
         onSendAsAccount: () {
-          if (mounted) {
-            unawaited(_forkHandleGifSelection(selection));
+          if (mounted && canRetryHeldGifSend()) {
+            final PersonaSendAsAccountOnce sendAsOnce = ref.read(
+              personaSendAsAccountOnceProvider.notifier,
+            );
+            unawaited(
+              _forkHandleGifSelection(selection).whenComplete(() {
+                try {
+                  sendAsOnce.forkClear(forkOrigin.channelId);
+                } on Object catch (_) {}
+              }),
+            );
           }
+          return null;
         },
       );
-      if (resolution == null || !mounted) {
+      if (!ref.context.mounted ||
+          resolution == null ||
+          !canRetryHeldGifSend()) {
         return;
       }
       clearSlashSession();
       _ctx.controller.clear();
-      ref.read(chatViewModelProvider.notifier).updateMessageText('');
+      final ChatViewModel vm = ref.read(chatViewModelProvider.notifier)
+        ..updateMessageText('');
       unawaited(
-        ref
-            .read(chatViewModelProvider.notifier)
-            .sendStandaloneMessage(
-              selection.url,
-              personaData: resolution.personaData,
-            ),
+        forkRunWithCapturedSendOrigin(
+          forkOrigin,
+          () => vm.sendStandaloneMessage(
+            selection.url,
+            personaData: resolution.personaData,
+          ),
+        ),
       );
       return;
     }
@@ -104,24 +139,58 @@ class ComposerExpressionInsert {
   }
 
   Future<void> _forkHandleStickerSelection(StickerEntry sticker) async {
+    // Fork: a held send goes out only for the draft it started from
+    // (tyne-chat/tyne#955).
+    final ForkCapturedComposerSendOrigin forkOrigin = _ctx
+        .forkCaptureComposerSendOrigin(
+          ref.read(chatViewModelProvider).channelId,
+        );
+    final String expectedWireText = _ctx.send.sendableWireText();
+    final bool expectedSlashActive = _ctx.slashSession.isActive;
+    final List<int> expectedAttachmentIds = _ctx.forkStagedAttachmentIds(
+      forkOrigin,
+    );
+    bool canRetryHeldStickerSend() => _ctx.forkMatchesHeldComposerSend(
+      forkOrigin,
+      expectedWireText: expectedWireText,
+      expectedSlashActive: expectedSlashActive,
+      expectedAttachmentIds: expectedAttachmentIds,
+    );
     final resolution = await resolveOutgoingPersona(
       ref: ref,
-      rawText: _ctx.send.sendableWireText(),
-      channelId: ref.read(chatViewModelProvider).channelId,
+      rawText: expectedWireText,
+      channelId: forkOrigin.channelId,
       allowEmptyContent: true,
+      canProceed: canRetryHeldStickerSend,
+      canRetryAsAccount: canRetryHeldStickerSend,
       onSendAsAccount: () {
-        if (mounted) {
-          unawaited(_forkHandleStickerSelection(sticker));
+        if (mounted && canRetryHeldStickerSend()) {
+          final PersonaSendAsAccountOnce sendAsOnce = ref.read(
+            personaSendAsAccountOnceProvider.notifier,
+          );
+          unawaited(
+            _forkHandleStickerSelection(sticker).whenComplete(() {
+              try {
+                sendAsOnce.forkClear(forkOrigin.channelId);
+              } on Object catch (_) {}
+            }),
+          );
         }
+        return null;
       },
     );
-    if (resolution == null || !mounted) {
+    if (!ref.context.mounted ||
+        resolution == null ||
+        !canRetryHeldStickerSend()) {
       return;
     }
+    final ChatViewModel vm = ref.read(chatViewModelProvider.notifier);
     unawaited(
-      ref
-          .read(chatViewModelProvider.notifier)
-          .sendStickerMessage(sticker, personaData: resolution.personaData),
+      forkRunWithCapturedSendOrigin(
+        forkOrigin,
+        () =>
+            vm.sendStickerMessage(sticker, personaData: resolution.personaData),
+      ),
     );
   }
 
