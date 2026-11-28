@@ -1,0 +1,37 @@
+// Fork: single source of truth for mobile custom linter and rule metadata
+// (tyne-chat/tyne#955).
+
+const List<String> kAllMobileLinters = <String>[
+  'string',
+  'async-ref',
+  'safety',
+];
+
+const Set<String> kAllStringRules = <String>{'string-lint'};
+const Set<String> kAllAsyncRefRules = <String>{'async-ref'};
+const Set<String> kAllSafetyRules = <String>{
+  'dispose-ref',
+  'unmounted-listener',
+  'chat-layout',
+  'build-network',
+  'keepalive-reset',
+};
+
+const Map<String, Set<String>> kRulesByLinter = <String, Set<String>>{
+  'string': kAllStringRules,
+  'async-ref': kAllAsyncRefRules,
+  'safety': kAllSafetyRules,
+};
+
+const Set<String> kValidReviewedLinters = <String>{
+  'string',
+  'async-ref',
+  'safety',
+};
+
+const Set<String> kMultiRuleLinters = <String>{'safety'};
+
+final Map<String, String> kRuleOwner = <String, String>{
+  for (final MapEntry<String, Set<String>> entry in kRulesByLinter.entries)
+    for (final String rule in entry.value) rule: entry.key,
+};
