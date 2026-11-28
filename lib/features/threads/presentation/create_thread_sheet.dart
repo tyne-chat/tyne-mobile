@@ -32,6 +32,8 @@ import 'package:fluxer_dart/export.dart' hide ChannelType;
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/persona_sending_as_row.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
@@ -283,6 +285,15 @@ class _CreateThreadBodyState extends ConsumerState<_CreateThreadBody> {
   }
 
   Future<void> _submit({required bool private}) async {
+    final String? originUserId = accountUserIdOrNull(ref);
+    if (originUserId == null || originUserId.isEmpty) {
+      return;
+    }
+    final ProviderContainer originContainer = ref.container;
+    final int originEpoch = ref.read(forkAuthSessionEpochProvider);
+    bool sameSession(ProviderContainer container) =>
+        accountUserIdOrNull(container) == originUserId &&
+        container.read(forkAuthSessionEpochProvider) == originEpoch;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String name = _resolveName();
     if (name.isEmpty) {
@@ -290,38 +301,83 @@ class _CreateThreadBodyState extends ConsumerState<_CreateThreadBody> {
       return;
     }
     final Channel parent = widget.parent;
+    final String originParentId = parent.id;
+    final String originRawName = _name.text;
+    final String originResolvedName = name;
+    final String originRawMessage = _message.text;
+    final bool originRawPrivateToggle = _private;
+    bool matchesSubmittedThreadFields() =>
+        mounted &&
+        !_submitting &&
+        sameSession(originContainer) &&
+        widget.parent.id == originParentId &&
+        _private == originRawPrivateToggle &&
+        _forkEffectivePrivate() == private &&
+        _name.text == originRawName &&
+        _resolveName() == originResolvedName &&
+        _message.text == originRawMessage;
+    String? heldPersonaChoice = ref
+        .read(activePersonaProvider)
+        .latchedIdFor(originParentId);
+    bool canRetryHeldThreadCreate() =>
+        matchesSubmittedThreadFields() &&
+        ref.read(activePersonaProvider).latchedIdFor(originParentId) ==
+            heldPersonaChoice;
     // Fork: the thread is started, and its first message sent, as the persona
     // the picker shows, as a message from the channel composer would be.
     final OutgoingMessageResolution? outgoing = await resolveOutgoingPersona(
       ref: ref,
-      rawText: _message.text.trim(),
+      rawText: originRawMessage.trim(),
       channelId: '',
       hasAttachments: false,
-      personaChannelId: parent.id,
+      personaChannelId: originParentId,
+      canProceed: matchesSubmittedThreadFields,
+      canRetryAsAccount: canRetryHeldThreadCreate,
       onSendAsAccount: () {
-        if (mounted) {
-          unawaited(_submit(private: private));
+        if (mounted && canRetryHeldThreadCreate()) {
+          return _submit(private: private);
         }
+        return Future<void>.value();
       },
     );
-    if (outgoing == null || !mounted) {
+    if (outgoing == null) {
+      if (mounted) {
+        heldPersonaChoice = ref
+            .read(activePersonaProvider)
+            .latchedIdFor(originParentId);
+      }
+      return;
+    }
+    if (!mounted || !matchesSubmittedThreadFields()) {
       return;
     }
     final String content = outgoing.text.trim();
     final Map<String, dynamic>? personaData = outgoing.personaData;
     // Fork: capture container before awaiting network creation so dismissing the
     // sheet mid-flight does not drop DB persistence or the starter message.
-    final ProviderContainer container = ref.container;
+    final ProviderContainer container = originContainer;
     setState(() => _submitting = true);
     final Map<String, Object?> json;
     try {
-      json = await _create(
-        repo: container.read(threadsRepositoryProvider),
-        name: name,
-        private: private,
-        personaId: personaData?['id'] as String?,
+      json = await forkRunWithExpectedSession(
+        userId: originUserId,
+        sessionEpoch: originEpoch,
+        action: () => _create(
+          repo: container.read(threadsRepositoryProvider),
+          name: name,
+          private: private,
+          personaId: personaData?['id'] as String?,
+        ),
       );
     } on Object catch (error) {
+      if (!sameSession(container) &&
+          error is DioException &&
+          error.type == DioExceptionType.cancel) {
+        if (mounted) {
+          setState(() => _submitting = false);
+        }
+        return;
+      }
       if (!mounted) {
         return;
       }
@@ -331,7 +387,9 @@ class _CreateThreadBodyState extends ConsumerState<_CreateThreadBody> {
           error is DioException &&
           apiErrorCodeFromDioException(error) ==
               'THREAD_ALREADY_CREATED_FOR_MESSAGE') {
-        await _openThreadThenClose(threadId: source.id);
+        if (sameSession(container)) {
+          await _openThreadThenClose(threadId: source.id);
+        }
         return;
       }
       showThreadToast(
@@ -339,6 +397,12 @@ class _CreateThreadBodyState extends ConsumerState<_CreateThreadBody> {
         l10n.threadCreateFailed(threadErrorText(l10n, error)),
         variant: FluxerToastVariant.danger,
       );
+      return;
+    }
+    if (!sameSession(container)) {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
       return;
     }
     final ChannelResponse created = ChannelResponse.fromJson(json);
@@ -377,41 +441,87 @@ class _CreateThreadBodyState extends ConsumerState<_CreateThreadBody> {
         }
       }
     });
+    if (!sameSession(container)) {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
+      return;
+    }
     container.read(chatViewModelProvider.notifier).forgetChannel(created.id);
     if (source != null) {
       container.read(messageReferencesProvider.notifier).seed(source);
       await container
           .read(readStateRepositoryProvider)
           .applyLocalAckUpTo(created.id, created.id);
+      if (!sameSession(container)) {
+        if (mounted) {
+          setState(() => _submitting = false);
+        }
+        return;
+      }
     }
     container
         .read(threadCreateCooldownsProvider.notifier)
         .start(parent.id, parent.rateLimitPerUser);
-    if (content.isNotEmpty) {
+    if (content.isNotEmpty && sameSession(container)) {
       final Toast toasts = container.read(toastProvider.notifier);
       unawaited(
-        container
-            .read(messageRepositoryProvider)
-            .sendMessage(
-              channelId: created.id,
-              content: content,
-              personaData: personaData,
-            )
-            .then<void>(
-              (_) {},
-              onError: (Object error) => toasts.show(
-                FluxerToast(
-                  message: threadErrorText(l10n, error),
-                  variant: FluxerToastVariant.danger,
-                ),
+        forkRunWithExpectedSession(
+          userId: originUserId,
+          sessionEpoch: originEpoch,
+          canPersistResponse: () => sameSession(container),
+          action: () => container
+              .read(messageRepositoryProvider)
+              .sendMessage(
+                channelId: created.id,
+                content: content,
+                personaData: personaData,
               ),
-            ),
+        ).then<void>(
+          (_) {},
+          onError: (Object error) {
+            if (!sameSession(container) &&
+                error is DioException &&
+                error.type == DioExceptionType.cancel) {
+              return;
+            }
+            toasts.show(
+              FluxerToast(
+                message: threadErrorText(l10n, error),
+                variant: FluxerToastVariant.danger,
+              ),
+            );
+          },
+        ),
       );
     }
-    if (!mounted) {
+    if (!mounted || !sameSession(container)) {
       return;
     }
     await _openThreadThenClose(threadId: created.id);
+  }
+
+  bool _forkEffectivePrivate() {
+    final Channel parent = widget.parent;
+    final Message? source = widget.sourceMessage;
+    final ThreadActor? actor = ref.read(
+      parentThreadActorProvider(parent.guildId, parent.id),
+    );
+    final bool canPublic =
+        actor != null &&
+        canCreateThread(
+              actor,
+              source != null
+                  ? ThreadCreateKind.fromMessage
+                  : ThreadCreateKind.public,
+            ) ==
+            null;
+    final bool canPrivate =
+        source == null &&
+        allowsPrivateThreads(parent) &&
+        actor != null &&
+        canCreateThread(actor, ThreadCreateKind.private) == null;
+    return canPrivate && (_private || !canPublic);
   }
 
   Future<void> _openThreadThenClose({required String threadId}) async {

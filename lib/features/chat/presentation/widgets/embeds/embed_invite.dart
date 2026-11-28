@@ -56,12 +56,14 @@ class EmbedInvite extends ConsumerWidget {
           ),
           InviteEmbedNotFound() => _InviteNotFound(l10n: l10n),
           InviteEmbedGuild(:final invite) => _GuildInviteCard(
+            key: ValueKey<String>('guild_${code}_${invite.guild.id}'),
             invite: invite,
             code: code,
             l10n: l10n,
             ref: ref,
           ),
           InviteEmbedGroupDm(:final invite) => _GroupDmInviteCard(
+            key: ValueKey<String>('group_${code}_${invite.channel.id}'),
             invite: invite,
             code: code,
             l10n: l10n,
@@ -75,6 +77,7 @@ class EmbedInvite extends ConsumerWidget {
 
 class _GuildInviteCard extends StatelessWidget {
   const _GuildInviteCard({
+    super.key,
     required this.invite,
     required this.code,
     required this.l10n,
@@ -264,6 +267,7 @@ class _GuildInviteCard extends StatelessWidget {
 
 class _GroupDmInviteCard extends StatelessWidget {
   const _GroupDmInviteCard({
+    super.key,
     required this.invite,
     required this.code,
     required this.l10n,
@@ -307,6 +311,10 @@ class _GroupDmInviteCard extends StatelessWidget {
   }
 
   Future<void> _joinGroup(BuildContext context) async {
+    // Fork: capture container & user before await so off-screen scroll completes navigation while
+    // parent-retained card detachment, session switch, or not-found state aborts (tyne-chat/tyne#955).
+    final ProviderContainer container = ref.container;
+    final String? initiatingUserId = container.read(currentUserIdProvider);
     try {
       await ref
           .read(fluxerClientProvider)
@@ -318,7 +326,15 @@ class _GroupDmInviteCard extends StatelessWidget {
       }
       return;
     }
-    ref.read(fluxerRouterProvider).go(RoutePaths.dmChannel(invite.channel.id));
+    if (ref.context.mounted && !context.mounted) {
+      return;
+    }
+    _forkNavigateAcceptedGroupInvite(
+      container: container,
+      code: code,
+      channelId: invite.channel.id,
+      initiatingUserId: initiatingUserId,
+    );
   }
 
   @override
@@ -642,4 +658,36 @@ class _SkeletonBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(4),
     ),
   );
+}
+
+// Fork: navigate only when the initiating user session holds and the invite did not become invalid.
+void _forkNavigateAcceptedGroupInvite({
+  required ProviderContainer container,
+  required String code,
+  required String channelId,
+  required String? initiatingUserId,
+}) {
+  try {
+    if (container.read(currentUserIdProvider) != initiatingUserId) {
+      return;
+    }
+    final AsyncValue<InviteEmbedState> embedState = container.read(
+      inviteEmbedProvider(code),
+    );
+    if (embedState.hasError) {
+      return;
+    }
+    final InviteEmbedState? value = embedState.asData?.value;
+    if (value is InviteEmbedNotFound ||
+        value is InviteEmbedGuild ||
+        (value is InviteEmbedGroupDm && value.invite.channel.id != channelId)) {
+      return;
+    }
+    container.read(fluxerRouterProvider).go(RoutePaths.dmChannel(channelId));
+  } on Object catch (error) {
+    if (error is! StateError) {
+      rethrow;
+    }
+    return;
+  }
 }

@@ -6,34 +6,56 @@
 // handlers. Kept out of upstream's composer tests.
 import 'dart:async';
 
+import 'package:desktop_drop/desktop_drop.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
+import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
+import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/channel_textarea.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_autocomplete_field.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/upload_drop_overlay.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
+import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
+import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
+import 'package:fluxer_app/features/chat/utils/composer/composer_upload_file.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
+import 'package:fluxer_app/features/guild_commands/data/guild_commands_repository.dart';
+import 'package:fluxer_app/features/guild_commands/providers/guild_commands_providers.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_app/features/ui/emoji_picker/fluxer_emoji_picker_popout.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
+import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../helpers/composer_channel_textarea_harness.dart';
@@ -304,6 +326,116 @@ void main() {
       expect(find.text('wave goodbye'), findsNothing);
     });
 
+    testWidgets(
+      'unmounting while stickers load does not read frecentStickersProvider on a disposed ref',
+      (tester) async {
+        final db.FluxerDatabase database = openTestDatabase();
+        final Completer<List<StickerEntry>> stickerCompleter =
+            Completer<List<StickerEntry>>();
+        final TextEditingController localText = TextEditingController();
+        addTearDown(localText.dispose);
+        final FocusNode localFocus = FocusNode();
+        addTearDown(localFocus.dispose);
+
+        final ValueNotifier<bool> mountedFlag = ValueNotifier<bool>(true);
+        addTearDown(mountedFlag.dispose);
+
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            fluxerDatabaseProvider.overrideWithValue(database),
+            activeGuildIdProvider.overrideWith((ref) => _guildId),
+            guildListViewModelProvider.overrideWith(_FakeGuilds.new),
+            allGuildEmojisForPickerProvider.overrideWith(
+              (ref) => Stream<List<GuildEmojiEntry>>.value(
+                const <GuildEmojiEntry>[],
+              ),
+            ),
+            channelMessagePermissionsProvider(_channelId).overrideWith(
+              (ref) => Future<ChannelMessagePermissions>.value(
+                ChannelMessagePermissions.all,
+              ),
+            ),
+            dmViewModelProvider.overrideWithValue(
+              const DmViewState(
+                conversations: <DmConversation>[],
+                friendsList: <Friend>[],
+                activeTab: FriendsTab.online,
+                searchQuery: '',
+              ),
+            ),
+            allGuildStickersForPickerProvider.overrideWith(
+              (ref) => Stream<List<StickerEntry>>.fromFuture(
+                stickerCompleter.future,
+              ),
+            ),
+            frecentStickersProvider.overrideWith(
+              (ref) => Future<List<StickerEntry>>.value(const <StickerEntry>[]),
+            ),
+            favoriteMemesProvider.overrideWith(
+              (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
+            ),
+            chatPreferencesProvider.overrideWith(
+              () => _Prefs(
+                const ChatPreferencesState(
+                  showMemesInExpressionAutocomplete: false,
+                ),
+              ),
+            ),
+            myPersonasProvider.overrideWith(_OwnPersonas.new),
+            activePersonaProvider.overrideWith(_NoSelection.new),
+            contextualGuildIdProvider.overrideWithValue(_guildId),
+          ],
+        );
+        addTearDown(container.dispose);
+        final ProviderSubscription<AsyncValue<List<StickerEntry>>> stickerSub =
+            container.listen(allGuildStickersForPickerProvider, (_, _) {});
+        addTearDown(stickerSub.close);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: mountedFlag,
+              builder: (BuildContext context, bool show, Widget? _) {
+                if (!show) {
+                  return const SizedBox.shrink();
+                }
+                return _app(
+                  ComposerAutocompleteField(
+                    controller: localText,
+                    focusNode: localFocus,
+                    channelId: _channelId,
+                    onSelectSticker: (StickerEntry _) {},
+                    child: TextField(
+                      controller: localText,
+                      focusNode: localFocus,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+
+        localText.value = const TextEditingValue(
+          text: ':wave',
+          selection: TextSelection.collapsed(offset: 5),
+        );
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 150));
+
+        // Unmount the composer while ProviderScope remains alive and stickers complete.
+        mountedFlag.value = false;
+        await tester.pump();
+        stickerCompleter.complete(const <StickerEntry>[_waveSticker]);
+        await tester.pump();
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('a persona tag alone still offers them', (tester) async {
       await pump(tester);
       await type(tester, 'a: :wave');
@@ -413,4 +545,1067 @@ void main() {
       expect(chat.memes.single.persona?['id'], _alpha.id);
     });
   });
+
+  group('Round 11 composer session and teardown safety '
+      '(F-254, F-256, F-260, F-263, F-264)', () {
+    List<Override> safetyOverrides({
+      required _GatedPersonas personas,
+      ActivePersonaNotifier Function()? activePersona,
+      List<Override> extra = const <Override>[],
+    }) => <Override>[
+      myPersonasProvider.overrideWith(() => personas),
+      activePersonaProvider.overrideWith(
+        activePersona ?? _LatchedSelection.new,
+      ),
+      userSettingsViewModelProvider.overrideWith(_FakeUserSettings.new),
+      contextualGuildIdProvider.overrideWithValue(_guildId),
+      ...extra,
+    ];
+
+    Widget scopedComposer(_RecordingMediaAndTextChat chat, Widget child) =>
+        ProviderScope(
+          overrides: <Override>[chatViewModelProvider.overrideWith(() => chat)],
+          child: Scaffold(body: child),
+        );
+
+    testWidgets(
+      'ChannelTextarea aborts cleanly when unmounted before persona load resolves (F-256)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas();
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat();
+        await pumpComposerChannelTextareaHarness(
+          tester,
+          extraOverrides: safetyOverrides(personas: personas),
+          home: scopedComposer(chat, const ChannelTextarea()),
+        );
+
+        await tester.enterText(channelComposerField(), 'hello world');
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('mobile-composer-send')),
+        );
+        for (int i = 0; i < 40 && !personas.waitReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(personas.waitReached.isCompleted, isTrue);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+
+        personas.finishWith(<Persona>[_alpha]);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(tester.takeException(), isNull);
+        expect(chat.sentTexts, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'stale Send-as-account toast action after session bump leaves next send persona intact (F-254)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas();
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat();
+        final ProviderContainer container =
+            await pumpComposerChannelTextareaHarness(
+              tester,
+              extraOverrides: safetyOverrides(personas: personas),
+              home: scopedComposer(chat, const ChannelTextarea()),
+            );
+
+        await tester.enterText(channelComposerField(), 'held message');
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('mobile-composer-send')),
+        );
+        for (int i = 0; i < 40 && !personas.waitReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(personas.waitReached.isCompleted, isTrue);
+
+        personas.finishWith(null);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        final List<ToastEntry> toasts = container.read(toastProvider);
+        expect(toasts, hasLength(1));
+        final VoidCallback? staleAction = toasts.single.toast.action?.onPressed;
+        expect(staleAction, isNotNull);
+
+        container.read(forkAuthSessionEpochProvider.notifier).bump();
+        staleAction!();
+        await tester.pump();
+
+        expect(container.read(personaSendAsAccountOnceProvider), isEmpty);
+
+        container.read(toastProvider.notifier).dismiss(toasts.single.id);
+        await tester.pump(const Duration(milliseconds: 500));
+
+        personas.resetHoldForLoaded(<Persona>[_alpha]);
+        await tester.enterText(channelComposerField(), 'a:real msg');
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('mobile-composer-send')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(chat.textWithPersona, hasLength(1));
+        expect(chat.textWithPersona.single.text, 'real msg');
+        expect(chat.textWithPersona.single.persona?['id'], _alpha.id);
+      },
+    );
+
+    testWidgets(
+      'ChannelTextarea GIF auto-send aborts on session epoch bump during persona wait (F-260, F-263)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas();
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat(
+          initialText: '',
+        );
+        final ProviderContainer container =
+            await pumpComposerChannelTextareaHarness(
+              tester,
+              extraOverrides: safetyOverrides(personas: personas),
+              home: scopedComposer(chat, const ChannelTextarea()),
+            );
+        debugSetFluxerRuntimeMobileFormFactor(value: false);
+        addTearDown(() => debugSetFluxerRuntimeMobileFormFactor(value: null));
+        tester.view.physicalSize = const Size(1200, 900);
+        await tester.pump();
+
+        final FluxerEmojiPickerPopout gifPopout = tester
+            .widget<FluxerEmojiPickerPopout>(
+              find.byWidgetPredicate(
+                (Widget w) =>
+                    w is FluxerEmojiPickerPopout &&
+                    w.initialTab == ExpressionPickerTab.gifs,
+              ),
+            );
+        gifPopout.onGifSelected!(
+          const FluxerSelectedGif(
+            url: 'https://media.invalid/fun.gif',
+            autoSend: true,
+          ),
+        );
+        for (int i = 0; i < 40 && !personas.waitReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(personas.waitReached.isCompleted, isTrue);
+
+        container.read(forkAuthSessionEpochProvider.notifier).bump();
+        personas.finishWith(<Persona>[_alpha]);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(tester.takeException(), isNull);
+        expect(chat.standaloneSends, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'UploadDropOverlay Shift-drop aborts and cancels staged files when session changes during persona wait (F-264)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas();
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat();
+        final _TestDropUploadController uploads = _TestDropUploadController();
+        debugSetFluxerRuntimeMobileFormFactor(value: false);
+        addTearDown(() => debugSetFluxerRuntimeMobileFormFactor(value: null));
+
+        final ProviderContainer container =
+            await pumpComposerChannelTextareaHarness(
+              tester,
+              extraOverrides: safetyOverrides(
+                personas: personas,
+                extra: <Override>[
+                  cloudUploadControllerProvider(
+                    kComposerHarnessUserId,
+                    kComposerHarnessChannelA,
+                  ).overrideWith(() => uploads),
+                ],
+              ),
+              home: scopedComposer(
+                chat,
+                const UploadDropOverlay(
+                  channelId: kComposerHarnessChannelA,
+                  child: SizedBox.expand(),
+                ),
+              ),
+            );
+
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        addTearDown(() => tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft));
+
+        final DropTarget dropTarget = tester.widget<DropTarget>(
+          find.byType(DropTarget),
+        );
+        dropTarget.onDragDone!(
+          DropDoneDetails(
+            files: <DropItem>[
+              DropItemFile.fromData(
+                Uint8List.fromList(<int>[1, 2, 3]),
+                name: 'a.png',
+              ),
+            ],
+            localPosition: Offset.zero,
+            globalPosition: Offset.zero,
+          ),
+        );
+        for (int i = 0; i < 40 && !personas.waitReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(personas.waitReached.isCompleted, isTrue);
+
+        container.read(forkAuthSessionEpochProvider.notifier).bump();
+        personas.finishWith(<Persona>[_alpha]);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(tester.takeException(), isNull);
+        expect(chat.sentTexts, isEmpty);
+        expect(uploads.cancelledIdBatches, <List<int>>[
+          <int>[42],
+        ]);
+      },
+    );
+
+    testWidgets(
+      'held Send-as-account toast refuses to mark or send once composer draft text changed (F-269)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas();
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat();
+        final ProviderContainer container =
+            await pumpComposerChannelTextareaHarness(
+              tester,
+              extraOverrides: safetyOverrides(personas: personas),
+              home: scopedComposer(chat, const ChannelTextarea()),
+            );
+
+        await tester.enterText(channelComposerField(), 'held draft');
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('mobile-composer-send')),
+        );
+        for (int i = 0; i < 40 && !personas.waitReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(personas.waitReached.isCompleted, isTrue);
+
+        personas.finishWith(null);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        final List<ToastEntry> toasts = container.read(toastProvider);
+        expect(toasts, hasLength(1));
+        final VoidCallback? toastAction = toasts.single.toast.action?.onPressed;
+        expect(toastAction, isNotNull);
+
+        await tester.enterText(channelComposerField(), 'edited secret draft');
+        await tester.pump();
+
+        toastAction!();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(container.read(personaSendAsAccountOnceProvider), isEmpty);
+        expect(chat.textWithPersona, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'UploadDropOverlay normal drop without Shift stays staged when Shift is pressed mid-staging (F-271, F-282)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas(
+          initialPersonas: <Persona>[_alpha],
+        );
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat(
+          initialText: 'staged-only',
+        );
+        final _GatedAddDropUploadController uploads =
+            _GatedAddDropUploadController();
+        debugSetFluxerRuntimeMobileFormFactor(value: false);
+        addTearDown(() => debugSetFluxerRuntimeMobileFormFactor(value: null));
+
+        final ProviderContainer container =
+            await pumpComposerChannelTextareaHarness(
+              tester,
+              extraOverrides: safetyOverrides(
+                personas: personas,
+                extra: <Override>[
+                  cloudUploadControllerProvider(
+                    kComposerHarnessUserId,
+                    kComposerHarnessChannelA,
+                  ).overrideWith(() => uploads),
+                ],
+              ),
+              home: scopedComposer(
+                chat,
+                const UploadDropOverlay(
+                  channelId: kComposerHarnessChannelA,
+                  child: SizedBox.expand(),
+                ),
+              ),
+            );
+        await tester.pump();
+
+        final DropTarget dropTarget = tester.widget<DropTarget>(
+          find.byType(DropTarget),
+        );
+        dropTarget.onDragDone!(
+          DropDoneDetails(
+            files: <DropItem>[
+              DropItemFile.fromData(
+                Uint8List.fromList(<int>[1, 2, 3]),
+                name: 'b.png',
+              ),
+            ],
+            localPosition: Offset.zero,
+            globalPosition: Offset.zero,
+          ),
+        );
+        for (int i = 0; i < 40 && !uploads.addReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(uploads.addReached.isCompleted, isTrue);
+
+        // Press Shift after dropping while files are still staging.
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        addTearDown(() => tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft));
+
+        uploads.addGate.complete();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(tester.takeException(), isNull);
+        expect(chat.sentTexts, isEmpty);
+        expect(uploads.cancelledIdBatches, isEmpty);
+        expect(
+          container
+              .read(
+                cloudUploadControllerProvider(
+                  kComposerHarnessUserId,
+                  kComposerHarnessChannelA,
+                ),
+              )
+              .items
+              .map((PendingAttachment item) => item.id),
+          <int>[42],
+        );
+
+        // Control: dropping with Shift already held reaches the fake sender.
+        uploads.armNextGate();
+        dropTarget.onDragDone!(
+          DropDoneDetails(
+            files: <DropItem>[
+              DropItemFile.fromData(
+                Uint8List.fromList(<int>[4, 5, 6]),
+                name: 'c.png',
+              ),
+            ],
+            localPosition: Offset.zero,
+            globalPosition: Offset.zero,
+          ),
+        );
+        for (int i = 0; i < 40 && !uploads.addReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(uploads.addReached.isCompleted, isTrue);
+        uploads.addGate.complete();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(tester.takeException(), isNull);
+        expect(chat.sentTexts, <String>['staged-only']);
+        expect(uploads.cancelledIdBatches, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'ChannelTextarea successful persona load aborts and preserves replacement draft (F-279)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas();
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat();
+        final ProviderContainer container =
+            await pumpComposerChannelTextareaHarness(
+              tester,
+              extraOverrides: safetyOverrides(personas: personas),
+              home: scopedComposer(chat, const ChannelTextarea()),
+            );
+
+        await tester.enterText(channelComposerField(), 'a: initial draft');
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('mobile-composer-send')),
+        );
+        for (int i = 0; i < 40 && !personas.waitReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(personas.waitReached.isCompleted, isTrue);
+
+        // User edits the composer to a replacement draft while personas load.
+        await tester.enterText(channelComposerField(), 'replacement draft');
+        await tester.pump();
+
+        // Persona resolution succeeds afterwards.
+        personas.finishWith(<Persona>[_alpha]);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(tester.takeException(), isNull);
+        expect(chat.textWithPersona, isEmpty);
+        expect(chat.sentTexts, isEmpty);
+        expect(container.read(toastProvider), isEmpty);
+        expect(chat.state.messageText, 'replacement draft');
+        final TextField composer = tester.widget<TextField>(
+          channelComposerField(),
+        );
+        expect(composer.controller?.text, 'replacement draft');
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 1));
+      },
+    );
+
+    testWidgets(
+      'UploadDropOverlay paused Shift-drop aborts and leaves files staged if a normal drop adds files during persona wait (F-281)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas();
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat(
+          initialText: 'drop-text',
+        );
+        final _TestDropUploadController uploads = _TestDropUploadController();
+        debugSetFluxerRuntimeMobileFormFactor(value: false);
+        addTearDown(() => debugSetFluxerRuntimeMobileFormFactor(value: null));
+
+        final ProviderContainer container =
+            await pumpComposerChannelTextareaHarness(
+              tester,
+              extraOverrides: safetyOverrides(
+                personas: personas,
+                extra: <Override>[
+                  cloudUploadControllerProvider(
+                    kComposerHarnessUserId,
+                    kComposerHarnessChannelA,
+                  ).overrideWith(() => uploads),
+                ],
+              ),
+              home: scopedComposer(
+                chat,
+                const UploadDropOverlay(
+                  channelId: kComposerHarnessChannelA,
+                  child: SizedBox.expand(),
+                ),
+              ),
+            );
+
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        final DropTarget dropTarget = tester.widget<DropTarget>(
+          find.byType(DropTarget),
+        );
+        dropTarget.onDragDone!(
+          DropDoneDetails(
+            files: <DropItem>[
+              DropItemFile.fromData(
+                Uint8List.fromList(<int>[1, 2, 3]),
+                name: 'shift-a.png',
+              ),
+            ],
+            localPosition: Offset.zero,
+            globalPosition: Offset.zero,
+          ),
+        );
+        for (int i = 0; i < 40 && !personas.waitReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(personas.waitReached.isCompleted, isTrue);
+
+        // User releases Shift and performs a normal drop while the first is waiting.
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        dropTarget.onDragDone!(
+          DropDoneDetails(
+            files: <DropItem>[
+              DropItemFile.fromData(
+                Uint8List.fromList(<int>[4, 5, 6]),
+                name: 'normal-b.png',
+              ),
+            ],
+            localPosition: Offset.zero,
+            globalPosition: Offset.zero,
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        personas.finishWith(<Persona>[_alpha]);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(tester.takeException(), isNull);
+        expect(chat.sentTexts, isEmpty);
+        expect(uploads.cancelledIdBatches, isEmpty);
+        expect(
+          container
+              .read(
+                cloudUploadControllerProvider(
+                  kComposerHarnessUserId,
+                  kComposerHarnessChannelA,
+                ),
+              )
+              .items
+              .map((PendingAttachment item) => item.id)
+              .toList(),
+          <int>[42, 43],
+        );
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 1));
+      },
+    );
+
+    testWidgets(
+      'guild command completion preserves a replacement draft and still clears an unchanged draft after same-account epoch bump (F-299/F-268)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas(
+          initialPersonas: <Persona>[_alpha],
+        );
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat(
+          initialText: '',
+        );
+        final _GatedComposerGuildCommandsRepository repo =
+            _GatedComposerGuildCommandsRepository(
+              FluxerClient(
+                Dio(BaseOptions(baseUrl: 'https://api.fluxer.test/v1')),
+                baseUrl: 'https://api.fluxer.test/v1',
+              ),
+              commands: <GuildCommandResponseSchema>[
+                GuildCommandResponseSchema.fromJson(<String, Object?>{
+                  'id': 'cmd-tuck',
+                  'guild_id': _guildId,
+                  'name': 'tuck',
+                  'description': 'Tucks in',
+                  'kind': 'basic',
+                  'input_mode': 'optional',
+                  'input_type': 'text',
+                  'input_hint': null,
+                  'creator_id': '1',
+                  'created_at': '2026-10-30T00:00:00.000Z',
+                  'updated_at': '2026-10-30T00:00:00.000Z',
+                }),
+              ],
+            );
+
+        final ProviderContainer container =
+            await pumpComposerChannelTextareaHarness(
+              tester,
+              extraOverrides: safetyOverrides(
+                personas: personas,
+                extra: <Override>[
+                  guildCommandsRepositoryProvider.overrideWithValue(repo),
+                  guildCommandsSidebarProvider.overrideWithValue(
+                    const <({String id, String name})>[
+                      (id: _guildId, name: 'Guild 1'),
+                    ],
+                  ),
+                  channelByIdProvider(kComposerHarnessChannelA).overrideWith(
+                    (Ref ref) => Stream<Channel?>.value(
+                      const Channel(
+                        id: kComposerHarnessChannelA,
+                        guildId: _guildId,
+                        name: 'general',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              home: scopedComposer(chat, const ChannelTextarea()),
+            );
+        await container.read(
+          channelByIdProvider(kComposerHarnessChannelA).future,
+        );
+
+        await tester.enterText(channelComposerField(), '/tuck hello');
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('mobile-composer-send')),
+        );
+        for (int i = 0; i < 40 && !repo.runReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(repo.runReached.isCompleted, isTrue);
+
+        // User edits the composer before the command HTTP response returns.
+        await tester.enterText(
+          channelComposerField(),
+          'replacement after command',
+        );
+        await tester.pump();
+        repo.runGate.complete();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(repo.runCalls, 1);
+        expect(chat.sentTexts, isEmpty);
+        final TextField composerAfterEdit = tester.widget<TextField>(
+          channelComposerField(),
+        );
+        expect(composerAfterEdit.controller?.text, 'replacement after command');
+        expect(chat.state.messageText, 'replacement after command');
+
+        // Same-account epoch bump with unchanged text still clears on completion.
+        repo.armRunGate();
+        await tester.enterText(channelComposerField(), '/tuck unchanged');
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('mobile-composer-send')),
+        );
+        for (int i = 0; i < 40 && !repo.runReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(repo.runReached.isCompleted, isTrue);
+
+        container.read(forkAuthSessionEpochProvider.notifier).bump();
+        repo.runGate.complete();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(repo.runCalls, 2);
+        expect(
+          tester.widget<TextField>(channelComposerField()).controller?.text,
+          isEmpty,
+        );
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 1));
+      },
+    );
+
+    testWidgets(
+      'persona tag-only completion keeps the selected persona while preserving a replacement draft typed during selection (F-299)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas(
+          initialPersonas: <Persona>[_alpha],
+        );
+        final _GatedSelectPersonaNotifier activePersonas =
+            _GatedSelectPersonaNotifier();
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat(
+          initialText: '',
+        );
+
+        await pumpComposerChannelTextareaHarness(
+          tester,
+          extraOverrides: safetyOverrides(
+            personas: personas,
+            activePersona: () => activePersonas,
+          ),
+          home: scopedComposer(chat, const ChannelTextarea()),
+        );
+
+        await tester.enterText(channelComposerField(), 'a:');
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('mobile-composer-send')),
+        );
+        for (
+          int i = 0;
+          i < 40 && !activePersonas.selectReached.isCompleted;
+          i++
+        ) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(activePersonas.selectReached.isCompleted, isTrue);
+
+        await tester.enterText(channelComposerField(), 'next message draft');
+        await tester.pump();
+        activePersonas.selectGate.complete();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(activePersonas.selectedId, 'p_alpha');
+        expect(chat.sentTexts, isEmpty);
+        expect(
+          tester.widget<TextField>(channelComposerField()).controller?.text,
+          'next message draft',
+        );
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 1));
+      },
+    );
+
+    testWidgets(
+      'unrecognized slash command awaiting command load aborts instead of claiming a file staged afterward (F-300)',
+      (WidgetTester tester) async {
+        final _GatedPersonas personas = _GatedPersonas(
+          initialPersonas: <Persona>[_alpha],
+        );
+        final _RecordingMediaAndTextChat chat = _RecordingMediaAndTextChat(
+          initialText: '',
+        );
+        final _TestDropUploadController uploads = _TestDropUploadController();
+        final _GatedComposerGuildCommandsRepository repo =
+            _GatedComposerGuildCommandsRepository(
+              FluxerClient(
+                Dio(BaseOptions(baseUrl: 'https://api.fluxer.test/v1')),
+                baseUrl: 'https://api.fluxer.test/v1',
+              ),
+              commands: const <GuildCommandResponseSchema>[],
+              gateListMine: true,
+            );
+
+        final ProviderContainer container =
+            await pumpComposerChannelTextareaHarness(
+              tester,
+              extraOverrides: safetyOverrides(
+                personas: personas,
+                extra: <Override>[
+                  guildCommandsRepositoryProvider.overrideWithValue(repo),
+                  guildCommandsSidebarProvider.overrideWithValue(
+                    const <({String id, String name})>[
+                      (id: _guildId, name: 'Guild 1'),
+                    ],
+                  ),
+                  channelByIdProvider(kComposerHarnessChannelA).overrideWith(
+                    (Ref ref) => Stream<Channel?>.value(
+                      const Channel(
+                        id: kComposerHarnessChannelA,
+                        guildId: _guildId,
+                        name: 'general',
+                      ),
+                    ),
+                  ),
+                  cloudUploadControllerProvider(
+                    kComposerHarnessUserId,
+                    kComposerHarnessChannelA,
+                  ).overrideWith(() => uploads),
+                ],
+              ),
+              home: scopedComposer(chat, const ChannelTextarea()),
+            );
+        await container.read(
+          channelByIdProvider(kComposerHarnessChannelA).future,
+        );
+
+        await tester.enterText(channelComposerField(), '/unknown hello');
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('mobile-composer-send')),
+        );
+        for (int i = 0; i < 40 && !repo.listReached.isCompleted; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+        }
+        expect(repo.listReached.isCompleted, isTrue);
+
+        await container
+            .read(
+              cloudUploadControllerProvider(
+                kComposerHarnessUserId,
+                kComposerHarnessChannelA,
+              ).notifier,
+            )
+            .forkAddFilesReturningIds(<ComposerUploadFile>[
+              composerUploadFile(
+                DropItemFile.fromData(
+                  Uint8List.fromList(<int>[1, 2, 3]),
+                  name: 'late.png',
+                ),
+              ),
+            ]);
+        await tester.pump();
+
+        repo.listGate.complete();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(chat.sentTexts, isEmpty);
+        expect(uploads.cancelledIdBatches, isEmpty);
+        expect(
+          container
+              .read(
+                cloudUploadControllerProvider(
+                  kComposerHarnessUserId,
+                  kComposerHarnessChannelA,
+                ),
+              )
+              .items
+              .map((PendingAttachment item) => item.id)
+              .toList(),
+          <int>[42],
+        );
+        expect(
+          tester.widget<TextField>(channelComposerField()).controller?.text,
+          '/unknown hello',
+        );
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 1));
+      },
+    );
+  });
+}
+
+class _GatedPersonas extends MyPersonasNotifier {
+  _GatedPersonas({this.initialPersonas});
+
+  final List<Persona>? initialPersonas;
+  Completer<List<Persona>?> _loadCompleter = Completer<List<Persona>?>();
+  Completer<void> waitReached = Completer<void>();
+
+  @override
+  AsyncValue<List<Persona>> build() => initialPersonas != null
+      ? AsyncValue<List<Persona>>.data(initialPersonas!)
+      : const AsyncValue<List<Persona>>.loading();
+
+  @override
+  bool get hadPersonas => true;
+
+  @override
+  Future<List<Persona>?> whenLoaded({
+    Duration timeout = const Duration(seconds: 5),
+  }) {
+    if (!waitReached.isCompleted) {
+      waitReached.complete();
+    }
+    if (initialPersonas != null) {
+      return Future<List<Persona>?>.value(initialPersonas);
+    }
+    return _loadCompleter.future;
+  }
+
+  void finishWith(List<Persona>? result) {
+    if (result != null) {
+      state = AsyncValue<List<Persona>>.data(result);
+    }
+    if (!_loadCompleter.isCompleted) {
+      _loadCompleter.complete(result);
+    }
+  }
+
+  void resetHoldForLoaded(List<Persona> personas) {
+    waitReached = Completer<void>();
+    _loadCompleter = Completer<List<Persona>?>()..complete(personas);
+    state = AsyncValue<List<Persona>>.data(personas);
+  }
+}
+
+class _LatchedSelection extends ActivePersonaNotifier {
+  @override
+  ActivePersonaState build() => const ActivePersonaState(
+    mode: PersonaMode.last,
+    scope: PersonaScope.channel,
+    channelPersonaIds: <String, String>{kComposerHarnessChannelA: 'p_alpha'},
+  );
+
+  @override
+  bool get channelStatesLoaded => true;
+}
+
+class _FakeUserSettings extends UserSettingsViewModel {
+  @override
+  UserSettingsViewState build() => const UserSettingsViewState(
+    userId: kComposerHarnessUserId,
+    username: 'tester',
+    displayName: 'Tester',
+    discriminator: '0001',
+    avatar: null,
+    avatarColor: null,
+    memberSince: null,
+    status: 'online',
+    messageDisplayCompact: false,
+    developerMode: false,
+    trustedDomains: <String>[],
+  );
+}
+
+class _RecordingMediaAndTextChat extends _RecordingChat {
+  _RecordingMediaAndTextChat({this.initialText = 'draft-a'});
+
+  final String initialText;
+  final List<({String? text, Map<String, dynamic>? persona})> textWithPersona =
+      <({String? text, Map<String, dynamic>? persona})>[];
+  final List<({String text, Map<String, dynamic>? persona})> standaloneSends =
+      <({String text, Map<String, dynamic>? persona})>[];
+
+  @override
+  ChatViewState build() => super.build().copyWith(messageText: initialText);
+
+  @override
+  Future<void> sendMessage({
+    String? text,
+    bool tts = false,
+    Map<String, dynamic>? personaData,
+  }) async {
+    await super.sendMessage(text: text, tts: tts, personaData: personaData);
+    textWithPersona.add((text: text, persona: personaData));
+  }
+
+  @override
+  Future<void> sendStandaloneMessage(
+    String content, {
+    Map<String, dynamic>? personaData,
+  }) async {
+    standaloneSends.add((text: content, persona: personaData));
+  }
+}
+
+class _TestDropUploadController extends CloudUploadController {
+  final List<List<int>> cancelledIdBatches = <List<int>>[];
+  String _channelId = kComposerHarnessChannelA;
+  int _nextId = 42;
+
+  @override
+  CloudComposerAttachments build(String accountUserId, String channelId) {
+    _channelId = channelId;
+    return CloudComposerAttachments.empty;
+  }
+
+  @override
+  Future<(FileUploadValidationResult, List<int>)> forkAddFilesReturningIds(
+    List<ComposerUploadFile> files, {
+    int? forkSessionEpoch,
+    List<int>? liveCreatedIdsOut,
+  }) async {
+    final List<PendingAttachment> created = <PendingAttachment>[];
+    final List<int> ids = <int>[];
+    for (final ComposerUploadFile uploadFile in files) {
+      final int id = _nextId++;
+      ids.add(id);
+      created.add(
+        PendingAttachment(
+          id: id,
+          channelId: _channelId,
+          file: uploadFile.file,
+          filename: uploadFile.file.name,
+          size: 3,
+          contentType: 'image/png',
+          status: PendingAttachmentStatus.pending,
+          uploadProgress: 0,
+        ),
+      );
+    }
+    state = CloudComposerAttachments(<PendingAttachment>[
+      ...state.items,
+      ...created,
+    ]);
+    liveCreatedIdsOut?.addAll(ids);
+    return (const FileUploadValidationResult.success(), ids);
+  }
+
+  @override
+  void forkCancelAttachmentsByIds(Iterable<int> attachmentIds) {
+    cancelledIdBatches.add(attachmentIds.toList());
+  }
+}
+
+class _GatedAddDropUploadController extends _TestDropUploadController {
+  Completer<void> addReached = Completer<void>();
+  Completer<void> addGate = Completer<void>();
+
+  void armNextGate() {
+    addReached = Completer<void>();
+    addGate = Completer<void>();
+  }
+
+  @override
+  Future<(FileUploadValidationResult, List<int>)> forkAddFilesReturningIds(
+    List<ComposerUploadFile> files, {
+    int? forkSessionEpoch,
+    List<int>? liveCreatedIdsOut,
+  }) async {
+    if (!addReached.isCompleted) {
+      addReached.complete();
+    }
+    await addGate.future;
+    return await super.forkAddFilesReturningIds(
+      files,
+      forkSessionEpoch: forkSessionEpoch,
+      liveCreatedIdsOut: liveCreatedIdsOut,
+    );
+  }
+}
+
+class _GatedSelectPersonaNotifier extends ActivePersonaNotifier {
+  final Completer<void> selectReached = Completer<void>();
+  final Completer<void> selectGate = Completer<void>();
+  String? selectedId;
+
+  @override
+  ActivePersonaState build() => const ActivePersonaState(
+    mode: PersonaMode.last,
+    scope: PersonaScope.channel,
+  );
+
+  @override
+  bool get channelStatesLoaded => true;
+
+  @override
+  Future<void> setActivePersona(
+    String? id, {
+    bool latch = true,
+    PersonaMode? mode,
+    String? channelId,
+  }) async {
+    selectedId = id;
+    if (!selectReached.isCompleted) {
+      selectReached.complete();
+    }
+    await selectGate.future;
+    if (channelId != null && id != null) {
+      state = state.copyWith(
+        channelPersonaIds: <String, String>{
+          ...state.channelPersonaIds,
+          channelId: id,
+        },
+      );
+    }
+  }
+}
+
+class _GatedComposerGuildCommandsRepository extends GuildCommandsRepository {
+  _GatedComposerGuildCommandsRepository(
+    super._client, {
+    required this.commands,
+    this.gateListMine = false,
+  });
+
+  final List<GuildCommandResponseSchema> commands;
+  final bool gateListMine;
+  final Completer<void> listReached = Completer<void>();
+  final Completer<void> listGate = Completer<void>();
+  Completer<void> runReached = Completer<void>();
+  Completer<void> runGate = Completer<void>();
+  int runCalls = 0;
+
+  void armRunGate() {
+    runReached = Completer<void>();
+    runGate = Completer<void>();
+  }
+
+  @override
+  Future<List<GuildCommandResponseSchema>> listMine() async {
+    if (gateListMine) {
+      if (!listReached.isCompleted) {
+        listReached.complete();
+      }
+      await listGate.future;
+    }
+    return commands;
+  }
+
+  @override
+  Future<void> run({
+    required String channelId,
+    required String commandId,
+    required String input,
+    required String? personaId,
+    required String nonce,
+  }) async {
+    runCalls++;
+    if (!runReached.isCompleted) {
+      runReached.complete();
+    }
+    await runGate.future;
+  }
 }

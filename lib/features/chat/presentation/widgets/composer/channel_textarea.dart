@@ -132,7 +132,9 @@ import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 
 // Fork imports.
-// ignore: directives_ordering
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/timestamp_picker_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/persona_composer_pill_slot.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/timestamp_insert_provider.dart';
@@ -597,8 +599,9 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
   // the composer now sends as.
   Future<bool> _forkSelectPersonaByTagsOnly(
     String channelId,
-    String text,
-  ) async {
+    String text, {
+    bool Function()? shouldClearDraft,
+  }) async {
     final bool hasAttachments = ref.read(
       cloudUploadControllerProvider(
         readAccountUserId(ref),
@@ -619,10 +622,12 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     if (!mounted) {
       return true;
     }
-    _clearSlashSession();
-    _controller.clear();
-    ref.read(chatViewModelProvider.notifier).updateMessageText('');
-    FluxerHaptics.light();
+    if (shouldClearDraft == null || shouldClearDraft()) {
+      _clearSlashSession();
+      _controller.clear();
+      ref.read(chatViewModelProvider.notifier).updateMessageText('');
+      FluxerHaptics.light();
+    }
     return true;
   }
 
@@ -2382,30 +2387,59 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
 
   Future<void> _forkHandleGifSelection(FluxerSelectedGif selection) async {
     if (selection.autoSend) {
+      final ForkCapturedComposerSendOrigin forkOrigin =
+          _forkCaptureComposerSendOrigin(
+            ref.read(chatViewModelProvider).channelId,
+          );
+      final String expectedWireText = _sendableWireText();
+      final bool expectedSlashActive = _slashSession.isActive;
+      final List<int> expectedAttachmentIds = _forkStagedAttachmentIds(
+        forkOrigin,
+      );
+      bool canRetryHeldGifSend() => _forkMatchesHeldComposerSend(
+        forkOrigin,
+        expectedWireText: expectedWireText,
+        expectedSlashActive: expectedSlashActive,
+        expectedAttachmentIds: expectedAttachmentIds,
+      );
       final resolution = await resolveOutgoingPersona(
         ref: ref,
-        rawText: _sendableWireText(),
-        channelId: ref.read(chatViewModelProvider).channelId,
+        rawText: expectedWireText,
+        channelId: forkOrigin.channelId,
         allowEmptyContent: true,
+        canProceed: canRetryHeldGifSend,
+        canRetryAsAccount: canRetryHeldGifSend,
         onSendAsAccount: () {
-          if (mounted) {
-            unawaited(_forkHandleGifSelection(selection));
+          if (mounted && canRetryHeldGifSend()) {
+            final PersonaSendAsAccountOnce sendAsOnce = ref.read(
+              personaSendAsAccountOnceProvider.notifier,
+            );
+            unawaited(
+              _forkHandleGifSelection(selection).whenComplete(() {
+                try {
+                  sendAsOnce.forkClear(forkOrigin.channelId);
+                } on Object catch (_) {}
+              }),
+            );
           }
+          return null;
         },
       );
-      if (resolution == null || !mounted) {
+      if (!mounted || resolution == null || !canRetryHeldGifSend()) {
         return;
       }
       _clearSlashSession();
       _controller.clear();
-      ref.read(chatViewModelProvider.notifier).updateMessageText('');
+      final ChatViewModel vm = ref.read(chatViewModelProvider.notifier)
+        ..updateMessageText('');
       unawaited(
-        ref
-            .read(chatViewModelProvider.notifier)
-            .sendStandaloneMessage(
-              selection.url,
-              personaData: resolution.personaData,
-            ),
+        forkRunWithCapturedSendOrigin(
+          forkOrigin,
+          () => vm.sendStandaloneMessage(
+            selection.url,
+            personaData: resolution.personaData,
+          ),
+        ),
       );
       return;
     }
@@ -2439,24 +2473,54 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
   }
 
   Future<void> _forkHandleStickerSelection(StickerEntry sticker) async {
+    final ForkCapturedComposerSendOrigin forkOrigin =
+        _forkCaptureComposerSendOrigin(
+          ref.read(chatViewModelProvider).channelId,
+        );
+    final String expectedWireText = _sendableWireText();
+    final bool expectedSlashActive = _slashSession.isActive;
+    final List<int> expectedAttachmentIds = _forkStagedAttachmentIds(
+      forkOrigin,
+    );
+    bool canRetryHeldStickerSend() => _forkMatchesHeldComposerSend(
+      forkOrigin,
+      expectedWireText: expectedWireText,
+      expectedSlashActive: expectedSlashActive,
+      expectedAttachmentIds: expectedAttachmentIds,
+    );
     final resolution = await resolveOutgoingPersona(
       ref: ref,
-      rawText: _sendableWireText(),
-      channelId: ref.read(chatViewModelProvider).channelId,
+      rawText: expectedWireText,
+      channelId: forkOrigin.channelId,
       allowEmptyContent: true,
+      canProceed: canRetryHeldStickerSend,
+      canRetryAsAccount: canRetryHeldStickerSend,
       onSendAsAccount: () {
-        if (mounted) {
-          unawaited(_forkHandleStickerSelection(sticker));
+        if (mounted && canRetryHeldStickerSend()) {
+          final PersonaSendAsAccountOnce sendAsOnce = ref.read(
+            personaSendAsAccountOnceProvider.notifier,
+          );
+          unawaited(
+            _forkHandleStickerSelection(sticker).whenComplete(() {
+              try {
+                sendAsOnce.forkClear(forkOrigin.channelId);
+              } on Object catch (_) {}
+            }),
+          );
         }
+        return null;
       },
     );
-    if (resolution == null || !mounted) {
+    if (!mounted || resolution == null || !canRetryHeldStickerSend()) {
       return;
     }
+    final ChatViewModel vm = ref.read(chatViewModelProvider.notifier);
     unawaited(
-      ref
-          .read(chatViewModelProvider.notifier)
-          .sendStickerMessage(sticker, personaData: resolution.personaData),
+      forkRunWithCapturedSendOrigin(
+        forkOrigin,
+        () =>
+            vm.sendStickerMessage(sticker, personaData: resolution.personaData),
+      ),
     );
   }
 
@@ -2468,25 +2532,53 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     FavoriteMemeSelection selection,
   ) async {
     final meme = selection.meme;
+    final ForkCapturedComposerSendOrigin? forkOrigin = selection.autoSend
+        ? _forkCaptureComposerSendOrigin(
+            ref.read(chatViewModelProvider).channelId,
+          )
+        : null;
     OutgoingMessageResolution? resolution;
+    bool Function()? canRetryHeldMemeSend;
     if (selection.autoSend) {
+      final String expectedWireText = _sendableWireText();
+      final bool expectedSlashActive = _slashSession.isActive;
+      final List<int> expectedAttachmentIds = _forkStagedAttachmentIds(
+        forkOrigin!,
+      );
+      bool checkHeldMemeSend() => _forkMatchesHeldComposerSend(
+        forkOrigin,
+        expectedWireText: expectedWireText,
+        expectedSlashActive: expectedSlashActive,
+        expectedAttachmentIds: expectedAttachmentIds,
+      );
+      canRetryHeldMemeSend = checkHeldMemeSend;
       resolution = await resolveOutgoingPersona(
         ref: ref,
-        rawText: _sendableWireText(),
-        channelId: ref.read(chatViewModelProvider).channelId,
+        rawText: expectedWireText,
+        channelId: forkOrigin.channelId,
         allowEmptyContent: true,
+        canProceed: checkHeldMemeSend,
+        canRetryAsAccount: checkHeldMemeSend,
         onSendAsAccount: () {
-          if (mounted) {
-            unawaited(_processFavoriteMemeSelection(selection));
+          if (mounted && checkHeldMemeSend()) {
+            final PersonaSendAsAccountOnce sendAsOnce = ref.read(
+              personaSendAsAccountOnceProvider.notifier,
+            );
+            final String targetChannelId = forkOrigin.channelId;
+            unawaited(
+              _processFavoriteMemeSelection(selection).whenComplete(() {
+                try {
+                  sendAsOnce.forkClear(targetChannelId);
+                } on Object catch (_) {}
+              }),
+            );
           }
+          return null;
         },
       );
-      if (resolution == null || !mounted) {
+      if (!mounted || resolution == null || !checkHeldMemeSend()) {
         return;
       }
-      _clearSlashSession();
-      _controller.clear();
-      ref.read(chatViewModelProvider.notifier).updateMessageText('');
     }
     if (!selection.autoSend) {
       _insertGifUrl(meme.shareUrl);
@@ -2496,20 +2588,29 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
 
     final expressionPanel = ref.read(expressionPanelProvider.notifier);
     final perms = await _currentPermissions();
-    if (!mounted) {
+    if (!mounted || !(canRetryHeldMemeSend?.call() ?? false)) {
       return;
     }
+    _clearSlashSession();
+    _controller.clear();
+    ref.read(chatViewModelProvider.notifier).updateMessageText('');
+    final ChatViewModel vm = ref.read(chatViewModelProvider.notifier);
     if (_hasProviderShareUrl(meme)) {
-      await ref
-          .read(chatViewModelProvider.notifier)
-          .sendStandaloneMessage(
-            meme.shareUrl,
-            personaData: resolution?.personaData,
-          );
+      await forkRunWithCapturedSendOrigin(
+        forkOrigin!,
+        () => vm.sendStandaloneMessage(
+          meme.shareUrl,
+          personaData: resolution?.personaData,
+        ),
+      );
     } else if (perms.canShowAttachControls && perms.canShowEmbedControls) {
-      await ref
-          .read(chatViewModelProvider.notifier)
-          .sendFavoriteMemeMessage(meme, personaData: resolution?.personaData);
+      await forkRunWithCapturedSendOrigin(
+        forkOrigin!,
+        () => vm.sendFavoriteMemeMessage(
+          meme,
+          personaData: resolution?.personaData,
+        ),
+      );
     } else {
       _insertGifUrl(meme.url);
     }
@@ -2671,7 +2772,12 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         return;
       }
       _resetComposerInputAfterSend();
-      unawaited(vm.sendMessage(text: resolved.trim()));
+      unawaited(
+        forkRunWithCapturedSendOrigin(
+          _forkCaptureComposerSendOrigin(channelId),
+          () => vm.sendMessage(text: resolved.trim()),
+        ),
+      );
       return;
     }
 
@@ -2682,8 +2788,43 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       return;
     }
 
+    final ForkCapturedComposerSendOrigin forkOrigin =
+        _forkCaptureComposerSendOrigin(channelId);
+    final bool expectedSlashActive = _slashSession.isActive;
+    final List<int> expectedAttachmentIds = _forkStagedAttachmentIds(
+      forkOrigin,
+    );
+    bool canRetryHeldTextSend() => _forkMatchesHeldComposerSend(
+      forkOrigin,
+      expectedWireText: wireText,
+      expectedSlashActive: expectedSlashActive,
+      expectedAttachmentIds: expectedAttachmentIds,
+    );
+    bool matchesSubmittedWireDraft({bool allowEpochBump = false}) {
+      if (!mounted) {
+        return false;
+      }
+      if (allowEpochBump) {
+        if (accountUserIdOrNull(ref) != forkOrigin.userId ||
+            ref.read(chatViewModelProvider).channelId != forkOrigin.channelId) {
+          return false;
+        }
+      } else if (!_forkMatchesComposerSendOrigin(forkOrigin)) {
+        return false;
+      }
+      if (_slashSession.isActive != expectedSlashActive) {
+        return false;
+      }
+      final String currentWireText = _slashSession.isActive
+          ? _slashSession.toWireText()
+          : _sendableWireText();
+      return currentWireText == wireText;
+    }
+
     if (command is ComposerReactionShorthand) {
-      if (await _tryReactionShorthand(channelId, command) || !mounted) {
+      if (await _tryReactionShorthand(channelId, command) ||
+          !mounted ||
+          !_forkMatchesComposerSendOrigin(forkOrigin)) {
         return;
       }
     }
@@ -2703,12 +2844,23 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
 
     // Fork: `/name input` runs a community's command instead of posting the text.
     if (command is ComposerContentSend) {
-      if (await _forkRunGuildCommand(channelId, wireText) || !mounted) {
+      if (await _forkRunGuildCommand(
+            channelId,
+            wireText,
+            forkOrigin: forkOrigin,
+            shouldClearPostedDraft: () =>
+                matchesSubmittedWireDraft(allowEpochBump: true),
+          ) ||
+          !mounted ||
+          !_forkMatchesComposerSendOrigin(forkOrigin)) {
         return;
       }
     }
 
     if (command is ComposerReplaceCommand) {
+      if (!canRetryHeldTextSend()) {
+        return;
+      }
       _clearSlashSession();
       _controller.clear();
       vm.updateMessageText('');
@@ -2815,31 +2967,42 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
 
     // Fork: a message of only a persona's tags selects that persona instead
     // of being sent (tyne-chat/tyne#628).
-    if (await _forkSelectPersonaByTagsOnly(channelId, baseContent) ||
-        !mounted) {
+    if (!mounted ||
+        !canRetryHeldTextSend() ||
+        await _forkSelectPersonaByTagsOnly(
+          channelId,
+          baseContent,
+          shouldClearDraft: matchesSubmittedWireDraft,
+        ) ||
+        !mounted ||
+        !canRetryHeldTextSend()) {
       return;
     }
-
-    // Match persona tags or active latched persona
-    final bool hasPendingAttachments = ref.read(
-      cloudUploadControllerProvider(
-        readAccountUserId(ref),
-        channelId,
-      ).select((CloudComposerAttachments a) => a.items.isNotEmpty),
-    );
 
     final OutgoingMessageResolution? resolution = await resolveOutgoingPersona(
       ref: ref,
       rawText: baseContent,
       channelId: channelId,
-      allowEmptyContent: hasPendingAttachments,
+      allowEmptyContent: expectedAttachmentIds.isNotEmpty,
+      canProceed: canRetryHeldTextSend,
+      canRetryAsAccount: canRetryHeldTextSend,
       onSendAsAccount: () {
-        if (mounted) {
-          unawaited(_onSendPressed());
+        if (mounted && canRetryHeldTextSend()) {
+          final PersonaSendAsAccountOnce sendAsOnce = ref.read(
+            personaSendAsAccountOnceProvider.notifier,
+          );
+          unawaited(
+            _onSendPressed().whenComplete(() {
+              try {
+                sendAsOnce.forkClear(channelId);
+              } on Object catch (_) {}
+            }),
+          );
         }
+        return null;
       },
     );
-    if (resolution == null || !mounted) {
+    if (!mounted || resolution == null || !canRetryHeldTextSend()) {
       return;
     }
 
@@ -2848,21 +3011,16 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       channelId,
       resolution.text,
     );
-    if (!proceed) {
+    if (!proceed || !mounted || !canRetryHeldTextSend()) {
       return;
     }
 
-    final StickerEntry? pendingSticker = ref
-        .read(pendingComposerStickerProvider.notifier)
-        .take(channelId);
-    _resetComposerInputAfterSend();
-    unawaited(
-      vm.sendMessage(
-        text: resolution.text.trim(),
-        tts: tts,
-        personaData: resolution.personaData,
-        stickerIds: <String>[?pendingSticker?.id],
-      ),
+    _forkDispatchComposerTextSend(
+      forkOrigin,
+      vm,
+      text: resolution.text.trim(),
+      tts: tts,
+      personaData: resolution.personaData,
     );
   }
 
@@ -3426,13 +3584,139 @@ extension on _ChannelTextareaState {
       return true;
     }
     _closeAttachmentPanelAfterSend();
-    unawaited(vm.sendMessage(text: text));
+    unawaited(
+      forkRunWithCapturedSendOrigin(
+        _forkCaptureComposerSendOrigin(channelId),
+        () => vm.sendMessage(text: text),
+      ),
+    );
     return true;
+  }
+
+  ForkCapturedComposerSendOrigin _forkCaptureComposerSendOrigin(
+    String channelId,
+  ) {
+    final ChatViewState chatState = ref.read(chatViewModelProvider);
+    final Message? replyingTo = chatState.channelId == channelId
+        ? chatState.replyingTo
+        : null;
+    final bool replyMentioning =
+        chatState.channelId != channelId || chatState.replyMentioning;
+    return (
+      channelId: channelId,
+      userId: accountUserIdOrNull(ref),
+      sessionEpoch: ref.read(forkAuthSessionEpochProvider),
+      replyingTo: replyingTo,
+      replyMentioning: replyMentioning,
+    );
+  }
+
+  bool _forkMatchesComposerSendOrigin(ForkCapturedComposerSendOrigin origin) =>
+      mounted &&
+      accountUserIdOrNull(ref) == origin.userId &&
+      ref.read(forkAuthSessionEpochProvider) == origin.sessionEpoch &&
+      ref.read(chatViewModelProvider).channelId == origin.channelId;
+
+  List<int> _forkStagedAttachmentIds(ForkCapturedComposerSendOrigin origin) {
+    final String? userKey = origin.userId;
+    if (userKey == null || userKey.isEmpty) {
+      return const <int>[];
+    }
+    return ref
+        .read(cloudUploadControllerProvider(userKey, origin.channelId))
+        .items
+        .map((PendingAttachment a) => a.id)
+        .toList();
+  }
+
+  bool _forkIntListsEqual(List<int> a, List<int> b) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool _forkMatchesHeldComposerSend(
+    ForkCapturedComposerSendOrigin origin, {
+    required String expectedWireText,
+    required bool expectedSlashActive,
+    List<int>? expectedAttachmentIds,
+  }) {
+    if (!_forkMatchesComposerSendOrigin(origin)) {
+      return false;
+    }
+    final ChatViewState chatState = ref.read(chatViewModelProvider);
+    final Object? originReplyRaw = origin.replyingTo;
+    final String? originReplyId = originReplyRaw is Message
+        ? originReplyRaw.id
+        : null;
+    if (chatState.editingMessage != null ||
+        chatState.replyingTo?.id != originReplyId) {
+      return false;
+    }
+    if (origin.replyingTo != null &&
+        chatState.replyMentioning != origin.replyMentioning) {
+      return false;
+    }
+    if (_slashSession.isActive != expectedSlashActive) {
+      return false;
+    }
+    final String currentWireText = _slashSession.isActive
+        ? _slashSession.toWireText()
+        : _sendableWireText();
+    if (currentWireText != expectedWireText) {
+      return false;
+    }
+    if (expectedAttachmentIds != null &&
+        !_forkIntListsEqual(
+          _forkStagedAttachmentIds(origin),
+          expectedAttachmentIds,
+        )) {
+      return false;
+    }
+    return true;
+  }
+
+  void _forkDispatchComposerTextSend(
+    ForkCapturedComposerSendOrigin origin,
+    ChatViewModel vm, {
+    required String text,
+    required bool tts,
+    Map<String, dynamic>? personaData,
+  }) {
+    if (!_forkMatchesComposerSendOrigin(origin)) {
+      return;
+    }
+    final StickerEntry? pendingSticker = ref
+        .read(pendingComposerStickerProvider.notifier)
+        .take(origin.channelId);
+    _resetComposerInputAfterSend();
+    unawaited(
+      forkRunWithCapturedSendOrigin(
+        origin,
+        () => vm.sendMessage(
+          text: text,
+          tts: tts,
+          personaData: personaData,
+          stickerIds: <String>[?pendingSticker?.id],
+        ),
+      ),
+    );
   }
 
   /// Whether [wireText] was a command, and so needs no further sending. A
   /// command sends only text: staged attachments and an open reply stay.
-  Future<bool> _forkRunGuildCommand(String channelId, String wireText) async {
+  Future<bool> _forkRunGuildCommand(
+    String channelId,
+    String wireText, {
+    ForkCapturedComposerSendOrigin? forkOrigin,
+    bool Function()? shouldClearPostedDraft,
+  }) async {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final GuildCommandRunResult result = await ref
         .read(guildCommandRunnerProvider)
@@ -3447,6 +3731,11 @@ extension on _ChannelTextareaState {
             text,
             _readCustomEmojiSendContext(channelId).lookupMarkdown,
           ),
+          forkOrigin: forkOrigin,
+          isOriginValid: () =>
+              mounted &&
+              (forkOrigin == null ||
+                  _forkMatchesComposerSendOrigin(forkOrigin)),
         );
     if (result is GuildCommandNotACommand) {
       return false;
@@ -3455,14 +3744,30 @@ extension on _ChannelTextareaState {
       return true;
     }
     final ChatViewModel vm = ref.read(chatViewModelProvider.notifier);
-    switch (result) {
-      case GuildCommandNotACommand() || GuildCommandIgnored():
-        break;
-      case GuildCommandPosted():
+    if (result is GuildCommandPosted) {
+      final bool sameAccountChannel =
+          forkOrigin == null ||
+          (accountUserIdOrNull(ref) == forkOrigin.userId &&
+              ref.read(chatViewModelProvider).channelId ==
+                  forkOrigin.channelId);
+      if (sameAccountChannel) {
         FluxerHaptics.send();
-        _clearSlashSession();
-        _controller.clear();
-        vm.updateMessageText('');
+        if (shouldClearPostedDraft == null || shouldClearPostedDraft()) {
+          _clearSlashSession();
+          _controller.clear();
+          vm.updateMessageText('');
+        }
+      }
+      return true;
+    }
+    if (forkOrigin != null && !_forkMatchesComposerSendOrigin(forkOrigin)) {
+      return true;
+    }
+    switch (result) {
+      case GuildCommandNotACommand() ||
+          GuildCommandIgnored() ||
+          GuildCommandPosted():
+        break;
       case GuildCommandNeedsOneLine(:final String name):
         vm.insertClientSystemMessage(l10n.fork.guildCommandOneLine(name));
       case GuildCommandFailed(

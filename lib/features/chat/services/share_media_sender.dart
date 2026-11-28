@@ -14,45 +14,101 @@ import 'package:fluxer_app/features/chat/utils/composer/slowmode_utils.dart';
 import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 import 'package:fluxer_app/features/chat/utils/messages/client_nonce.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:dio/dio.dart';
+import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
+
 class ShareMediaSender {
-  const ShareMediaSender({required this.ref});
+  // Fork: ShareMediaSheet can unmount mid-send; bind container, user, and session epoch without modifying private signatures (tyne-chat/tyne#955).
+  ShareMediaSender({required this.ref})
+    : _forkContainer = ref.container,
+      _forkInitiatingUserId = accountUserIdOrNull(ref.container),
+      _forkInitiatingSessionEpoch = ref.container.read(
+        forkAuthSessionEpochProvider,
+      );
 
   final WidgetRef ref;
+  final ProviderContainer _forkContainer;
+  final String? _forkInitiatingUserId;
+  final int _forkInitiatingSessionEpoch;
+  CancelToken? _forkActiveSendCancelToken;
+  void Function()? _forkCancelActiveUpload;
 
   Future<int> send({
     required List<String> channelIds,
     required List<XFile> files,
     String? message,
   }) async {
-    if (channelIds.isEmpty) {
+    if (channelIds.isEmpty || !_forkIsSessionValid()) {
       return 0;
     }
 
-    final String outgoingText = (message ?? '').trim();
-    if (files.isEmpty) {
-      return await _sendTextOnly(
-        channelIds: channelIds,
-        outgoingText: outgoingText,
-      );
-    }
-
-    final List<ComposerUploadFile> uploadFiles = composerUploadFiles(files);
-    int successCount = 0;
-
-    for (final String channelId in channelIds) {
-      if (!await _canSendToChannel(channelId)) {
-        continue;
-      }
-      if (await _sendToChannel(
-        channelId: channelId,
-        uploadFiles: uploadFiles,
-        outgoingText: outgoingText,
-      )) {
-        successCount++;
+    void cancelIfSessionInvalid() {
+      if (!_forkIsSessionValid()) {
+        _forkActiveSendCancelToken?.cancel(
+          'Session changed while sending shared media',
+        );
+        _forkCancelActiveUpload?.call();
       }
     }
 
-    return successCount;
+    final ProviderSubscription<String?> userSubscription = _forkContainer
+        .listen(
+          currentUserIdProvider,
+          (String? _, String? _) => cancelIfSessionInvalid(),
+        );
+    final ProviderSubscription<int> epochSubscription = _forkContainer.listen(
+      forkAuthSessionEpochProvider,
+      (int? _, int? _) => cancelIfSessionInvalid(),
+    );
+    final ProviderSubscription<String?> tokenSubscription = _forkContainer
+        .listen(
+          fluxerAuthTokenProvider,
+          (String? _, String? _) => cancelIfSessionInvalid(),
+        );
+    try {
+      final String outgoingText = (message ?? '').trim();
+      if (files.isEmpty) {
+        return await _sendTextOnly(
+          channelIds: channelIds,
+          outgoingText: outgoingText,
+        );
+      }
+
+      final List<ComposerUploadFile> uploadFiles = composerUploadFiles(files);
+      int successCount = 0;
+
+      for (final String channelId in channelIds) {
+        if (!_forkIsSessionValid()) {
+          break;
+        }
+        if (!await _canSendToChannel(channelId)) {
+          continue;
+        }
+        if (!_forkIsSessionValid()) {
+          break;
+        }
+        if (await _sendToChannel(
+          channelId: channelId,
+          uploadFiles: uploadFiles,
+          outgoingText: outgoingText,
+        )) {
+          successCount++;
+        }
+      }
+
+      return successCount;
+    } finally {
+      _forkActiveSendCancelToken = null;
+      _forkCancelActiveUpload = null;
+      userSubscription.close();
+      epochSubscription.close();
+      tokenSubscription.close();
+    }
   }
 
   Future<int> _sendTextOnly({
@@ -65,32 +121,56 @@ class ShareMediaSender {
 
     int successCount = 0;
     for (final String channelId in channelIds) {
+      if (!_forkIsSessionValid()) {
+        break;
+      }
       if (!await _canSendToChannel(channelId)) {
         continue;
       }
+      if (!_forkIsSessionValid()) {
+        break;
+      }
+      final CancelToken cancelToken = CancelToken();
+      _forkActiveSendCancelToken = cancelToken;
+      if (!_forkIsSessionValid()) {
+        cancelToken.cancel('Session changed before message dispatch');
+        _forkActiveSendCancelToken = null;
+        break;
+      }
       final DateTime sendStartedAt = DateTime.now();
       try {
-        final Message sent = await ref
+        final Message sent = await _forkContainer
             .read(messageRepositoryProvider)
             .sendMessage(
               channelId: channelId,
               content: outgoingText,
               clientNonce: clientNonceGenerator.next(),
+              cancelToken: cancelToken,
             );
         successCount++;
+        if (!_forkIsSessionValid()) {
+          break;
+        }
         await _recordSendIfNeeded(channelId, sent.timestamp, sendStartedAt);
       } on Object catch (error, stackTrace) {
+        if (!_forkIsSessionValid()) {
+          break;
+        }
         _handleSendError(channelId, error, stackTrace);
+      } finally {
+        if (identical(_forkActiveSendCancelToken, cancelToken)) {
+          _forkActiveSendCancelToken = null;
+        }
       }
     }
     return successCount;
   }
 
   Future<bool> _canSendToChannel(String channelId) async {
-    if (await ref.read(isSlowmodeImmuneProvider(channelId).future)) {
+    if (await _forkContainer.read(isSlowmodeImmuneProvider(channelId).future)) {
       return true;
     }
-    final row = await ref
+    final row = await _forkContainer
         .read(fluxerDatabaseProvider)
         .channelDao
         .getChannelById(channelId);
@@ -99,7 +179,7 @@ class ShareMediaSender {
       return true;
     }
     return !isSlowmodeCoolingDown(
-      tracker: ref.read(slowmodeTrackerProvider.notifier),
+      tracker: _forkContainer.read(slowmodeTrackerProvider.notifier),
       channelId: channelId,
       rateLimitPerUser: rateLimit,
     );
@@ -110,10 +190,10 @@ class ShareMediaSender {
     DateTime serverSentAt,
     DateTime sendStartedAt,
   ) async {
-    if (await ref.read(isSlowmodeImmuneProvider(channelId).future)) {
+    if (await _forkContainer.read(isSlowmodeImmuneProvider(channelId).future)) {
       return;
     }
-    ref
+    _forkContainer
         .read(slowmodeTrackerProvider.notifier)
         .updateSendTimestamp(
           channelId,
@@ -123,7 +203,7 @@ class ShareMediaSender {
 
   void _handleSendError(String channelId, Object error, StackTrace stackTrace) {
     applySlowmodeRateLimitError(
-      tracker: ref.read(slowmodeTrackerProvider.notifier),
+      tracker: _forkContainer.read(slowmodeTrackerProvider.notifier),
       channelId: channelId,
       error: error,
     );
@@ -139,30 +219,80 @@ class ShareMediaSender {
     required List<ComposerUploadFile> uploadFiles,
     required String outgoingText,
   }) async {
-    final CloudUploadController uploadNotifier = ref.read(
-      cloudUploadControllerProvider(readAccountUserId(ref), channelId).notifier,
+    final String? initiatingUserId = _forkInitiatingUserId;
+    if (initiatingUserId == null ||
+        initiatingUserId.isEmpty ||
+        !_forkIsSessionValid()) {
+      return false;
+    }
+    final CloudUploadController uploadNotifier = _forkContainer.read(
+      cloudUploadControllerProvider(initiatingUserId, channelId).notifier,
     );
     String? clientNonce;
+    CancelToken? cancelToken;
+    bool pendingNonceCancelled = false;
+    final List<int> liveAddedIds = <int>[];
+
+    void cancelPendingNonceOnce(String nonce) {
+      if (pendingNonceCancelled) {
+        return;
+      }
+      pendingNonceCancelled = true;
+      uploadNotifier.cancelMessageUpload(nonce);
+    }
 
     try {
-      final validation = await uploadNotifier.addFiles(uploadFiles);
-      if (!validation.isValid) {
+      _forkCancelActiveUpload = () =>
+          uploadNotifier.forkCancelAttachmentsByIds(liveAddedIds);
+      final (validation, addedIds) = await uploadNotifier
+          .forkAddFilesReturningIds(
+            uploadFiles,
+            forkSessionEpoch: _forkInitiatingSessionEpoch,
+            liveCreatedIdsOut: liveAddedIds,
+          );
+      if (!validation.isValid || addedIds.isEmpty) {
+        return false;
+      }
+      if (!_forkIsSessionValid()) {
+        uploadNotifier.forkCancelAttachmentsByIds(addedIds);
         return false;
       }
 
-      clientNonce = clientNonceGenerator.next();
-      final claimed = uploadNotifier.claimForMessage(clientNonce);
+      final String pendingNonce = clientNonceGenerator.next();
+      final List<PendingAttachment> claimed = uploadNotifier
+          .forkClaimAttachmentsByIds(pendingNonce, addedIds);
       if (claimed.isEmpty) {
+        return false;
+      }
+      clientNonce = pendingNonce;
+      _forkCancelActiveUpload = () => cancelPendingNonceOnce(pendingNonce);
+      if (!_forkIsSessionValid()) {
+        cancelPendingNonceOnce(pendingNonce);
         return false;
       }
 
       final prepared = await uploadNotifier.prepareSessionForSend(
         nonce: clientNonce,
         favoriteMemePayload: false,
+        forkSessionEpoch: _forkInitiatingSessionEpoch,
       );
+      if (!_forkIsSessionValid()) {
+        cancelPendingNonceOnce(pendingNonce);
+        return false;
+      }
+
+      cancelToken = CancelToken();
+      _forkActiveSendCancelToken = cancelToken;
+      if (!_forkIsSessionValid()) {
+        cancelToken.cancel(
+          'Session changed before attachment message dispatch',
+        );
+        cancelPendingNonceOnce(pendingNonce);
+        return false;
+      }
 
       final DateTime sendStartedAt = DateTime.now();
-      final Message sent = await ref
+      final Message sent = await _forkContainer
           .read(messageRepositoryProvider)
           .sendMessage(
             channelId: channelId,
@@ -170,16 +300,47 @@ class ShareMediaSender {
             clientNonce: clientNonce,
             attachmentMetadata: prepared.attachmentMetadata,
             attachmentFiles: prepared.attachmentFiles,
+            cancelToken: cancelToken,
           );
 
       uploadNotifier.removeMessageUpload(clientNonce);
-      await _recordSendIfNeeded(channelId, sent.timestamp, sendStartedAt);
+      if (_forkIsSessionValid()) {
+        await _recordSendIfNeeded(channelId, sent.timestamp, sendStartedAt);
+      }
       return true;
     } on Object catch (error, stackTrace) {
       if (clientNonce != null) {
-        uploadNotifier.cancelMessageUpload(clientNonce);
+        try {
+          cancelPendingNonceOnce(clientNonce);
+        } on Object catch (cleanupError) {
+          if (cleanupError is! StateError) {
+            rethrow;
+          }
+        }
       }
-      _handleSendError(channelId, error, stackTrace);
+      if (_forkIsSessionValid()) {
+        _handleSendError(channelId, error, stackTrace);
+      }
+      return false;
+    } finally {
+      _forkCancelActiveUpload = null;
+      if (cancelToken != null &&
+          identical(_forkActiveSendCancelToken, cancelToken)) {
+        _forkActiveSendCancelToken = null;
+      }
+    }
+  }
+
+  // Fork: fail closed if the active authenticated account/epoch changed or container disposed.
+  bool _forkIsSessionValid() {
+    try {
+      return accountUserIdOrNull(_forkContainer) == _forkInitiatingUserId &&
+          _forkContainer.read(forkAuthSessionEpochProvider) ==
+              _forkInitiatingSessionEpoch;
+    } on Object catch (error) {
+      if (error is! StateError) {
+        rethrow;
+      }
       return false;
     }
   }

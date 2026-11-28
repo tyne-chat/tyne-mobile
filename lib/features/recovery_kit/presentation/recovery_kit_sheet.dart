@@ -32,17 +32,36 @@ import 'package:fluxer_app/shared/utils/user_tag.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:gal/gal.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/settings/utils/replacement_session.dart';
+
 class RecoveryKitSheet extends ConsumerStatefulWidget {
   const RecoveryKitSheet({
     required this.kit,
     required this.canDismissNotifier,
     super.key,
+    this.forkOrigin,
+    this.forkClose,
   });
 
   final RecoveryKit kit;
   final ValueNotifier<bool> canDismissNotifier;
+  final ForkReplacementSessionOrigin? forkOrigin;
+  final VoidCallback? forkClose;
 
-  static Future<void> show(BuildContext context, RecoveryKit kit) async {
+  static Future<void> show(BuildContext context, RecoveryKit kit) =>
+      forkShow(context, kit);
+
+  // Fork: bind recovery key display, backup code loading, and export to the
+  // initiating session so switching accounts clears and closes the sheet (tyne-chat/tyne#955).
+  static Future<void> forkShow(
+    BuildContext context,
+    RecoveryKit kit, {
+    ForkReplacementSessionOrigin? forkOrigin,
+  }) async {
     final ValueNotifier<bool> canDismissNotifier = ValueNotifier<bool>(false);
     try {
       await FluxerBottomSheet.show<void>(
@@ -50,8 +69,12 @@ class RecoveryKitSheet extends ConsumerStatefulWidget {
         title: FluxerLocalizations.of(context).recoveryKitTitle,
         useRootNavigator: true,
         canDismissNotifier: canDismissNotifier,
-        builder: (_, _) =>
-            RecoveryKitSheet(kit: kit, canDismissNotifier: canDismissNotifier),
+        builder: (_, VoidCallback close) => RecoveryKitSheet(
+          kit: kit,
+          canDismissNotifier: canDismissNotifier,
+          forkOrigin: forkOrigin,
+          forkClose: close,
+        ),
       );
     } finally {
       canDismissNotifier.dispose();
@@ -69,6 +92,56 @@ class _RecoveryKitSheetState extends ConsumerState<RecoveryKitSheet> {
   bool _loadingBackupCodes = false;
   bool _saving = false;
   List<String>? _backupCodes;
+  late final ForkReplacementSessionOrigin _forkOrigin =
+      widget.forkOrigin ??
+      forkZoneReplacementSessionOrigin() ??
+      captureForkReplacementSessionOrigin(ref.container);
+  ModalRoute<dynamic>? _forkModalRoute;
+  bool _forkDismissScheduled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _forkModalRoute ??= ModalRoute.of(context);
+  }
+
+  bool _forkEnsureSessionMatches() {
+    ref
+      ..watch(currentUserIdProvider)
+      ..watch(fluxerBaseUrlProvider)
+      ..watch(forkAuthSessionEpochProvider);
+    if (_forkOrigin.matchesCurrentSession) {
+      return true;
+    }
+    _backupCodes = null;
+    _includeBackupCodes = false;
+    _loadingBackupCodes = false;
+    if (!_forkDismissScheduled) {
+      _forkDismissScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        widget.canDismissNotifier.value = true;
+        final ModalRoute<dynamic>? route =
+            _forkModalRoute ?? ModalRoute.of(context);
+        if (route == null || !route.isActive) {
+          return;
+        }
+        if (route.isCurrent) {
+          final VoidCallback? close = widget.forkClose;
+          if (close != null) {
+            close();
+            return;
+          }
+          (route.navigator ?? Navigator.of(context)).pop();
+          return;
+        }
+        (route.navigator ?? Navigator.of(context)).removeRoute(route);
+      });
+    }
+    return false;
+  }
 
   String get _accountTag {
     final RecoveryKit kit = widget.kit;
@@ -103,19 +176,26 @@ class _RecoveryKitSheetState extends ConsumerState<RecoveryKitSheet> {
   }
 
   Future<void> _toggleBackupCodes(bool include) async {
+    if (!_forkOrigin.matchesCurrentSession) {
+      return;
+    }
     setState(() => _includeBackupCodes = include);
     if (!include || _backupCodes != null) {
       return;
     }
     setState(() => _loadingBackupCodes = true);
     try {
-      final MfaBackupCodesResponse response = await ref
-          .read(fluxerClientProvider)
-          .users
-          .getBackupCodesMfa(
-            body: const MfaBackupCodesRequest(regenerate: false),
-          );
-      if (!mounted) {
+      final MfaBackupCodesResponse response = await forkRunWithExpectedSession(
+        userId: _forkOrigin.userId,
+        sessionEpoch: _forkOrigin.sessionEpoch,
+        action: () => ref
+            .read(fluxerClientProvider)
+            .users
+            .getBackupCodesMfa(
+              body: const MfaBackupCodesRequest(regenerate: false),
+            ),
+      );
+      if (!mounted || !_forkOrigin.matchesCurrentSession) {
         return;
       }
       setState(() {
@@ -126,7 +206,7 @@ class _RecoveryKitSheetState extends ConsumerState<RecoveryKitSheet> {
       });
     } on Exception catch (e) {
       talker.warning('[RecoveryKitSheet] Backup codes failed: $e');
-      if (!mounted) {
+      if (!mounted || !_forkOrigin.matchesCurrentSession) {
         return;
       }
       setState(() => _includeBackupCodes = false);
@@ -180,16 +260,31 @@ class _RecoveryKitSheetState extends ConsumerState<RecoveryKitSheet> {
   }
 
   Future<void> _save() async {
+    if (!_forkOrigin.matchesCurrentSession) {
+      return;
+    }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     setState(() => _saving = true);
     try {
       await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || !_forkOrigin.matchesCurrentSession) {
+        return;
+      }
       final Uint8List bytes = await _renderDocument();
+      if (!mounted || !_forkOrigin.matchesCurrentSession) {
+        return;
+      }
       final String fileName = _fileName();
       bool saved;
       if (isFluxerNativeMobileOs) {
         if (!await Gal.hasAccess()) {
+          if (!mounted || !_forkOrigin.matchesCurrentSession) {
+            return;
+          }
           await Gal.requestAccess();
+        }
+        if (!mounted || !_forkOrigin.matchesCurrentSession) {
+          return;
         }
         await Gal.putImageBytes(bytes, name: fileName);
         saved = true;
@@ -201,7 +296,7 @@ class _RecoveryKitSheetState extends ConsumerState<RecoveryKitSheet> {
         );
         saved = path != null;
       }
-      if (saved && mounted) {
+      if (saved && mounted && _forkOrigin.matchesCurrentSession) {
         ref
             .read(toastProvider.notifier)
             .show(
@@ -215,7 +310,7 @@ class _RecoveryKitSheetState extends ConsumerState<RecoveryKitSheet> {
       }
     } on Object catch (e) {
       talker.warning('[RecoveryKitSheet] Save failed: $e');
-      if (mounted) {
+      if (mounted && _forkOrigin.matchesCurrentSession) {
         ref
             .read(toastProvider.notifier)
             .show(
@@ -234,6 +329,9 @@ class _RecoveryKitSheetState extends ConsumerState<RecoveryKitSheet> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_forkEnsureSessionMatches()) {
+      return const SizedBox.shrink();
+    }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final colors = context.colors;
     final layout = context.layout;
@@ -312,13 +410,18 @@ class _RecoveryKitSheetState extends ConsumerState<RecoveryKitSheet> {
                 fitContent: true,
               ),
               FluxerButton.secondary(
-                onPressed: () => unawaited(
-                  copyToClipboard(
-                    context: context,
-                    value: widget.kit.recoveryKey,
-                    message: l10n.recoveryKitCopied,
-                  ),
-                ),
+                onPressed: () {
+                  if (!_forkOrigin.matchesCurrentSession) {
+                    return;
+                  }
+                  unawaited(
+                    copyToClipboard(
+                      context: context,
+                      value: widget.kit.recoveryKey,
+                      message: l10n.recoveryKitCopied,
+                    ),
+                  );
+                },
                 label: l10n.recoveryKitCopy,
                 icon: PhosphorIconsBold.copy,
                 size: FluxerButtonSize.small,

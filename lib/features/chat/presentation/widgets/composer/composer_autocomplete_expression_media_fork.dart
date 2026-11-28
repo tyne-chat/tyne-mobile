@@ -102,6 +102,9 @@ extension _ForkExpressionMedia on ComposerAutocompleteFieldState {
       final List<StickerEntry> frecent;
       try {
         all = await ref.read(allGuildStickersForPickerProvider.future);
+        if (!mounted) {
+          return none;
+        }
         frecent = await ref.read(frecentStickersProvider.future);
       } finally {
         stopStickers();

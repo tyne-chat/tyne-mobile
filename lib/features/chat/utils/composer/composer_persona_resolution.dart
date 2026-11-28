@@ -2,8 +2,8 @@
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
 import 'package:fluxer_app/features/chat/domain/forward_as.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
@@ -52,16 +52,39 @@ Future<OutgoingMessageResolution?> resolveOutgoingPersona({
   bool allowEmptyContent = false,
   bool? hasAttachments,
   String? personaChannelId,
-  VoidCallback? onSendAsAccount,
-}) => _resolveOutgoingPersona(
-  ref.read,
-  rawText: rawText,
-  channelId: channelId,
-  allowEmptyContent: allowEmptyContent,
-  hasAttachments: hasAttachments,
-  personaChannelId: personaChannelId,
-  onSendAsAccount: onSendAsAccount,
-);
+  Future<void>? Function()? onSendAsAccount,
+  bool Function()? canProceed,
+  bool Function()? canRetryAsAccount,
+}) {
+  assert(
+    onSendAsAccount == null || canRetryAsAccount != null,
+    'onSendAsAccount requires canRetryAsAccount.',
+  );
+  if (!ref.context.mounted) {
+    return Future<OutgoingMessageResolution?>.value();
+  }
+  final SignalProviderReader read = ref.read;
+  final String? originUserId = signalReaderAccountUserId(read);
+  final int originEpoch = read(forkAuthSessionEpochProvider);
+  bool isOriginAlive() =>
+      ref.context.mounted &&
+      signalReaderAccountUserId(read) == originUserId &&
+      read(forkAuthSessionEpochProvider) == originEpoch &&
+      (canProceed == null || canProceed());
+  return _resolveOutgoingPersona(
+    read,
+    rawText: rawText,
+    channelId: channelId,
+    allowEmptyContent: allowEmptyContent,
+    hasAttachments: hasAttachments,
+    personaChannelId: personaChannelId,
+    onSendAsAccount: onSendAsAccount,
+    isOriginAlive: isOriginAlive,
+    canRetryAsAccount: canRetryAsAccount,
+    originUserId: originUserId,
+    originEpoch: originEpoch,
+  );
+}
 
 /// What a forward from the Forward sheet and its comment go out as
 /// (tyne-chat/tyne#817): the sheet's pick, [picked], else what the sheet shows
@@ -79,11 +102,21 @@ Future<OutgoingMessageResolution?> resolveSheetForward(
   required String sourceChannelId,
   required String comment,
   required ForwardAs? picked,
+  bool Function()? isOriginAlive,
 }) async {
+  if (isOriginAlive != null && !isOriginAlive()) {
+    return null;
+  }
   if (!_personasReady(read) &&
       _mayGoOutAsPersona(read, comment, sourceChannelId) &&
-      !await _waitForPersonas(read)) {
-    _showSendHeld(read, sourceChannelId, null);
+      !await _waitForPersonas(read, isOriginAlive: isOriginAlive)) {
+    if (isOriginAlive != null && !isOriginAlive()) {
+      return null;
+    }
+    _showSendHeld(read, sourceChannelId, null, isOriginAlive: isOriginAlive);
+    return null;
+  }
+  if (isOriginAlive != null && !isOriginAlive()) {
     return null;
   }
   final List<Persona> personas =
@@ -147,15 +180,21 @@ Future<OutgoingMessageResolution?> _resolveOutgoingPersona(
   bool allowEmptyContent = false,
   bool? hasAttachments,
   String? personaChannelId,
-  VoidCallback? onSendAsAccount,
+  Future<void>? Function()? onSendAsAccount,
+  bool Function()? isOriginAlive,
+  bool Function()? canRetryAsAccount,
+  String? originUserId,
+  int? originEpoch,
 }) async {
   // Whose selection applies. The composer of a thread or post that does not
   // exist yet has no channel of its own to send in ([channelId] is empty) and
   // names the channel it is opened from here.
   final String selectionChannelId = personaChannelId ?? channelId;
+  final String? entryUserId = originUserId ?? signalReaderAccountUserId(read);
+  final int entryEpoch = originEpoch ?? read(forkAuthSessionEpochProvider);
   if (read(
     personaSendAsAccountOnceProvider.notifier,
-  ).take(selectionChannelId)) {
+  ).take(selectionChannelId, userId: entryUserId, sessionEpoch: entryEpoch)) {
     return OutgoingMessageResolution(text: rawText, personaData: null);
   }
   if (!_personasReady(read)) {
@@ -169,10 +208,26 @@ Future<OutgoingMessageResolution?> _resolveOutgoingPersona(
     }
     // Only a message that could go out as a persona waits and can be held.
     // Any other goes out as the account whatever the list says, at once.
-    if (_mayGoOutAsPersona(read, rawText, selectionChannelId) &&
-        !await _waitForPersonas(read)) {
-      _showSendHeld(read, selectionChannelId, onSendAsAccount);
-      return null;
+    if (_mayGoOutAsPersona(read, rawText, selectionChannelId)) {
+      final bool loaded = await _waitForPersonas(
+        read,
+        isOriginAlive: isOriginAlive,
+      );
+      if (isOriginAlive != null && !isOriginAlive()) {
+        return null;
+      }
+      if (!loaded) {
+        _showSendHeld(
+          read,
+          selectionChannelId,
+          onSendAsAccount,
+          isOriginAlive: isOriginAlive,
+          canRetryAsAccount: canRetryAsAccount,
+          originUserId: entryUserId,
+          originEpoch: entryEpoch,
+        );
+        return null;
+      }
     }
   }
   final personas = read(myPersonasProvider).asData?.value ?? const [];
@@ -258,30 +313,47 @@ Future<OutgoingMessageResolution?> _resolveOutgoingPersona(
   );
 }
 
+typedef ForkPersonaSendAsOverride = ({String? userId, int sessionEpoch});
+
 /// Channels whose next send goes out as the account, once: what "Send as
 /// @name" asks for after a send was held (tyne-chat/tyne#30).
-class PersonaSendAsAccountOnce extends Notifier<Set<String>> {
+class PersonaSendAsAccountOnce
+    extends Notifier<Map<String, ForkPersonaSendAsOverride>> {
   @override
-  Set<String> build() => <String>{};
+  Map<String, ForkPersonaSendAsOverride> build() =>
+      <String, ForkPersonaSendAsOverride>{};
 
-  void mark(String channelId) {
-    state = <String>{...state, channelId};
+  void mark(String channelId, {String? userId, int sessionEpoch = 0}) {
+    state = <String, ForkPersonaSendAsOverride>{
+      ...state,
+      channelId: (userId: userId, sessionEpoch: sessionEpoch),
+    };
   }
 
-  /// Whether [channelId] was marked, forgetting the mark.
-  bool take(String channelId) {
-    if (!state.contains(channelId)) {
+  /// Whether [channelId] was marked for the active account/epoch, forgetting the mark.
+  bool take(String channelId, {String? userId, int sessionEpoch = 0}) {
+    final ForkPersonaSendAsOverride? entry = state[channelId];
+    if (entry == null) {
       return false;
     }
-    state = <String>{...state}..remove(channelId);
-    return true;
+    state = <String, ForkPersonaSendAsOverride>{...state}..remove(channelId);
+    return entry.userId == userId && entry.sessionEpoch == sessionEpoch;
+  }
+
+  /// Removes a pending override for [channelId] when its initiating send aborts.
+  void forkClear(String channelId) {
+    if (!state.containsKey(channelId)) {
+      return;
+    }
+    state = <String, ForkPersonaSendAsOverride>{...state}..remove(channelId);
   }
 }
 
 final personaSendAsAccountOnceProvider =
-    NotifierProvider<PersonaSendAsAccountOnce, Set<String>>(
-      PersonaSendAsAccountOnce.new,
-    );
+    NotifierProvider<
+      PersonaSendAsAccountOnce,
+      Map<String, ForkPersonaSendAsOverride>
+    >(PersonaSendAsAccountOnce.new);
 
 /// Whether the device knows who a message goes out as: the persona list has
 /// loaded and, when personas are chosen per channel, so have the per-channel
@@ -327,10 +399,16 @@ bool _mayGoOutAsPersona(
 }
 
 /// Waits for what [_personasReady] needs, sharing loads in flight.
-Future<bool> _waitForPersonas(SignalProviderReader read) async {
+Future<bool> _waitForPersonas(
+  SignalProviderReader read, {
+  bool Function()? isOriginAlive,
+}) async {
   final List<Persona>? personas = await read(
     myPersonasProvider.notifier,
   ).whenLoaded();
+  if (isOriginAlive != null && !isOriginAlive()) {
+    return false;
+  }
   if (personas == null) {
     return false;
   }
@@ -338,7 +416,13 @@ Future<bool> _waitForPersonas(SignalProviderReader read) async {
       read(activePersonaProvider).scope != PersonaScope.channel) {
     return true;
   }
-  return await read(activePersonaProvider.notifier).whenChannelStatesLoaded();
+  final bool loaded = await read(
+    activePersonaProvider.notifier,
+  ).whenChannelStatesLoaded();
+  if (isOriginAlive != null && !isOriginAlive()) {
+    return false;
+  }
+  return loaded;
 }
 
 /// A leading backslash with a persona selected means "as the account", which
@@ -375,8 +459,12 @@ OutgoingMessageResolution? _escapeWithoutPersonas(
 void _showSendHeld(
   SignalProviderReader read,
   String selectionChannelId,
-  VoidCallback? onSendAsAccount,
-) {
+  Future<void>? Function()? onSendAsAccount, {
+  bool Function()? isOriginAlive,
+  bool Function()? canRetryAsAccount,
+  String? originUserId,
+  int originEpoch = 0,
+}) {
   final ForkLocalizations l10n = read(appLocalizationsProvider).fork;
   final String username = read(userSettingsViewModelProvider).username;
   read(toastProvider.notifier).show(
@@ -393,16 +481,41 @@ void _showSendHeld(
           : FluxerToastAction(
               label: l10n.personaSendAsAccountAction,
               onPressed: () {
+                if ((isOriginAlive != null && !isOriginAlive()) ||
+                    canRetryAsAccount == null ||
+                    !canRetryAsAccount()) {
+                  return;
+                }
+                final PersonaSendAsAccountOnce sendAsOnce;
                 try {
-                  read(
-                    personaSendAsAccountOnceProvider.notifier,
-                  ).mark(selectionChannelId);
+                  sendAsOnce = read(personaSendAsAccountOnceProvider.notifier)
+                    ..mark(
+                      selectionChannelId,
+                      userId: originUserId,
+                      sessionEpoch: originEpoch,
+                    );
                 } on Object catch (_) {
                   // The composer that held it is gone; there is nothing to
                   // send again.
                   return;
                 }
-                onSendAsAccount();
+                try {
+                  final Future<void>? retryResult = onSendAsAccount();
+                  if (retryResult != null) {
+                    unawaited(
+                      retryResult.whenComplete(() {
+                        try {
+                          sendAsOnce.forkClear(selectionChannelId);
+                        } on Object catch (_) {}
+                      }),
+                    );
+                  }
+                } on Object catch (_) {
+                  try {
+                    sendAsOnce.forkClear(selectionChannelId);
+                  } on Object catch (_) {}
+                  rethrow;
+                }
               },
             ),
     ),

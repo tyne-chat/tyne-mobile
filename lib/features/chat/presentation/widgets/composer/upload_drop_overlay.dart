@@ -23,9 +23,11 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 
 // Fork imports.
-// ignore: directives_ordering
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/limits/limit_key.dart';
+import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 
 bool _isDesktopFileDropSupported() {
@@ -103,44 +105,155 @@ class _UploadDropOverlayState extends ConsumerState<UploadDropOverlay> {
         final List<XFile> files = <XFile>[
           for (final DropItem d in details.files) d,
         ];
-        final FileUploadValidationResult result = await ref
-            .read(
-              cloudUploadControllerProvider(
-                readAccountUserId(ref),
-                widget.channelId,
-              ).notifier,
-            )
-            .addFiles(composerUploadFiles(files));
-        if (!mounted || !context.mounted) {
+        final bool shiftHeldAtDrop = HardwareKeyboard.instance.isShiftPressed;
+        final bool slowBlockedAtDrop =
+            ref.read(isSlowmodeBlockedProvider(widget.channelId)).value ??
+            false;
+        final ChatViewState originChatState = ref.read(chatViewModelProvider);
+        final String? draftTextAtDrop =
+            originChatState.channelId == widget.channelId
+            ? originChatState.messageText
+            : null;
+        final String? originReplyId =
+            originChatState.channelId == widget.channelId
+            ? originChatState.replyingTo?.id
+            : null;
+        final ForkCapturedComposerSendOrigin forkOrigin = (
+          channelId: widget.channelId,
+          userId: accountUserIdOrNull(ref),
+          sessionEpoch: ref.read(forkAuthSessionEpochProvider),
+          replyingTo: originChatState.channelId == widget.channelId
+              ? originChatState.replyingTo
+              : null,
+          replyMentioning:
+              originChatState.channelId != widget.channelId ||
+              originChatState.replyMentioning,
+        );
+        final ProviderContainer container = ProviderScope.containerOf(
+          context,
+          listen: false,
+        );
+        final String? originUserId = forkOrigin.userId;
+        if (originUserId == null || originUserId.isEmpty) {
+          return;
+        }
+        final CloudUploadController uploadNotifier = ref.read(
+          cloudUploadControllerProvider(
+            originUserId,
+            widget.channelId,
+          ).notifier,
+        );
+        bool sessionMatches() {
+          try {
+            return accountUserIdOrNull(container) == forkOrigin.userId &&
+                container.read(forkAuthSessionEpochProvider) ==
+                    forkOrigin.sessionEpoch;
+          } on Object catch (_) {
+            return false;
+          }
+        }
+
+        List<int> currentAttachmentIds() => <int>[
+          for (final PendingAttachment item
+              in ref
+                  .read(
+                    cloudUploadControllerProvider(
+                      originUserId,
+                      forkOrigin.channelId,
+                    ),
+                  )
+                  .items)
+            item.id,
+        ];
+        final List<int> initialAttachmentIds = currentAttachmentIds();
+        final List<int> createdIds = <int>[];
+        final (FileUploadValidationResult result, _) = await uploadNotifier
+            .forkAddFilesReturningIds(
+              composerUploadFiles(files),
+              forkSessionEpoch: forkOrigin.sessionEpoch,
+              liveCreatedIdsOut: createdIds,
+            );
+        if (!sessionMatches()) {
+          uploadNotifier.forkCancelAttachmentsByIds(createdIds);
+          return;
+        }
+        if (!mounted ||
+            !context.mounted ||
+            widget.channelId != forkOrigin.channelId) {
           return;
         }
         _maybeToastValidation(context, ref, result);
         final bool slowBlocked =
-            ref.read(isSlowmodeBlockedProvider(widget.channelId)).value ??
-            false;
-        final bool shiftHeld = HardwareKeyboard.instance.isShiftPressed;
-        final bool directSend = shiftHeld && !slowBlocked;
+            slowBlockedAtDrop ||
+            (ref.read(isSlowmodeBlockedProvider(widget.channelId)).value ??
+                false);
+        final bool directSend = shiftHeldAtDrop && !slowBlocked;
+        final List<int> expectedAttachmentIds = <int>[
+          ...initialAttachmentIds,
+          ...createdIds,
+        ];
+        final ChatViewState chatStateAfterUpload = ref.read(
+          chatViewModelProvider,
+        );
         if (directSend &&
+            draftTextAtDrop != null &&
             result.isValid &&
             files.isNotEmpty &&
-            context.mounted) {
-          final String draftText = ref.read(chatViewModelProvider).messageText;
+            createdIds.isNotEmpty &&
+            _forkIntListsEqual(currentAttachmentIds(), expectedAttachmentIds) &&
+            context.mounted &&
+            chatStateAfterUpload.channelId == forkOrigin.channelId &&
+            chatStateAfterUpload.messageText == draftTextAtDrop &&
+            chatStateAfterUpload.replyingTo?.id == originReplyId &&
+            chatStateAfterUpload.editingMessage ==
+                originChatState.editingMessage) {
+          bool isDirectDropOriginValid() {
+            if (!mounted ||
+                !sessionMatches() ||
+                widget.channelId != forkOrigin.channelId) {
+              return false;
+            }
+            if (!_forkIntListsEqual(
+              currentAttachmentIds(),
+              expectedAttachmentIds,
+            )) {
+              return false;
+            }
+            final bool nowSlowBlocked =
+                ref.read(isSlowmodeBlockedProvider(widget.channelId)).value ??
+                false;
+            final ChatViewState cur = ref.read(chatViewModelProvider);
+            return !nowSlowBlocked &&
+                cur.channelId == forkOrigin.channelId &&
+                cur.messageText == draftTextAtDrop &&
+                cur.replyingTo?.id == originReplyId &&
+                cur.editingMessage == originChatState.editingMessage;
+          }
+
           final resolution = await resolveOutgoingPersona(
             ref: ref,
-            rawText: draftText,
-            channelId: widget.channelId,
+            rawText: draftTextAtDrop,
+            channelId: forkOrigin.channelId,
             allowEmptyContent: true,
+            canProceed: isDirectDropOriginValid,
+            canRetryAsAccount: isDirectDropOriginValid,
           );
-          // Held until the personas load: the files stay in the composer.
-          if (resolution == null || !mounted) {
+          if (!sessionMatches()) {
+            uploadNotifier.forkCancelAttachmentsByIds(createdIds);
             return;
           }
-          await ref
-              .read(chatViewModelProvider.notifier)
-              .sendMessage(
-                text: resolution.text.trim(),
-                personaData: resolution.personaData,
-              );
+          // Held until the personas load or aborted by draft/channel change: files stay staged.
+          if (!mounted || resolution == null || !isDirectDropOriginValid()) {
+            return;
+          }
+          final ChatViewModel vm = ref.read(chatViewModelProvider.notifier);
+          await forkRunWithCapturedSendOrigin(
+            forkOrigin,
+            () => vm.sendMessage(
+              text: resolution.text.trim(),
+              personaData: resolution.personaData,
+            ),
+          );
         }
       },
       child: OverlayPortal(
@@ -219,4 +332,16 @@ class _UploadDropScrim extends ConsumerWidget {
     }
     return '#$name';
   }
+}
+
+bool _forkIntListsEqual(List<int> a, List<int> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
 }

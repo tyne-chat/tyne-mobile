@@ -261,6 +261,8 @@ Stream<List<UserSettingsResponseGuildFolders>> guildFolders(Ref ref) async* {
 @Riverpod(keepAlive: true)
 class OrganizedGuildList extends _$OrganizedGuildList {
   String? _serverFoldersAtLocalOrder;
+  // Fork: track last session userId so sign-out/account switch clears optimistic folder order (tyne-chat/tyne#955).
+  String? _forkLastUserId;
 
   @override
   bool updateShouldNotify(
@@ -270,6 +272,11 @@ class OrganizedGuildList extends _$OrganizedGuildList {
 
   @override
   List<GuildNavbarItem> build() {
+    final String? userId = ref.watch(currentUserIdProvider);
+    if (_forkLastUserId != userId) {
+      _serverFoldersAtLocalOrder = null;
+    }
+    _forkLastUserId = userId;
     final folders = ref.watch(guildFoldersProvider).value ?? [];
     final GuildListViewState guildState = ref.watch(guildListViewModelProvider);
     final Set<String> trackedUnavailableGuildIds = ref.watch(
@@ -286,7 +293,12 @@ class OrganizedGuildList extends _$OrganizedGuildList {
     }
 
     return stripOutageUnavailableFromNavbarItems(
-      items: _refreshGuildsInItems(state, guildState.guilds),
+      // Fork: prune left guilds and reconcile newly joined ones while preserving local order (tyne-chat/tyne#955).
+      items: _forkReconcileOptimisticNavbarItems(
+        _refreshGuildsInItems(state, guildState.guilds),
+        guildState.guilds,
+        prependUnplaced: folders.isNotEmpty,
+      ),
       guilds: guildState.guilds,
       trackedUnavailableGuildIds: trackedUnavailableGuildIds,
     );
@@ -833,4 +845,71 @@ class FolderExpandedState extends _$FolderExpandedState {
         .read(syncedPreferencesStoreProvider)
         .markDirty(SyncedPreferenceField.guildFolders);
   }
+}
+
+// Fork: reconcile added/removed guilds while _serverFoldersAtLocalOrder suppresses full rebuild (tyne-chat/tyne#955).
+List<GuildNavbarItem> _forkReconcileOptimisticNavbarItems(
+  List<GuildNavbarItem> refreshedItems,
+  List<Guild> currentGuilds, {
+  required bool prependUnplaced,
+}) {
+  final Map<String, Guild> guildById = <String, Guild>{
+    for (final Guild guild in currentGuilds) guild.id: guild,
+  };
+  final Set<String> retainedGuildIds = <String>{};
+  final List<GuildNavbarItem> reconciled = <GuildNavbarItem>[];
+
+  for (final GuildNavbarItem item in refreshedItems) {
+    switch (item) {
+      case GuildNavbarGuild(:final guild):
+        final Guild? live = guildById[guild.id];
+        if (live != null && retainedGuildIds.add(live.id)) {
+          reconciled.add(GuildNavbarGuild(guild: live));
+        }
+      case GuildNavbarFolder():
+        final List<Guild> liveFolderGuilds = <Guild>[];
+        for (final Guild guild in item.guilds) {
+          final Guild? live = guildById[guild.id];
+          if (live != null && retainedGuildIds.add(live.id)) {
+            liveFolderGuilds.add(live);
+          }
+        }
+        if (liveFolderGuilds.isEmpty) {
+          continue;
+        }
+        if (liveFolderGuilds.length == 1) {
+          reconciled.add(GuildNavbarGuild(guild: liveFolderGuilds.first));
+        } else {
+          reconciled.add(
+            GuildNavbarFolder(
+              id: item.id,
+              name: item.name,
+              color: item.color,
+              flags: item.flags,
+              icon: item.icon,
+              guilds: liveFolderGuilds,
+            ),
+          );
+        }
+    }
+  }
+
+  final List<Guild> unplaced = <Guild>[
+    for (final Guild guild in currentGuilds)
+      if (!retainedGuildIds.contains(guild.id)) guild,
+  ];
+  if (unplaced.isEmpty) {
+    return reconciled;
+  }
+  if (!prependUnplaced) {
+    return <GuildNavbarItem>[
+      ...reconciled,
+      for (final Guild guild in unplaced) GuildNavbarGuild(guild: guild),
+    ];
+  }
+  return <GuildNavbarItem>[
+    for (int i = unplaced.length - 1; i >= 0; i--)
+      GuildNavbarGuild(guild: unplaced[i]),
+    ...reconciled,
+  ];
 }

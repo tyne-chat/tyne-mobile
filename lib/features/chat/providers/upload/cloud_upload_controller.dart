@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
+// ignore: unused_import // Fork: shadowed by CloudUploadController.readAccountUserId so upload sessions key off family accountUserId without editing upstream call sites (tyne-chat/tyne#955).
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -32,7 +33,8 @@ import 'package:path/path.dart' as path_lib;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
-// ignore: directives_ordering
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/limits/limit_key.dart';
 
@@ -47,6 +49,8 @@ class CloudUploadController extends _$CloudUploadController {
   final Map<String, CancelToken> _sendTokens = <String, CancelToken>{};
   final Set<String> _sentSendBodies = <String>{};
   final Set<String> _stagedPaths = <String>{};
+  final Set<String> _forkOwnedVoicePaths = <String>{};
+  final Map<String, String> _forkOwnedVoicePathByNonce = <String, String>{};
   String _channelId = '';
 
   @override
@@ -64,13 +68,23 @@ class CloudUploadController extends _$CloudUploadController {
       for (final String path in _stagedPaths.toList()) {
         _deleteStagedPath(path);
       }
+      for (final String path in _forkOwnedVoicePaths.toList()) {
+        _forkDeleteOwnedVoicePath(path);
+      }
+      _forkOwnedVoicePaths.clear();
+      _forkOwnedVoicePathByNonce.clear();
     });
     return CloudComposerAttachments.empty;
   }
 
-  Future<FileUploadValidationResult> addFiles(
-    List<ComposerUploadFile> files,
-  ) async {
+  Future<FileUploadValidationResult> addFiles(List<ComposerUploadFile> files) =>
+      _forkUpstreamAddFiles(files);
+
+  Future<FileUploadValidationResult> _forkUpstreamAddFiles(
+    List<ComposerUploadFile> files, {
+    List<int>? forkCreatedIdsOut,
+    int? forkSessionEpoch,
+  }) async {
     if (files.isEmpty) {
       return const FileUploadValidationResult.failure(
         FileUploadValidationError.noFiles,
@@ -128,10 +142,11 @@ class CloudUploadController extends _$CloudUploadController {
       ...state.items,
       ...created,
     ]);
+    forkCreatedIdsOut?.addAll(created.map((PendingAttachment a) => a.id));
     if (directUploads &&
         ref.read(advancedPreferencesProvider).preuploadMessageAttachments) {
       for (final PendingAttachment attachment in created) {
-        unawaited(_startUpload(attachment));
+        unawaited(_startUpload(attachment, forkSessionEpoch: forkSessionEpoch));
       }
     }
     return const FileUploadValidationResult.success();
@@ -188,6 +203,8 @@ class CloudUploadController extends _$CloudUploadController {
       _progressPatchedAtMs.remove(attachment.id);
       if (_stagedPaths.contains(attachment.file.path)) {
         _deleteStagedPath(attachment.file.path);
+      } else if (_forkOwnedVoicePaths.contains(attachment.file.path)) {
+        _forkDeleteOwnedVoicePath(attachment.file.path);
       }
     }
   }
@@ -198,6 +215,18 @@ class CloudUploadController extends _$CloudUploadController {
       File(path).parent.deleteSync(recursive: true);
     } on FileSystemException catch (e) {
       talker.warning('[CloudUpload] staged file cleanup failed: $e');
+    }
+  }
+
+  void _forkDeleteOwnedVoicePath(String path) {
+    _forkOwnedVoicePaths.remove(path);
+    try {
+      final File file = File(path);
+      if (file.existsSync()) {
+        file.deleteSync();
+      }
+    } on FileSystemException catch (e) {
+      talker.warning('[CloudUpload] voice temp file cleanup failed: $e');
     }
   }
 
@@ -264,10 +293,26 @@ class CloudUploadController extends _$CloudUploadController {
         .updateSendingProgress(nonce, progress * 100);
   }
 
-  void cancelMessageUpload(String nonce) {
+  void cancelMessageUpload(String nonce) =>
+      forkCancelMessageUploadForSession(nonce, expectedUserId: accountUserId);
+
+  // Fork: cancel upload session while attributing any abandoned-send tracking
+  // to [expectedUserId] / [expectedEpoch] rather than a post-switch active
+  // account (tyne-chat/tyne#955).
+  void forkCancelMessageUploadForSession(
+    String nonce, {
+    String? expectedUserId,
+    int? expectedEpoch,
+  }) {
     final CancelToken? sendToken = _sendTokens.remove(nonce);
     if (sendToken != null) {
-      ref.read(abandonedMessageSendsProvider.notifier).abandon(nonce);
+      ref
+          .read(abandonedMessageSendsProvider.notifier)
+          .forkAbandonForUser(
+            nonce,
+            userId: expectedUserId ?? accountUserId,
+            sessionEpoch: expectedEpoch,
+          );
       if (!_sentSendBodies.contains(nonce)) {
         sendToken.cancel();
       }
@@ -276,6 +321,10 @@ class CloudUploadController extends _$CloudUploadController {
   }
 
   void removeMessageUpload(String nonce) {
+    final String? ownedVoice = _forkOwnedVoicePathByNonce.remove(nonce);
+    if (ownedVoice != null) {
+      _forkDeleteOwnedVoicePath(ownedVoice);
+    }
     _sendTokens.remove(nonce);
     _sentSendBodies.remove(nonce);
     _sendProgressAtMs.remove(nonce);
@@ -294,6 +343,7 @@ class CloudUploadController extends _$CloudUploadController {
   Future<PreparedAttachments> prepareSessionForSend({
     required String nonce,
     required bool favoriteMemePayload,
+    int? forkSessionEpoch,
   }) async {
     final MessageUploadSession? session = ref.read(
       messageUploadSessionsProvider(readAccountUserId(ref)),
@@ -330,8 +380,11 @@ class CloudUploadController extends _$CloudUploadController {
           );
       await Future.wait<void>(
         session.attachments.map(
-          (PendingAttachment a) =>
-              _ensureSessionAttachmentUploaded(nonce, a.id),
+          (PendingAttachment a) => _ensureSessionAttachmentUploaded(
+            nonce,
+            a.id,
+            forkSessionEpoch: forkSessionEpoch,
+          ),
         ),
       );
       final List<PendingAttachment> latest = _requireSessionAttachments(nonce);
@@ -378,8 +431,9 @@ class CloudUploadController extends _$CloudUploadController {
 
   Future<void> _ensureSessionAttachmentUploaded(
     String nonce,
-    int attachmentId,
-  ) async {
+    int attachmentId, {
+    int? forkSessionEpoch,
+  }) async {
     final MessageUploadSession? session = ref.read(
       messageUploadSessionsProvider(readAccountUserId(ref)),
     )[nonce];
@@ -388,7 +442,10 @@ class CloudUploadController extends _$CloudUploadController {
     }
     for (final PendingAttachment attachment in session.attachments) {
       if (attachment.id == attachmentId) {
-        return await _startUpload(attachment);
+        return await _startUpload(
+          attachment,
+          forkSessionEpoch: forkSessionEpoch,
+        );
       }
     }
   }
@@ -398,7 +455,10 @@ class CloudUploadController extends _$CloudUploadController {
       attachment.uploadFilename != null &&
       attachment.multipartUploadId == null;
 
-  Future<void> _startUpload(PendingAttachment attachment) {
+  Future<void> _startUpload(
+    PendingAttachment attachment, {
+    int? forkSessionEpoch,
+  }) {
     final _AttachmentUpload? running = _uploads[attachment.id];
     if (running != null) {
       return running.done;
@@ -406,11 +466,17 @@ class CloudUploadController extends _$CloudUploadController {
     if (_isUploaded(attachment)) {
       return Future<void>.value();
     }
+    final int expectedEpoch =
+        forkSessionEpoch ?? ref.read(forkAuthSessionEpochProvider);
     final CancelToken token = CancelToken();
     late final _AttachmentUpload upload;
     upload = _AttachmentUpload(
       token,
-      _runUpload(attachment, token).whenComplete(() {
+      forkRunWithExpectedSession(
+        userId: accountUserId,
+        sessionEpoch: expectedEpoch,
+        action: () => _runUpload(attachment, token),
+      ).whenComplete(() {
         if (identical(_uploads[attachment.id], upload)) {
           _uploads.remove(attachment.id);
         }
@@ -722,6 +788,10 @@ class CloudUploadController extends _$CloudUploadController {
       }
       return validation;
     }
+    if (resolved.path == file.path && file.path.isNotEmpty) {
+      _forkOwnedVoicePaths.add(resolved.path);
+      _forkOwnedVoicePathByNonce[nonce] = resolved.path;
+    }
     ref
         .read(messageUploadSessionsProvider(readAccountUserId(ref)).notifier)
         .createSession(
@@ -806,6 +876,98 @@ class CloudUploadController extends _$CloudUploadController {
         waveform: a.waveform,
       );
     });
+  }
+
+  // Fork: shadows imported readAccountUserId(ref) inside instance methods so upload
+  // sessions stay scoped to this provider's family accountUserId without touching upstream
+  // call sites (tyne-chat/tyne#955).
+  String readAccountUserId(Object _) => accountUserId;
+
+  // Fork: exposes notifier mount status so callers can safely skip or fall back
+  // if the family upload controller auto-disposed across awaits (tyne-chat/tyne#955).
+  bool get forkMounted => ref.mounted;
+
+  // Fork: add files and return only the newly assigned attachment IDs so background
+  // share sends can claim or roll back their own uploads without clearing the composer
+  // (tyne-chat/tyne#955).
+  Future<(FileUploadValidationResult, List<int>)> forkAddFilesReturningIds(
+    List<ComposerUploadFile> files, {
+    int? forkSessionEpoch,
+    List<int>? liveCreatedIdsOut,
+  }) async {
+    final List<int> createdIds = liveCreatedIdsOut ?? <int>[];
+    final FileUploadValidationResult validation = await _forkUpstreamAddFiles(
+      files,
+      forkCreatedIdsOut: createdIds,
+      forkSessionEpoch: forkSessionEpoch,
+    );
+    return (validation, createdIds);
+  }
+
+  // Fork: cancel and discard in-flight pre-uploads matching [attachmentIds] if
+  // the owning share session switches before forkClaimAttachmentsByIds runs.
+  void forkCancelAttachmentsByIds(Iterable<int> attachmentIds) {
+    final Set<int> idSet = attachmentIds.toSet();
+    if (idSet.isEmpty) {
+      return;
+    }
+    for (final int id in idSet) {
+      _uploads.remove(id)?.token.cancel('Session changed during pre-upload');
+    }
+    if (!ref.mounted || state.items.isEmpty) {
+      return;
+    }
+    final List<PendingAttachment> toDiscard = <PendingAttachment>[];
+    final List<PendingAttachment> remaining = <PendingAttachment>[];
+    for (final PendingAttachment item in state.items) {
+      if (idSet.contains(item.id)) {
+        toDiscard.add(item);
+      } else {
+        remaining.add(item);
+      }
+    }
+    if (toDiscard.isEmpty) {
+      return;
+    }
+    _discardFiles(toDiscard);
+    state = remaining.isEmpty
+        ? CloudComposerAttachments.empty
+        : CloudComposerAttachments(remaining);
+  }
+
+  // Fork: claim only [attachmentIds] into a send session, preserving any other composer
+  // attachments currently staged for the same channel (tyne-chat/tyne#955).
+  List<PendingAttachment> forkClaimAttachmentsByIds(
+    String nonce,
+    List<int> attachmentIds,
+  ) {
+    if (state.items.isEmpty || attachmentIds.isEmpty) {
+      return const <PendingAttachment>[];
+    }
+    final Set<int> idSet = attachmentIds.toSet();
+    final List<PendingAttachment> claimed = <PendingAttachment>[];
+    final List<PendingAttachment> remaining = <PendingAttachment>[];
+    for (final PendingAttachment item in state.items) {
+      if (idSet.contains(item.id)) {
+        claimed.add(item);
+      } else {
+        remaining.add(item);
+      }
+    }
+    if (claimed.isEmpty) {
+      return const <PendingAttachment>[];
+    }
+    state = remaining.isEmpty
+        ? CloudComposerAttachments.empty
+        : CloudComposerAttachments(remaining);
+    ref
+        .read(messageUploadSessionsProvider(accountUserId).notifier)
+        .createSession(
+          nonce: nonce,
+          channelId: _channelId,
+          attachments: claimed,
+        );
+    return claimed;
   }
 }
 

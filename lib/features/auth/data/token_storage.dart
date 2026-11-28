@@ -23,13 +23,21 @@ abstract interface class AuthTokenStorage {
   Future<List<({String userId, String apiBaseUrl})>> readAccountApiBases();
 }
 
+// Fork: allow rotated-token persistence to distinguish storage PlatformException
+// read failures from genuine stored-token mismatches (tyne-chat/tyne#955).
+// ignore: one_member_abstracts // Fork: capability interface preserves MapAuthTokenStorage/test fake source compatibility.
+abstract interface class ForkStrictAuthTokenStorage {
+  Future<String?> forkReadTokenOrThrow(String userId);
+}
+
 class AuthTokenStorageException implements Exception {
   AuthTokenStorageException([this.cause]);
 
   final Object? cause;
 }
 
-class SecureAuthTokenStorage implements AuthTokenStorage {
+class SecureAuthTokenStorage
+    implements AuthTokenStorage, ForkStrictAuthTokenStorage {
   SecureAuthTokenStorage({FlutterSecureStorage? storage})
     : _storage = storage ?? createFluxerSecureStorage();
 
@@ -113,6 +121,18 @@ class SecureAuthTokenStorage implements AuthTokenStorage {
     } on PlatformException catch (error, stackTrace) {
       talker.warning('[SecureAuthTokenStorage] read failed', error, stackTrace);
       return null;
+    }
+  }
+
+  @override
+  Future<String?> forkReadTokenOrThrow(String userId) async {
+    try {
+      return await runFluxerSecureStorage<String?>(
+        () => _storage.read(key: _keyFor(userId)),
+      );
+    } on PlatformException catch (error, stackTrace) {
+      talker.warning('[SecureAuthTokenStorage] read failed', error, stackTrace);
+      throw AuthTokenStorageException(error);
     }
   }
 
