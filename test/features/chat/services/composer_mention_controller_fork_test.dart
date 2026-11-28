@@ -4,11 +4,15 @@
 // ProviderScope written inline in pumpWidget.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart' as widgets;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/daos/role_dao.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
-    show KnownPersona;
+    show FluxerDatabase, KnownPersona, Role, RolesCompanion;
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -23,6 +27,7 @@ import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+import '../../../helpers/open_test_database.dart';
 import 'composer_mention_controller_test.dart' hide main;
 
 const String _kUserId = '1481621807877361924';
@@ -242,4 +247,187 @@ void main() {
 
     expect(_mentionColour(tester, '@account'), _linkColour(tester));
   });
+
+  testWidgets(
+    'disposing controller in host State.dispose during pending roleDao lookup safely aborts applyWireText and chip replacement',
+    (WidgetTester tester) async {
+      const String kRoleId = '123456789012345678';
+      final FluxerDatabase innerDb = openTestDatabase();
+      await innerDb.roleDao.upsertRoles(<RolesCompanion>[
+        RolesCompanion.insert(id: kRoleId, guildId: 'g1', name: 'Mods'),
+      ]);
+      final Completer<void> lookupGate = Completer<void>();
+      final Completer<void> lookupEntered = Completer<void>();
+      final _BlockingRoleDatabase blockingDb = _BlockingRoleDatabase(
+        innerDb,
+        lookupGate,
+        entered: lookupEntered,
+      );
+      final colorTheme = buildDarkColorTheme();
+      final ValueNotifier<bool> mounted = ValueNotifier<bool>(true);
+      addTearDown(mounted.dispose);
+      late ComposerMentionController controller;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            fluxerDatabaseProvider.overrideWithValue(blockingDb),
+            myPersonasProvider.overrideWith(_FakeMyPersonasNotifier.new),
+          ],
+          child: MaterialApp(
+            theme: buildFluxerTheme(
+              colorTheme: colorTheme,
+              textTheme: FluxerTextTheme.fromColors(colorTheme),
+              layoutTheme: FluxerLayoutTheme.scaled(),
+            ),
+            localizationsDelegates: fluxerLocalizationsDelegates,
+            supportedLocales: FluxerLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ValueListenableBuilder<bool>(
+                valueListenable: mounted,
+                builder: (BuildContext context, bool visible, Widget? _) {
+                  if (!visible) {
+                    return const SizedBox.shrink();
+                  }
+                  return _OwnedMentionHost(
+                    onCreated: (ComposerMentionController created) {
+                      controller = created;
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final Future<void> applyFuture = controller.applyWireText(
+        '<@&$kRoleId> <@$_kUserId:$_kOwnPersonaId>',
+      );
+      await lookupEntered.future;
+      expect(lookupEntered.isCompleted, isTrue);
+      // Unmount host so _OwnedMentionHostState.dispose() disposes controller mid-lookup.
+      mounted.value = false;
+      await tester.pump();
+      lookupGate.complete();
+      await applyFuture;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      // Repeat for _replaceWithChips triggered by typing a numeric wire role mention.
+      final Completer<void> chipGate = Completer<void>();
+      final Completer<void> chipEntered = Completer<void>();
+      final _BlockingRoleDatabase chipDb = _BlockingRoleDatabase(
+        innerDb,
+        chipGate,
+        entered: chipEntered,
+      );
+      mounted.value = true;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            fluxerDatabaseProvider.overrideWithValue(chipDb),
+            myPersonasProvider.overrideWith(_FakeMyPersonasNotifier.new),
+          ],
+          child: MaterialApp(
+            theme: buildFluxerTheme(
+              colorTheme: colorTheme,
+              textTheme: FluxerTextTheme.fromColors(colorTheme),
+              layoutTheme: FluxerLayoutTheme.scaled(),
+            ),
+            localizationsDelegates: fluxerLocalizationsDelegates,
+            supportedLocales: FluxerLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ValueListenableBuilder<bool>(
+                valueListenable: mounted,
+                builder: (BuildContext context, bool visible, Widget? _) {
+                  if (!visible) {
+                    return const SizedBox.shrink();
+                  }
+                  return _OwnedMentionHost(
+                    onCreated: (ComposerMentionController created) {
+                      controller = created;
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      controller.value = const TextEditingValue(
+        text: '<@&$kRoleId>',
+        selection: TextSelection.collapsed(offset: kRoleId.length + 4),
+      );
+      await chipEntered.future;
+      expect(chipEntered.isCompleted, isTrue);
+      mounted.value = false;
+      await tester.pump();
+      chipGate.complete();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+class _OwnedMentionHost extends ConsumerStatefulWidget {
+  const _OwnedMentionHost({required this.onCreated});
+
+  final ValueChanged<ComposerMentionController> onCreated;
+
+  @override
+  ConsumerState<_OwnedMentionHost> createState() => _OwnedMentionHostState();
+}
+
+class _OwnedMentionHostState extends ConsumerState<_OwnedMentionHost> {
+  late final ComposerMentionController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = ComposerMentionController(ref: ref);
+    widget.onCreated(_controller);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(controller: _controller);
+}
+
+class _BlockingRoleDao extends Fake implements RoleDao {
+  _BlockingRoleDao(this._inner, this._gate, this._entered);
+
+  final RoleDao _inner;
+  final Completer<void> _gate;
+  final Completer<void>? _entered;
+
+  @override
+  Future<Role?> getRoleById(String id) async {
+    if (_entered != null && !_entered.isCompleted) {
+      _entered.complete();
+    }
+    await _gate.future;
+    return await _inner.getRoleById(id);
+  }
+}
+
+class _BlockingRoleDatabase extends Fake implements FluxerDatabase {
+  _BlockingRoleDatabase(this._inner, this._gate, {this.entered});
+
+  final FluxerDatabase _inner;
+  final Completer<void> _gate;
+  final Completer<void>? entered;
+
+  @override
+  RoleDao get roleDao => _BlockingRoleDao(_inner.roleDao, _gate, entered);
 }

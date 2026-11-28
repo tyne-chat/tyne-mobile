@@ -892,6 +892,72 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     await delete(messages).go();
     await attachedDatabase.messageSegmentDao.clearAll();
   });
+
+  // Fork: recheck send ownership across async SQLite lookups before batching so
+  // late responses cannot overwrite newer chat state after switching away and back.
+  // Upstream's filters for recently deleted messages and newer edits apply
+  // here as in upsertMessages.
+  Future<bool> forkUpsertMessagesIfAllowed(
+    List<MessagesCompanion> incoming, {
+    required bool Function() canPersist,
+    Map<MessageKey, MessageTranslationSnapshot>? snapshots,
+  }) async {
+    if (!canPersist()) {
+      return false;
+    }
+    _forgetExpiredDeletions();
+    final List<MessagesCompanion> messageList = _recentlyDeleted.isEmpty
+        ? incoming
+        : <MessagesCompanion>[
+            for (final MessagesCompanion message in incoming)
+              if (!_recentlyDeleted.containsKey(_deletionKey(message))) message,
+          ];
+    if (messageList.isEmpty) {
+      return true;
+    }
+    final List<MessageKey> keys = <MessageKey>[
+      for (final MessagesCompanion message in messageList)
+        if (_keyOf(message) case final MessageKey key) key,
+    ];
+    final Map<MessageKey, MessageTranslationSnapshot> existing =
+        snapshots ?? await getTranslationSnapshots(keys);
+    if (!canPersist()) {
+      return false;
+    }
+    final List<MessageKey> nonceLookupKeys = <MessageKey>[
+      for (final MessagesCompanion message in messageList)
+        if (_keyOf(message) case final MessageKey key
+            when !message.clientNonce.present ||
+                message.clientNonce.value == null)
+          key,
+    ];
+    final Map<MessageKey, String> existingNonces = await _clientNonces(
+      nonceLookupKeys,
+    );
+    if (!canPersist()) {
+      return false;
+    }
+    final List<MessagesCompanion> companions = <MessagesCompanion>[
+      for (final MessagesCompanion message in messageList)
+        _keepExistingNonce(
+          _clearStaleTranslation(message, existing[_keyOf(message)]?.content),
+          existingNonces[_keyOf(message)],
+        ),
+    ];
+    await batch((b) {
+      for (final MessagesCompanion message in companions) {
+        b.insert(
+          messages,
+          message,
+          onConflict: DoUpdate(
+            (_) => message,
+            where: _keepsNewerEdit(message.editedTimestamp),
+          ),
+        );
+      }
+    });
+    return true;
+  }
 }
 
 Message _messageFromDmListPreviewRow(QueryRow row) {
