@@ -28,10 +28,19 @@ class VoiceMessagePreparedRecording {
 enum VoiceMessageCaptureMode { pcmStream, fileWithAmplitude }
 
 class VoiceMessageRecordingService {
-  VoiceMessageRecordingService({AudioRecorder? recorder})
-    : _recorder = recorder ?? AudioRecorder();
+  VoiceMessageRecordingService({
+    AudioRecorder? recorder,
+    AudioRecorder Function()? forkRecorderFactory,
+  }) : _forkRecorderFactory =
+           forkRecorderFactory ?? (recorder == null ? AudioRecorder.new : null),
+       _recorder = recorder ?? (forkRecorderFactory ?? AudioRecorder.new)();
 
-  final AudioRecorder _recorder;
+  static int _forkCaptureSequence = 0;
+  static final Expando<Future<void>> _forkRecorderDisposalFutures =
+      Expando<Future<void>>('forkRecorderDisposal');
+
+  AudioRecorder _recorder;
+  final AudioRecorder Function()? _forkRecorderFactory;
   final StreamController<void> _maxDurationController =
       StreamController<void>.broadcast();
   final Uint8List _pcmRingBuffer = Uint8List(
@@ -55,6 +64,7 @@ class VoiceMessageRecordingService {
   int _pcmSampleRate = kVoiceMessageRecordingSampleRate;
   DateTime? _startedAt;
   bool _pcmWindowSnapshotDirty = true;
+  bool _forkDisposed = false;
 
   Stream<void> get onMaxDurationReached => _maxDurationController.stream;
 
@@ -93,7 +103,7 @@ class VoiceMessageRecordingService {
     required int maxDurationSeconds,
     bool isMicrophoneInUse = false,
   }) async {
-    if (isRecording) {
+    if (_forkDisposed || isRecording) {
       return;
     }
     if (isMicrophoneInUse) {
@@ -111,8 +121,9 @@ class VoiceMessageRecordingService {
     }
     final Directory dir = await getTemporaryDirectory();
     final int stamp = DateTime.now().microsecondsSinceEpoch;
-    _wavOutputPath = '${dir.path}/fluxer_voice_$stamp.wav';
-    _pcmTempPath = '${dir.path}/fluxer_voice_pcm_$stamp.pcm';
+    final int captureSeq = ++_forkCaptureSequence;
+    _wavOutputPath = '${dir.path}/fluxer_voice_${stamp}_$captureSeq.wav';
+    _pcmTempPath = '${dir.path}/fluxer_voice_pcm_${stamp}_$captureSeq.pcm';
     _resetCaptureState();
     try {
       await _startPcmStream();
@@ -225,55 +236,121 @@ class VoiceMessageRecordingService {
     });
   }
 
-  Future<VoiceMessagePreparedRecording?> stop() async {
+  Future<VoiceMessagePreparedRecording?> stop() => _forkStopRecording();
+
+  // Fork: eagerly clear capture state on stop() and recover the native recorder
+  // + temp files if stopping throws so subsequent recordings never stay wedged
+  // or reuse a prior capture (tyne-chat/tyne#955).
+  Future<VoiceMessagePreparedRecording?> _forkStopRecording() async {
     if (!isRecording) {
       return null;
     }
     _maxDurationTimer?.cancel();
     _maxDurationTimer = null;
-    await _pcmSubscription?.cancel();
+    final StreamSubscription<Uint8List>? pcmSub = _pcmSubscription;
     _pcmSubscription = null;
-    await _amplitudeSubscription?.cancel();
+    final StreamSubscription<Amplitude>? ampSub = _amplitudeSubscription;
     _amplitudeSubscription = null;
-    await _pcmSink?.flush();
-    await _pcmSink?.close();
+    final IOSink? sink = _pcmSink;
     _pcmSink = null;
-    final String? wavPath = await _recorder.stop();
-    _startedAt = null;
+    final VoiceMessageCaptureMode captureMode = _captureMode;
+    final int pcmChannels = _pcmChannels;
+    final int pcmSampleRate = _pcmSampleRate;
     final String? outputPath = _wavOutputPath;
-    if (outputPath == null || outputPath.isEmpty) {
-      talker.error('[VoiceMessageRecording] stop() with no output path');
-      await _deleteTempFiles();
-      return null;
-    }
-    final String? sourcePath = _resolveSourcePathAfterStop(
-      wavPath: wavPath ?? outputPath,
-    );
     _wavOutputPath = null;
-    if (sourcePath == null) {
-      await _deleteTempFiles();
-      return null;
+    final String? pcmPath = _pcmTempPath;
+    _pcmTempPath = null;
+    _startedAt = null;
+
+    Future<void> deletePath(String? path) async {
+      if (path == null || path.isEmpty) {
+        return;
+      }
+      try {
+        final File file = File(path);
+        if (file.existsSync()) {
+          await file.delete();
+        }
+      } on Object catch (_) {}
     }
-    final VoiceWaveformResult? waveform = await _processRecordingInBackground(
-      sourcePath: sourcePath,
-      outputPath: outputPath,
-      isPcmStream: _captureMode == VoiceMessageCaptureMode.pcmStream,
-      pcmChannels: _pcmChannels,
-      pcmSampleRate: _pcmSampleRate,
-    );
-    await _deleteTempFiles();
-    if (waveform == null) {
-      return null;
+
+    Object? firstError;
+    StackTrace? firstStackTrace;
+    Future<void> runCleanup(Future<void> Function() action) async {
+      try {
+        await action();
+      } on Object catch (error, stackTrace) {
+        firstError ??= error;
+        firstStackTrace ??= stackTrace;
+      }
     }
-    return VoiceMessagePreparedRecording(
-      filePath: outputPath,
-      duration: waveform.duration,
-      waveform: waveform.waveform,
-    );
+
+    try {
+      if (pcmSub != null) {
+        await runCleanup(pcmSub.cancel);
+      }
+      if (ampSub != null) {
+        await runCleanup(ampSub.cancel);
+      }
+      if (sink != null) {
+        await runCleanup(sink.flush);
+        await runCleanup(sink.close);
+      }
+      if (firstError != null) {
+        Error.throwWithStackTrace(firstError!, firstStackTrace!);
+      }
+      final String? wavPath = await _recorder.stop();
+      if (outputPath == null || outputPath.isEmpty) {
+        talker.error('[VoiceMessageRecording] stop() with no output path');
+        await deletePath(pcmPath);
+        _resetCaptureState();
+        return null;
+      }
+      final String? sourcePath = _resolveSourcePathAfterStop(
+        wavPath: wavPath ?? outputPath,
+        captureMode: captureMode,
+        pcmPath: pcmPath,
+      );
+      if (sourcePath == null) {
+        await deletePath(pcmPath);
+        await deletePath(outputPath);
+        _resetCaptureState();
+        return null;
+      }
+      final VoiceWaveformResult? waveform = await _processRecordingInBackground(
+        sourcePath: sourcePath,
+        outputPath: outputPath,
+        isPcmStream: captureMode == VoiceMessageCaptureMode.pcmStream,
+        pcmChannels: pcmChannels,
+        pcmSampleRate: pcmSampleRate,
+      );
+      await deletePath(pcmPath);
+      _resetCaptureState();
+      if (waveform == null) {
+        await deletePath(outputPath);
+        return null;
+      }
+      return VoiceMessagePreparedRecording(
+        filePath: outputPath,
+        duration: waveform.duration,
+        waveform: waveform.waveform,
+      );
+    } on Object catch (_) {
+      await _forkRecoverRecorder(replaceRecorder: !_forkDisposed);
+      await deletePath(pcmPath);
+      await deletePath(outputPath);
+      _resetCaptureState();
+      rethrow;
+    }
   }
 
-  String? _resolveSourcePathAfterStop({required String wavPath}) {
-    if (_captureMode == VoiceMessageCaptureMode.fileWithAmplitude) {
+  String? _resolveSourcePathAfterStop({
+    required String wavPath,
+    VoiceMessageCaptureMode? captureMode,
+    String? pcmPath,
+  }) {
+    final VoiceMessageCaptureMode mode = captureMode ?? _captureMode;
+    if (mode == VoiceMessageCaptureMode.fileWithAmplitude) {
       if (!File(wavPath).existsSync()) {
         talker.error(
           '[VoiceMessageRecording] WAV missing after file capture: $wavPath',
@@ -282,21 +359,23 @@ class VoiceMessageRecordingService {
       }
       return wavPath;
     }
-    final String? pcmPath = _pcmTempPath;
-    if (pcmPath == null) {
+    final String? resolvedPcmPath = pcmPath ?? _pcmTempPath;
+    if (resolvedPcmPath == null) {
       talker.error('[VoiceMessageRecording] stop() with no PCM temp file');
       return null;
     }
-    final File pcmFile = File(pcmPath);
+    final File pcmFile = File(resolvedPcmPath);
     if (!pcmFile.existsSync()) {
-      talker.error('[VoiceMessageRecording] PCM temp file missing: $pcmPath');
+      talker.error(
+        '[VoiceMessageRecording] PCM temp file missing: $resolvedPcmPath',
+      );
       return null;
     }
     if (pcmFile.lengthSync() < 2) {
       talker.error('[VoiceMessageRecording] stop() with no PCM data captured');
       return null;
     }
-    return pcmPath;
+    return resolvedPcmPath;
   }
 
   static Future<VoiceWaveformResult?> _processRecordingInBackground({
@@ -346,36 +425,134 @@ class VoiceMessageRecordingService {
     return computeVoiceWaveformFromPcm(pcm);
   }
 
+  Future<void> _forkDisposeRecorderOnce(AudioRecorder recorder) =>
+      _forkRecorderDisposalFutures[recorder] ??= Future<void>.sync(
+        recorder.dispose,
+      ).catchError((Object _) {});
+
+  Future<void> _forkRecoverRecorder({required bool replaceRecorder}) async {
+    final AudioRecorder recorderToRecover = _recorder;
+    try {
+      await recorderToRecover.cancel();
+    } on Object catch (_) {}
+    if (!replaceRecorder || _forkDisposed) {
+      if (_forkDisposed && replaceRecorder) {
+        await _forkDisposeRecorderOnce(recorderToRecover);
+      }
+      return;
+    }
+    final AudioRecorder Function()? factory = _forkRecorderFactory;
+    if (factory != null) {
+      await _forkDisposeRecorderOnce(recorderToRecover);
+      if (_forkDisposed) {
+        return;
+      }
+      _recorder = factory();
+    }
+  }
+
   Future<void> discard() async {
+    await _forkDiscardRecording();
+  }
+
+  // Fork: invalidate active recording state and attempt native recorder
+  // recovery immediately even when an intermediate discard step throws so
+  // subsequent recordings never reuse a stale handle or path (tyne-chat/tyne#955).
+  Future<void> _forkDiscardRecording({bool replaceRecorder = true}) async {
+    final bool wasRecording = isRecording;
     _maxDurationTimer?.cancel();
     _maxDurationTimer = null;
-    await _pcmSubscription?.cancel();
+    final StreamSubscription<Uint8List>? pcmSub = _pcmSubscription;
     _pcmSubscription = null;
-    await _amplitudeSubscription?.cancel();
+    final StreamSubscription<Amplitude>? ampSub = _amplitudeSubscription;
     _amplitudeSubscription = null;
-    await _pcmSink?.flush();
-    await _pcmSink?.close();
+    final IOSink? sink = _pcmSink;
     _pcmSink = null;
-    if (isRecording) {
-      await _recorder.stop();
-    }
-    _startedAt = null;
     final String? wavPath = _wavOutputPath;
     _wavOutputPath = null;
-    await _deleteTempFiles();
-    if (wavPath != null && wavPath.isNotEmpty) {
-      final File file = File(wavPath);
-      if (file.existsSync()) {
-        await file.delete();
+    final String? pcmPath = _pcmTempPath;
+    _pcmTempPath = null;
+    _startedAt = null;
+    _resetCaptureState();
+
+    Object? firstError;
+    StackTrace? firstStackTrace;
+    Future<void> runCleanup(Future<void> Function() action) async {
+      try {
+        await action();
+      } on Object catch (error, stackTrace) {
+        firstError ??= error;
+        firstStackTrace ??= stackTrace;
       }
     }
-    _resetCaptureState();
+
+    if (pcmSub != null) {
+      await runCleanup(pcmSub.cancel);
+    }
+    if (ampSub != null) {
+      await runCleanup(ampSub.cancel);
+    }
+    if (sink != null) {
+      await runCleanup(sink.flush);
+      await runCleanup(sink.close);
+    }
+    bool stopFailed = false;
+    if (wasRecording) {
+      try {
+        await _recorder.stop();
+      } on Object catch (error, stackTrace) {
+        stopFailed = true;
+        firstError ??= error;
+        firstStackTrace ??= stackTrace;
+      }
+    }
+    bool stillActiveOnRecorder = stopFailed;
+    if (!stillActiveOnRecorder) {
+      try {
+        stillActiveOnRecorder = await _recorder.isRecording();
+      } on Object catch (_) {}
+    }
+    if (stillActiveOnRecorder) {
+      await _forkRecoverRecorder(
+        replaceRecorder: replaceRecorder && !_forkDisposed,
+      );
+    }
+    if (pcmPath != null && pcmPath.isNotEmpty) {
+      await runCleanup(() async {
+        final File pcmFile = File(pcmPath);
+        if (pcmFile.existsSync()) {
+          await pcmFile.delete();
+        }
+      });
+    }
+    if (wavPath != null && wavPath.isNotEmpty) {
+      await runCleanup(() async {
+        final File wavFile = File(wavPath);
+        if (wavFile.existsSync()) {
+          await wavFile.delete();
+        }
+      });
+    }
+    if (firstError != null) {
+      Error.throwWithStackTrace(firstError!, firstStackTrace!);
+    }
   }
 
   Future<void> dispose() async {
-    await discard();
-    await _maxDurationController.close();
-    await _recorder.dispose();
+    _forkDisposed = true;
+    try {
+      await _forkDiscardRecording(replaceRecorder: false);
+    } on Object catch (error, stackTrace) {
+      talker.warning(
+        '[VoiceMessageRecording] Discard failed during dispose',
+        error,
+        stackTrace,
+      );
+    }
+    try {
+      await _maxDurationController.close();
+    } on Object catch (_) {}
+    await _forkDisposeRecorderOnce(_recorder);
   }
 
   Future<void> _cleanupPartialStart() async {
