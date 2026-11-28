@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
@@ -20,7 +19,11 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 /// or only a persona's tags, which select that persona (tyne-chat/tyne#628).
 /// Nothing is sent, and the composer is cleared.
 /// Null when the send is held until the personas load (tyne-chat/tyne#30);
-/// [forkResolvePersonaSend]'s `onSendAsAccount` then starts it again.
+/// [forkResolvePersonaSend]'s `onSendAsAccount` then starts it again. Null too
+/// when the draft changed while it waited: `canProceed` says whether the send
+/// may still go on, `shouldClearDraft` whether the composer still shows the
+/// draft that selected a persona by its tags, and `hasStagedAttachments` is
+/// what was staged when the send started (tyne-chat/tyne#955).
 typedef ForkPersonaSend = ({
   bool composerOnly,
   String text,
@@ -31,7 +34,11 @@ Future<ForkPersonaSend?> forkResolvePersonaSend(
   WidgetRef ref, {
   required String channelId,
   required String baseContent,
-  required VoidCallback onSendAsAccount,
+  required Future<void>? Function() onSendAsAccount,
+  required bool Function() canRetryAsAccount,
+  bool Function()? canProceed,
+  bool Function()? shouldClearDraft,
+  bool? hasStagedAttachments,
 }) async {
   // Check in-chat unlatch command: "\\" clears active persona latch
   final String trimmed = baseContent.trim();
@@ -45,9 +52,7 @@ Future<ForkPersonaSend?> forkResolvePersonaSend(
       // Not waited for: a second tap would find `\\` still there and send
       // it (tyne-chat/tyne#882).
       unawaited(
-        ref
-            .read(activePersonaProvider.notifier)
-            .unlatch(channelId: channelId),
+        ref.read(activePersonaProvider.notifier).unlatch(channelId: channelId),
       );
       FluxerHaptics.light();
       ref
@@ -57,28 +62,41 @@ Future<ForkPersonaSend?> forkResolvePersonaSend(
     }
   }
 
+  if (canProceed != null && !canProceed()) {
+    return null;
+  }
   // Fork: a message of only a persona's tags selects that persona instead
   // of being sent (tyne-chat/tyne#628).
   if (await _forkSelectPersonaByTagsOnly(ref, channelId, baseContent)) {
+    // The draft is cleared only if it is still the one that selected it.
+    if (!ref.context.mounted ||
+        (shouldClearDraft != null && !shouldClearDraft())) {
+      return null;
+    }
+    FluxerHaptics.light();
     return (composerOnly: true, text: baseContent, personaData: null);
   }
-  if (!ref.context.mounted) {
+  if (!ref.context.mounted || (canProceed != null && !canProceed())) {
     return null;
   }
 
   // Match persona tags or active latched persona
-  final bool hasPendingAttachments = ref.read(
-    cloudUploadControllerProvider(
-      readAccountUserId(ref),
-      channelId,
-    ).select((CloudComposerAttachments a) => a.items.isNotEmpty),
-  );
+  final bool hasPendingAttachments =
+      hasStagedAttachments ??
+      ref.read(
+        cloudUploadControllerProvider(
+          readAccountUserId(ref),
+          channelId,
+        ).select((CloudComposerAttachments a) => a.items.isNotEmpty),
+      );
 
   final OutgoingMessageResolution? resolution = await resolveOutgoingPersona(
     ref: ref,
     rawText: baseContent,
     channelId: channelId,
     allowEmptyContent: hasPendingAttachments,
+    canProceed: canProceed,
+    canRetryAsAccount: canRetryAsAccount,
     onSendAsAccount: onSendAsAccount,
   );
   if (resolution == null) {
@@ -116,6 +134,5 @@ Future<bool> _forkSelectPersonaByTagsOnly(
     return false;
   }
   await forkSelectPersonaByTags(ref, persona, channelId: channelId);
-  FluxerHaptics.light();
   return true;
 }
