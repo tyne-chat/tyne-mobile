@@ -24,7 +24,40 @@ import 'package:fluxer_app/features/auth/domain/registration_result.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'dart:async';
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/talker.dart';
+
+// Fork: distinguish a true credential mismatch from an async storage failure so
+// replacement-session callers can keep valid credentials live (tyne-chat/tyne#955).
+enum ForkTokenPersistOutcome { persisted, rejectedMismatch, storageError }
+
+// Fork: capability interface so replacement-session callers can persist by
+// initiating userId without altering upstream `implements AuthRepository` test fakes (tyne-chat/tyne#955).
+abstract interface class ForkUserScopedTokenPersistence {
+  Future<bool> forkPersistRotatedTokenForUser({
+    required String userId,
+    required String token,
+    String? expectedPreviousToken,
+    Set<String>? expectedPreviousTokens,
+  });
+
+  Future<ForkTokenPersistOutcome> forkPersistSessionTokenForUser({
+    required String userId,
+    required String token,
+    String? expectedPreviousToken,
+    Set<String>? expectedPreviousTokens,
+  });
+}
+
 class AuthRepository {
+  static final Expando<Map<String, ({Future<void> tail})>>
+  _forkTokenStorageLocks = Expando<Map<String, ({Future<void> tail})>>(
+    'forkTokenStorageLocks',
+  );
+
   final FluxerClient _client;
   final DeviceDatabase _db;
   final AuthTokenStorage _tokenStorage;
@@ -36,6 +69,49 @@ class AuthRepository {
     this._tokenStorage, {
     required this._readInstanceSnapshot,
   });
+
+  // Fork: serialize per-(device database, userId) token and session mutations so
+  // logout, new logins across rebuilt repository instances, and delayed token
+  // rotations never interleave (tyne-chat/tyne#955). Every account session has a
+  // repository and a token storage of its own; the device database is the one
+  // object they share.
+  Future<T> _forkSerializedUserTokenOp<T>(
+    String userId,
+    Future<T> Function() action,
+  ) async {
+    if (userId.isEmpty) {
+      return await action();
+    }
+    final Map<String, ({Future<void> tail})> locks =
+        _forkTokenStorageLocks[_db] ??= <String, ({Future<void> tail})>{};
+    final Future<void>? previous = locks[userId]?.tail;
+    late final ({Future<void> tail}) slot;
+    Future<T> run() async {
+      if (previous != null) {
+        try {
+          await previous;
+        } on Object catch (_) {}
+      }
+      try {
+        return await action();
+      } finally {
+        if (identical(locks[userId], slot)) {
+          locks.remove(userId);
+        }
+      }
+    }
+
+    final Completer<void> done = Completer<void>();
+    slot = (tail: done.future);
+    locks[userId] = slot;
+    try {
+      return await run();
+    } finally {
+      if (!done.isCompleted) {
+        done.complete();
+      }
+    }
+  }
 
   Future<LoginResult> login({
     required String email,
@@ -386,25 +462,36 @@ class AuthRepository {
         kind: AuthFailureKind.accountIdInUse,
       );
     }
-    await _tokenStorage.saveToken(userId: session.userId, token: session.token);
-    await _persistApiBaseUrl(session.userId, snapshot.apiBaseUrl);
-    await _db.accountDao.saveAccount(
-      userId: session.userId,
-      username: username,
-      discriminator: discriminator,
-      avatar: avatar,
-      instanceSnapshotJson: snapshot.toJson(),
-    );
+    await _forkSerializedUserTokenOp(session.userId, () async {
+      await _tokenStorage.saveToken(
+        userId: session.userId,
+        token: session.token,
+      );
+      await _persistApiBaseUrl(session.userId, snapshot.apiBaseUrl);
+      await _db.accountDao.saveAccount(
+        userId: session.userId,
+        username: username,
+        discriminator: discriminator,
+        avatar: avatar,
+        instanceSnapshotJson: snapshot.toJson(),
+      );
+    });
   }
 
   Future<void> persistRotatedToken({
     required String userId,
     required String token,
   }) async {
-    if (token.isEmpty || await _db.accountDao.getAccount(userId) == null) {
+    if (token.isEmpty) {
       return;
     }
-    await _tokenStorage.saveToken(userId: userId, token: token);
+    await _forkSerializedUserTokenOp<void>(userId, () async {
+      final AccountRow? account = await _db.accountDao.getAccount(userId);
+      if (account == null || !account.isValid) {
+        return;
+      }
+      await _tokenStorage.saveToken(userId: userId, token: token);
+    });
   }
 
   Future<void> persistInstanceSnapshot({
@@ -783,8 +870,10 @@ class AuthRepository {
   }
 
   Future<void> removeStoredAccount(String userId) async {
-    await _db.forgetAccount(userId);
-    await _tokenStorage.deleteToken(userId);
+    await _forkSerializedUserTokenOp<void>(userId, () async {
+      await _db.forgetAccount(userId);
+      await _tokenStorage.deleteToken(userId);
+    });
   }
 
   Future<LoginResult> _loginResultFromAuthLoginResponse(
@@ -952,4 +1041,88 @@ class AuthRepository {
 
     return const AuthFailure('Unable to sign in right now. Please try again.');
   }
+
+  // Fork: persist a replacement token strictly under the initiating session's
+  // userId only if that login's stored credential is still active and matches
+  // one of the initiating session's accepted tokens (tyne-chat/tyne#955).
+  Future<bool> forkPersistRotatedTokenForUser({
+    required String userId,
+    required String token,
+    String? expectedPreviousToken,
+    Set<String>? expectedPreviousTokens,
+  }) async =>
+      await forkPersistSessionTokenForUser(
+        userId: userId,
+        token: token,
+        expectedPreviousToken: expectedPreviousToken,
+        expectedPreviousTokens: expectedPreviousTokens,
+      ) ==
+      ForkTokenPersistOutcome.persisted;
+
+  Future<ForkTokenPersistOutcome> forkPersistSessionTokenForUser({
+    required String userId,
+    required String token,
+    String? expectedPreviousToken,
+    Set<String>? expectedPreviousTokens,
+  }) async {
+    final Set<String> allowed = <String>{
+      if (expectedPreviousToken != null && expectedPreviousToken.isNotEmpty)
+        expectedPreviousToken,
+      ...?expectedPreviousTokens,
+    }..removeWhere((String value) => value.isEmpty);
+    if (token.isEmpty || userId.isEmpty || allowed.isEmpty) {
+      return ForkTokenPersistOutcome.rejectedMismatch;
+    }
+    return await _forkSerializedUserTokenOp<ForkTokenPersistOutcome>(
+      userId,
+      () async {
+        final AccountRow? row = await _db.accountDao.getAccount(userId);
+        if (row == null || !row.isValid) {
+          return ForkTokenPersistOutcome.rejectedMismatch;
+        }
+        final String? currentStored;
+        try {
+          final Object storage = _tokenStorage;
+          currentStored = storage is ForkStrictAuthTokenStorage
+              ? await storage.forkReadTokenOrThrow(userId)
+              : await _tokenStorage.readToken(userId);
+        } on AuthTokenStorageException catch (error, stackTrace) {
+          talker.warning(
+            '[AuthRepository] token read failed during rotation',
+            error,
+            stackTrace,
+          );
+          return ForkTokenPersistOutcome.storageError;
+        }
+        if (currentStored == null || !allowed.contains(currentStored)) {
+          return ForkTokenPersistOutcome.rejectedMismatch;
+        }
+        try {
+          await _tokenStorage.saveToken(userId: row.userId, token: token);
+        } on AuthTokenStorageException catch (error, stackTrace) {
+          talker.warning(
+            '[AuthRepository] token write failed during rotation',
+            error,
+            stackTrace,
+          );
+          return ForkTokenPersistOutcome.storageError;
+        }
+        return ForkTokenPersistOutcome.persisted;
+      },
+    );
+  }
+}
+
+// Fork: opt production AuthRepository instances into ForkUserScopedTokenPersistence
+// without forcing upstream `implements AuthRepository` mocks to implement it (tyne-chat/tyne#955).
+class ForkAuthRepository extends AuthRepository
+    implements ForkUserScopedTokenPersistence {
+  // Fork: upstream AuthRepository constructor uses private positional parameter names (_client/_db/_tokenStorage).
+  // ignore: use_super_parameters // Fork: using super.client/db/tokenStorage triggers matching_super_parameters instead.
+  const ForkAuthRepository(
+    FluxerClient client,
+    DeviceDatabase db,
+    AuthTokenStorage tokenStorage, {
+    required super.readInstanceSnapshot,
+  }) : super(client, db, tokenStorage);
 }

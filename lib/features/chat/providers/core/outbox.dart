@@ -29,8 +29,15 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'dart:io';
+
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/features/chat/domain/message_upload_send_cancelled_exception.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
+
+part 'fork_send_origins.dart';
 
 class Outbox {
   Outbox(this._ctx);
@@ -56,6 +63,9 @@ class Outbox {
       _sends.maybeCreatedLookups;
 
   Set<String> get _maybeCreatedResolvers => _sends.maybeCreatedResolvers;
+
+  // Fork: tyne-chat/tyne#955.
+  late final ForkSendOrigins forkOrigins = ForkSendOrigins(_ctx, this);
 
   Map<String, Message> get localSends => _sends.localSends;
 
@@ -225,6 +235,11 @@ class Outbox {
       }
       if (stored.maybeCreated) {
         _maybeCreatedSends[message.id] = const <String>[];
+        forkOrigins.recordMaybeCreatedOrigin(
+          message.id,
+          userId: userId,
+          sessionEpoch: ref.read(forkAuthSessionEpochProvider),
+        );
         maybeCreated.add(message.id);
       }
       restoredHere = restoredHere || message.channelId == state.channelId;
@@ -256,15 +271,29 @@ class Outbox {
 
   void finishAttachmentUploadSession(
     String clientNonce,
-    CloudUploadController uploadNotifier,
-  ) {
-    uploadNotifier.removeMessageUpload(clientNonce);
+    CloudUploadController uploadNotifier, {
+    String? expectedUserId,
+  }) {
+    if (uploadNotifier.forkMounted) {
+      uploadNotifier.removeMessageUpload(clientNonce);
+    } else if (expectedUserId != null && expectedUserId.isNotEmpty) {
+      ref
+          .read(messageUploadSessionsProvider(expectedUserId).notifier)
+          .removeSession(clientNonce);
+    }
     clearInFlightOptimisticSend(clientNonce);
   }
 
-  bool isMessageUploadSessionActive(String clientNonce) {
+  bool isMessageUploadSessionActive(
+    String clientNonce, {
+    String? expectedUserId,
+  }) {
+    final String? userId = expectedUserId ?? accountUserIdOrNull(ref);
+    if (userId == null || userId.isEmpty) {
+      return false;
+    }
     return ref
-        .read(messageUploadSessionsProvider(readAccountUserId(ref)))
+        .read(messageUploadSessionsProvider(userId))
         .containsKey(clientNonce);
   }
 
@@ -544,6 +573,7 @@ class Outbox {
       return false;
     }
     _maybeCreatedSends[optimisticMessageId] = attachmentFilenames;
+    forkOrigins.recordMaybeCreatedOrigin(optimisticMessageId);
     return await _resolveMaybeCreatedSend(optimisticMessageId);
   }
 
@@ -561,10 +591,16 @@ class Outbox {
     if (!_maybeCreatedResolvers.add(optimisticMessageId)) {
       return;
     }
+    final ({String? userId, int sessionEpoch, Object attemptToken})?
+    forkOrigin = forkOrigins.maybeCreatedOrigins[optimisticMessageId];
     try {
       for (final Duration delay in _kMaybeCreatedLookupBackoff) {
         await Future<void>.delayed(delay);
         if (!ref.mounted ||
+            !forkOrigins.matchesMaybeCreatedOrigin(
+              optimisticMessageId,
+              expectedOrigin: forkOrigin,
+            ) ||
             !_maybeCreatedSends.containsKey(optimisticMessageId)) {
           return;
         }
@@ -576,7 +612,10 @@ class Outbox {
         }
       }
     } finally {
-      _maybeCreatedResolvers.remove(optimisticMessageId);
+      forkOrigins.releaseMaybeCreatedResolver(
+        optimisticMessageId,
+        forkOrigin?.attemptToken,
+      );
     }
   }
 
@@ -614,56 +653,7 @@ class Outbox {
 
   Future<MaybeCreatedLookup> _runMaybeCreatedLookup(
     String optimisticMessageId,
-  ) async {
-    const MaybeCreatedLookup absent = (adopted: false, error: null);
-    final List<String>? attachmentFilenames =
-        _maybeCreatedSends[optimisticMessageId];
-    final Message? local = _unsentLocalMessage(optimisticMessageId);
-    final String? nonce = local?.clientNonce;
-    if (attachmentFilenames == null || local == null || nonce == null) {
-      return absent;
-    }
-    final MessageRepository repository = ref.read(messageRepositoryProvider);
-    try {
-      final String? messageId = await repository.findUnseenOwnSend(
-        channelId: local.channelId,
-        clientNonce: nonce,
-        content: local.content,
-        attachmentFilenames: attachmentFilenames,
-      );
-      if (messageId == null) {
-        return absent;
-      }
-      final Message sent = await repository.fetchMessage(
-        channelId: local.channelId,
-        messageId: messageId,
-      );
-      if (!ref.mounted ||
-          _maybeCreatedSends.remove(optimisticMessageId) == null) {
-        return absent;
-      }
-      retrySendOptions.remove(optimisticMessageId);
-      sendsAwaitingReconnect.remove(optimisticMessageId);
-      ref
-          .read(
-            cloudUploadControllerProvider(
-              readAccountUserId(ref),
-              local.channelId,
-            ).notifier,
-          )
-          .removeMessageUpload(nonce);
-      clearInFlightOptimisticSend(nonce);
-      commitDeliveredOptimisticSend(
-        channelId: local.channelId,
-        optimisticMessageId: optimisticMessageId,
-        sent: sent,
-      );
-      return (adopted: true, error: null);
-    } on Object catch (error) {
-      talker.warning('[ChatViewModel] maybe-created lookup failed: $error');
-      return (adopted: false, error: error);
-    }
-  }
+  ) => forkOrigins._runMaybeCreatedLookup(optimisticMessageId);
 
   bool _insideSendNonceDedupeWindow(Message message) {
     final int? sentAtMs = snowflakeTimestampMsOrNull(message.clientNonce);
@@ -673,20 +663,43 @@ class Outbox {
   }
 
   Future<void> _resendLocalMessage(Message message) async {
+    final String? forkExpectedUserId = accountUserIdOrNull(ref);
+    final int forkExpectedEpoch = ref.read(forkAuthSessionEpochProvider);
+    final Object forkAttemptToken = Object();
+    forkOrigins.sendOriginsByMessageId[message.id] = (
+      userId: forkExpectedUserId,
+      sessionEpoch: forkExpectedEpoch,
+      attemptToken: forkAttemptToken,
+    );
     if (_maybeCreatedSends.containsKey(message.id) &&
         !_insideSendNonceDedupeWindow(message)) {
       final MaybeCreatedLookup lookup = await _lookupMaybeCreatedSend(
         message.id,
       );
-      if (!ref.mounted ||
-          lookup.adopted ||
-          !_maybeCreatedSends.containsKey(message.id)) {
+      if (!forkOrigins.matchesExpectedSession(
+        forkExpectedUserId,
+        forkExpectedEpoch,
+      )) {
+        if (!lookup.adopted) {
+          forkOrigins.markSameAccountCancelledSendFailed(
+            message.id,
+            message.clientNonce,
+            forkExpectedUserId,
+            forkAttemptToken,
+          );
+        }
+        forkOrigins.clearSendOriginIfMatches(message.id, forkAttemptToken);
+        return;
+      }
+      if (lookup.adopted || !_maybeCreatedSends.containsKey(message.id)) {
+        forkOrigins.clearSendOriginIfMatches(message.id, forkAttemptToken);
         return;
       }
       final Object? error = lookup.error;
       if (error != null) {
         _ctx.sender.handleSendFailure(message.id, error);
         _ctx.sender.recordLocalSendFailure(message);
+        forkOrigins.clearSendOriginIfMatches(message.id, forkAttemptToken);
         return;
       }
     }
@@ -697,6 +710,7 @@ class Outbox {
     );
     final String? uploadNonce = message.clientNonce;
     if (uploadNonce != null && isMessageUploadSessionActive(uploadNonce)) {
+      forkOrigins.clearSendOriginIfMatches(message.id, forkAttemptToken);
       registerInFlightOptimisticSend(
         message.copyWith(
           deliveryState: MessageDeliveryState.sending,
@@ -721,6 +735,8 @@ class Outbox {
         ),
         messageFlags: message.flags,
         tts: options?.tts ?? false,
+        forkExpectedUserId: forkExpectedUserId,
+        forkExpectedEpoch: forkExpectedEpoch,
       );
       return;
     }
@@ -735,32 +751,54 @@ class Outbox {
       persistLocalSend(trackedNonce);
     }
     final ForwardSource? forward = options?.forward;
+    final MessageRepository forkRepository = ref.read(
+      messageRepositoryProvider,
+    );
     try {
       final String clientNonce =
           message.clientNonce ?? clientNonceGenerator.next();
       final DateTime sendStartedAt = DateTime.now();
       final Message sent = forward != null
-          ? await _ctx.sender.sendForward(message, forward)
-          : await sendWithRateLimitRetry(
-              () => ref
-                  .read(messageRepositoryProvider)
-                  .sendMessage(
-                    personaData: retryPersonaData,
-                    channelId: message.channelId,
-                    content: message.content,
-                    replyToId: message.replyToId,
-                    replyMention: options?.replyMention ?? true,
-                    clientNonce: clientNonce,
-                    stickerIds: message.stickers
-                        .map((MessageSticker s) => s.id)
-                        .toList(),
-                    favoriteItemId: options?.favoriteItemId,
-                    messageFlags: message.flags,
-                    tts: options?.tts ?? false,
-                    poll: options?.poll,
-                  ),
+          ? await _ctx.sender.sendForward(
+              message,
+              forward,
+              forkExpectedUserId: forkExpectedUserId,
+              forkExpectedEpoch: forkExpectedEpoch,
+              canPersistResponse: () => forkOrigins.ownsActiveSameAccountSend(
+                message.id,
+                forkExpectedUserId,
+                forkAttemptToken,
+              ),
+            )
+          : await forkOrigins.sendWithSessionRetry(
+              forkExpectedUserId,
+              forkExpectedEpoch,
+              () => forkRepository.sendMessage(
+                personaData: retryPersonaData,
+                channelId: message.channelId,
+                content: message.content,
+                replyToId: message.replyToId,
+                replyMention: options?.replyMention ?? true,
+                clientNonce: clientNonce,
+                stickerIds: message.stickers
+                    .map((MessageSticker s) => s.id)
+                    .toList(),
+                favoriteItemId: options?.favoriteItemId,
+                messageFlags: message.flags,
+                tts: options?.tts ?? false,
+                poll: options?.poll,
+              ),
+              canPersistResponse: () => forkOrigins.ownsActiveSameAccountSend(
+                message.id,
+                forkExpectedUserId,
+                forkAttemptToken,
+              ),
             );
-      if (!ref.mounted) {
+      if (!forkOrigins.ownsActiveSameAccountSend(
+        message.id,
+        forkExpectedUserId,
+        forkAttemptToken,
+      )) {
         return;
       }
       retrySendOptions.remove(message.id);
@@ -780,26 +818,67 @@ class Outbox {
           message.channelId,
           sent.timestamp,
           sendStartedAt,
+          forkExpectedUserId: forkExpectedUserId,
+          forkExpectedEpoch: forkExpectedEpoch,
         ),
       );
+    } on MessageUploadSendCancelledException {
+      forkOrigins.markSameAccountCancelledSendFailed(
+        message.id,
+        message.clientNonce,
+        forkExpectedUserId,
+        forkAttemptToken,
+      );
+      return;
     } on Object catch (e) {
       debugPrint('[ChatViewModel] Retry failed: $e');
-      if (!ref.mounted) {
+      if (!forkOrigins.matchesExpectedSession(
+        forkExpectedUserId,
+        forkExpectedEpoch,
+      )) {
+        forkOrigins.failInterruptedSameAccountSend(
+          optimisticMessageId: message.id,
+          clientNonce: message.clientNonce,
+          expectedUserId: forkExpectedUserId,
+          attemptToken: forkAttemptToken,
+          error: e,
+          allowMaybeCreated: forward == null,
+        );
         return;
       }
-      if (forward == null &&
-          await adoptMaybeCreatedSend(message.id, e, const <String>[])) {
+      final bool adopted =
+          forward == null &&
+          await adoptMaybeCreatedSend(message.id, e, const <String>[]);
+      if (!forkOrigins.matchesExpectedSession(
+        forkExpectedUserId,
+        forkExpectedEpoch,
+      )) {
+        if (!adopted) {
+          forkOrigins.failInterruptedSameAccountSend(
+            optimisticMessageId: message.id,
+            clientNonce: message.clientNonce,
+            expectedUserId: forkExpectedUserId,
+            attemptToken: forkAttemptToken,
+            error: e,
+            allowMaybeCreated: forward == null,
+          );
+        }
         return;
       }
-      if (!ref.mounted) {
+      if (adopted || !ref.mounted) {
         return;
       }
       _ctx.sender.handleSendFailure(message.id, e);
       _ctx.sender.recordLocalSendFailure(message);
+    } finally {
+      forkOrigins.clearSendOriginIfMatches(message.id, forkAttemptToken);
     }
   }
 
-  void reset() => _sends.resetFor(ref.read(currentUserIdProvider));
+  void reset() {
+    _sends.resetFor(ref.read(currentUserIdProvider));
+    forkOrigins.clear();
+  }
 }
 
 const List<Duration> _kMaybeCreatedLookupBackoff = <Duration>[
