@@ -147,7 +147,6 @@ class _RecordingMessageRepository extends MessageRepository {
     bool replyMention = true,
     String? clientNonce,
     List<String> stickerIds = const <String>[],
-    String? favoriteMemeId,
     List<ApiAttachmentMetadata>? attachmentMetadata,
     List<XFile>? attachmentFiles,
     int? messageFlags,

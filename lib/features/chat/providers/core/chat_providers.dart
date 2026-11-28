@@ -7,6 +7,10 @@ import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+
 part 'chat_providers.g.dart';
 
 @Riverpod(keepAlive: true)
@@ -15,6 +19,7 @@ MessageRepository messageRepository(Ref ref) {
   final dio = ref.watch(fluxerDioProvider);
   final db = ref.watch(fluxerDatabaseProvider);
   final String? currentUserId = accountUserIdOrNull(ref, watch: true);
+  final int authSessionEpoch = ref.watch(forkAuthSessionEpochProvider);
   final MessageMentionContextCache mentionCache = currentUserId == null
       ? MessageMentionContextCache(database: db)
       : ref.watch(messageMentionContextCacheProvider(currentUserId));
@@ -23,6 +28,7 @@ MessageRepository messageRepository(Ref ref) {
     dio,
     db,
     currentUserId,
+    forkExpectedSessionEpoch: authSessionEpoch,
     mentionContextCache: mentionCache,
     gatewaySessionId: () => readGatewaySessionId(ref),
   );

@@ -28,7 +28,7 @@ AuthRepository authRepository(Ref ref) {
   final FluxerClient client = ref.watch(authFluxerClientProvider);
   final db = ref.watch(deviceDatabaseProvider);
   final tokenStorage = ref.watch(authTokenStorageProvider);
-  return AuthRepository(
+  return ForkAuthRepository(
     client,
     db,
     tokenStorage,
