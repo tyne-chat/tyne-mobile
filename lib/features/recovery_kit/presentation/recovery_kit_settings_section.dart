@@ -19,6 +19,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/relative_time.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/features/settings/utils/replacement_session.dart';
+
 class RecoveryKitSettingsSubsection extends ConsumerStatefulWidget {
   const RecoveryKitSettingsSubsection({super.key});
 
@@ -32,6 +36,8 @@ class _RecoveryKitSettingsSubsectionState
   bool _creating = false;
 
   Future<void> _create({required bool replacing}) async {
+    final ForkReplacementSessionOrigin sessionOrigin =
+        captureForkReplacementSessionOrigin(ref.container);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     if (replacing) {
       final bool? confirmed = await FluxerConfirmSheet.show(
@@ -40,7 +46,9 @@ class _RecoveryKitSettingsSubsectionState
         description: l10n.recoveryKitReplaceDescription,
         confirmLabel: l10n.recoveryKitCreateNew,
       );
-      if (confirmed != true || !mounted) {
+      if (confirmed != true ||
+          !mounted ||
+          !sessionOrigin.matchesCurrentSession) {
         return;
       }
     }
@@ -49,18 +57,25 @@ class _RecoveryKitSettingsSubsectionState
     final ProviderContainer container = ref.container;
     setState(() => _creating = true);
     try {
-      final RecoveryKit kit = await container
-          .read(pendingRecoveryKitProvider.notifier)
-          .create(
-            reason: replacing
-                ? RecoveryKitReason.replaced
-                : RecoveryKitReason.created,
-          );
-      if (mounted) {
-        await RecoveryKitSheet.show(context, kit);
+      final RecoveryKit kit = await forkRunWithReplacementSessionOrigin(
+        sessionOrigin,
+        () => container
+            .read(pendingRecoveryKitProvider.notifier)
+            .create(
+              reason: replacing
+                  ? RecoveryKitReason.replaced
+                  : RecoveryKitReason.created,
+            ),
+      );
+      if (mounted && sessionOrigin.matchesCurrentSession) {
+        await RecoveryKitSheet.forkShow(
+          context,
+          kit,
+          forkOrigin: sessionOrigin,
+        );
       }
     } on Exception catch (e) {
-      if (isSudoCancellation(e)) {
+      if (isSudoCancellation(e) || !sessionOrigin.matchesCurrentSession) {
         return;
       }
       talker.warning('[RecoveryKitSettings] Create failed: $e');
