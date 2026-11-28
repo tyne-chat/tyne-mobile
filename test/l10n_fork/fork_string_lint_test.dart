@@ -64,7 +64,10 @@ void f() {
   Text('Active persona cleared');
 }
 '''),
-      <String>['lib/example.dart:6:8: Text(): "Active persona cleared"'],
+      <String>[
+        'lib/example.dart:5:1: [invalid-ignore] `i18n-ignore` directive must include a non-empty reason after `:`',
+        'lib/example.dart:6:8: Text(): "Active persona cleared"',
+      ],
     );
   });
 
@@ -181,6 +184,7 @@ class _UiHelper {
               linter: 'string',
               file: 'lib/dev_tools.dart',
               target: '*',
+              count: 3,
               reason: 'developer-only debug screen',
             ),
           ]);
@@ -200,6 +204,64 @@ void buildDevTools() {
         isEmpty,
       );
       expect(catalog.unmatchedEntries('string'), isEmpty);
+    },
+  );
+
+  test('flags unused i18n-ignore and detects count mismatches', () {
+    expect(
+      _lint('''
+void f() {
+  // i18n-ignore: unused comment on non-string statement
+  final int value = 42;
+}
+'''),
+      <String>[
+        'lib/example.dart:2:1: [unused-ignore] unused `i18n-ignore` directive (no matching string-lint violation suppressed)',
+      ],
+    );
+
+    final ReviewedLintCatalog catalog =
+        ReviewedLintCatalog.fromEntries(const <ReviewedLintEntry>[
+          ReviewedLintEntry(
+            linter: 'string',
+            file: 'lib/strings.dart',
+            target: 'Text()',
+            count: 2,
+            reason: 'expects 2 literal hits',
+          ),
+        ]);
+    expect(
+      lintSource(
+        'lib/strings.dart',
+        "void g() => Text('Only one');",
+        null,
+        reviewed: catalog,
+      ),
+      isEmpty,
+    );
+    expect(catalog.staleDescriptions('string'), hasLength(1));
+    expect(
+      catalog.staleDescriptions('string').first,
+      contains('expected count=2, matched=1'),
+    );
+  });
+
+  test(
+    'ignores directive text inside string literals and honors multi-line block comments',
+    () {
+      expect(
+        _lint('''
+void f() {
+  const String url = 'https://example.com/?note=i18n-ignore: sample';
+  Text('Uncovered label');
+  /*
+   * i18n-ignore: multi-line block comment covering next line
+   */
+  Text('Covered label');
+}
+'''),
+        <String>['lib/example.dart:3:8: Text(): "Uncovered label"'],
+      );
     },
   );
 }
