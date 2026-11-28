@@ -259,6 +259,10 @@ class DraftStore {
     state = state.copyWith(messageText: text);
     if (state.editingMessage == null && state.channelId.isNotEmpty) {
       if (text != previous) {
+        _ctx.outbox.forkOrigins.channelDraftRevisions[state.channelId] =
+            (_ctx.outbox.forkOrigins.channelDraftRevisions[state.channelId] ??
+                0) +
+            1;
         _scheduleComposerDraftSave();
       }
     }
