@@ -76,13 +76,19 @@ export 'gateway_connection_provider.dart';
 export 'gateway_reconnect_provider.dart';
 
 // Fork imports.
-// ignore: directives_ordering
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/core/gateway/providers/typing_personas_provider.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_commands_providers.dart';
 import 'package:fluxer_app/features/profile/providers/persona_blocks_provider.dart';
 import 'package:fluxer_app/features/profile/providers/persona_gateway_events.dart';
 import 'package:fluxer_app/features/profile/providers/persona_groups_provider.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:fluxer_app/features/settings/utils/replacement_session.dart'
+    show
+        ForkReplacementSessionOrigin,
+        captureForkReplacementSessionOrigin,
+        forkApplyGatewayTokenRotation,
+        forkApplyImmediateAuthSessionHash;
 import 'package:fluxer_app/features/signal_bar/providers/signal_bar_providers.dart';
 
 part 'gateway_provider.g.dart';
@@ -131,6 +137,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
   final connection = ref.watch(gatewayConnectionProvider);
 
   final currentUserId = ref.read(currentUserIdProvider);
+  final ForkReplacementSessionOrigin forkGatewayOrigin =
+      captureForkReplacementSessionOrigin(ref.container);
+  bool forkSuppressNextAuthSessionHashCallback = false;
   final messageBus = ref.watch(messageRealtimeBusProvider);
   final mentionCache = ref.watch(
     messageMentionContextCacheProvider(watchAccountUserId(ref)),
@@ -613,17 +622,27 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       );
     }),
     onAuthSessionChange: (event) => ifMounted(() {
-      final String? newToken = event.newToken;
-      if (newToken != null && newToken.isNotEmpty) {
-        connection.setToken(newToken);
-        ref.read(fluxerAuthTokenProvider.notifier).setToken(newToken);
-        unawaited(
-          ref.read(authRepositoryProvider).persistRotatedToken(newToken),
-        );
-      }
+      forkSuppressNextAuthSessionHashCallback = true;
+      scheduleMicrotask(() {
+        forkSuppressNextAuthSessionHashCallback = false;
+      });
+      unawaited(
+        forkApplyGatewayTokenRotation(
+          ref.container,
+          forkOrigin: forkGatewayOrigin,
+          token: event.newToken,
+          gatewayConnection: connection,
+          authSessionIdHash: event.newAuthSessionIdHash,
+          updateAuthSessionIdHash: true,
+        ),
+      );
     }),
     onAuthSessionIdHashChanged: (idHash) => ifMounted(() {
-      ref.read(currentAuthSessionIdHashProvider.notifier).update(idHash);
+      if (forkSuppressNextAuthSessionHashCallback) {
+        forkSuppressNextAuthSessionHashCallback = false;
+        return;
+      }
+      forkApplyImmediateAuthSessionHash(ref.container, idHash);
     }),
     onConnectionsUpdate: (connections) => ifMounted(() {
       ref
