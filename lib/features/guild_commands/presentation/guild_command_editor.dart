@@ -81,10 +81,7 @@ class GuildCommandNameField extends StatelessWidget {
         errorText: errorText,
         prefixIcon: Padding(
           padding: EdgeInsetsDirectional.only(start: padding + 4),
-          child: Text(
-            '/', // i18n-ignore: the slash before a command.
-            style: context.textStyles.inputText,
-          ),
+          child: Text('/', style: context.textStyles.inputText),
         ),
         onChanged: onChanged,
       ),
