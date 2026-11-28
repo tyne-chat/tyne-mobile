@@ -40,6 +40,8 @@ language:
 
 linter:
   rules:
+    # Fork: enforce BuildContext mounted checks across async gaps (tyne-chat/tyne#955).
+    use_build_context_synchronously: true
     always_declare_return_types: true
     always_use_package_imports: true
     prefer_relative_imports: false
