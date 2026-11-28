@@ -23,6 +23,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+
 enum _Stage { intro, verifyEmail, changePassword }
 
 class PasswordChangeSheet extends ConsumerStatefulWidget {
@@ -201,20 +205,34 @@ class _PasswordChangeSheetState extends ConsumerState<PasswordChangeSheet>
     // the sheet mid-request still applies replacement session and recovery kit
     // (tyne-chat/tyne#946).
     final ProviderContainer container = ref.container;
+    final ForkReplacementSessionOrigin sessionOrigin =
+        captureForkReplacementSessionOrigin(container);
     try {
       final client = container.read(fluxerClientProvider);
-      final response = await client.users.completePasswordChange(
-        body: PasswordChangeCompleteRequest(
-          ticket: _ticket!,
-          verificationProof: _verificationProof!,
-          newPassword: newPassword,
+      final response = await forkRunWithExpectedSession(
+        userId: sessionOrigin.userId,
+        sessionEpoch: sessionOrigin.sessionEpoch,
+        dispatchedTokens: sessionOrigin.acceptedPreviousTokens,
+        action: () => client.users.completePasswordChange(
+          body: PasswordChangeCompleteRequest(
+            ticket: _ticket!,
+            verificationProof: _verificationProof!,
+            newPassword: newPassword,
+          ),
         ),
       );
-      await applyReplacementSessionInContainer(
+      final bool appliedLive = await applyReplacementSessionInContainer(
         container,
         token: response.token,
         authSessionIdHash: response.authSessionIdHash,
+        forkOrigin: sessionOrigin,
       );
+      if (!appliedLive) {
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+        return;
+      }
 
       container
           .read(toastProvider.notifier)
@@ -225,9 +243,12 @@ class _PasswordChangeSheetState extends ConsumerState<PasswordChangeSheet>
             ),
           );
 
-      await container
-          .read(userSettingsViewModelProvider.notifier)
-          .loadProfile();
+      await forkRunWithReplacementSessionOrigin(
+        sessionOrigin,
+        () => container
+            .read(userSettingsViewModelProvider.notifier)
+            .loadProfile(),
+      );
 
       if (mounted) {
         Navigator.of(context).pop();
@@ -251,16 +272,30 @@ class _PasswordChangeSheetState extends ConsumerState<PasswordChangeSheet>
     });
     final bool mfaEnabled = ref.read(userSettingsViewModelProvider).mfaEnabled;
     final ProviderContainer container = ref.container;
+    final ForkReplacementSessionOrigin sessionOrigin =
+        captureForkReplacementSessionOrigin(container);
     try {
       final client = container.read(fluxerClientProvider);
-      final response = await client.users.updateCurrentUserPassword(
-        body: UserPasswordUpdateRequest(newPassword: newPassword),
+      final response = await forkRunWithExpectedSession(
+        userId: sessionOrigin.userId,
+        sessionEpoch: sessionOrigin.sessionEpoch,
+        dispatchedTokens: sessionOrigin.acceptedPreviousTokens,
+        action: () => client.users.updateCurrentUserPassword(
+          body: UserPasswordUpdateRequest(newPassword: newPassword),
+        ),
       );
-      await applyReplacementSessionInContainer(
+      final bool appliedLive = await applyReplacementSessionInContainer(
         container,
         token: response.token,
         authSessionIdHash: response.authSessionIdHash,
+        forkOrigin: sessionOrigin,
       );
+      if (!appliedLive) {
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+        return;
+      }
       container
           .read(toastProvider.notifier)
           .show(
@@ -269,13 +304,23 @@ class _PasswordChangeSheetState extends ConsumerState<PasswordChangeSheet>
               variant: FluxerToastVariant.success,
             ),
           );
-      await container
-          .read(userSettingsViewModelProvider.notifier)
-          .loadProfile();
+      await forkRunWithReplacementSessionOrigin(
+        sessionOrigin,
+        () => container
+            .read(userSettingsViewModelProvider.notifier)
+            .loadProfile(),
+      );
+      if (!sessionOrigin.matchesCurrentSession) {
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+        return;
+      }
       unawaited(
         container
             .read(pendingRecoveryKitProvider.notifier)
-            .createAndPresent(
+            .forkCreateAndPresent(
+              forkOrigin: sessionOrigin,
               reason: RecoveryKitReason.replaced,
               password: mfaEnabled ? null : newPassword,
             )

@@ -4,6 +4,10 @@ import 'package:fluxer_app/features/chat/utils/attachments/file_upload_constants
 import 'package:fluxer_app/features/chat/utils/attachments/multipart_utils.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+
 sealed class AttachmentUploadPlan {
   const AttachmentUploadPlan({
     required this.uploadFilename,
@@ -120,6 +124,7 @@ class AttachmentUploadClient {
             ],
           ).toJson(),
           cancelToken: cancelToken,
+          options: forkSessionExtraOptions(),
         );
     final PresignedAttachmentUploadResponse response =
         PresignedAttachmentUploadResponse.fromJson(reply.data!);
@@ -257,7 +262,9 @@ class AttachmentUploadClient {
         ],
       ).toJson(),
       cancelToken: params.cancelToken,
-      options: Options(receiveTimeout: _kCompleteUploadReceiveTimeout),
+      options: forkSessionExtraOptions(
+        receiveTimeout: _kCompleteUploadReceiveTimeout,
+      ),
     );
     params.onProgress?.call(totalBytes, totalBytes);
   }
