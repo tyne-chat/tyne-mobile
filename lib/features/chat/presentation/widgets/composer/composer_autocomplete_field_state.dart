@@ -156,6 +156,8 @@ class ComposerAutocompleteFieldState
 
   @override
   void dispose() {
+    // Fork: invalidate in-flight async autocomplete syncs immediately on dispose (tyne-chat/tyne#955).
+    ++_syncGeneration;
     _debounce?.cancel();
     _countAnnouncement?.cancel();
     _stopMentionAutocompleteWatches();
@@ -1042,6 +1044,10 @@ class ComposerAutocompleteFieldState
         if (generation != _syncGeneration) {
           return;
         }
+        // Fork: widget may unmount while channelPersonas fetch completes (tyne-chat/tyne#955).
+        if (!mounted) {
+          return;
+        }
         final Set<String> seenPersonaIds = <String>{};
 
         for (final Map<String, dynamic> map in channelPersonas) {
@@ -1135,6 +1141,10 @@ class ComposerAutocompleteFieldState
                   : color,
               personaOwnerFallbackText: resolvedOwner,
               onApply: () {
+                // Fork: row selection can fire right as the composer unmounts (tyne-chat/tyne#955).
+                if (!mounted) {
+                  return;
+                }
                 unawaited(
                   recordPickedMentionPersona(
                     ref.read(fluxerDatabaseProvider),
@@ -2050,6 +2060,10 @@ class ComposerAutocompleteFieldState
   }
 
   void _applyUserMention(Member member) {
+    // Fork: guard late selection callbacks if composer already unmounted (tyne-chat/tyne#955).
+    if (!mounted) {
+      return;
+    }
     ref
         .read(mentionFrecencyProvider.notifier)
         .record(
@@ -2126,6 +2140,10 @@ class ComposerAutocompleteFieldState
     required String personaName,
     int? personaColor,
   }) {
+    // Fork: guard late selection callbacks if composer already unmounted (tyne-chat/tyne#955).
+    if (!mounted) {
+      return;
+    }
     final ComposerSlashSession? session = widget.slashSession;
     if (session != null &&
         session.isActive &&
@@ -2183,6 +2201,10 @@ class ComposerAutocompleteFieldState
   }
 
   void _applyLiteralMention(String text) {
+    // Fork: guard late selection callbacks if composer already unmounted (tyne-chat/tyne#955).
+    if (!mounted) {
+      return;
+    }
     final ComposerAutocompleteTrigger? trigger = _autocompleteTriggerForApply(
       ComposerAutocompleteTriggerKind.mention,
     );
@@ -2194,6 +2216,10 @@ class ComposerAutocompleteFieldState
   }
 
   void _applyRoleMention(String roleId, String displayName, int colorArgb) {
+    // Fork: guard late selection callbacks if composer already unmounted (tyne-chat/tyne#955).
+    if (!mounted) {
+      return;
+    }
     final ComposerSlashSession? session = widget.slashSession;
     if (session != null &&
         session.isActive &&
@@ -2230,6 +2256,10 @@ class ComposerAutocompleteFieldState
   }
 
   void _applyChannel(Channel c) {
+    // Fork: guard late selection callbacks if composer already unmounted (tyne-chat/tyne#955).
+    if (!mounted) {
+      return;
+    }
     final ComposerSlashSession? session = widget.slashSession;
     if (session != null &&
         session.isActive &&
@@ -2265,6 +2295,10 @@ class ComposerAutocompleteFieldState
   }
 
   void _applyEmoji({required String name, required String wire}) {
+    // Fork: guard late selection callbacks if composer already unmounted (tyne-chat/tyne#955).
+    if (!mounted) {
+      return;
+    }
     final ComposerAutocompleteTrigger? trigger = _autocompleteTriggerForApply(
       ComposerAutocompleteTriggerKind.emoji,
     );
@@ -2300,6 +2334,10 @@ class ComposerAutocompleteFieldState
   }
 
   void _applyCommand(ComposerSlashCommand command) {
+    // Fork: guard late selection callbacks if composer already unmounted (tyne-chat/tyne#955).
+    if (!mounted) {
+      return;
+    }
     final int? caret = _autocompleteCaretIndex(widget.controller.value);
     if (caret == null) {
       return;
