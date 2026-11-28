@@ -246,6 +246,7 @@ class MessageSync {
     final int windowGeneration = _ctx.windowGeneration;
     final int switchGeneration = _ctx.channelSwitchGeneration;
     bool shouldApply() =>
+        ref.mounted &&
         windowGeneration == _ctx.windowGeneration &&
         (shouldApplyResult?.call() ?? true);
     bool stillCurrent() =>

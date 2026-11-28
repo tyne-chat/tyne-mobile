@@ -6,6 +6,7 @@
 // the server commands the fork adds to the `/` list.
 // Kept out of upstream's composer_autocomplete_field_test.dart so that file
 // stays as upstream has it.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -14,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/features/chat/data/channel_persona_mention_cache.dart';
 import 'package:fluxer_app/features/chat/domain/composer_slash_command.dart';
@@ -22,6 +24,10 @@ import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_commands_providers.dart';
+import 'package:fluxer_app/features/members/data/guild_mention_member_search.dart';
+import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_app/features/members/providers/guild_member_chunk_waiter.dart';
+import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/ui/badge/fluxer_user_tag.dart';
@@ -44,6 +50,8 @@ class _MentionApi implements HttpClientAdapter {
   final List<Map<String, Object?>> personas;
   final List<String> queries = <String>[];
   int status = 200;
+  Completer<void>? gate;
+  Completer<void>? reached;
 
   @override
   Future<ResponseBody> fetch(
@@ -55,6 +63,13 @@ class _MentionApi implements HttpClientAdapter {
       '/channels/$kComposerHarnessChannelA/persona-mentions',
     )) {
       return ResponseBody.fromString('Not found', 404);
+    }
+    final Completer<void>? reachedSignal = reached;
+    if (reachedSignal != null && !reachedSignal.isCompleted) {
+      reachedSignal.complete();
+    }
+    if (gate != null) {
+      await gate!.future;
     }
     queries.add(options.uri.queryParameters['q'] ?? '');
     return ResponseBody.fromString(
@@ -72,6 +87,31 @@ class _MentionApi implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class _GatedGuildMentionMemberSearch extends GuildMentionMemberSearch {
+  _GatedGuildMentionMemberSearch({
+    required super.memberRepository,
+    required super.chunkWaiter,
+    required super.gateway,
+    required super.database,
+    this.reached,
+    this.gate,
+  });
+
+  final Completer<void>? reached;
+  final Completer<void>? gate;
+
+  @override
+  Future<Map<String, String>> discriminatorsFor(List<Member> members) async {
+    if (reached != null && !reached!.isCompleted) {
+      reached!.complete();
+    }
+    if (gate != null) {
+      await gate!.future;
+    }
+    return await super.discriminatorsFor(members);
+  }
 }
 
 /// The account's own personas, already loaded.
@@ -151,6 +191,7 @@ void main() {
     _CommunityCommands? commands,
     bool inCommunity = false,
     List<Persona> ownPersonas = const <Persona>[],
+    GuildMentionMemberSearch Function(Ref ref)? createMemberSearch,
   }) async {
     final Dio dio = Dio(BaseOptions(baseUrl: 'https://test.fluxer.invalid'))
       ..httpClientAdapter = api;
@@ -178,6 +219,8 @@ void main() {
               FluxerClient(dio, baseUrl: 'https://test.fluxer.invalid'),
             ),
             gatewayConnectionProvider.overrideWithValue(gateway),
+            if (createMemberSearch != null)
+              guildMentionMemberSearchProvider.overrideWith(createMemberSearch),
             if (commands != null)
               guildCommandsProvider.overrideWith(() => commands),
             myPersonasProvider.overrideWith(() => _OwnPersonas(ownPersonas)),
@@ -360,4 +403,89 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await finish(tester);
   });
+
+  testWidgets(
+    'applying a persona row after the composer unmounts does not read unmounted ref',
+    (WidgetTester tester) async {
+      await pumpComposer(tester);
+
+      await type(tester, '@Fo');
+      expect(find.text('Fox'), findsOneWidget);
+      final ComposerAutocompleteFieldState state = field(tester);
+      expect(state.hasOpenMenu, isTrue);
+
+      await releaseTestWidgetTree(tester);
+      state.applyCurrentSelection();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'unmounting while getChannelPersonas is in flight skips mounted-state work without throwing',
+    (WidgetTester tester) async {
+      final Completer<void> requestReached = Completer<void>();
+      final Completer<void> requestGate = Completer<void>();
+      api
+        ..reached = requestReached
+        ..gate = requestGate;
+      await pumpComposer(tester);
+
+      await type(tester, '@Fo');
+      expect(requestReached.isCompleted, isTrue);
+
+      await releaseTestWidgetTree(tester);
+      requestGate.complete();
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(api.queries, <String>['fo']);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'unmounting while user-mention discriminatorsFor is in flight skips mounted-state work without throwing',
+    (WidgetTester tester) async {
+      api = _MentionApi(const <Map<String, Object?>>[]);
+      final Completer<void> discReached = Completer<void>();
+      final Completer<void> discGate = Completer<void>();
+      await pumpComposer(
+        tester,
+        createMemberSearch: (Ref ref) => _GatedGuildMentionMemberSearch(
+          memberRepository: ref.watch(memberRepositoryProvider),
+          chunkWaiter: ref.watch(guildMemberChunkWaiterProvider),
+          gateway: ref.watch(gatewayConnectionProvider),
+          database: ref.watch(fluxerDatabaseProvider),
+          reached: discReached,
+          gate: discGate,
+        ),
+      );
+
+      await type(tester, '@al');
+      expect(discReached.isCompleted, isTrue);
+
+      await releaseTestWidgetTree(tester);
+      discGate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'applying a user mention row after the composer unmounts does not read unmounted ref',
+    (WidgetTester tester) async {
+      api = _MentionApi(const <Map<String, Object?>>[]);
+      await pumpComposer(tester);
+
+      await type(tester, '@al');
+      final ComposerAutocompleteFieldState state = field(tester);
+      expect(state.hasOpenMenu, isTrue);
+      expect(find.textContaining('lic', findRichText: true), findsWidgets);
+
+      await releaseTestWidgetTree(tester);
+      state.applyCurrentSelection();
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

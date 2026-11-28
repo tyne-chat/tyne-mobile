@@ -19,6 +19,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+
 Map<String, String> _fieldErrorsFrom(DioException error) {
   final Object? data = error.response?.data;
   final Map<String, String> fieldErrors = <String, String>{};
@@ -87,28 +91,52 @@ class _UsernameClaimAccountSheetState
     // the sheet mid-request still applies replacement session, profile reload,
     // toast, and recovery kit (tyne-chat/tyne#946).
     final ProviderContainer container = ref.container;
+    final ForkReplacementSessionOrigin sessionOrigin =
+        captureForkReplacementSessionOrigin(container);
     try {
-      final UserUpdateResponse response = await container
-          .read(fluxerClientProvider)
-          .users
-          .updateCurrentUser(
-            body: UserUpdateWithVerificationRequest(
-              username: username,
-              newPassword: password,
+      final UserUpdateResponse response = await forkRunWithExpectedSession(
+        userId: sessionOrigin.userId,
+        sessionEpoch: sessionOrigin.sessionEpoch,
+        dispatchedTokens: sessionOrigin.acceptedPreviousTokens,
+        action: () => container
+            .read(fluxerClientProvider)
+            .users
+            .updateCurrentUser(
+              body: UserUpdateWithVerificationRequest(
+                username: username,
+                newPassword: password,
+              ),
             ),
-          );
+      );
       final String? token = response.token;
       final String? authSessionIdHash = response.authSessionIdHash;
+      bool stillLive = sessionOrigin.matchesCurrentSession;
       if (token != null && authSessionIdHash != null) {
-        await applyReplacementSessionInContainer(
+        stillLive = await applyReplacementSessionInContainer(
           container,
           token: token,
           authSessionIdHash: authSessionIdHash,
+          forkOrigin: sessionOrigin,
         );
       }
-      await container
-          .read(userSettingsViewModelProvider.notifier)
-          .loadProfile();
+      if (!stillLive) {
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+        return;
+      }
+      await forkRunWithReplacementSessionOrigin(
+        sessionOrigin,
+        () => container
+            .read(userSettingsViewModelProvider.notifier)
+            .loadProfile(),
+      );
+      if (!sessionOrigin.matchesCurrentSession) {
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+        return;
+      }
       container
           .read(toastProvider.notifier)
           .show(
@@ -120,7 +148,8 @@ class _UsernameClaimAccountSheetState
       unawaited(
         container
             .read(pendingRecoveryKitProvider.notifier)
-            .createAndPresent(
+            .forkCreateAndPresent(
+              forkOrigin: sessionOrigin,
               reason: RecoveryKitReason.created,
               password: password,
               username: response.username,

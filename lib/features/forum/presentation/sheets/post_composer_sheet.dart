@@ -29,6 +29,8 @@ import 'package:fluxer_dart/export.dart' hide ChannelType;
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:dio/dio.dart';
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/persona_sending_as_row.dart';
@@ -150,6 +152,15 @@ class _ForumPostComposerState extends ConsumerState<_ForumPostComposer> {
       );
 
   Future<void> _submit() async {
+    final String? originUserId = accountUserIdOrNull(ref);
+    if (originUserId == null || originUserId.isEmpty) {
+      return;
+    }
+    final ProviderContainer originContainer = ref.container;
+    final int originEpoch = ref.read(forkAuthSessionEpochProvider);
+    bool sameSession(ProviderContainer container) =>
+        accountUserIdOrNull(container) == originUserId &&
+        container.read(forkAuthSessionEpochProvider) == originEpoch;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final ThreadActor? actor = ref.read(
       parentThreadActorProvider(widget.forum.guildId, widget.forum.id),
@@ -167,31 +178,65 @@ class _ForumPostComposerState extends ConsumerState<_ForumPostComposer> {
       setState(() => _error = error);
       return;
     }
+    final String originForumId = widget.forum.id;
+    final String originTitle = _title.text;
+    final String originContent = _content.text;
+    final List<String> originTags = List<String>.of(_tags);
+    final List<ComposerUploadFile> originFiles = List<ComposerUploadFile>.of(
+      _files,
+    );
+    bool matchesSubmittedForumFields() =>
+        mounted &&
+        !_submitting &&
+        sameSession(originContainer) &&
+        widget.forum.id == originForumId &&
+        _title.text == originTitle &&
+        _content.text == originContent &&
+        _forkSameStrings(_tags, originTags) &&
+        _forkSameUploadFiles(_files, originFiles);
+    String? heldPersonaChoice = ref
+        .read(activePersonaProvider)
+        .latchedIdFor(originForumId);
+    bool canRetryHeldForumPost() =>
+        matchesSubmittedForumFields() &&
+        ref.read(activePersonaProvider).latchedIdFor(originForumId) ==
+            heldPersonaChoice;
     // Fork: the post is made as the persona the picker shows, as a message from
     // the channel composer would be. The tag comes out of the text first, so a
     // tag with nothing after it is not a message.
     final OutgoingMessageResolution? outgoing = await resolveOutgoingPersona(
       ref: ref,
-      rawText: _content.text,
+      rawText: originContent,
       channelId: '',
-      allowEmptyContent: _files.isNotEmpty,
-      hasAttachments: _files.isNotEmpty,
-      personaChannelId: widget.forum.id,
+      allowEmptyContent: originFiles.isNotEmpty,
+      hasAttachments: originFiles.isNotEmpty,
+      personaChannelId: originForumId,
+      canProceed: matchesSubmittedForumFields,
+      canRetryAsAccount: canRetryHeldForumPost,
       onSendAsAccount: () {
-        if (mounted) {
-          unawaited(_submit());
+        if (mounted && canRetryHeldForumPost()) {
+          return _submit();
         }
+        return Future<void>.value();
       },
     );
-    if (outgoing == null || !mounted) {
+    if (outgoing == null) {
+      if (mounted) {
+        heldPersonaChoice = ref
+            .read(activePersonaProvider)
+            .latchedIdFor(originForumId);
+      }
+      return;
+    }
+    if (!mounted || !matchesSubmittedForumFields()) {
       return;
     }
     final String? strippedError = forumPostDraftError(
       forum: widget.forum,
-      title: _title.text,
+      title: originTitle,
       content: outgoing.text,
-      tags: _tags,
-      attachmentCount: _files.length,
+      tags: originTags,
+      attachmentCount: originFiles.length,
       moderator: actor != null && isThreadModeratorFor(actor),
       l10n: l10n,
     );
@@ -206,30 +251,43 @@ class _ForumPostComposerState extends ConsumerState<_ForumPostComposer> {
     final Channel forum = widget.forum;
     // Fork: pre-capture container and account user id before awaiting post
     // creation in case the sheet closes mid-flight (tyne-chat/tyne#946).
-    final ProviderContainer container = ref.container;
-    final String accountUserId = readAccountUserId(ref);
+    final ProviderContainer container = originContainer;
+    final String accountUserId = originUserId;
     final ActivePersonaNotifier activePersonas = ref.read(
       activePersonaProvider.notifier,
     );
     final String postId;
     try {
-      final ({String postId, Message? firstMessage}) result = await ref
-          .read(forumRepositoryProvider)
-          .createPost(
-            guildId: forum.guildId,
-            forumId: forum.id,
-            draft: ForumPostDraft(
-              name: _title.text,
-              content: outgoing.text,
-              personaData: outgoing.personaData,
-              appliedTags: _tags,
-              files: _files,
-              autoArchiveDuration: forum.defaultAutoArchiveDuration,
-            ),
+      final ({String postId, Message? firstMessage}) result =
+          await forkRunWithExpectedSession(
+            userId: originUserId,
+            sessionEpoch: originEpoch,
+            canPersistResponse: () => sameSession(container),
+            action: () => container
+                .read(forumRepositoryProvider)
+                .createPost(
+                  guildId: forum.guildId,
+                  forumId: forum.id,
+                  draft: ForumPostDraft(
+                    name: originTitle,
+                    content: outgoing.text,
+                    personaData: outgoing.personaData,
+                    appliedTags: originTags,
+                    files: originFiles,
+                    autoArchiveDuration: forum.defaultAutoArchiveDuration,
+                  ),
+                ),
           );
+      if (!sameSession(container)) {
+        if (mounted) {
+          setState(() => _submitting = false);
+        }
+        return;
+      }
       postId = result.postId;
+      // Fork: the sheet may be gone by now; read through the captured container.
       unawaited(
-        ref
+        container
             .read(sentExpressionUsageProvider)
             .recordMessage(content: _content.text),
       );
@@ -246,6 +304,14 @@ class _ForumPostComposerState extends ConsumerState<_ForumPostComposer> {
             .put(firstMessage);
       }
     } on Object catch (failure) {
+      if (!sameSession(container) &&
+          failure is DioException &&
+          failure.type == DioExceptionType.cancel) {
+        if (mounted) {
+          setState(() => _submitting = false);
+        }
+        return;
+      }
       if (!mounted) {
         return;
       }
@@ -255,10 +321,13 @@ class _ForumPostComposerState extends ConsumerState<_ForumPostComposer> {
       });
       return;
     }
+    if (!sameSession(container)) {
+      return;
+    }
     container
         .read(threadCreateCooldownsProvider.notifier)
         .start(forum.id, forum.rateLimitPerUser);
-    if (!mounted || !widget.hostContext.mounted) {
+    if (!mounted || !widget.hostContext.mounted || !sameSession(container)) {
       return;
     }
     final BuildContext hostContext = widget.hostContext;
@@ -470,4 +539,34 @@ class _ForumPostComposerState extends ConsumerState<_ForumPostComposer> {
       ),
     );
   }
+}
+
+bool _forkSameStrings(List<String> a, List<String> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool _forkSameUploadFiles(
+  List<ComposerUploadFile> a,
+  List<ComposerUploadFile> b,
+) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (!identical(a[i].file, b[i].file) ||
+        a[i].file.path != b[i].file.path ||
+        a[i].displayFilename != b[i].displayFilename ||
+        a[i].galleryAssetId != b[i].galleryAssetId) {
+      return false;
+    }
+  }
+  return true;
 }

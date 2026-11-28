@@ -420,7 +420,11 @@ void main() {
             ref: ref,
             rawText: 'B: hello',
             channelId: 'test_channel',
-            onSendAsAccount: () => sentAgain++,
+            canRetryAsAccount: () => true,
+            onSendAsAccount: () {
+              sentAgain++;
+              return null;
+            },
           ),
         );
         expect(held, isNull);
@@ -460,6 +464,56 @@ void main() {
         // Let the toasts' replace, dismiss and removal timers run out, and
         // the user settings the action's label read close their database
         // stream while the test can still run its timers.
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pump(const Duration(seconds: 10));
+        await releaseTestWidgetTree(tester);
+      },
+    );
+
+    testWidgets(
+      'clears send-as-account override if an async retry returns early before consuming it (F-280)',
+      (tester) async {
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          'persona_list_had_personas': true,
+        });
+        final _PersonaServer server = _PersonaServer()..listStatus = 429;
+        final WidgetRef ref = await pumpScope(tester, server);
+
+        final OutgoingMessageResolution? held = await settle(
+          tester,
+          resolveOutgoingPersona(
+            ref: ref,
+            rawText: 'B: hello',
+            channelId: 'test_channel',
+            canRetryAsAccount: () => true,
+            onSendAsAccount: Future<void>.value,
+          ),
+        );
+        expect(held, isNull);
+        final FluxerToastAction action = ref
+            .read(toastProvider)
+            .last
+            .toast
+            .action!;
+        action.onPressed();
+        await tester.pump();
+
+        expect(ref.read(personaSendAsAccountOnceProvider), isEmpty);
+        final OutgoingMessageResolution? next = await settle(
+          tester,
+          resolveOutgoingPersona(
+            ref: ref,
+            rawText: 'B: hello',
+            channelId: 'test_channel',
+          ),
+        );
+        expect(
+          next,
+          isNull,
+          reason:
+              'early validation bailout must not leak override to next send',
+        );
+
         await tester.pump(const Duration(seconds: 10));
         await tester.pump(const Duration(seconds: 10));
         await releaseTestWidgetTree(tester);

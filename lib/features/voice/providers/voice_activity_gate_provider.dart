@@ -12,6 +12,10 @@ import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:flutter/foundation.dart' show protected;
+
 part 'voice_activity_gate_provider.g.dart';
 
 const Duration _kVoiceActivityHangover = Duration(milliseconds: 300);
@@ -37,9 +41,20 @@ class VoiceActivityGateController extends _$VoiceActivityGateController {
   Timer? _hangover;
   double _thresholdLevel = 0.5;
   int _generation = 0;
+  // Fork: distinguish synchronous rebuilds (e.g. vadThreshold updates) from container disposal (tyne-chat/tyne#955).
+  int _forkBuildEpoch = 0;
 
   @override
   VoiceActivityGateConfig build() {
+    final int buildEpoch = ++_forkBuildEpoch;
+    ref.onDispose(() {
+      scheduleMicrotask(() {
+        if (_forkBuildEpoch == buildEpoch) {
+          _generation++;
+          unawaited(_stop());
+        }
+      });
+    });
     final bool connected = ref.watch(
       voiceSessionProvider.select(
         (VoiceSessionState state) => state.isConnected,
@@ -75,6 +90,9 @@ class VoiceActivityGateController extends _$VoiceActivityGateController {
   Future<void> _restart(bool active) async {
     final int generation = ++_generation;
     await _stop();
+    if (!ref.mounted || generation != _generation) {
+      return;
+    }
     if (!active) {
       ref
           .read(voiceTransmitHoldProvider.notifier)
@@ -86,38 +104,45 @@ class VoiceActivityGateController extends _$VoiceActivityGateController {
         .setVoiceActivityOpen(open: false);
     try {
       await ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
-      if (generation != _generation) {
+      if (!ref.mounted || generation != _generation) {
         return;
       }
       final VoiceSettingsApplicator applicator = ref.read(
         voiceSettingsApplicatorProvider,
       );
-      final LocalAudioTrack track = await LocalAudioTrack.create(
+      final LocalAudioTrack track = await forkCreateCaptureTrack(
         applicator.buildAudioCaptureOptions(ref.read(voiceSettingsProvider)),
       );
-      if (generation != _generation) {
+      if (!ref.mounted || generation != _generation) {
         await track.dispose();
         return;
       }
       await track.start();
+      if (!ref.mounted || generation != _generation) {
+        await track.stop();
+        await track.dispose();
+        return;
+      }
       _track = track;
-      final AudioVisualizer visualizer = createVisualizer(
-        track,
-        options: const AudioVisualizerOptions(barCount: 8),
-      );
+      final AudioVisualizer visualizer = forkCreateAudioVisualizer(track);
       _visualizer = visualizer;
       _listener = visualizer.createListener()
         ..on<AudioVisualizerEvent>(_onLevel);
       await visualizer.start();
     } on Object catch (error, stackTrace) {
       talker.warning('[Voice] Activity gate monitor failed', error, stackTrace);
-      ref
-          .read(voiceTransmitHoldProvider.notifier)
-          .setVoiceActivityOpen(open: true);
+      if (ref.mounted && generation == _generation) {
+        ref
+            .read(voiceTransmitHoldProvider.notifier)
+            .setVoiceActivityOpen(open: true);
+      }
     }
   }
 
   void _onLevel(AudioVisualizerEvent event) {
+    if (!ref.mounted) {
+      return;
+    }
     double level = 0;
     for (final Object? entry in event.event) {
       if (entry is num && entry > level) {
@@ -136,6 +161,9 @@ class VoiceActivityGateController extends _$VoiceActivityGateController {
     }
     _hangover = Timer(_kVoiceActivityHangover, () {
       _hangover = null;
+      if (!ref.mounted) {
+        return;
+      }
       hold.setVoiceActivityOpen(open: false);
     });
   }
@@ -143,6 +171,7 @@ class VoiceActivityGateController extends _$VoiceActivityGateController {
   Future<void> _stop() async {
     _hangover?.cancel();
     _hangover = null;
+    forkOnStop();
     final EventsListener<AudioVisualizerEvent>? listener = _listener;
     final AudioVisualizer? visualizer = _visualizer;
     final LocalAudioTrack? track = _track;
@@ -154,4 +183,19 @@ class VoiceActivityGateController extends _$VoiceActivityGateController {
     await track?.stop();
     await track?.dispose();
   }
+
+  // Fork: overridable capture/stop leaves so provider tests exercise the single _restart flow (tyne-chat/tyne#955).
+  @protected
+  Future<LocalAudioTrack> forkCreateCaptureTrack(AudioCaptureOptions options) =>
+      LocalAudioTrack.create(options);
+
+  @protected
+  AudioVisualizer forkCreateAudioVisualizer(LocalAudioTrack track) =>
+      createVisualizer(
+        track,
+        options: const AudioVisualizerOptions(barCount: 8),
+      );
+
+  @protected
+  void forkOnStop() {}
 }

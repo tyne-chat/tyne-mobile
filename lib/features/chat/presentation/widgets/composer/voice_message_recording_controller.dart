@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/system_permissions/system_permission_service.dar
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/providers/messages/voice_message_max_duration_provider.dart';
 import 'package:fluxer_app/features/chat/services/voice_message_recording_service.dart';
+// ignore: unused_import // Fork: shadowed by VoiceMessageRecordingController.sendPreparedVoiceMessage so _stopUpstream keeps upstream stop() untouched (tyne-chat/tyne#955).
 import 'package:fluxer_app/features/chat/services/voice_message_send.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/voice_message_constants.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/voice_message_recording_gestures.dart';
@@ -17,6 +18,14 @@ import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
+
+// Fork imports.
+// ignore: directives_ordering // Fork: fork imports stay below upstream imports
+import 'dart:io';
+// ignore: directives_ordering // Fork: fork imports stay below upstream imports
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 
 class VoiceMessageRecordingController extends ChangeNotifier {
   VoiceMessageRecordingController({
@@ -55,12 +64,26 @@ class VoiceMessageRecordingController extends ChangeNotifier {
   bool _lockPreview = false;
   bool _discardPreview = false;
   bool _disposed = false;
+  // Fork: defer _recordingService.dispose(), single-flight stop, and capture
+  // container/channel/user/epoch across _stopUpstream awaits (tyne-chat/tyne#955).
+  bool _forkDisposeServiceAfterStop = false;
+  bool _forkStopping = false;
+  bool _forkCancelledDuringStop = false;
+  Future<void>? _forkActiveStopFuture;
+  Future<void>? _forkInFlightStopOp;
+  ({
+    ProviderContainer container,
+    String channelId,
+    String? userId,
+    int sessionEpoch,
+  })?
+  _forkActiveStopSession;
 
   bool get isActive => _isActive;
   bool get isArming => _isArming;
   bool get isRecording => _isRecording;
   bool get isLocked => _isLocked;
-  bool get isSending => _isSending;
+  bool get isSending => _isSending || _forkStopping;
   bool get lockPreview => _lockPreview;
   bool get discardPreview => _discardPreview;
 
@@ -120,7 +143,7 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     _maxDurationSubscription = _recordingService.onMaxDurationReached.listen((
       _,
     ) {
-      if (_isRecording && !_isSending) {
+      if (_isRecording && !_isSending && !_forkStopping) {
         unawaited(stop(send: true));
       }
     });
@@ -161,7 +184,12 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     required String channelId,
     required PointerDownEvent event,
   }) async {
-    if (_isActive || _isSending || _isArming || _pointerId != null) {
+    if (_isActive ||
+        _isSending ||
+        _isArming ||
+        _pointerId != null ||
+        _forkStopping ||
+        _forkActiveStopFuture != null) {
       return;
     }
     _channelId = channelId;
@@ -207,7 +235,10 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     required BuildContext context,
     required String channelId,
   }) async {
-    if (_isActive || _isSending) {
+    if (_isActive ||
+        _isSending ||
+        _forkStopping ||
+        _forkActiveStopFuture != null) {
       return;
     }
     _channelId = channelId;
@@ -237,7 +268,7 @@ class VoiceMessageRecordingController extends ChangeNotifier {
         isMicrophoneInUse: _isVoiceMicInUse(),
       );
     } on VoiceMessageMicrophoneInUseException {
-      if (context.mounted) {
+      if (!_disposed && context.mounted && _ref.context.mounted) {
         _ref
             .read(toastProvider.notifier)
             .show(
@@ -260,7 +291,7 @@ class VoiceMessageRecordingController extends ChangeNotifier {
             context,
             SystemPermissionKind.microphone,
           );
-        } else {
+        } else if (!_disposed && _ref.context.mounted) {
           _ref
               .read(toastProvider.notifier)
               .show(
@@ -279,7 +310,7 @@ class VoiceMessageRecordingController extends ChangeNotifier {
         error,
         stackTrace,
       );
-      if (context.mounted) {
+      if (!_disposed && context.mounted && _ref.context.mounted) {
         _ref
             .read(toastProvider.notifier)
             .show(
@@ -313,7 +344,7 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     _schedulePreviewSync();
   }
 
-  Future<void> cancel() async {
+  Future<void> _cancelUpstream() async {
     _armTimer?.cancel();
     _armTimer = null;
     _isArming = false;
@@ -321,7 +352,7 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     _stopMeters();
     await _maxDurationSubscription?.cancel();
     _maxDurationSubscription = null;
-    if (_recordingService.isRecording) {
+    if (!_disposed && _recordingService.isRecording) {
       await _recordingService.discard();
     }
     _pointerId = null;
@@ -330,9 +361,9 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     _resetUi();
   }
 
-  Future<void> stop({required bool send}) async {
+  Future<void> _stopUpstream({required bool send}) async {
     if (!_isRecording || _isSending) {
-      await cancel();
+      await _cancelUpstream();
       return;
     }
     _stopMeters();
@@ -378,7 +409,208 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     _resetUi();
   }
 
+  // Fork: serialize both cancel() and stop() on a shared FIFO tail so neither
+  // direction can overlap recorder stop/discard, while running deferred
+  // service disposal exactly once when the tail settles (tyne-chat/tyne#955).
+  Future<void> _forkEnqueueOp(Future<void> Function() op) {
+    final Future<void>? prev = _forkActiveStopFuture;
+    Future<void> run() async {
+      if (prev != null) {
+        try {
+          await prev;
+        } on Object catch (_) {}
+      }
+      await op();
+    }
+
+    late final Future<void> chained;
+    chained = run().whenComplete(() {
+      if (identical(_forkActiveStopFuture, chained)) {
+        _forkActiveStopFuture = null;
+        if (_forkDisposeServiceAfterStop) {
+          _forkDisposeServiceAfterStop = false;
+          unawaited(_recordingService.dispose());
+        }
+      }
+    });
+    _forkActiveStopFuture = chained;
+    return chained;
+  }
+
+  void _forkForceResetCleanup() {
+    _armTimer?.cancel();
+    _armTimer = null;
+    _isArming = false;
+    _detachPointerRoute();
+    _stopMeters();
+    _isRecording = false;
+    _pointerId = null;
+    _pointerStart = null;
+    _lastPointerPosition = null;
+    _resetUi();
+  }
+
+  Future<void> cancel() {
+    if (_forkInFlightStopOp != null) {
+      _forkCancelledDuringStop = true;
+    }
+    return _forkEnqueueOp(() async {
+      try {
+        await _cancelUpstream();
+      } on Object catch (error, stackTrace) {
+        talker.warning(
+          '[VoiceMessageRecorder] Failed to discard recording during cancel (channel=$_channelId)',
+          error,
+          stackTrace,
+        );
+      } finally {
+        _forkForceResetCleanup();
+      }
+    });
+  }
+
+  Future<void> stop({required bool send}) {
+    final Future<void>? inFlight = _forkInFlightStopOp;
+    if (inFlight != null) {
+      return inFlight;
+    }
+    late final Future<void> op;
+    op = _forkEnqueueOp(() => _forkRunStop(send: send)).whenComplete(() {
+      if (identical(_forkInFlightStopOp, op)) {
+        _forkInFlightStopOp = null;
+      }
+      _forkCancelledDuringStop = false;
+    });
+    _forkInFlightStopOp = op;
+    return op;
+  }
+
+  Future<void> _forkRunStop({required bool send}) async {
+    if (!_isRecording || _isSending) {
+      try {
+        await _cancelUpstream();
+      } on Object catch (error, stackTrace) {
+        talker.warning(
+          '[VoiceMessageRecorder] Failed to discard recording during stop (channel=$_channelId)',
+          error,
+          stackTrace,
+        );
+      } finally {
+        _forkForceResetCleanup();
+      }
+      return;
+    }
+    final ProviderContainer container = _ref.container;
+    _forkActiveStopSession = (
+      container: container,
+      channelId: _channelId,
+      userId: container.read(currentUserIdProvider),
+      sessionEpoch: container.read(forkAuthSessionEpochProvider),
+    );
+    _forkStopping = true;
+    try {
+      await _stopUpstream(send: send);
+    } on Object catch (error, stackTrace) {
+      talker.error(
+        '[VoiceMessageRecorder] Failed to stop recording (channel=$_channelId)',
+        error,
+        stackTrace,
+      );
+      if (_recordingService.isRecording) {
+        try {
+          await _recordingService.discard();
+        } on Object catch (_) {}
+      }
+      if (send) {
+        _showSendOrRecordFailed(recording: true);
+      }
+    } finally {
+      _forkStopping = false;
+      _isSending = false;
+      _forkActiveStopSession = null;
+      _forkForceResetCleanup();
+    }
+  }
+
+  // Fork: shadows imported sendPreparedVoiceMessage so _stopUpstream keeps its
+  // upstream lines intact while forwarding pre-captured session context (tyne-chat/tyne#955).
+  Future<void> sendPreparedVoiceMessage({
+    required WidgetRef ref,
+    required VoiceMessagePreparedRecording prepared,
+  }) {
+    final captured = _forkActiveStopSession;
+    if (captured == null) {
+      return _forkDeleteTempFile(prepared.filePath);
+    }
+    return _forkSendOrDiscardStoppedRecording(
+      container: captured.container,
+      initiatingChannelId: captured.channelId,
+      initiatingUserId: captured.userId,
+      initiatingEpoch: captured.sessionEpoch,
+      prepared: prepared,
+    );
+  }
+
+  Future<void> _forkDeleteTempFile(String filePath) async {
+    try {
+      final File tempFile = File(filePath);
+      if (tempFile.existsSync()) {
+        await tempFile.delete();
+      }
+    } on Object catch (_) {}
+  }
+
+  Future<void> _forkSendOrDiscardStoppedRecording({
+    required ProviderContainer container,
+    required String initiatingChannelId,
+    required String? initiatingUserId,
+    required int initiatingEpoch,
+    required VoiceMessagePreparedRecording prepared,
+  }) async {
+    if (_forkCancelledDuringStop) {
+      await _forkDeleteTempFile(prepared.filePath);
+      talker.info(
+        '[VoiceMessageRecorder] Discarded recording because controller was cancelled during stop (channel=$initiatingChannelId)',
+      );
+      return;
+    }
+    bool sessionMatches;
+    try {
+      sessionMatches =
+          container.read(currentUserIdProvider) == initiatingUserId &&
+          container.read(forkAuthSessionEpochProvider) == initiatingEpoch &&
+          container.read(chatViewModelProvider).channelId ==
+              initiatingChannelId;
+    } on Object catch (error) {
+      if (error is! StateError) {
+        rethrow;
+      }
+      sessionMatches = false;
+    }
+    if (!sessionMatches) {
+      await _forkDeleteTempFile(prepared.filePath);
+      talker.info(
+        '[VoiceMessageRecorder] Discarded recording because channel or account changed (channel=$initiatingChannelId)',
+      );
+      return;
+    }
+    await container
+        .read(chatViewModelProvider.notifier)
+        .sendVoiceMessage(
+          filePath: prepared.filePath,
+          duration: prepared.duration,
+          waveform: prepared.waveform,
+          forkExpectedChannelId: initiatingChannelId,
+          forkExpectedUserId: initiatingUserId,
+          forkExpectedEpoch: initiatingEpoch,
+        );
+  }
+
   void _showSendOrRecordFailed({required bool recording}) {
+    // Fork: widget may unmount before recording/send error toast runs (tyne-chat/tyne#955).
+    if (_disposed || !_ref.context.mounted) {
+      return;
+    }
     final BuildContext? context = trashKey.currentContext;
     if (context == null || !context.mounted) {
       return;
@@ -407,9 +639,12 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     _discardPreview = false;
     _previewSyncAttempts = 0;
     _lastPointerPosition = null;
-    durationMs.value = 0;
-    rmsLevel.value = 0;
-    _emit();
+    // Fork: post-dispose completion must not touch disposed ValueNotifiers (tyne-chat/tyne#955).
+    if (!_disposed) {
+      durationMs.value = 0;
+      rmsLevel.value = 0;
+      _emit();
+    }
   }
 
   void _schedulePreviewSync() {
@@ -524,9 +759,9 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     _detachPointerRoute();
     _pointerId = null;
     _pointerStart = null;
-    if (_isRecording && !_isSending) {
+    if (_isRecording && !_isSending && !_forkStopping) {
       unawaited(stop(send: durationMs.value >= kVoiceMessageMinSendDurationMs));
-    } else {
+    } else if (!_forkStopping) {
       unawaited(cancel());
     }
   }
@@ -536,7 +771,7 @@ class VoiceMessageRecordingController extends ChangeNotifier {
       _abortArm();
       return;
     }
-    if (_isRecording && !_isSending) {
+    if (_isRecording && !_isSending && !_forkStopping) {
       await stop(send: false);
     }
   }
@@ -552,7 +787,11 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     unawaited(_maxDurationSubscription?.cancel());
     _maxDurationSubscription = null;
     scheduleMicrotask(() => _shellGestureBlock.setBlocked(value: false));
-    unawaited(_recordingService.dispose());
+    if (_isSending || _forkStopping || _forkActiveStopFuture != null) {
+      _forkDisposeServiceAfterStop = true;
+    } else {
+      unawaited(_recordingService.dispose());
+    }
     rmsLevel.dispose();
     durationMs.dispose();
     super.dispose();
