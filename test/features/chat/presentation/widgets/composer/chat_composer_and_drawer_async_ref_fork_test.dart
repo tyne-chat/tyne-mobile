@@ -138,6 +138,13 @@ class _SuspendingCloudUploadController extends CloudUploadController {
   @override
   Future<FileUploadValidationResult> addFiles(List<ComposerUploadFile> files) =>
       completer.future;
+
+  @override
+  Future<(FileUploadValidationResult, List<int>)> forkAddFilesReturningIds(
+    List<ComposerUploadFile> files, {
+    int? forkSessionEpoch,
+    List<int>? liveCreatedIdsOut,
+  }) async => (await completer.future, const <int>[]);
 }
 
 class _QuietGatewayConnection extends GatewayConnection {
