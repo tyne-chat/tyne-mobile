@@ -10,6 +10,10 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:flutter/foundation.dart' show protected;
+
 part 'pending_share_provider.g.dart';
 
 bool isPendingShareReady({
@@ -37,14 +41,24 @@ List<SharedMediaFile> withoutLaunchLinks(
 @Riverpod(keepAlive: true)
 class PendingShare extends _$PendingShare {
   StreamSubscription<List<SharedMediaFile>>? _mediaSubscription;
+  // Fork: generation fence against overlapping getInitialMedia() futures across rebuilds/disposal (tyne-chat/tyne#955).
+  int _forkListenGeneration = 0;
 
   @override
   SharedMediaPayload? build() {
-    if (!Platform.isIOS && !Platform.isAndroid) {
+    final int listenGeneration = ++_forkListenGeneration;
+    unawaited(_mediaSubscription?.cancel());
+    _mediaSubscription = null;
+    ref.onDispose(() {
+      _forkListenGeneration++;
+      unawaited(_mediaSubscription?.cancel() ?? Future<void>.value());
+      _mediaSubscription = null;
+    });
+    if (!forkIsMobilePlatform) {
       return null;
     }
 
-    unawaited(_listenToMedia());
+    unawaited(_listenToMedia(listenGeneration));
 
     ref
       ..listen<bool>(shellDataReadyProvider, (_, bool next) {
@@ -70,24 +84,43 @@ class PendingShare extends _$PendingShare {
     return null;
   }
 
-  Future<void> _listenToMedia() async {
+  Future<void> _listenToMedia(int generation) async {
     await _mediaSubscription?.cancel();
+    if (!ref.mounted || generation != _forkListenGeneration) {
+      return;
+    }
 
     unawaited(
-      ReceiveSharingIntent.instance.getInitialMedia().then(_handleMedia),
+      ReceiveSharingIntent.instance.getInitialMedia().then((
+        List<SharedMediaFile> received,
+      ) {
+        if (!ref.mounted || generation != _forkListenGeneration) {
+          return;
+        }
+        _handleMedia(received);
+      }),
     );
 
-    _mediaSubscription = ReceiveSharingIntent.instance.getMediaStream().listen(
-      _handleMedia,
-      onError: (Object error) {
-        talker.warning('[PendingShare] Media stream error: $error');
-      },
-    );
-
-    ref.onDispose(() {
-      unawaited(_mediaSubscription?.cancel() ?? Future<void>.value());
-      _mediaSubscription = null;
-    });
+    final StreamSubscription<List<SharedMediaFile>> sub = ReceiveSharingIntent
+        .instance
+        .getMediaStream()
+        .listen(
+          (List<SharedMediaFile> received) {
+            if (!ref.mounted || generation != _forkListenGeneration) {
+              return;
+            }
+            _handleMedia(received);
+          },
+          onError: (Object error) {
+            talker.warning('[PendingShare] Media stream error: $error');
+          },
+        );
+    if (!ref.mounted || generation != _forkListenGeneration) {
+      unawaited(sub.cancel());
+      return;
+    }
+    _mediaSubscription = sub;
+    ref.onDispose(() => unawaited(sub.cancel()));
   }
 
   void _handleMedia(List<SharedMediaFile> received) {
@@ -132,4 +165,8 @@ class PendingShare extends _$PendingShare {
     }
     talker.info('[PendingShare] Ready to present share sheet');
   }
+
+  // Fork: overridable platform check so tests subclass PendingShare cleanly without static hooks (tyne-chat/tyne#955).
+  @protected
+  bool get forkIsMobilePlatform => Platform.isIOS || Platform.isAndroid;
 }

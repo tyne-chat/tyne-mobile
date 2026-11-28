@@ -14,6 +14,10 @@ import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+
 const String searchIndexNotReadyCode = 'SEARCH_INDEX_NOT_READY';
 const String featureTemporarilyDisabledCode = 'FEATURE_TEMPORARILY_DISABLED';
 
@@ -344,17 +348,19 @@ class ForumRepository {
     final Map<String, dynamic> json = response.data ?? <String, dynamic>{};
     final Object? rawMessage = json.remove('message');
     final Object? rawMember = json['member'];
-    await _storePosts(
-      guildId: guildId,
-      threads: <Object?>[json],
-      members: <Object?>[
-        if (rawMember is Map)
-          <String, Object?>{
-            ...rawMember.cast<String, Object?>(),
-            'id': json['id'],
-          },
-      ],
-    );
+    if (forkCanPersistExpectedSessionResponse()) {
+      await _storePosts(
+        guildId: guildId,
+        threads: <Object?>[json],
+        members: <Object?>[
+          if (rawMember is Map)
+            <String, Object?>{
+              ...rawMember.cast<String, Object?>(),
+              'id': json['id'],
+            },
+        ],
+      );
+    }
     return (
       postId: json['id'] as String,
       firstMessage: rawMessage is Map
