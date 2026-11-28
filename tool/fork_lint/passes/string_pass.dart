@@ -7,11 +7,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/source/line_info.dart';
 
-import '../../fork_lint_reviewed.dart';
 import '../ir.dart';
 import '../source_unit.dart';
-
-const Set<String> kAllStringRules = <String>{'string-lint'};
 
 final RegExp _uiName = RegExp(
   r'^(label|title|subtitle|text|message|tooltip|hint|description|placeholder|content|displayName|semanticLabel|semanticsLabel)$'
@@ -239,17 +236,31 @@ bool _isExcluded(DartFileIR ir, StringLiteral literal, String file) {
   return false;
 }
 
+typedef StringEmit =
+    bool Function({
+      required String linter,
+      required String rule,
+      required int line,
+      required int col,
+      required String message,
+      required String formatted,
+      required List<String> ignoreKinds,
+      String enclosing,
+      String? symbol,
+      String? target,
+      List<int>? ignoreLines,
+    });
+
 class _StringVisitor extends RecursiveAstVisitor<void> {
   _StringVisitor({
     required this.ir,
-    required this.reviewed,
+    required this.emit,
     required this.logOnlyPrivateNamedParams,
   });
 
   final DartFileIR ir;
-  final ReviewedLintCatalog? reviewed;
+  final StringEmit emit;
   final Set<String> logOnlyPrivateNamedParams;
-  final List<String> problems = <String>[];
 
   void _check(StringLiteral node) {
     if (_isMultiplierInterpolation(node)) {
@@ -259,18 +270,12 @@ class _StringVisitor extends RecursiveAstVisitor<void> {
     final String text = _textOf(node);
     final CharacterLocation location = unit.lineInfo!.getLocation(node.offset);
     final int line = location.lineNumber;
-    if (!RegExp(r'\p{L}', unicode: true).hasMatch(text) ||
-        !unit.isLineEnabled(line)) {
+    if (!RegExp(r'\p{L}', unicode: true).hasMatch(text)) {
       return;
     }
     final int holderLine = unit.lineInfo!
         .getLocation(_holderOf(node).offset)
         .lineNumber;
-    final Set<int> ignored = unit.directives.i18nIgnoredLines;
-    if (ignored.contains(line) ||
-        (line - holderLine <= 3 && ignored.contains(holderLine))) {
-      return;
-    }
     final String? sink = _sinkOf(
       ir,
       node,
@@ -288,23 +293,21 @@ class _StringVisitor extends RecursiveAstVisitor<void> {
     if (_isExcluded(ir, node, unit.file)) {
       return;
     }
-    if (reviewed != null) {
-      if (reviewed!.matches(
-        ReviewedLintCandidate(
-          linter: 'string',
-          rule: 'string-lint',
-          file: unit.file,
-          enclosing: ir.enclosingSymbol(node),
-          target: sink,
-          sourceLine: unit.sourceLineAt(line),
-        ),
-      )) {
-        return;
-      }
-    }
+    final List<int> ignoreLines = (line - holderLine <= 3 && holderLine != line)
+        ? <int>[line, holderLine]
+        : <int>[line];
     final String shown = text.trim().replaceAll(RegExp(r'\s+'), ' ');
-    problems.add(
-      '${unit.file}:$line:${location.columnNumber}: $sink: "$shown"',
+    emit(
+      linter: 'string',
+      rule: 'string-lint',
+      line: line,
+      col: location.columnNumber,
+      message: '$sink: "$shown"',
+      formatted: '${unit.file}:$line:${location.columnNumber}: $sink: "$shown"',
+      ignoreKinds: const <String>['i18n-ignore'],
+      enclosing: ir.enclosingSymbol(node),
+      target: sink,
+      ignoreLines: ignoreLines,
     );
   }
 
@@ -322,15 +325,14 @@ class _StringVisitor extends RecursiveAstVisitor<void> {
 }
 
 /// Runs the Stage 4 `string` pass over a shared [DartFileIR].
-List<String> runStringPass(DartFileIR ir, {ReviewedLintCatalog? reviewed}) {
+void runStringPass(DartFileIR ir, StringEmit emit) {
   if (ir.sourceUnit.isGenerated || ir.sourceUnit.unit == null) {
-    return const <String>[];
+    return;
   }
   final _StringVisitor visitor = _StringVisitor(
     ir: ir,
-    reviewed: reviewed,
+    emit: emit,
     logOnlyPrivateNamedParams: ir.logOnlyPrivateNamedParams,
   );
   ir.sourceUnit.unit!.accept(visitor);
-  return visitor.problems;
 }
