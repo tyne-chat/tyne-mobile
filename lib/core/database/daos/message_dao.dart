@@ -668,6 +668,56 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
   }
 
   Future<void> clearAll() => delete(messages).go();
+
+  // Fork: recheck send ownership across async SQLite lookups before batching so
+  // late responses cannot overwrite newer chat state after switching away and back.
+  Future<bool> forkUpsertMessagesIfAllowed(
+    List<MessagesCompanion> messageList, {
+    required bool Function() canPersist,
+    Map<MessageKey, MessageTranslationSnapshot>? snapshots,
+  }) async {
+    if (!canPersist()) {
+      return false;
+    }
+    if (messageList.isEmpty) {
+      return true;
+    }
+    final List<MessageKey> keys = <MessageKey>[
+      for (final MessagesCompanion message in messageList)
+        if (_keyOf(message) case final MessageKey key) key,
+    ];
+    final Map<MessageKey, MessageTranslationSnapshot> existing =
+        snapshots ?? await getTranslationSnapshots(keys);
+    if (!canPersist()) {
+      return false;
+    }
+    final List<MessageKey> nonceLookupKeys = <MessageKey>[
+      for (final MessagesCompanion message in messageList)
+        if (_keyOf(message) case final MessageKey key
+            when !message.clientNonce.present ||
+                message.clientNonce.value == null)
+          key,
+    ];
+    final Map<MessageKey, String> existingNonces = await _clientNonces(
+      nonceLookupKeys,
+    );
+    if (!canPersist()) {
+      return false;
+    }
+    final List<MessagesCompanion> companions = <MessagesCompanion>[
+      for (final MessagesCompanion message in messageList)
+        _keepExistingNonce(
+          _clearStaleTranslation(message, existing[_keyOf(message)]?.content),
+          existingNonces[_keyOf(message)],
+        ),
+    ];
+    await batch((b) {
+      for (final MessagesCompanion message in companions) {
+        b.insert(messages, message, onConflict: DoUpdate((_) => message));
+      }
+    });
+    return true;
+  }
 }
 
 Message _messageFromDmListPreviewRow(QueryRow row) {
