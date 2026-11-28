@@ -37,6 +37,10 @@ String _composerMentionUserLabel(
   String userId, {
   String? personaId,
 }) {
+  // Fork: skip ref read if widget unmounted (tyne-chat/tyne#955).
+  if (!ref.context.mounted) {
+    return shortMentionWireIdFallback(userId);
+  }
   if (personaId != null && personaId.isNotEmpty) {
     final myPersonas = ref.read(myPersonasProvider).asData?.value;
     if (myPersonas != null) {
@@ -91,6 +95,10 @@ String _composerMentionUserLabel(
 }
 
 String _composerMentionChannelLabel(WidgetRef ref, String targetChannelId) {
+  // Fork: skip ref read if widget unmounted (tyne-chat/tyne#955).
+  if (!ref.context.mounted) {
+    return shortMentionWireIdFallback(targetChannelId);
+  }
   final ChannelListState listState = ref.read(channelListViewModelProvider);
   final Channel? ch = findChannelById(listState, targetChannelId);
   return ch?.name ?? shortMentionWireIdFallback(targetChannelId);
@@ -101,6 +109,10 @@ String _composerMentionRoleLabel(
   String roleId, {
   required String fallback,
 }) {
+  // Fork: skip ref read if widget unmounted (tyne-chat/tyne#955).
+  if (!ref.context.mounted) {
+    return fallback;
+  }
   final String? name = ref.read(roleByIdProvider(roleId)).value?.name;
   return name ?? fallback;
 }
@@ -146,12 +158,22 @@ class ComposerMentionController extends InlineTokenTextEditingController {
 
   int _applyWireTextGeneration = 0;
 
+  // Fork: guard async completions against controller disposal even before widget tree unmount settles (tyne-chat/tyne#955).
+  bool _forkDisposed = false;
+
   static final RegExp _typedWireToken = RegExp(
     r'<@[&!]?\d+>|<#\d+>|<id:roles>|<a?:[a-zA-Z0-9_]+:\d+>',
   );
 
   // Longer than any wire token (a custom emoji with a 32 character name).
   static const int _kWireTokenSearchMargin = 64;
+
+  @override
+  void dispose() {
+    _forkDisposed = true;
+    _applyWireTextGeneration++;
+    super.dispose();
+  }
 
   @override
   set value(TextEditingValue newValue) {
@@ -220,14 +242,14 @@ class ComposerMentionController extends InlineTokenTextEditingController {
     // The field sets the selection right after the edit, and every value
     // update prunes tokens missing from the text, so allocate only after it.
     await Future<void>.value();
-    if (text != expectedText) {
+    if (_forkDisposed || !_ref.context.mounted || text != expectedText) {
       return;
     }
     final String fragment = await mentionWireToDisplayFragment(
       expectedText.substring(start, end),
       includePlainShortcodes: false,
     );
-    if (text != expectedText) {
+    if (_forkDisposed || !_ref.context.mounted || text != expectedText) {
       return;
     }
     final int delta = fragment.length - (end - start);
@@ -283,6 +305,9 @@ class ComposerMentionController extends InlineTokenTextEditingController {
       wire,
       includePlainShortcodes: false,
     );
+    if (_forkDisposed || !_ref.context.mounted) {
+      return;
+    }
     if (generation != _applyWireTextGeneration) {
       return;
     }
@@ -351,11 +376,18 @@ class ComposerMentionController extends InlineTokenTextEditingController {
     final List<RegExpMatch> matches = _wireMentions.allMatches(wire).toList();
     final Map<String, db.Role?> rolesById = <String, db.Role?>{};
     if (matches.any((RegExpMatch m) => m.group(1) != null)) {
+      // Fork: controller or widget may dispose before reading or while awaiting roleDao (tyne-chat/tyne#955).
+      if (_forkDisposed || !_ref.context.mounted) {
+        return wire;
+      }
       final db.FluxerDatabase database = _ref.read(fluxerDatabaseProvider);
       for (final RegExpMatch m in matches) {
         final String? roleId = m.group(1);
         if (roleId != null && !rolesById.containsKey(roleId)) {
           rolesById[roleId] = await database.roleDao.getRoleById(roleId);
+          if (_forkDisposed || !_ref.context.mounted) {
+            return wire;
+          }
         }
       }
     }
@@ -374,8 +406,9 @@ class ComposerMentionController extends InlineTokenTextEditingController {
           allocate(
             MentionInlineToken(
               wireText: '<@&$roleId>',
-              resolveVisibleText: () =>
-                  '@${_composerMentionRoleLabel(_ref, roleId, fallback: label)}',
+              resolveVisibleText: () => _forkDisposed || !_ref.context.mounted
+                  ? '@$label'
+                  : '@${_composerMentionRoleLabel(_ref, roleId, fallback: label)}',
               colorArgb: colorArgb,
             ),
           ),
@@ -399,8 +432,9 @@ class ComposerMentionController extends InlineTokenTextEditingController {
             _forkUserMentionToken(
               _ref,
               wireText: wire,
-              resolveVisibleText: () =>
-                  '@${_composerMentionUserLabel(_ref, cleanUserId, personaId: personaId)}',
+              resolveVisibleText: () => _forkDisposed || !_ref.context.mounted
+                  ? '@${shortMentionWireIdFallback(cleanUserId)}'
+                  : '@${_composerMentionUserLabel(_ref, cleanUserId, personaId: personaId)}',
               userId: cleanUserId,
               personaId: personaId,
             ),
@@ -411,8 +445,9 @@ class ComposerMentionController extends InlineTokenTextEditingController {
           allocate(
             MentionInlineToken(
               wireText: '<#$channelId>',
-              resolveVisibleText: () =>
-                  '#${_composerMentionChannelLabel(_ref, channelId)}',
+              resolveVisibleText: () => _forkDisposed || !_ref.context.mounted
+                  ? '#${shortMentionWireIdFallback(channelId)}'
+                  : '#${_composerMentionChannelLabel(_ref, channelId)}',
             ),
           ),
         );
@@ -647,6 +682,10 @@ int? _composerMentionPersonaColor(
   String userId,
   String personaId,
 ) {
+  // Fork: skip persona lookup if widget unmounted before call (tyne-chat/tyne#955).
+  if (!ref.context.mounted) {
+    return null;
+  }
   if (ref.read(myPersonasProvider.exists)) {
     for (final Persona p
         in ref.read(myPersonasProvider).asData?.value ?? const <Persona>[]) {
