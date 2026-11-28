@@ -1,0 +1,109 @@
+// Fixture corpus for `keepalive-reset` dominant reset and monotonic counters.
+
+@Riverpod(keepAlive: true)
+class FixtureLeakyKeepAlive extends _$FixtureLeakyKeepAlive {
+  bool _unreset = false;
+  bool _behindEarlyReturn = false;
+  int _decremented = 10;
+  int _steppedByFive = 0;
+
+  @override
+  int build() {
+    if (_behindEarlyReturn) {
+      return 1;
+    }
+    _behindEarlyReturn = false;
+    return 0;
+  }
+
+  void mutate() {
+    _unreset = true;
+    _decremented--;
+    _steppedByFive += 5;
+  }
+}
+
+@Riverpod(keepAlive: true)
+class FixtureSafeKeepAlive extends _$FixtureSafeKeepAlive {
+  bool _resetDirectly = false;
+  bool _resetViaHelper = false;
+  int _incGen = 0;
+  int _plusOneEpoch = 0;
+  Timer? _timer;
+
+  @override
+  int build() {
+    ref.onDispose(_disposeTimer);
+    _resetDirectly = false;
+    _resetFields();
+    ++_incGen;
+    _plusOneEpoch += 1;
+    return 0;
+  }
+
+  void _resetFields() {
+    _resetViaHelper = false;
+  }
+
+  void _disposeTimer() {
+    _timer?.cancel();
+    _timer = null;
+  }
+}
+
+@Riverpod(keepAlive: true)
+class FixtureThresholdAndLoopLeaky extends _$FixtureThresholdAndLoopLeaky {
+  int _retryAttempt = 0;
+  bool _behindLoopReturn = false;
+  bool _behindSwitchReturn = false;
+
+  @override
+  int build() {
+    for (final int item in const <int>[1, 2]) {
+      if (item > 1) {
+        return item;
+      }
+    }
+    switch (stateOrValue) {
+      case 1:
+        return 2;
+    }
+    _behindLoopReturn = false;
+    _behindSwitchReturn = false;
+    return 0;
+  }
+
+  void retry() {
+    _retryAttempt++;
+    if (_retryAttempt > 3) {
+      _behindLoopReturn = true;
+    }
+  }
+}
+
+@Riverpod(keepAlive: true)
+class FixtureHelperBranchSafe extends _$FixtureHelperBranchSafe {
+  bool _sharedHelperField = false;
+  bool _switchBreakField = false;
+
+  @override
+  int build() {
+    switch (stateOrValue) {
+      case 1:
+        _switchBreakField = false;
+        break;
+      default:
+        _switchBreakField = false;
+    }
+    if (_switchBreakField) {
+      _resetShared();
+      return 1;
+    }
+    _resetShared();
+    return 0;
+  }
+
+  void _resetShared() {
+    _sharedHelperField = false;
+  }
+}
