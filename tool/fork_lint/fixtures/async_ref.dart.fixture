@@ -1,0 +1,195 @@
+// Fixture corpus for `async-ref` CFG and resolved `WidgetRef` analysis.
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final Provider<int> _counterProvider = Provider<int>((Ref ref) => 0);
+
+Future<void> _yieldAsync() => Future<void>.delayed(Duration.zero);
+
+class FixtureConsumerWidget extends ConsumerStatefulWidget {
+  const FixtureConsumerWidget({super.key});
+
+  @override
+  ConsumerState<FixtureConsumerWidget> createState() =>
+      _FixtureConsumerWidgetState();
+}
+
+class _FixtureConsumerWidgetState extends ConsumerState<FixtureConsumerWidget> {
+  // UNSAFE: direct ConsumerState.ref read after await.
+  Future<void> simpleAfterAwait() async {
+    await _yieldAsync();
+    ref.read(_counterProvider);
+  }
+
+  // UNSAFE: loop back-edge carries post-await state to iteration 2+.
+  Future<void> loopReadAtTop(List<int> items) async {
+    for (final int _ in items) {
+      ref.read(_counterProvider);
+      await _yieldAsync();
+    }
+  }
+
+  // UNSAFE: catch entered after try awaited.
+  Future<void> catchAfterAwait() async {
+    try {
+      await _yieldAsync();
+    } on Object {
+      ref.read(_counterProvider);
+    }
+  }
+
+  // UNSAFE: non-immediate closure capturing ref after await.
+  Future<void Function()> deferredClosureAfterAwait() async {
+    await _yieldAsync();
+    return () => ref.read(_counterProvider);
+  }
+
+  // UNSAFE: second await invalidates prior mounted guard.
+  Future<void> secondAwaitInvalidatesGuard() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+    await _yieldAsync();
+    ref.read(_counterProvider);
+  }
+
+  // SAFE: dominant mounted guard, pre-captured container, and sync HOF after guard.
+  Future<void> safePatterns(List<int> items) async {
+    final ProviderContainer container = ref.container;
+    items.forEach((int _) => ref.read(_counterProvider));
+    await _yieldAsync();
+    container.read(_counterProvider);
+    if (!mounted) {
+      return;
+    }
+    for (final int _ in items) {
+      ref.read(_counterProvider);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+class _RefFieldController {
+  const _RefFieldController(this._ref);
+
+  final WidgetRef _ref;
+
+  // UNSAFE: instance WidgetRef field read after await without ref.context.mounted.
+  Future<void> loadUnsafe() async {
+    await _yieldAsync();
+    _ref.read(_counterProvider);
+  }
+
+  // SAFE: guarded by ref.context.mounted after await.
+  Future<void> loadSafe() async {
+    await _yieldAsync();
+    if (!_ref.context.mounted) {
+      return;
+    }
+    _ref.read(_counterProvider);
+  }
+}
+
+// SAFE: resolved Riverpod Ref (not WidgetRef) after await.
+Future<void> helperWithNotifierRef(Ref ref) async {
+  await _yieldAsync();
+  ref.read(_counterProvider);
+}
+
+// UNSAFE: resolved WidgetRef parameter read after await.
+Future<void> helperWithWidgetRef(WidgetRef ref) async {
+  await _yieldAsync();
+  ref.read(_counterProvider);
+}
+
+extension _FixtureExt on _FixtureConsumerWidgetState {
+  // UNSAFE: escaping callback created under an outer mounted guard.
+  Future<void Function()> escapingUnderOuterGuard() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return () {};
+    }
+    return () => ref.read(_counterProvider);
+  }
+
+  // UNSAFE: synchronous try throws into awaiting catch+rethrow before finally.
+  Future<void> catchAwaitRethrowFinally() async {
+    try {
+      throw StateError('boom');
+    } on Object {
+      await _yieldAsync();
+      rethrow;
+    } finally {
+      ref.read(_counterProvider);
+    }
+  }
+
+  // UNSAFE: forEach early-return guard does not hold after empty/exited loop.
+  Future<void> forEachGuardDoesNotLeak(List<int> items) async {
+    await _yieldAsync();
+    items.forEach((int _) {
+      if (!mounted) {
+        return;
+      }
+    });
+    ref.read(_counterProvider);
+  }
+
+  // UNSAFE vs SAFE: lazy map deferred vs immediately consumed toList under guard.
+  Future<void> lazyVsImmediateIterable(List<int> items) async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    final Iterable<int> lazy = items.map((int _) => ref.read(_counterProvider));
+    final List<int> immediate = items
+        .map((int _) => ref.read(_counterProvider))
+        .toList();
+    lazy.length;
+    immediate.length;
+  }
+
+  // SAFE: safety-lint-ignore[async-ref] accepted on async-ref rule.
+  Future<void> suppressedWithSafetyLintIgnore() async {
+    await _yieldAsync();
+    // safety-lint-ignore[async-ref]: fixture external lifetime guarantee
+    ref.read(_counterProvider);
+  }
+}
+
+// UNSAFE: unrelated pageContext.mounted does not guard sheetRef.
+Future<void> mismatchedOwners(
+  BuildContext pageContext,
+  WidgetRef sheetRef,
+) async {
+  await _yieldAsync();
+  if (!pageContext.mounted) {
+    return;
+  }
+  sheetRef.read(_counterProvider);
+}
+
+// UNSAFE: checking firstRef.context.mounted does not guard secondRef.
+Future<void> twoDistinctRefs(WidgetRef firstRef, WidgetRef secondRef) async {
+  await _yieldAsync();
+  if (!firstRef.context.mounted) {
+    return;
+  }
+  secondRef.read(_counterProvider);
+}
+
+// SAFE: alias initialized from guarded ref inherits mounted check.
+Future<void> aliasedRefSafe(WidgetRef ref) async {
+  final WidgetRef alias = ref;
+  await _yieldAsync();
+  if (!ref.context.mounted) {
+    return;
+  }
+  alias.read(_counterProvider);
+}
