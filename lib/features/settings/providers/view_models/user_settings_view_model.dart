@@ -32,6 +32,11 @@ import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/features/settings/utils/replacement_session.dart';
+
 part 'profile_update_payload.dart';
 part 'user_settings_view_model.g.dart';
 
@@ -1282,16 +1287,7 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
     ref.onDispose(subscription.cancel);
   }
 
-  Future<void> loadProfile() async {
-    try {
-      final client = ref.read(fluxerClientProvider);
-      final profile = await client.users.getCurrentUser();
-      applyPrivateProfile(profile);
-    } on Exception catch (e) {
-      talker.error('Failed to load profile', e);
-      state = state.copyWith(error: 'Failed to load profile');
-    }
-  }
+  Future<void> loadProfile() => _forkLoadProfile();
 
   void applyStartupProfile(UserPrivateResponse profile) {
     if (profile.id != state.userId) {
@@ -2037,6 +2033,51 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         e,
         st,
       );
+    }
+  }
+
+  // Fork: bind private profile fetches to the initiating session/epoch so an
+  // account switch while getCurrentUser is in flight never overwrites the next
+  // account's settings, email, MFA flags, or entitlements (tyne-chat/tyne#955).
+  Future<void> forkLoadProfile({ForkReplacementSessionOrigin? forkOrigin}) =>
+      _forkLoadProfile(forkOrigin: forkOrigin);
+
+  Future<void> _forkLoadProfile({
+    ForkReplacementSessionOrigin? forkOrigin,
+  }) async {
+    final ForkReplacementSessionOrigin origin =
+        forkOrigin ??
+        forkZoneReplacementSessionOrigin() ??
+        captureForkReplacementSessionOrigin(ref.container);
+    if (!ref.mounted ||
+        origin.userId == null ||
+        origin.userId!.isEmpty ||
+        !origin.matchesCurrentSession ||
+        state.userId != origin.userId) {
+      return;
+    }
+    try {
+      final client = ref.read(fluxerClientProvider);
+      final profile = await forkRunWithExpectedSession(
+        userId: origin.userId,
+        sessionEpoch: origin.sessionEpoch,
+        action: () => client.users.getCurrentUser(),
+      );
+      if (!ref.mounted ||
+          !origin.matchesCurrentSession ||
+          profile.id != origin.userId ||
+          state.userId != origin.userId) {
+        return;
+      }
+      applyPrivateProfile(profile);
+    } on Exception catch (e) {
+      if (!ref.mounted ||
+          !origin.matchesCurrentSession ||
+          state.userId != origin.userId) {
+        return;
+      }
+      talker.error('Failed to load profile', e);
+      state = state.copyWith(error: 'Failed to load profile');
     }
   }
 }

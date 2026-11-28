@@ -28,7 +28,8 @@ import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/rest.dart';
 
 // Fork imports.
-// ignore: directives_ordering
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
 
 const int kDmPreviewPreloadBatchSize = 100;
@@ -145,6 +146,7 @@ class MessageRepository {
   final FluxerClient _client;
   final Dio _dio;
   final db.FluxerDatabase _db;
+  final int? _forkExpectedSessionEpoch;
   final String? _currentUserId;
   final MessageMentionContextCache? _mentionContextCache;
   final String? Function()? _gatewaySessionId;
@@ -157,9 +159,12 @@ class MessageRepository {
     this._dio,
     this._db,
     this._currentUserId, {
+    int? forkExpectedSessionEpoch,
     this._mentionContextCache,
     this._gatewaySessionId,
-  });
+    // Fork: keeps public named constructor parameter while storing a private field (tyne-chat/tyne#955).
+    // ignore: prefer_initializing_formals
+  }) : _forkExpectedSessionEpoch = forkExpectedSessionEpoch;
 
   Future<List<Message>> getCachedMessages(
     String channelId, {
@@ -975,7 +980,13 @@ class MessageRepository {
                 contentType: 'multipart/form-data',
                 sendTimeout: const Duration(minutes: 30),
                 receiveTimeout: const Duration(minutes: 5),
-                extra: <String, Object>{kNoRetryKey: true},
+                extra: <String, Object>{
+                  if (_currentUserId != null)
+                    kForkExpectedSessionUserIdKey: _currentUserId,
+                  if (_forkExpectedSessionEpoch != null)
+                    kForkExpectedSessionEpochKey: _forkExpectedSessionEpoch,
+                  kNoRetryKey: true,
+                },
               ),
             );
         final Map<String, dynamic>? data = response.data;
@@ -985,6 +996,9 @@ class MessageRepository {
         final MessageResponseSchema schema = MessageResponseSchema.fromJson(
           data,
         );
+        if (!forkCanPersistExpectedSessionResponse()) {
+          return Message.fromSdk(schema, currentUserId: _currentUserId);
+        }
         return await _persistSdkMessage(channelId: channelId, schema: schema);
       }
 
@@ -1068,6 +1082,12 @@ class MessageRepository {
           options: Options(
             sendTimeout: const Duration(minutes: 5),
             receiveTimeout: const Duration(minutes: 2),
+            extra: <String, Object>{
+              if (_currentUserId != null)
+                kForkExpectedSessionUserIdKey: _currentUserId,
+              if (_forkExpectedSessionEpoch != null)
+                kForkExpectedSessionEpochKey: _forkExpectedSessionEpoch,
+            },
           ),
         );
     final Map<String, dynamic>? data = response.data;
@@ -1075,6 +1095,9 @@ class MessageRepository {
       throw Exception('Empty response from sendMessage');
     }
     final MessageResponseSchema schema = MessageResponseSchema.fromJson(data);
+    if (!forkCanPersistExpectedSessionResponse()) {
+      return Message.fromSdk(schema, currentUserId: _currentUserId);
+    }
     return await _persistSdkMessage(channelId: channelId, schema: schema);
   }
 
@@ -1088,6 +1111,9 @@ class MessageRepository {
       currentUserId: _currentUserId,
       channelId: channelId,
     );
+    if (!forkCanPersistExpectedSessionResponse()) {
+      return base;
+    }
     final Message message = base.copyWith(
       isMentioned: messageMentionsUser(
         mentionCtx,
@@ -1150,6 +1176,9 @@ class MessageRepository {
         final MessageResponseSchema schema = MessageResponseSchema.fromJson(
           data,
         );
+        if (!forkCanPersistExpectedSessionResponse()) {
+          return Message.fromSdk(schema, currentUserId: _currentUserId);
+        }
         return await _persistSdkMessage(channelId: channelId, schema: schema);
       }
       final MessageResponseSchema schema = await _client.channels.editMessage(
@@ -1377,7 +1406,7 @@ class MessageRepository {
   Future<List<Message>> _upsertKeepingTranslations(
     List<Message> messages,
   ) async {
-    if (messages.isEmpty) {
+    if (messages.isEmpty || !forkCanPersistExpectedSessionResponse()) {
       return messages;
     }
     final Map<MessageKey, MessageTranslationSnapshot> snapshots = await _db
@@ -1386,10 +1415,17 @@ class MessageRepository {
           for (final Message message in messages)
             (channelId: message.channelId, id: message.id),
         ]);
-    await _db.messageDao.upsertMessages(
+    if (!forkCanPersistExpectedSessionResponse()) {
+      return messages;
+    }
+    final bool persisted = await _db.messageDao.forkUpsertMessagesIfAllowed(
       messages.map((Message message) => message.toCompanion()).toList(),
       snapshots: snapshots,
+      canPersist: forkCanPersistExpectedSessionResponse,
     );
+    if (!persisted) {
+      return messages;
+    }
     return <Message>[
       for (final Message message in messages)
         (await _withStoredPollResults(message)).withStoredTranslation(

@@ -120,9 +120,12 @@ import 'package:fluxer_markdown/fluxer_markdown.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
-// ignore: directives_ordering
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'dart:io';
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderSubscription;
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/features/chat/data/persona_emoji_usage_store.dart';
 import 'package:fluxer_app/features/chat/data/prepared_attachments.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
@@ -166,6 +169,9 @@ Future<Message> _sendWithRateLimitRetry(
 }) async {
   int retries = 0;
   while (true) {
+    if (isStillSending != null && !isStillSending()) {
+      throw const MessageUploadSendCancelledException();
+    }
     try {
       return await send();
     } on DioException catch (error) {
@@ -825,6 +831,7 @@ class ChatViewModel extends _$ChatViewModel {
   final Set<String> _channelPreloadsInFlight = <String>{};
   final Map<String, _ComposerDraftMemo> _draftMemo =
       <String, _ComposerDraftMemo>{};
+  final Map<String, int> _forkChannelDraftRevisions = <String, int>{};
   ({String channelId, _ComposerDraftMemo draft})? _boundDraft;
   ({String channelId, String messageId})? _pendingTrimAround;
   final Map<String, ChannelScrollAnchor? Function()> _scrollAnchorSources =
@@ -851,6 +858,12 @@ class ChatViewModel extends _$ChatViewModel {
   final Map<String, Message> _inFlightOptimisticMessages = <String, Message>{};
   final Map<String, int> _sendsAwaitingReconnect = <String, int>{};
   final Map<String, List<String>> _maybeCreatedSends = <String, List<String>>{};
+  final Map<String, ({String? userId, int sessionEpoch, Object attemptToken})>
+  _forkMaybeCreatedOrigins =
+      <String, ({String? userId, int sessionEpoch, Object attemptToken})>{};
+  final Map<String, ({String? userId, int sessionEpoch, Object attemptToken})>
+  _forkSendOriginsByMessageId =
+      <String, ({String? userId, int sessionEpoch, Object attemptToken})>{};
   final Map<String, Future<_MaybeCreatedLookup>> _maybeCreatedLookups =
       <String, Future<_MaybeCreatedLookup>>{};
   final Set<String> _maybeCreatedResolvers = <String>{};
@@ -885,6 +898,8 @@ class ChatViewModel extends _$ChatViewModel {
     _retrySendOptions.clear();
     _sendsAwaitingReconnect.clear();
     _maybeCreatedSends.clear();
+    _forkMaybeCreatedOrigins.clear();
+    _forkSendOriginsByMessageId.clear();
     _maybeCreatedLookups.clear();
     _maybeCreatedResolvers.clear();
     _pendingDeleteFutures.clear();
@@ -971,6 +986,12 @@ class ChatViewModel extends _$ChatViewModel {
           }
           _onSessionNeedsMessageResync();
         }
+      })
+      ..listen<int>(forkAuthSessionEpochProvider, (int? previous, int next) {
+        if (previous == null || previous == next) {
+          return;
+        }
+        _forkHandleSessionEpochChange(next);
       })
       ..onDispose(() {
         _readAckRetryTimer?.cancel();
@@ -1501,6 +1522,11 @@ class ChatViewModel extends _$ChatViewModel {
       }
       if (stored.maybeCreated) {
         _maybeCreatedSends[message.id] = const <String>[];
+        _forkRecordMaybeCreatedOrigin(
+          message.id,
+          userId: userId,
+          sessionEpoch: ref.read(forkAuthSessionEpochProvider),
+        );
         maybeCreated.add(message.id);
       }
       restoredHere = restoredHere || message.channelId == state.channelId;
@@ -1532,16 +1558,50 @@ class ChatViewModel extends _$ChatViewModel {
 
   void _finishAttachmentUploadSession(
     String clientNonce,
-    CloudUploadController uploadNotifier,
-  ) {
-    uploadNotifier.removeMessageUpload(clientNonce);
+    CloudUploadController uploadNotifier, {
+    String? expectedUserId,
+  }) {
+    if (uploadNotifier.forkMounted) {
+      uploadNotifier.removeMessageUpload(clientNonce);
+    } else if (expectedUserId != null && expectedUserId.isNotEmpty) {
+      ref
+          .read(messageUploadSessionsProvider(expectedUserId).notifier)
+          .removeSession(clientNonce);
+    }
     _clearInFlightOptimisticSend(clientNonce);
   }
 
-  bool _isMessageUploadSessionActive(String clientNonce) {
+  bool _isMessageUploadSessionActive(
+    String clientNonce, {
+    String? expectedUserId,
+  }) {
+    final String? userId = expectedUserId ?? accountUserIdOrNull(ref);
+    if (userId == null || userId.isEmpty) {
+      return false;
+    }
     return ref
-        .read(messageUploadSessionsProvider(readAccountUserId(ref)))
+        .read(messageUploadSessionsProvider(userId))
         .containsKey(clientNonce);
+  }
+
+  bool _forkIsAttachmentSendSessionValid(
+    String clientNonce,
+    String? expectedUserId,
+    int expectedEpoch,
+  ) {
+    if (!ref.mounted || expectedUserId == null || expectedUserId.isEmpty) {
+      return false;
+    }
+    if (accountUserIdOrNull(ref) != expectedUserId) {
+      return false;
+    }
+    if (ref.read(forkAuthSessionEpochProvider) != expectedEpoch) {
+      return false;
+    }
+    return _isMessageUploadSessionActive(
+      clientNonce,
+      expectedUserId: expectedUserId,
+    );
   }
 
   void _commitDeliveredOptimisticSend({
@@ -3748,6 +3808,7 @@ class ChatViewModel extends _$ChatViewModel {
     final int windowGeneration = _windowGeneration;
     final int switchGeneration = _channelSwitchGeneration;
     bool shouldApply() =>
+        ref.mounted &&
         windowGeneration == _windowGeneration &&
         (shouldApplyResult?.call() ?? true);
     bool stillCurrent() =>
@@ -5726,6 +5787,8 @@ class ChatViewModel extends _$ChatViewModel {
     List<int>? embedIndices,
     String? comment,
   }) async {
+    final String? forkExpectedUserId = accountUserIdOrNull(ref);
+    final int forkExpectedEpoch = ref.read(forkAuthSessionEpochProvider);
     final _ForwardSource source = _ForwardSource(
       channelId: sourceChannelId,
       messageId: sourceMessageId,
@@ -5741,18 +5804,21 @@ class ChatViewModel extends _$ChatViewModel {
       sourceChannelId,
       sourceMessageId,
     );
+    if (!_forkMatchesExpectedSession(forkExpectedUserId, forkExpectedEpoch)) {
+      return;
+    }
     final MessageSnapshot? snapshot = sourceMessage?.toForwardSnapshot(
       attachmentIds: attachmentIds,
       embedIndices: embedIndices,
     );
-    final String? currentUserId = ref.read(currentUserIdProvider);
+    final String? currentUserId = forkExpectedUserId;
     final db.User? currentUser = currentUserId == null
         ? null
         : await ref
               .read(fluxerDatabaseProvider)
               .userDao
               .getUserById(currentUserId);
-    if (!ref.mounted) {
+    if (!_forkMatchesExpectedSession(forkExpectedUserId, forkExpectedEpoch)) {
       return;
     }
     // Fork: the Forward sheet's choice ([forwardAs] is its pick, null for what
@@ -5764,8 +5830,11 @@ class ChatViewModel extends _$ChatViewModel {
       sourceChannelId: sourceChannelId,
       comment: normalizedComment?.content ?? '',
       picked: forwardAs,
+      isOriginAlive: () =>
+          _forkMatchesExpectedSession(forkExpectedUserId, forkExpectedEpoch),
     );
-    if (outgoing == null || !ref.mounted) {
+    if (outgoing == null ||
+        !_forkMatchesExpectedSession(forkExpectedUserId, forkExpectedEpoch)) {
       return;
     }
     final bool hasGlobalName =
@@ -5823,6 +5892,8 @@ class ChatViewModel extends _$ChatViewModel {
           forward: forward,
           comment: commentMessage,
           source: source,
+          forkExpectedUserId: forkExpectedUserId,
+          forkExpectedEpoch: forkExpectedEpoch,
         ),
       );
     }
@@ -5857,21 +5928,33 @@ class ChatViewModel extends _$ChatViewModel {
     return row == null ? null : Message.fromRow(row);
   }
 
-  Future<Message> _sendForward(Message forward, _ForwardSource source) {
-    return _sendWithRateLimitRetry(
-      () => ref
-          .read(messageRepositoryProvider)
-          .sendForward(
-            channelId: forward.channelId,
-            sourceChannelId: source.channelId,
-            sourceMessageId: source.messageId,
-            sourceGuildId: source.guildId,
-            attachmentIds: source.attachmentIds,
-            embedIndices: source.embedIndices,
-            clientNonce: forward.clientNonce!,
-            messageFlags: forward.flags,
-            personaId: forward.personaId,
-          ),
+  Future<Message> _sendForward(
+    Message forward,
+    _ForwardSource source, {
+    String? forkExpectedUserId,
+    int? forkExpectedEpoch,
+    bool Function()? canPersistResponse,
+  }) {
+    final String? expectedUserId =
+        forkExpectedUserId ?? accountUserIdOrNull(ref);
+    final int expectedEpoch =
+        forkExpectedEpoch ?? ref.read(forkAuthSessionEpochProvider);
+    final MessageRepository repository = ref.read(messageRepositoryProvider);
+    return _forkSendWithSessionRetry(
+      expectedUserId,
+      expectedEpoch,
+      () => repository.sendForward(
+        channelId: forward.channelId,
+        sourceChannelId: source.channelId,
+        sourceMessageId: source.messageId,
+        sourceGuildId: source.guildId,
+        attachmentIds: source.attachmentIds,
+        embedIndices: source.embedIndices,
+        clientNonce: forward.clientNonce!,
+        messageFlags: forward.flags,
+        personaId: forward.personaId,
+      ),
+      canPersistResponse: canPersistResponse,
     );
   }
 
@@ -5879,64 +5962,193 @@ class ChatViewModel extends _$ChatViewModel {
     required Message forward,
     required Message? comment,
     required _ForwardSource source,
+    String? forkExpectedUserId,
+    int? forkExpectedEpoch,
   }) async {
+    final String? expectedUserId =
+        forkExpectedUserId ?? accountUserIdOrNull(ref);
+    final int expectedEpoch =
+        forkExpectedEpoch ?? ref.read(forkAuthSessionEpochProvider);
     final String channelId = forward.channelId;
     final DateTime sendStartedAt = DateTime.now();
+    final Object forwardAttemptToken = Object();
+    final Object? commentAttemptToken = comment == null ? null : Object();
+    _forkSendOriginsByMessageId[forward.id] = (
+      userId: expectedUserId,
+      sessionEpoch: expectedEpoch,
+      attemptToken: forwardAttemptToken,
+    );
+    if (comment != null && commentAttemptToken != null) {
+      _forkSendOriginsByMessageId[comment.id] = (
+        userId: expectedUserId,
+        sessionEpoch: expectedEpoch,
+        attemptToken: commentAttemptToken,
+      );
+    }
+    bool reachedCommentPhase = false;
+    void cancelCommentForSameAccount() {
+      if (comment != null && commentAttemptToken != null) {
+        _forkMarkSameAccountCancelledSendFailed(
+          comment.id,
+          comment.clientNonce,
+          expectedUserId,
+          commentAttemptToken,
+        );
+      }
+    }
+
     try {
-      final Message sent = await _sendForward(forward, source);
-      if (!ref.mounted) {
+      if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+        _forkMarkSameAccountCancelledSendFailed(
+          forward.id,
+          forward.clientNonce,
+          expectedUserId,
+          forwardAttemptToken,
+        );
+        cancelCommentForSameAccount();
+        return;
+      }
+      final Message sent = await _sendForward(
+        forward,
+        source,
+        forkExpectedUserId: expectedUserId,
+        forkExpectedEpoch: expectedEpoch,
+        canPersistResponse: () => _forkOwnsActiveSameAccountSend(
+          forward.id,
+          expectedUserId,
+          forwardAttemptToken,
+        ),
+      );
+      if (!_forkOwnsActiveSameAccountSend(
+        forward.id,
+        expectedUserId,
+        forwardAttemptToken,
+      )) {
         return;
       }
       _settleLocalSend(forward, sent);
       unawaited(
-        _recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),
+        _recordSlowmodeSendOnSuccess(
+          channelId,
+          sent.timestamp,
+          sendStartedAt,
+          forkExpectedUserId: expectedUserId,
+          forkExpectedEpoch: expectedEpoch,
+        ),
       );
+      reachedCommentPhase = true;
+    } on MessageUploadSendCancelledException {
+      _forkMarkSameAccountCancelledSendFailed(
+        forward.id,
+        forward.clientNonce,
+        expectedUserId,
+        forwardAttemptToken,
+      );
+      cancelCommentForSameAccount();
+      return;
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] forward api_error channelId=$channelId',
         error,
         st,
       );
-      if (!ref.mounted) {
+      if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+        _forkMarkSameAccountCancelledSendFailed(
+          forward.id,
+          forward.clientNonce,
+          expectedUserId,
+          forwardAttemptToken,
+        );
+        cancelCommentForSameAccount();
         return;
       }
       _failLocalSend(forward, error);
-      if (comment != null) {
-        _markLocalSendFailed(comment);
-      }
+      cancelCommentForSameAccount();
       return;
+    } finally {
+      _forkClearSendOriginIfMatches(forward.id, forwardAttemptToken);
+      if (!reachedCommentPhase &&
+          comment != null &&
+          commentAttemptToken != null) {
+        _forkClearSendOriginIfMatches(comment.id, commentAttemptToken);
+      }
     }
-    if (comment == null || !_localSends.containsKey(comment.clientNonce)) {
+    if (comment == null ||
+        commentAttemptToken == null ||
+        !ref.mounted ||
+        !_localSends.containsKey(comment.clientNonce)) {
+      if (comment != null && commentAttemptToken != null) {
+        _forkClearSendOriginIfMatches(comment.id, commentAttemptToken);
+      }
       return;
     }
     try {
-      final Message sent = await _sendWithRateLimitRetry(
-        () => ref
-            .read(messageRepositoryProvider)
-            .sendMessage(
-              channelId: channelId,
-              content: comment.content,
-              clientNonce: comment.clientNonce,
-              messageFlags: comment.flags,
-              personaData: comment.personaId == null
-                  ? null
-                  : <String, dynamic>{'id': comment.personaId},
-            ),
+      if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+        _forkMarkSameAccountCancelledSendFailed(
+          comment.id,
+          comment.clientNonce,
+          expectedUserId,
+          commentAttemptToken,
+        );
+        return;
+      }
+      final MessageRepository commentRepository = ref.read(
+        messageRepositoryProvider,
       );
-      if (!ref.mounted) {
+      final Message sent = await _forkSendWithSessionRetry(
+        expectedUserId,
+        expectedEpoch,
+        () => commentRepository.sendMessage(
+          channelId: channelId,
+          content: comment.content,
+          clientNonce: comment.clientNonce,
+          messageFlags: comment.flags,
+          personaData: comment.personaId == null
+              ? null
+              : <String, dynamic>{'id': comment.personaId},
+        ),
+        canPersistResponse: () => _forkOwnsActiveSameAccountSend(
+          comment.id,
+          expectedUserId,
+          commentAttemptToken,
+        ),
+      );
+      if (!_forkOwnsActiveSameAccountSend(
+        comment.id,
+        expectedUserId,
+        commentAttemptToken,
+      )) {
         return;
       }
       _settleLocalSend(comment, sent);
+    } on MessageUploadSendCancelledException {
+      _forkMarkSameAccountCancelledSendFailed(
+        comment.id,
+        comment.clientNonce,
+        expectedUserId,
+        commentAttemptToken,
+      );
+      return;
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] forward comment api_error channelId=$channelId',
         error,
         st,
       );
-      if (!ref.mounted) {
+      if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+        _forkFailInterruptedSameAccountSend(
+          optimisticMessageId: comment.id,
+          clientNonce: comment.clientNonce,
+          expectedUserId: expectedUserId,
+          attemptToken: commentAttemptToken,
+          error: error,
+          allowMaybeCreated: true,
+        );
         return;
       }
       _failLocalSend(comment, error);
+    } finally {
+      _forkClearSendOriginIfMatches(comment.id, commentAttemptToken);
     }
   }
 
@@ -6011,14 +6223,28 @@ class ChatViewModel extends _$ChatViewModel {
     required int duration,
     required String waveform,
     Map<String, dynamic>? personaData,
-  }) => _afterPreparingSends(
-    () => _sendVoiceMessageInner(
-      filePath: filePath,
-      duration: duration,
-      waveform: waveform,
-      personaData: personaData,
-    ),
-  );
+    // Fork: bind queued voice sends to their originating channel, user, & epoch (tyne-chat/tyne#955).
+    String? forkExpectedChannelId,
+    String? forkExpectedUserId,
+    int? forkExpectedEpoch,
+  }) {
+    final String expectedChannelId = forkExpectedChannelId ?? state.channelId;
+    final String? expectedUserId =
+        forkExpectedUserId ?? accountUserIdOrNull(ref);
+    final int expectedEpoch =
+        forkExpectedEpoch ?? ref.read(forkAuthSessionEpochProvider);
+    return _afterPreparingSends(
+      () => _sendVoiceMessageInner(
+        filePath: filePath,
+        duration: duration,
+        waveform: waveform,
+        personaData: personaData,
+        forkExpectedChannelId: expectedChannelId,
+        forkExpectedUserId: expectedUserId,
+        forkExpectedEpoch: expectedEpoch,
+      ),
+    );
+  }
 
   String _maybeSanitizeOutgoing(String input) {
     // Fork: emoticons become emoji before the URLs are sanitized, as on the
@@ -6054,7 +6280,20 @@ class ChatViewModel extends _$ChatViewModel {
     bool tts = false,
     Map<String, dynamic>? personaData,
   }) async {
+    final ForkCapturedComposerSendOrigin? capturedOrigin =
+        forkTakeCapturedSendOrigin();
     if (state.editingMessage != null) {
+      final String? editExpectedUserId = capturedOrigin != null
+          ? capturedOrigin.userId
+          : accountUserIdOrNull(ref);
+      final int editExpectedEpoch =
+          capturedOrigin?.sessionEpoch ??
+          ref.read(forkAuthSessionEpochProvider);
+      if ((capturedOrigin != null &&
+              state.channelId != capturedOrigin.channelId) ||
+          !_forkMatchesExpectedSession(editExpectedUserId, editExpectedEpoch)) {
+        return;
+      }
       try {
         await saveEditedMessage(text: text);
       } on Object catch (error, st) {
@@ -6063,11 +6302,59 @@ class ChatViewModel extends _$ChatViewModel {
       }
       return;
     }
-    final String? claimNonce = _claimComposerFiles();
+    final String forkResolvedChannelId =
+        capturedOrigin?.channelId ?? state.channelId;
+    final String? forkResolvedUserId = capturedOrigin != null
+        ? capturedOrigin.userId
+        : accountUserIdOrNull(ref);
+    final int forkResolvedEpoch =
+        capturedOrigin?.sessionEpoch ?? ref.read(forkAuthSessionEpochProvider);
+    if (!_forkMatchesExpectedSession(forkResolvedUserId, forkResolvedEpoch)) {
+      return;
+    }
+    final Object? capturedReplyRaw = capturedOrigin?.replyingTo;
+    final Message? capturedReply = capturedOrigin != null
+        ? (capturedReplyRaw is Message ? capturedReplyRaw : null)
+        : (state.channelId == forkResolvedChannelId ? state.replyingTo : null);
+    final String? forkReplyToId =
+        capturedReply != null &&
+            (capturedReply.channelId.isEmpty ||
+                capturedReply.channelId == forkResolvedChannelId)
+        ? capturedReply.id
+        : null;
+    final String? forkReplyAuthorId = forkReplyToId != null
+        ? capturedReply?.authorId
+        : null;
+    final bool forkReplyMention = capturedOrigin != null
+        ? capturedOrigin.replyMentioning
+        : (state.channelId != forkResolvedChannelId || state.replyMentioning);
+    final int forkDraftRevisionAtSubmit =
+        _forkChannelDraftRevisions[forkResolvedChannelId] ?? 0;
+    final String forkMessageTextAtSubmit =
+        state.channelId == forkResolvedChannelId
+        ? state.messageText
+        : (_draftMemo[forkResolvedChannelId]?.text ?? '');
+    final String? claimNonce = _claimComposerFiles(
+      targetChannelId: forkResolvedChannelId,
+      expectedUserId: forkResolvedUserId,
+    );
+    final String personaKey = personaData == null
+        ? ''
+        : jsonEncode(<String, Object?>{
+            for (final String k in personaData.keys.toList()..sort())
+              k: personaData[k],
+          });
     final String key = <String?>[
+      forkResolvedUserId ?? '',
+      '$forkResolvedEpoch',
+      forkResolvedChannelId,
+      forkReplyToId ?? '',
+      if (forkReplyToId != null) '$forkReplyMention' else '',
       text,
       favoriteMemeId,
       ...stickerIds,
+      '$tts',
+      personaKey,
     ].join('\u0000');
     if (claimNonce == null && _preparingSendKeys.contains(key)) {
       return;
@@ -6085,13 +6372,21 @@ class ChatViewModel extends _$ChatViewModel {
             favoriteMemeId: favoriteMemeId,
             tts: tts,
             personaData: personaData,
+            forkExpectedChannelId: forkResolvedChannelId,
+            forkExpectedUserId: forkResolvedUserId,
+            forkExpectedEpoch: forkResolvedEpoch,
+            forkReplyToId: forkReplyToId,
+            forkReplyAuthorId: forkReplyAuthorId,
+            forkReplyMention: forkReplyMention,
+            forkDraftRevisionAtSubmit: forkDraftRevisionAtSubmit,
+            forkMessageTextAtSubmit: forkMessageTextAtSubmit,
           );
           if (consumed) {
             unawaited(_askForPushPermissionAfterSend());
           }
         } finally {
           if (!consumed && claimNonce != null) {
-            _returnClaim(claimNonce);
+            _returnClaim(claimNonce, expectedUserId: forkResolvedUserId);
           }
         }
       });
@@ -6135,31 +6430,37 @@ class ChatViewModel extends _$ChatViewModel {
     return next;
   }
 
-  String? _claimComposerFiles() {
-    final String channelId = state.channelId;
+  String? _claimComposerFiles({
+    String? targetChannelId,
+    String? expectedUserId,
+  }) {
+    final String channelId = targetChannelId ?? state.channelId;
     if (channelId.isEmpty || state.editingMessage != null) {
       return null;
     }
+    final String userKey = (expectedUserId != null && expectedUserId.isNotEmpty)
+        ? expectedUserId
+        : readAccountUserId(ref);
     final CloudUploadController uploads = ref.read(
-      cloudUploadControllerProvider(readAccountUserId(ref), channelId).notifier,
+      cloudUploadControllerProvider(userKey, channelId).notifier,
     );
     final String nonce = clientNonceGenerator.next();
     return uploads.claimForMessage(nonce).isEmpty ? null : nonce;
   }
 
-  void _returnClaim(String nonce) {
+  void _returnClaim(String nonce, {String? expectedUserId}) {
+    final String userKey = (expectedUserId != null && expectedUserId.isNotEmpty)
+        ? expectedUserId
+        : readAccountUserId(ref);
     final MessageUploadSession? session = ref.read(
-      messageUploadSessionsProvider(readAccountUserId(ref)),
+      messageUploadSessionsProvider(userKey),
     )[nonce];
     if (session == null) {
       return;
     }
     ref
         .read(
-          cloudUploadControllerProvider(
-            readAccountUserId(ref),
-            session.channelId,
-          ).notifier,
+          cloudUploadControllerProvider(userKey, session.channelId).notifier,
         )
         .returnClaim(nonce);
   }
@@ -6168,162 +6469,201 @@ class ChatViewModel extends _$ChatViewModel {
     required String filePath,
     required int duration,
     required String waveform,
+    required String forkExpectedChannelId,
+    required String? forkExpectedUserId,
+    required int forkExpectedEpoch,
     Map<String, dynamic>? personaData,
   }) async {
-    final String channelId = state.channelId;
-    if (channelId.isEmpty) {
-      _notifySendBlocked(_SendBlockReason.channelNotReady);
-      return;
-    }
-    if (state.editingMessage != null) {
-      return;
-    }
-    final GuildComposerAccess? guildBlock = await _resolveGuildComposerBlock(
-      channelId,
-    );
-    if (guildBlock != null) {
-      _notifySendBlocked(_SendBlockReason.guildAccess, guildBlock: guildBlock);
-      return;
-    }
-    final db.Channel? channelRow = await ref
-        .read(fluxerDatabaseProvider)
-        .channelDao
-        .getChannelById(channelId);
-    final String guildId = channelRow?.guildId ?? '';
-    ChannelPermissionBitsOutcome? permissionOutcome;
-    if (guildId.isNotEmpty) {
-      permissionOutcome =
-          await computeEffectiveGuildChannelPermissionBitsOutcome(
-            ref: ref,
-            channelId: channelId,
-          );
-    }
-    final int rateLimit = channelRow?.rateLimitPerUser ?? 0;
-    final Duration? slowmodeRemaining = _activeSlowmodeRemaining(
-      channelId: channelId,
-      rateLimit: rateLimit,
-      permissionOutcome: permissionOutcome,
-    );
-    if (slowmodeRemaining != null) {
-      _notifySendBlocked(
-        _SendBlockReason.slowmode,
-        remaining: slowmodeRemaining,
-      );
-      return;
-    }
-    final String? currentUserId = ref.read(currentUserIdProvider);
-    final db.User? currentUser = currentUserId == null
-        ? null
-        : await ref
-              .read(fluxerDatabaseProvider)
-              .userDao
-              .getUserById(currentUserId);
-    final bool hasGlobalName =
-        currentUser?.globalName?.trim().isNotEmpty ?? false;
-    final String authorName = hasGlobalName
-        ? currentUser!.globalName!
-        : currentUser?.username ?? 'You';
-    final CloudUploadController uploadNotifier = ref.read(
-      cloudUploadControllerProvider(readAccountUserId(ref), channelId).notifier,
-    );
-    final String clientNonce = clientNonceGenerator.next();
-    final FileUploadValidationResult validation = await uploadNotifier
-        .claimVoiceMessage(
-          nonce: clientNonce,
-          file: XFile(filePath, name: kVoiceMessageFilename),
-          duration: duration,
-          waveform: waveform,
-        );
-    if (!validation.isValid) {
-      _showUnexpectedSendError();
-      return;
-    }
-    final String? replyToId = state.replyingTo?.id;
-    final bool replyMention = state.replyMentioning;
-    final List<PendingAttachment> claimed =
-        ref
-            .read(
-              messageUploadSessionsProvider(readAccountUserId(ref)),
-            )[clientNonce]
-            ?.attachments ??
-        const <PendingAttachment>[];
-    if (claimed.isEmpty) {
-      return;
-    }
-    final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
-    final List<Attachment> optimisticAttachments =
-        buildUploadingPlaceholderAttachments(
-          claimed: claimed,
-          labelForMultiple: l10n.chatUploadingAttachmentsSummary,
-        );
-    Map<String, dynamic>? resolvedPersonaData = personaData;
-    if (resolvedPersonaData == null) {
-      final Persona? latchedPersona = latchedPersonaFor(
-        ref.read(activePersonaProvider),
-        ref.read(myPersonasProvider).asData?.value ?? const <Persona>[],
+    bool claimedVoiceOwnership = false;
+    try {
+      if (!_forkVoiceSessionMatches(
+        forkExpectedChannelId: forkExpectedChannelId,
+        forkExpectedUserId: forkExpectedUserId,
+        forkExpectedEpoch: forkExpectedEpoch,
+      )) {
+        return;
+      }
+      final String channelId = state.channelId;
+      if (channelId.isEmpty) {
+        _notifySendBlocked(_SendBlockReason.channelNotReady);
+        return;
+      }
+      if (state.editingMessage != null) {
+        return;
+      }
+      final GuildComposerAccess? guildBlock = await _resolveGuildComposerBlock(
         channelId,
       );
-      if (latchedPersona != null) {
-        resolvedPersonaData = _buildPersonaPayload(latchedPersona);
-        unawaited(
-          ref
-              .read(activePersonaProvider.notifier)
-              .recordUsage(latchedPersona.id),
+      if (guildBlock != null) {
+        _notifySendBlocked(
+          _SendBlockReason.guildAccess,
+          guildBlock: guildBlock,
         );
+        return;
+      }
+      final db.Channel? channelRow = await ref
+          .read(fluxerDatabaseProvider)
+          .channelDao
+          .getChannelById(channelId);
+      final String guildId = channelRow?.guildId ?? '';
+      ChannelPermissionBitsOutcome? permissionOutcome;
+      if (guildId.isNotEmpty) {
+        permissionOutcome =
+            await computeEffectiveGuildChannelPermissionBitsOutcome(
+              ref: ref,
+              channelId: channelId,
+            );
+      }
+      final int rateLimit = channelRow?.rateLimitPerUser ?? 0;
+      final Duration? slowmodeRemaining = _activeSlowmodeRemaining(
+        channelId: channelId,
+        rateLimit: rateLimit,
+        permissionOutcome: permissionOutcome,
+      );
+      if (slowmodeRemaining != null) {
+        _notifySendBlocked(
+          _SendBlockReason.slowmode,
+          remaining: slowmodeRemaining,
+        );
+        return;
+      }
+      final String? currentUserId = accountUserIdOrNull(ref);
+      final db.User? currentUser = currentUserId == null
+          ? null
+          : await ref
+                .read(fluxerDatabaseProvider)
+                .userDao
+                .getUserById(currentUserId);
+      final bool hasGlobalName =
+          currentUser?.globalName?.trim().isNotEmpty ?? false;
+      final String authorName = hasGlobalName
+          ? currentUser!.globalName!
+          : currentUser?.username ?? 'You';
+      if (!_forkVoiceSessionMatches(
+        forkExpectedChannelId: forkExpectedChannelId,
+        forkExpectedUserId: forkExpectedUserId,
+        forkExpectedEpoch: forkExpectedEpoch,
+      )) {
+        return;
+      }
+      final CloudUploadController uploadNotifier = ref.read(
+        cloudUploadControllerProvider(forkExpectedUserId!, channelId).notifier,
+      );
+      final String clientNonce = clientNonceGenerator.next();
+      final FileUploadValidationResult validation = await uploadNotifier
+          .claimVoiceMessage(
+            nonce: clientNonce,
+            file: XFile(filePath, name: kVoiceMessageFilename),
+            duration: duration,
+            waveform: waveform,
+          );
+      if (!validation.isValid) {
+        _showUnexpectedSendError();
+        return;
+      }
+      if (!_forkVoiceSessionMatches(
+        forkExpectedChannelId: forkExpectedChannelId,
+        forkExpectedUserId: forkExpectedUserId,
+        forkExpectedEpoch: forkExpectedEpoch,
+      )) {
+        uploadNotifier.cancelMessageUpload(clientNonce);
+        return;
+      }
+      final String? replyToId = state.replyingTo?.id;
+      final bool replyMention = state.replyMentioning;
+      final List<PendingAttachment> claimed =
+          ref
+              .read(
+                messageUploadSessionsProvider(forkExpectedUserId),
+              )[clientNonce]
+              ?.attachments ??
+          const <PendingAttachment>[];
+      if (claimed.isEmpty) {
+        return;
+      }
+      claimedVoiceOwnership = claimed.first.file.path == filePath;
+      final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
+      final List<Attachment> optimisticAttachments =
+          buildUploadingPlaceholderAttachments(
+            claimed: claimed,
+            labelForMultiple: l10n.chatUploadingAttachmentsSummary,
+          );
+      Map<String, dynamic>? resolvedPersonaData = personaData;
+      if (resolvedPersonaData == null) {
+        final Persona? latchedPersona = latchedPersonaFor(
+          ref.read(activePersonaProvider),
+          ref.read(myPersonasProvider).asData?.value ?? const <Persona>[],
+          channelId,
+        );
+        if (latchedPersona != null) {
+          resolvedPersonaData = _buildPersonaPayload(latchedPersona);
+          unawaited(
+            ref
+                .read(activePersonaProvider.notifier)
+                .recordUsage(latchedPersona.id),
+          );
+        }
+      }
+      affirmSignalPersonaData(ref.read, channelId, resolvedPersonaData);
+      final Message optimisticMessage = _buildOptimisticMessage(
+        channelId: channelId,
+        content: '',
+        replyToId: replyToId,
+        stickerIds: const <String>[],
+        currentUserId: currentUserId,
+        authorName: authorName,
+        authorAvatar: currentUser?.avatar,
+        authorAvatarColor: currentUser?.avatarColor,
+        authorIsBot: currentUser?.bot ?? false,
+        authorIsSystem: currentUser?.system ?? false,
+        clientNonce: clientNonce,
+        attachments: optimisticAttachments,
+        mentionedUserIds: replyMention && state.replyingTo != null
+            ? <String>[state.replyingTo!.authorId]
+            : const <String>[],
+        flags: MessageFlagBits.voiceMessage,
+        personaData: resolvedPersonaData,
+      );
+      _retrySendOptions[optimisticMessage.id] = _RetrySendOptions(
+        replyMention: replyMention,
+      );
+      state = state.copyWith(
+        replyingTo: null,
+        replyMentioning: false,
+        write: (
+          messages: _forkWithOwnSend(<Message>[optimisticMessage]),
+          origin: MessagesOrigin.ownSend,
+        ),
+        errorMessage: null,
+        scrollToBottomSignal: _scrollToBottomSignalAfterSend(),
+        stickyUnreadMessageId: null,
+        pendingAutoAckMessageId: _pendingAutoAckCovering(optimisticMessage.id),
+      );
+      unawaited(ref.read(readStateRepositoryProvider).clearSticky(channelId));
+      _registerInFlightOptimisticSend(optimisticMessage);
+      unawaited(
+        _completeSendWithAttachments(
+          channelId: channelId,
+          outgoingText: '',
+          replyToId: replyToId,
+          replyMention: replyMention,
+          clientNonce: clientNonce,
+          stickerIds: const <String>[],
+          favoriteMemeId: null,
+          optimisticMessageId: optimisticMessage.id,
+          uploadNotifier: uploadNotifier,
+          messageFlags: MessageFlagBits.voiceMessage,
+          personaData: resolvedPersonaData,
+          forkExpectedUserId: forkExpectedUserId,
+          forkExpectedEpoch: forkExpectedEpoch,
+          forkVoiceTempFilePath: filePath,
+        ),
+      );
+    } finally {
+      if (!claimedVoiceOwnership) {
+        await _forkDeleteVoiceTempFile(filePath);
       }
     }
-    affirmSignalPersonaData(ref.read, channelId, resolvedPersonaData);
-    final Message optimisticMessage = _buildOptimisticMessage(
-      channelId: channelId,
-      content: '',
-      replyToId: replyToId,
-      stickerIds: const <String>[],
-      currentUserId: currentUserId,
-      authorName: authorName,
-      authorAvatar: currentUser?.avatar,
-      authorAvatarColor: currentUser?.avatarColor,
-      authorIsBot: currentUser?.bot ?? false,
-      authorIsSystem: currentUser?.system ?? false,
-      clientNonce: clientNonce,
-      attachments: optimisticAttachments,
-      mentionedUserIds: replyMention && state.replyingTo != null
-          ? <String>[state.replyingTo!.authorId]
-          : const <String>[],
-      flags: MessageFlagBits.voiceMessage,
-      personaData: resolvedPersonaData,
-    );
-    _retrySendOptions[optimisticMessage.id] = _RetrySendOptions(
-      replyMention: replyMention,
-    );
-    state = state.copyWith(
-      replyingTo: null,
-      replyMentioning: false,
-      write: (
-        messages: _forkWithOwnSend(<Message>[optimisticMessage]),
-        origin: MessagesOrigin.ownSend,
-      ),
-      errorMessage: null,
-      scrollToBottomSignal: _scrollToBottomSignalAfterSend(),
-      stickyUnreadMessageId: null,
-      pendingAutoAckMessageId: _pendingAutoAckCovering(optimisticMessage.id),
-    );
-    unawaited(ref.read(readStateRepositoryProvider).clearSticky(channelId));
-    _registerInFlightOptimisticSend(optimisticMessage);
-    unawaited(
-      _completeSendWithAttachments(
-        channelId: channelId,
-        outgoingText: '',
-        replyToId: replyToId,
-        replyMention: replyMention,
-        clientNonce: clientNonce,
-        stickerIds: const <String>[],
-        favoriteMemeId: null,
-        optimisticMessageId: optimisticMessage.id,
-        uploadNotifier: uploadNotifier,
-        messageFlags: MessageFlagBits.voiceMessage,
-        personaData: resolvedPersonaData,
-      ),
-    );
   }
 
   Future<bool> _sendContentInner(
@@ -6335,8 +6675,27 @@ class ChatViewModel extends _$ChatViewModel {
     bool tts = false,
     PollCreateRequest? poll,
     Map<String, dynamic>? personaData,
+    String? forkExpectedChannelId,
+    String? forkExpectedUserId,
+    int? forkExpectedEpoch,
+    String? forkReplyToId,
+    String? forkReplyAuthorId,
+    bool forkReplyMention = true,
+    int? forkDraftRevisionAtSubmit,
+    String? forkMessageTextAtSubmit,
   }) async {
-    final String channelId = state.channelId;
+    final String? expectedUserId =
+        forkExpectedUserId ?? accountUserIdOrNull(ref);
+    final int expectedEpoch =
+        forkExpectedEpoch ?? ref.read(forkAuthSessionEpochProvider);
+    if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+      return false;
+    }
+    final String userSessionKey =
+        (expectedUserId != null && expectedUserId.isNotEmpty)
+        ? expectedUserId
+        : readAccountUserId(ref);
+    final String channelId = forkExpectedChannelId ?? state.channelId;
     if (channelId.isEmpty) {
       talker.debug('[ChatViewModel] send blocked: channel_not_ready');
       _notifySendBlocked(_SendBlockReason.channelNotReady);
@@ -6344,9 +6703,7 @@ class ChatViewModel extends _$ChatViewModel {
     }
     if (claimNonce != null &&
         ref
-                .read(
-                  messageUploadSessionsProvider(readAccountUserId(ref)),
-                )[claimNonce]
+                .read(messageUploadSessionsProvider(userSessionKey))[claimNonce]
                 ?.channelId !=
             channelId) {
       return false;
@@ -6354,6 +6711,9 @@ class ChatViewModel extends _$ChatViewModel {
     final GuildComposerAccess? guildBlock = await _resolveGuildComposerBlock(
       channelId,
     );
+    if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+      return false;
+    }
     if (guildBlock != null) {
       talker.debug(
         '[ChatViewModel] send blocked: guild_access channelId=$channelId',
@@ -6361,12 +6721,12 @@ class ChatViewModel extends _$ChatViewModel {
       _notifySendBlocked(_SendBlockReason.guildAccess, guildBlock: guildBlock);
       return false;
     }
-    final String? currentUserId = ref.read(currentUserIdProvider);
+    final String? currentUserId = expectedUserId;
     final List<PendingAttachment> pendingAttachments = claimNonce == null
         ? const <PendingAttachment>[]
         : ref
                   .read(
-                    messageUploadSessionsProvider(readAccountUserId(ref)),
+                    messageUploadSessionsProvider(userSessionKey),
                   )[claimNonce]
                   ?.attachments ??
               const <PendingAttachment>[];
@@ -6386,6 +6746,9 @@ class ChatViewModel extends _$ChatViewModel {
         .read(fluxerDatabaseProvider)
         .channelDao
         .getChannelById(channelId);
+    if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+      return false;
+    }
     final guildId = channelRow?.guildId ?? '';
     ChannelPermissionBitsOutcome? permissionOutcome;
     if (guildId.isNotEmpty) {
@@ -6394,11 +6757,12 @@ class ChatViewModel extends _$ChatViewModel {
             ref: ref,
             channelId: channelId,
           );
+      if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+        return false;
+      }
       if (permissionOutcome.shouldCache) {
         ref
-            .read(
-              channelPermissionCacheProvider(readAccountUserId(ref)).notifier,
-            )
+            .read(channelPermissionCacheProvider(userSessionKey).notifier)
             .cacheEffectiveBits(
               channelId: channelId,
               outcome: permissionOutcome,
@@ -6448,14 +6812,17 @@ class ChatViewModel extends _$ChatViewModel {
       return false;
     }
 
-    final replyToId = state.replyingTo?.id;
-    final bool replyMention = state.replyMentioning;
+    final String? replyToId = forkReplyToId;
+    final bool replyMention = forkReplyMention;
     final db.User? currentUser = currentUserId == null
         ? null
         : await ref
               .read(fluxerDatabaseProvider)
               .userDao
               .getUserById(currentUserId);
+    if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+      return false;
+    }
     final bool hasGlobalName =
         currentUser?.globalName?.trim().isNotEmpty ?? false;
     final String authorName = hasGlobalName
@@ -6463,7 +6830,7 @@ class ChatViewModel extends _$ChatViewModel {
         : currentUser?.username ?? 'You';
     final String clientNonce = claimNonce ?? clientNonceGenerator.next();
     final CloudUploadController uploadNotifier = ref.read(
-      cloudUploadControllerProvider(readAccountUserId(ref), channelId).notifier,
+      cloudUploadControllerProvider(userSessionKey, channelId).notifier,
     );
     final bool hasPendingAttachments = pendingAttachments.isNotEmpty;
     final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
@@ -6486,8 +6853,11 @@ class ChatViewModel extends _$ChatViewModel {
       authorIsSystem: currentUser?.system ?? false,
       clientNonce: clientNonce,
       attachments: optimisticAttachments,
-      mentionedUserIds: replyMention && state.replyingTo != null
-          ? <String>[state.replyingTo!.authorId]
+      mentionedUserIds:
+          replyMention &&
+              forkReplyAuthorId != null &&
+              forkReplyAuthorId.isNotEmpty
+          ? <String>[forkReplyAuthorId]
           : const <String>[],
       flags: messageFlags,
       poll: poll,
@@ -6501,11 +6871,21 @@ class ChatViewModel extends _$ChatViewModel {
     );
 
     talker.debug('[ChatViewModel] send optimistic channelId=$channelId');
+    final int currentDraftRevision = _forkChannelDraftRevisions[channelId] ?? 0;
+    final bool shouldClearDraft =
+        clearMessageText &&
+        currentDraftRevision ==
+            (forkDraftRevisionAtSubmit ?? currentDraftRevision) &&
+        (state.channelId != channelId ||
+            forkMessageTextAtSubmit == null ||
+            state.messageText == forkMessageTextAtSubmit);
     if (state.channelId == channelId) {
+      final bool clearReply =
+          replyToId != null && state.replyingTo?.id == replyToId;
       state = state.copyWith(
-        replyingTo: null,
-        replyMentioning: false,
-        messageText: clearMessageText ? '' : state.messageText,
+        replyingTo: clearReply ? null : state.replyingTo,
+        replyMentioning: !clearReply && state.replyMentioning,
+        messageText: shouldClearDraft ? '' : state.messageText,
         write: (
           messages: _forkWithOwnSend(<Message>[optimisticMessage]),
           origin: MessagesOrigin.ownSend,
@@ -6516,7 +6896,11 @@ class ChatViewModel extends _$ChatViewModel {
         pendingAutoAckMessageId: _pendingAutoAckCovering(optimisticMessage.id),
       );
     }
-    if (clearMessageText) {
+    if (shouldClearDraft) {
+      if (state.channelId == channelId) {
+        _draftSaveTimer?.cancel();
+        _draftSaveTimer = null;
+      }
       _draftMemo.remove(channelId);
       ref.read(typingSenderProvider.notifier).clearChannel(channelId);
       unawaited(
@@ -6544,6 +6928,8 @@ class ChatViewModel extends _$ChatViewModel {
           tts: tts,
           poll: poll,
           personaData: personaData,
+          forkExpectedUserId: expectedUserId,
+          forkExpectedEpoch: expectedEpoch,
         ),
       );
       return true;
@@ -6564,6 +6950,8 @@ class ChatViewModel extends _$ChatViewModel {
         messageFlags: messageFlags,
         tts: tts,
         personaData: personaData,
+        forkExpectedUserId: expectedUserId,
+        forkExpectedEpoch: expectedEpoch,
       ),
     );
     return true;
@@ -6598,26 +6986,62 @@ class ChatViewModel extends _$ChatViewModel {
     bool tts = false,
     PollCreateRequest? poll,
     Map<String, dynamic>? personaData,
+    String? forkExpectedUserId,
+    int? forkExpectedEpoch,
   }) async {
+    final String? expectedUserId =
+        forkExpectedUserId ?? accountUserIdOrNull(ref);
+    final int expectedEpoch =
+        forkExpectedEpoch ?? ref.read(forkAuthSessionEpochProvider);
+    final MessageRepository forkRepository = ref.read(
+      messageRepositoryProvider,
+    );
+    final Object forkAttemptToken = Object();
+    _forkSendOriginsByMessageId[optimisticMessageId] = (
+      userId: expectedUserId,
+      sessionEpoch: expectedEpoch,
+      attemptToken: forkAttemptToken,
+    );
     final DateTime sendStartedAt = DateTime.now();
     try {
-      final Message sent = await _sendWithRateLimitRetry(
-        () => ref
-            .read(messageRepositoryProvider)
-            .sendMessage(
-              channelId: channelId,
-              content: outgoingText,
-              replyToId: replyToId,
-              replyMention: replyMention,
-              clientNonce: clientNonce,
-              stickerIds: stickerIds,
-              favoriteMemeId: favoriteMemeId,
-              messageFlags: messageFlags,
-              tts: tts,
-              poll: poll,
-              personaData: personaData,
-            ),
+      if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+        _forkMarkSameAccountCancelledSendFailed(
+          optimisticMessageId,
+          clientNonce,
+          expectedUserId,
+          forkAttemptToken,
+        );
+        return;
+      }
+      final Message sent = await _forkSendWithSessionRetry(
+        expectedUserId,
+        expectedEpoch,
+        () => forkRepository.sendMessage(
+          channelId: channelId,
+          content: outgoingText,
+          replyToId: replyToId,
+          replyMention: replyMention,
+          clientNonce: clientNonce,
+          stickerIds: stickerIds,
+          favoriteMemeId: favoriteMemeId,
+          messageFlags: messageFlags,
+          tts: tts,
+          poll: poll,
+          personaData: personaData,
+        ),
+        canPersistResponse: () => _forkOwnsActiveSameAccountSend(
+          optimisticMessageId,
+          expectedUserId,
+          forkAttemptToken,
+        ),
       );
+      if (!_forkOwnsActiveSameAccountSend(
+        optimisticMessageId,
+        expectedUserId,
+        forkAttemptToken,
+      )) {
+        return;
+      }
       _retrySendOptions.remove(optimisticMessageId);
       _recordSentExpressions(
         content: outgoingText,
@@ -6625,32 +7049,72 @@ class ChatViewModel extends _$ChatViewModel {
         favoriteMemeId: favoriteMemeId,
       );
       unawaited(
-        _recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),
+        _recordSlowmodeSendOnSuccess(
+          channelId,
+          sent.timestamp,
+          sendStartedAt,
+          forkExpectedUserId: expectedUserId,
+          forkExpectedEpoch: expectedEpoch,
+        ),
       );
       _commitDeliveredOptimisticSend(
         channelId: channelId,
         optimisticMessageId: optimisticMessageId,
         sent: sent,
       );
+    } on MessageUploadSendCancelledException {
+      _forkMarkSameAccountCancelledSendFailed(
+        optimisticMessageId,
+        clientNonce,
+        expectedUserId,
+        forkAttemptToken,
+      );
+      return;
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] send api_error channelId=$channelId',
         error,
         st,
       );
+      if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+        _forkFailInterruptedSameAccountSend(
+          optimisticMessageId: optimisticMessageId,
+          clientNonce: clientNonce,
+          expectedUserId: expectedUserId,
+          attemptToken: forkAttemptToken,
+          error: error,
+          allowMaybeCreated: true,
+        );
+        return;
+      }
       final Message? local = _localSends[clientNonce];
       if (local == null) {
         return;
       }
-      if (await _adoptMaybeCreatedSend(
-            optimisticMessageId,
-            error,
-            const <String>[],
-          ) ||
-          !ref.mounted) {
+      final bool adopted = await _adoptMaybeCreatedSend(
+        optimisticMessageId,
+        error,
+        const <String>[],
+      );
+      if (!_forkMatchesExpectedSession(expectedUserId, expectedEpoch)) {
+        if (!adopted) {
+          _forkFailInterruptedSameAccountSend(
+            optimisticMessageId: optimisticMessageId,
+            clientNonce: clientNonce,
+            expectedUserId: expectedUserId,
+            attemptToken: forkAttemptToken,
+            error: error,
+            allowMaybeCreated: true,
+          );
+        }
+        return;
+      }
+      if (adopted) {
         return;
       }
       _failLocalSend(local, error);
+    } finally {
+      _forkClearSendOriginIfMatches(optimisticMessageId, forkAttemptToken);
     }
   }
 
@@ -6692,14 +7156,65 @@ class ChatViewModel extends _$ChatViewModel {
     int? messageFlags,
     bool tts = false,
     Map<String, dynamic>? personaData,
+    String? forkExpectedUserId,
+    int? forkExpectedEpoch,
+    String? forkVoiceTempFilePath,
   }) async {
+    final String? expectedUserId =
+        forkExpectedUserId ?? accountUserIdOrNull(ref);
+    final int expectedEpoch =
+        forkExpectedEpoch ?? ref.read(forkAuthSessionEpochProvider);
+    final Object forkAttemptToken = Object();
+    _forkSendOriginsByMessageId[optimisticMessageId] = (
+      userId: expectedUserId,
+      sessionEpoch: expectedEpoch,
+      attemptToken: forkAttemptToken,
+    );
+    Future<void> abortSessionChange() async {
+      final ({String? userId, int sessionEpoch, Object attemptToken})? owner =
+          _forkSendOriginsByMessageId[optimisticMessageId];
+      final bool superseded =
+          owner != null && !identical(owner.attemptToken, forkAttemptToken);
+      if (ref.mounted && !superseded) {
+        if (uploadNotifier.forkMounted) {
+          uploadNotifier.forkCancelMessageUploadForSession(
+            clientNonce,
+            expectedUserId: expectedUserId,
+            expectedEpoch: expectedEpoch,
+          );
+        } else {
+          if (expectedUserId != null && expectedUserId.isNotEmpty) {
+            ref
+                .read(abandonedMessageSendsProvider.notifier)
+                .forkAbandonForUser(
+                  clientNonce,
+                  userId: expectedUserId,
+                  sessionEpoch: expectedEpoch,
+                );
+            ref
+                .read(messageUploadSessionsProvider(expectedUserId).notifier)
+                .removeSession(clientNonce);
+          }
+          _clearInFlightOptimisticSend(clientNonce);
+        }
+        if (accountUserIdOrNull(ref) == expectedUserId) {
+          _retrySendOptions.remove(optimisticMessageId);
+          _dropLocalSend(optimisticMessageId, clientNonce);
+        }
+      }
+      if (forkVoiceTempFilePath != null) {
+        await _forkDeleteVoiceTempFile(forkVoiceTempFilePath);
+      }
+    }
+
     final ({Future<void> ready, Completer<void> done}) orderedSlot =
         _reserveOrderedAttachmentSend(channelId);
     final int fileCount =
-        ref
-            .read(
-              messageUploadSessionsProvider(readAccountUserId(ref)),
-            )[clientNonce]
+        (expectedUserId == null || expectedUserId.isEmpty
+                ? null
+                : ref.read(
+                    messageUploadSessionsProvider(expectedUserId),
+                  )[clientNonce])
             ?.attachments
             .length ??
         1;
@@ -6710,19 +7225,36 @@ class ChatViewModel extends _$ChatViewModel {
           .chatUploadingAttachmentsSummary(fileCount),
     );
     try {
+      if (!_forkIsAttachmentSendSessionValid(
+        clientNonce,
+        expectedUserId,
+        expectedEpoch,
+      )) {
+        await abortSessionChange();
+        return;
+      }
       final prepared = await uploadNotifier.prepareSessionForSend(
         nonce: clientNonce,
         favoriteMemePayload: favoriteMemeId != null,
+        forkSessionEpoch: expectedEpoch,
       );
-      if (!_isMessageUploadSessionActive(clientNonce)) {
-        _dropLocalSend(optimisticMessageId, clientNonce);
+      if (!_forkIsAttachmentSendSessionValid(
+        clientNonce,
+        expectedUserId,
+        expectedEpoch,
+      )) {
+        await abortSessionChange();
         return;
       }
       if (prepared.isEmpty &&
           outgoingText.isEmpty &&
           stickerIds.isEmpty &&
           favoriteMemeId == null) {
-        _finishAttachmentUploadSession(clientNonce, uploadNotifier);
+        _finishAttachmentUploadSession(
+          clientNonce,
+          uploadNotifier,
+          expectedUserId: expectedUserId,
+        );
         return;
       }
       attachmentFilenames = <String>[
@@ -6731,43 +7263,107 @@ class ChatViewModel extends _$ChatViewModel {
           attachment.filename,
       ];
       await orderedSlot.ready;
+      if (!_forkIsAttachmentSendSessionValid(
+        clientNonce,
+        expectedUserId,
+        expectedEpoch,
+      )) {
+        await abortSessionChange();
+        return;
+      }
       final DateTime sendStartedAt = DateTime.now();
-      final Message sent = await _sendWithRateLimitRetry(
-        () => ref
-            .read(messageRepositoryProvider)
-            .sendMessage(
-              channelId: channelId,
-              content: outgoingText,
-              replyToId: replyToId,
-              replyMention: replyMention,
-              clientNonce: clientNonce,
-              stickerIds: stickerIds,
-              favoriteMemeId: favoriteMemeId,
-              attachmentMetadata: prepared.attachmentMetadata,
-              attachmentFiles: prepared.attachmentFiles,
-              messageFlags: messageFlags,
-              tts: tts,
-              personaData: personaData,
-              cancelToken: uploadNotifier.sendCancelToken(clientNonce),
-              onSendProgress: (int sent, int total) =>
-                  uploadNotifier.reportSendProgress(
-                    clientNonce,
-                    sent,
-                    total,
-                    showProgress: prepared.attachmentFiles != null,
-                  ),
-            ),
-        isStillSending: () => _isMessageUploadSessionActive(clientNonce),
+      final MessageRepository forkRepository = ref.read(
+        messageRepositoryProvider,
       );
+      final Message sent = await _sendWithRateLimitRetry(
+        () => forkRunWithExpectedSession<Message>(
+          userId: expectedUserId,
+          sessionEpoch: expectedEpoch,
+          canPersistResponse: () => _forkOwnsActiveSameAccountSend(
+            optimisticMessageId,
+            expectedUserId,
+            forkAttemptToken,
+          ),
+          action: () => forkRepository.sendMessage(
+            channelId: channelId,
+            content: outgoingText,
+            replyToId: replyToId,
+            replyMention: replyMention,
+            clientNonce: clientNonce,
+            stickerIds: stickerIds,
+            favoriteMemeId: favoriteMemeId,
+            attachmentMetadata: prepared.attachmentMetadata,
+            attachmentFiles: prepared.attachmentFiles,
+            messageFlags: messageFlags,
+            tts: tts,
+            personaData: personaData,
+            cancelToken: uploadNotifier.sendCancelToken(clientNonce),
+            onSendProgress: (int sent, int total) =>
+                uploadNotifier.reportSendProgress(
+                  clientNonce,
+                  sent,
+                  total,
+                  showProgress: prepared.attachmentFiles != null,
+                ),
+          ),
+        ),
+        isStillSending: () => _forkIsAttachmentSendSessionValid(
+          clientNonce,
+          expectedUserId,
+          expectedEpoch,
+        ),
+      );
+      if (!ref.mounted) {
+        if (forkVoiceTempFilePath != null) {
+          await _forkDeleteVoiceTempFile(forkVoiceTempFilePath);
+        }
+        return;
+      }
+      if (!_forkOwnsActiveSameAccountSend(
+        optimisticMessageId,
+        expectedUserId,
+        forkAttemptToken,
+      )) {
+        // Fork: HTTP POST already accepted this message on the server, so clean
+        // up the upload session and staged files without marking the nonce
+        // abandoned unless a newer retry took over this message id (tyne-chat/tyne#955).
+        final ({String? userId, int sessionEpoch, Object attemptToken})? owner =
+            _forkSendOriginsByMessageId[optimisticMessageId];
+        final bool superseded =
+            owner != null && !identical(owner.attemptToken, forkAttemptToken);
+        if (!superseded) {
+          _finishAttachmentUploadSession(
+            clientNonce,
+            uploadNotifier,
+            expectedUserId: expectedUserId,
+          );
+          if (accountUserIdOrNull(ref) == expectedUserId) {
+            _retrySendOptions.remove(optimisticMessageId);
+            _dropLocalSend(optimisticMessageId, clientNonce);
+          }
+          if (forkVoiceTempFilePath != null) {
+            await _forkDeleteVoiceTempFile(forkVoiceTempFilePath);
+          }
+        }
+        return;
+      }
       final AbandonedMessageSends abandoned = ref.read(
         abandonedMessageSendsProvider.notifier,
       );
       if (abandoned.isAbandoned(clientNonce)) {
+        _finishAttachmentUploadSession(
+          clientNonce,
+          uploadNotifier,
+          expectedUserId: expectedUserId,
+        );
         await abandoned.reclaim(
           nonce: clientNonce,
           channelId: channelId,
           messageId: sent.id,
         );
+        if (forkVoiceTempFilePath != null) {
+          await _forkDeleteVoiceTempFile(forkVoiceTempFilePath);
+        }
         return;
       }
       _retrySendOptions.remove(optimisticMessageId);
@@ -6776,27 +7372,56 @@ class ChatViewModel extends _$ChatViewModel {
         stickerIds: stickerIds,
         favoriteMemeId: favoriteMemeId,
       );
-      _finishAttachmentUploadSession(clientNonce, uploadNotifier);
+      _finishAttachmentUploadSession(
+        clientNonce,
+        uploadNotifier,
+        expectedUserId: expectedUserId,
+      );
       unawaited(
-        _recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),
+        _recordSlowmodeSendOnSuccess(
+          channelId,
+          sent.timestamp,
+          sendStartedAt,
+          forkExpectedUserId: expectedUserId,
+          forkExpectedEpoch: expectedEpoch,
+        ),
       );
       _commitDeliveredOptimisticSend(
         channelId: channelId,
         optimisticMessageId: optimisticMessageId,
         sent: sent,
       );
+      if (forkVoiceTempFilePath != null) {
+        await _forkDeleteVoiceTempFile(forkVoiceTempFilePath);
+      }
     } on MessageUploadSendCancelledException {
-      _dropLocalSend(optimisticMessageId, clientNonce);
+      await abortSessionChange();
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] send api_error channelId=$channelId',
         error,
         st,
       );
+      if (!ref.mounted) {
+        if (forkVoiceTempFilePath != null) {
+          await _forkDeleteVoiceTempFile(forkVoiceTempFilePath);
+        }
+        return;
+      }
+      if (accountUserIdOrNull(ref) != expectedUserId ||
+          ref.read(forkAuthSessionEpochProvider) != expectedEpoch) {
+        await abortSessionChange();
+        return;
+      }
       final AbandonedMessageSends abandoned = ref.read(
         abandonedMessageSendsProvider.notifier,
       );
       if (abandoned.isAbandoned(clientNonce)) {
+        _finishAttachmentUploadSession(
+          clientNonce,
+          uploadNotifier,
+          expectedUserId: expectedUserId,
+        );
         if (sendMaybeCreated(error)) {
           unawaited(
             abandoned.reclaimUnseen(
@@ -6807,19 +7432,42 @@ class ChatViewModel extends _$ChatViewModel {
             ),
           );
         }
+        if (forkVoiceTempFilePath != null) {
+          await _forkDeleteVoiceTempFile(forkVoiceTempFilePath);
+        }
         return;
       }
-      if (await _adoptMaybeCreatedSend(
-            optimisticMessageId,
-            error,
-            attachmentFilenames,
-          ) ||
-          !ref.mounted) {
+      final bool adopted = await _adoptMaybeCreatedSend(
+        optimisticMessageId,
+        error,
+        attachmentFilenames,
+      );
+      if (!ref.mounted) {
+        if (forkVoiceTempFilePath != null) {
+          await _forkDeleteVoiceTempFile(forkVoiceTempFilePath);
+        }
+        return;
+      }
+      if (accountUserIdOrNull(ref) != expectedUserId ||
+          ref.read(forkAuthSessionEpochProvider) != expectedEpoch) {
+        await abortSessionChange();
+        return;
+      }
+      if (adopted) {
+        _finishAttachmentUploadSession(
+          clientNonce,
+          uploadNotifier,
+          expectedUserId: expectedUserId,
+        );
+        if (forkVoiceTempFilePath != null) {
+          await _forkDeleteVoiceTempFile(forkVoiceTempFilePath);
+        }
         return;
       }
       _handleSendFailure(optimisticMessageId, error);
       _parkFailedLocalSend(optimisticMessageId, clientNonce);
     } finally {
+      _forkClearSendOriginIfMatches(optimisticMessageId, forkAttemptToken);
       _releaseOrderedAttachmentSend(channelId, orderedSlot.done);
       _uploadKeepAlive.end();
     }
@@ -6911,11 +7559,21 @@ class ChatViewModel extends _$ChatViewModel {
   Future<void> _recordSlowmodeSendOnSuccess(
     String channelId,
     DateTime serverSentAt,
-    DateTime sendStartedAt,
-  ) async {
+    DateTime sendStartedAt, {
+    String? forkExpectedUserId,
+    int? forkExpectedEpoch,
+  }) async {
     // One-off snapshot; read does not retain the autoDispose family.
     // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
     if (await ref.read(isSlowmodeImmuneProvider(channelId).future)) {
+      return;
+    }
+    if (!ref.mounted) {
+      return;
+    }
+    if ((forkExpectedUserId != null || forkExpectedEpoch != null) &&
+        (accountUserIdOrNull(ref) != forkExpectedUserId ||
+            ref.read(forkAuthSessionEpochProvider) != forkExpectedEpoch)) {
       return;
     }
     ref
@@ -7297,6 +7955,7 @@ class ChatViewModel extends _$ChatViewModel {
       return false;
     }
     _maybeCreatedSends[optimisticMessageId] = attachmentFilenames;
+    _forkRecordMaybeCreatedOrigin(optimisticMessageId);
     return await _resolveMaybeCreatedSend(optimisticMessageId);
   }
 
@@ -7314,10 +7973,16 @@ class ChatViewModel extends _$ChatViewModel {
     if (!_maybeCreatedResolvers.add(optimisticMessageId)) {
       return;
     }
+    final ({String? userId, int sessionEpoch, Object attemptToken})?
+    forkOrigin = _forkMaybeCreatedOrigins[optimisticMessageId];
     try {
       for (final Duration delay in _kMaybeCreatedLookupBackoff) {
         await Future<void>.delayed(delay);
         if (!ref.mounted ||
+            !_forkMatchesMaybeCreatedOrigin(
+              optimisticMessageId,
+              expectedOrigin: forkOrigin,
+            ) ||
             !_maybeCreatedSends.containsKey(optimisticMessageId)) {
           return;
         }
@@ -7329,7 +7994,10 @@ class ChatViewModel extends _$ChatViewModel {
         }
       }
     } finally {
-      _maybeCreatedResolvers.remove(optimisticMessageId);
+      _forkReleaseMaybeCreatedResolver(
+        optimisticMessageId,
+        forkOrigin?.attemptToken,
+      );
     }
   }
 
@@ -7367,56 +8035,7 @@ class ChatViewModel extends _$ChatViewModel {
 
   Future<_MaybeCreatedLookup> _runMaybeCreatedLookup(
     String optimisticMessageId,
-  ) async {
-    const _MaybeCreatedLookup absent = (adopted: false, error: null);
-    final List<String>? attachmentFilenames =
-        _maybeCreatedSends[optimisticMessageId];
-    final Message? local = _unsentLocalMessage(optimisticMessageId);
-    final String? nonce = local?.clientNonce;
-    if (attachmentFilenames == null || local == null || nonce == null) {
-      return absent;
-    }
-    final MessageRepository repository = ref.read(messageRepositoryProvider);
-    try {
-      final String? messageId = await repository.findUnseenOwnSend(
-        channelId: local.channelId,
-        clientNonce: nonce,
-        content: local.content,
-        attachmentFilenames: attachmentFilenames,
-      );
-      if (messageId == null) {
-        return absent;
-      }
-      final Message sent = await repository.fetchMessage(
-        channelId: local.channelId,
-        messageId: messageId,
-      );
-      if (!ref.mounted ||
-          _maybeCreatedSends.remove(optimisticMessageId) == null) {
-        return absent;
-      }
-      _retrySendOptions.remove(optimisticMessageId);
-      _sendsAwaitingReconnect.remove(optimisticMessageId);
-      ref
-          .read(
-            cloudUploadControllerProvider(
-              readAccountUserId(ref),
-              local.channelId,
-            ).notifier,
-          )
-          .removeMessageUpload(nonce);
-      _clearInFlightOptimisticSend(nonce);
-      _commitDeliveredOptimisticSend(
-        channelId: local.channelId,
-        optimisticMessageId: optimisticMessageId,
-        sent: sent,
-      );
-      return (adopted: true, error: null);
-    } on Object catch (error) {
-      talker.warning('[ChatViewModel] maybe-created lookup failed: $error');
-      return (adopted: false, error: error);
-    }
-  }
+  ) => _forkRunMaybeCreatedLookup(optimisticMessageId);
 
   bool _insideSendNonceDedupeWindow(Message message) {
     final int? sentAtMs = snowflakeTimestampMsOrNull(message.clientNonce);
@@ -7448,20 +8067,40 @@ class ChatViewModel extends _$ChatViewModel {
   }
 
   Future<void> _resendLocalMessage(Message message) async {
+    final String? forkExpectedUserId = accountUserIdOrNull(ref);
+    final int forkExpectedEpoch = ref.read(forkAuthSessionEpochProvider);
+    final Object forkAttemptToken = Object();
+    _forkSendOriginsByMessageId[message.id] = (
+      userId: forkExpectedUserId,
+      sessionEpoch: forkExpectedEpoch,
+      attemptToken: forkAttemptToken,
+    );
     if (_maybeCreatedSends.containsKey(message.id) &&
         !_insideSendNonceDedupeWindow(message)) {
       final _MaybeCreatedLookup lookup = await _lookupMaybeCreatedSend(
         message.id,
       );
-      if (!ref.mounted ||
-          lookup.adopted ||
-          !_maybeCreatedSends.containsKey(message.id)) {
+      if (!_forkMatchesExpectedSession(forkExpectedUserId, forkExpectedEpoch)) {
+        if (!lookup.adopted) {
+          _forkMarkSameAccountCancelledSendFailed(
+            message.id,
+            message.clientNonce,
+            forkExpectedUserId,
+            forkAttemptToken,
+          );
+        }
+        _forkClearSendOriginIfMatches(message.id, forkAttemptToken);
+        return;
+      }
+      if (lookup.adopted || !_maybeCreatedSends.containsKey(message.id)) {
+        _forkClearSendOriginIfMatches(message.id, forkAttemptToken);
         return;
       }
       final Object? error = lookup.error;
       if (error != null) {
         _handleSendFailure(message.id, error);
         _recordLocalSendFailure(message);
+        _forkClearSendOriginIfMatches(message.id, forkAttemptToken);
         return;
       }
     }
@@ -7469,6 +8108,7 @@ class ChatViewModel extends _$ChatViewModel {
     final Map<String, dynamic>? retryPersonaData = _retryPersonaData(message);
     final String? uploadNonce = message.clientNonce;
     if (uploadNonce != null && _isMessageUploadSessionActive(uploadNonce)) {
+      _forkClearSendOriginIfMatches(message.id, forkAttemptToken);
       _registerInFlightOptimisticSend(
         message.copyWith(
           deliveryState: MessageDeliveryState.sending,
@@ -7493,6 +8133,8 @@ class ChatViewModel extends _$ChatViewModel {
         messageFlags: message.flags,
         tts: options?.tts ?? false,
         personaData: retryPersonaData,
+        forkExpectedUserId: forkExpectedUserId,
+        forkExpectedEpoch: forkExpectedEpoch,
       );
       return;
     }
@@ -7507,32 +8149,54 @@ class ChatViewModel extends _$ChatViewModel {
       _persistLocalSend(trackedNonce);
     }
     final _ForwardSource? forward = options?.forward;
+    final MessageRepository forkRepository = ref.read(
+      messageRepositoryProvider,
+    );
     try {
       final String clientNonce =
           message.clientNonce ?? clientNonceGenerator.next();
       final DateTime sendStartedAt = DateTime.now();
       final Message sent = forward != null
-          ? await _sendForward(message, forward)
-          : await _sendWithRateLimitRetry(
-              () => ref
-                  .read(messageRepositoryProvider)
-                  .sendMessage(
-                    channelId: message.channelId,
-                    content: message.content,
-                    replyToId: message.replyToId,
-                    replyMention: options?.replyMention ?? true,
-                    clientNonce: clientNonce,
-                    stickerIds: message.stickers
-                        .map((MessageSticker s) => s.id)
-                        .toList(),
-                    favoriteMemeId: options?.favoriteMemeId,
-                    messageFlags: message.flags,
-                    tts: options?.tts ?? false,
-                    poll: options?.poll,
-                    personaData: retryPersonaData,
-                  ),
+          ? await _sendForward(
+              message,
+              forward,
+              forkExpectedUserId: forkExpectedUserId,
+              forkExpectedEpoch: forkExpectedEpoch,
+              canPersistResponse: () => _forkOwnsActiveSameAccountSend(
+                message.id,
+                forkExpectedUserId,
+                forkAttemptToken,
+              ),
+            )
+          : await _forkSendWithSessionRetry(
+              forkExpectedUserId,
+              forkExpectedEpoch,
+              () => forkRepository.sendMessage(
+                channelId: message.channelId,
+                content: message.content,
+                replyToId: message.replyToId,
+                replyMention: options?.replyMention ?? true,
+                clientNonce: clientNonce,
+                stickerIds: message.stickers
+                    .map((MessageSticker s) => s.id)
+                    .toList(),
+                favoriteMemeId: options?.favoriteMemeId,
+                messageFlags: message.flags,
+                tts: options?.tts ?? false,
+                poll: options?.poll,
+                personaData: retryPersonaData,
+              ),
+              canPersistResponse: () => _forkOwnsActiveSameAccountSend(
+                message.id,
+                forkExpectedUserId,
+                forkAttemptToken,
+              ),
             );
-      if (!ref.mounted) {
+      if (!_forkOwnsActiveSameAccountSend(
+        message.id,
+        forkExpectedUserId,
+        forkAttemptToken,
+      )) {
         return;
       }
       _retrySendOptions.remove(message.id);
@@ -7553,22 +8217,54 @@ class ChatViewModel extends _$ChatViewModel {
           message.channelId,
           sent.timestamp,
           sendStartedAt,
+          forkExpectedUserId: forkExpectedUserId,
+          forkExpectedEpoch: forkExpectedEpoch,
         ),
       );
+    } on MessageUploadSendCancelledException {
+      _forkMarkSameAccountCancelledSendFailed(
+        message.id,
+        message.clientNonce,
+        forkExpectedUserId,
+        forkAttemptToken,
+      );
+      return;
     } on Object catch (e) {
       debugPrint('[ChatViewModel] Retry failed: $e');
-      if (!ref.mounted) {
+      if (!_forkMatchesExpectedSession(forkExpectedUserId, forkExpectedEpoch)) {
+        _forkFailInterruptedSameAccountSend(
+          optimisticMessageId: message.id,
+          clientNonce: message.clientNonce,
+          expectedUserId: forkExpectedUserId,
+          attemptToken: forkAttemptToken,
+          error: e,
+          allowMaybeCreated: forward == null,
+        );
         return;
       }
-      if (forward == null &&
-          await _adoptMaybeCreatedSend(message.id, e, const <String>[])) {
+      final bool adopted =
+          forward == null &&
+          await _adoptMaybeCreatedSend(message.id, e, const <String>[]);
+      if (!_forkMatchesExpectedSession(forkExpectedUserId, forkExpectedEpoch)) {
+        if (!adopted) {
+          _forkFailInterruptedSameAccountSend(
+            optimisticMessageId: message.id,
+            clientNonce: message.clientNonce,
+            expectedUserId: forkExpectedUserId,
+            attemptToken: forkAttemptToken,
+            error: e,
+            allowMaybeCreated: forward == null,
+          );
+        }
         return;
       }
-      if (!ref.mounted) {
+      if (adopted || !ref.mounted) {
         return;
       }
       _handleSendFailure(message.id, e);
       _recordLocalSendFailure(message);
+    } finally {
+      _forkClearSendOriginIfMatches(message.id, forkAttemptToken);
     }
   }
 
@@ -8183,6 +8879,8 @@ class ChatViewModel extends _$ChatViewModel {
     state = state.copyWith(messageText: text);
     if (state.editingMessage == null && state.channelId.isNotEmpty) {
       if (text != previous) {
+        _forkChannelDraftRevisions[state.channelId] =
+            (_forkChannelDraftRevisions[state.channelId] ?? 0) + 1;
         _scheduleComposerDraftSave();
       }
     }
@@ -9783,6 +10481,7 @@ class ChatViewModel extends _$ChatViewModel {
   }
 
   void _forkResetAdditionalState() {
+    _forkChannelDraftRevisions.clear();
     _readAckRetryTimer?.cancel();
     _readAckRetryTimer = null;
     _draftSaveTimer?.cancel();
@@ -9811,5 +10510,315 @@ class ChatViewModel extends _$ChatViewModel {
       stop.cancel();
     }
     _forkEditFileSaves.clear();
+  }
+
+  void _forkHandleSessionEpochChange(int nextEpoch) {
+    _maybeCreatedLookups.clear();
+    _maybeCreatedResolvers.clear();
+    final String? activeUserId = accountUserIdOrNull(ref);
+    if (activeUserId == null || activeUserId.isEmpty) {
+      _maybeCreatedSends.clear();
+      _forkMaybeCreatedOrigins.clear();
+      return;
+    }
+    final List<String> removeIds = <String>[];
+    for (final String id in _maybeCreatedSends.keys) {
+      final String? ownerId =
+          _forkMaybeCreatedOrigins[id]?.userId ?? _localSends[id]?.authorId;
+      if (ownerId == activeUserId) {
+        _forkMaybeCreatedOrigins[id] = (
+          userId: activeUserId,
+          sessionEpoch: nextEpoch,
+          attemptToken: Object(),
+        );
+      } else {
+        removeIds.add(id);
+      }
+    }
+    for (final String id in removeIds) {
+      _maybeCreatedSends.remove(id);
+      _forkMaybeCreatedOrigins.remove(id);
+    }
+  }
+
+  void _forkClearSendOriginIfMatches(
+    String optimisticMessageId,
+    Object attemptToken,
+  ) {
+    final ({String? userId, int sessionEpoch, Object attemptToken})? current =
+        _forkSendOriginsByMessageId[optimisticMessageId];
+    if (current != null && identical(current.attemptToken, attemptToken)) {
+      _forkSendOriginsByMessageId.remove(optimisticMessageId);
+    }
+  }
+
+  bool _forkOwnsActiveSameAccountSend(
+    String optimisticMessageId,
+    String? expectedUserId,
+    Object attemptToken,
+  ) {
+    if (!ref.mounted || accountUserIdOrNull(ref) != expectedUserId) {
+      return false;
+    }
+    final ({String? userId, int sessionEpoch, Object attemptToken})? owner =
+        _forkSendOriginsByMessageId[optimisticMessageId];
+    return owner != null && identical(owner.attemptToken, attemptToken);
+  }
+
+  void _forkFailInterruptedSameAccountSend({
+    required String optimisticMessageId,
+    required String? clientNonce,
+    required String? expectedUserId,
+    required Object attemptToken,
+    Object? error,
+    bool allowMaybeCreated = false,
+  }) {
+    if (!ref.mounted || accountUserIdOrNull(ref) != expectedUserId) {
+      return;
+    }
+    final ({String? userId, int sessionEpoch, Object attemptToken})? owner =
+        _forkSendOriginsByMessageId[optimisticMessageId];
+    if (owner != null && !identical(owner.attemptToken, attemptToken)) {
+      return;
+    }
+    Message? target;
+    if (clientNonce != null && _localSends.containsKey(clientNonce)) {
+      target = _localSends[clientNonce];
+    }
+    if (target == null) {
+      for (final Message m in state.messages) {
+        if (m.id == optimisticMessageId) {
+          target = m;
+          break;
+        }
+      }
+    }
+    if (target == null) {
+      return;
+    }
+    if (allowMaybeCreated && error != null && sendMaybeCreated(error)) {
+      _maybeCreatedSends[optimisticMessageId] = const <String>[];
+      _forkRecordMaybeCreatedOrigin(
+        optimisticMessageId,
+        userId: expectedUserId,
+        sessionEpoch: ref.read(forkAuthSessionEpochProvider),
+      );
+    }
+    _markLocalSendFailed(target);
+  }
+
+  void _forkMarkSameAccountCancelledSendFailed(
+    String optimisticMessageId,
+    String? clientNonce,
+    String? expectedUserId,
+    Object attemptToken,
+  ) => _forkFailInterruptedSameAccountSend(
+    optimisticMessageId: optimisticMessageId,
+    clientNonce: clientNonce,
+    expectedUserId: expectedUserId,
+    attemptToken: attemptToken,
+  );
+
+  void _forkRecordMaybeCreatedOrigin(
+    String optimisticMessageId, {
+    String? userId,
+    int? sessionEpoch,
+  }) {
+    final ({String? userId, int sessionEpoch, Object attemptToken})?
+    sendOrigin = _forkSendOriginsByMessageId.remove(optimisticMessageId);
+    unawaited(_maybeCreatedLookups.remove(optimisticMessageId));
+    _maybeCreatedResolvers.remove(optimisticMessageId);
+    _forkMaybeCreatedOrigins[optimisticMessageId] = (
+      userId: userId ?? sendOrigin?.userId ?? accountUserIdOrNull(ref),
+      sessionEpoch:
+          sessionEpoch ??
+          sendOrigin?.sessionEpoch ??
+          ref.read(forkAuthSessionEpochProvider),
+      attemptToken: Object(),
+    );
+  }
+
+  bool _forkMatchesMaybeCreatedOrigin(
+    String optimisticMessageId, {
+    ({String? userId, int sessionEpoch, Object attemptToken})? expectedOrigin,
+  }) {
+    final ({String? userId, int sessionEpoch, Object attemptToken})? current =
+        _forkMaybeCreatedOrigins[optimisticMessageId];
+    if (current == null) {
+      return false;
+    }
+    final ({String? userId, int sessionEpoch, Object attemptToken}) target =
+        expectedOrigin ?? current;
+    if (!identical(current.attemptToken, target.attemptToken)) {
+      return false;
+    }
+    return ref.mounted &&
+        accountUserIdOrNull(ref) == target.userId &&
+        ref.read(forkAuthSessionEpochProvider) == target.sessionEpoch;
+  }
+
+  void _forkReleaseMaybeCreatedResolver(
+    String optimisticMessageId,
+    Object? attemptToken,
+  ) {
+    final Object? currentAttemptToken =
+        _forkMaybeCreatedOrigins[optimisticMessageId]?.attemptToken;
+    if (currentAttemptToken == null ||
+        identical(currentAttemptToken, attemptToken)) {
+      _maybeCreatedResolvers.remove(optimisticMessageId);
+    }
+  }
+
+  bool _forkMatchesExpectedSession(String? expectedUserId, int expectedEpoch) =>
+      ref.mounted &&
+      accountUserIdOrNull(ref) == expectedUserId &&
+      ref.read(forkAuthSessionEpochProvider) == expectedEpoch;
+
+  Future<Message> _forkSendWithSessionRetry(
+    String? expectedUserId,
+    int expectedEpoch,
+    Future<Message> Function() send, {
+    bool Function()? canPersistResponse,
+  }) => _sendWithRateLimitRetry(
+    () => forkRunWithExpectedSession(
+      userId: expectedUserId,
+      sessionEpoch: expectedEpoch,
+      canPersistResponse: canPersistResponse,
+      action: send,
+    ),
+    isStillSending: () =>
+        _forkMatchesExpectedSession(expectedUserId, expectedEpoch),
+  );
+
+  Future<_MaybeCreatedLookup> _forkRunMaybeCreatedLookup(
+    String optimisticMessageId,
+  ) async {
+    const _MaybeCreatedLookup absent = (adopted: false, error: null);
+    final ({String? userId, int sessionEpoch, Object attemptToken})? origin =
+        _forkMaybeCreatedOrigins[optimisticMessageId];
+    final List<String>? attachmentFilenames =
+        _maybeCreatedSends[optimisticMessageId];
+    final Message? local = _unsentLocalMessage(optimisticMessageId);
+    final String? nonce = local?.clientNonce;
+    if (origin == null ||
+        attachmentFilenames == null ||
+        local == null ||
+        nonce == null ||
+        !_forkMatchesMaybeCreatedOrigin(
+          optimisticMessageId,
+          expectedOrigin: origin,
+        )) {
+      return absent;
+    }
+    final MessageRepository repository = ref.read(messageRepositoryProvider);
+    bool handleStaleOrSuperseded() {
+      final ({String? userId, int sessionEpoch, Object attemptToken})? current =
+          _forkMaybeCreatedOrigins[optimisticMessageId];
+      if (current == null ||
+          !identical(current.attemptToken, origin.attemptToken)) {
+        return true;
+      }
+      if (!_forkMatchesMaybeCreatedOrigin(
+        optimisticMessageId,
+        expectedOrigin: origin,
+      )) {
+        _maybeCreatedSends.remove(optimisticMessageId);
+        _forkMaybeCreatedOrigins.remove(optimisticMessageId);
+        if (ref.mounted && origin.userId != null && origin.userId!.isNotEmpty) {
+          ref
+              .read(
+                cloudUploadControllerProvider(
+                  origin.userId!,
+                  local.channelId,
+                ).notifier,
+              )
+              .removeMessageUpload(nonce);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    try {
+      final String? messageId = await forkRunWithExpectedSession(
+        userId: origin.userId,
+        sessionEpoch: origin.sessionEpoch,
+        action: () => repository.findUnseenOwnSend(
+          channelId: local.channelId,
+          clientNonce: nonce,
+          content: local.content,
+          attachmentFilenames: attachmentFilenames,
+        ),
+      );
+      if (handleStaleOrSuperseded() || messageId == null) {
+        return absent;
+      }
+      final Message sent = await forkRunWithExpectedSession(
+        userId: origin.userId,
+        sessionEpoch: origin.sessionEpoch,
+        action: () => repository.fetchMessage(
+          channelId: local.channelId,
+          messageId: messageId,
+        ),
+      );
+      if (handleStaleOrSuperseded() ||
+          _maybeCreatedSends.remove(optimisticMessageId) == null) {
+        return absent;
+      }
+      _forkMaybeCreatedOrigins.remove(optimisticMessageId);
+      _retrySendOptions.remove(optimisticMessageId);
+      _sendsAwaitingReconnect.remove(optimisticMessageId);
+      if (origin.userId != null && origin.userId!.isNotEmpty) {
+        ref
+            .read(
+              cloudUploadControllerProvider(
+                origin.userId!,
+                local.channelId,
+              ).notifier,
+            )
+            .removeMessageUpload(nonce);
+      }
+      _clearInFlightOptimisticSend(nonce);
+      _commitDeliveredOptimisticSend(
+        channelId: local.channelId,
+        optimisticMessageId: optimisticMessageId,
+        sent: sent,
+      );
+      return (adopted: true, error: null);
+    } on Object catch (error) {
+      talker.warning('[ChatViewModel] maybe-created lookup failed: $error');
+      if (!_forkMatchesMaybeCreatedOrigin(
+        optimisticMessageId,
+        expectedOrigin: origin,
+      )) {
+        return absent;
+      }
+      return (adopted: false, error: error);
+    }
+  }
+
+  // Fork: verify a queued voice send still matches its initiating channel, account, and epoch.
+  bool _forkVoiceSessionMatches({
+    required String forkExpectedChannelId,
+    required String? forkExpectedUserId,
+    required int forkExpectedEpoch,
+  }) {
+    if (!ref.mounted ||
+        forkExpectedUserId == null ||
+        forkExpectedUserId.isEmpty) {
+      return false;
+    }
+    return state.channelId == forkExpectedChannelId &&
+        accountUserIdOrNull(ref) == forkExpectedUserId &&
+        ref.read(forkAuthSessionEpochProvider) == forkExpectedEpoch;
+  }
+
+  Future<void> _forkDeleteVoiceTempFile(String filePath) async {
+    try {
+      final File tempFile = File(filePath);
+      if (tempFile.existsSync()) {
+        await tempFile.delete();
+      }
+    } on Object catch (_) {}
   }
 }
