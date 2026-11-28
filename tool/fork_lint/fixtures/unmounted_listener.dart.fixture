@@ -1,0 +1,116 @@
+// Fixture corpus for `unmounted-listener` CFG mounted checks.
+import 'dart:async';
+
+class _ListenerHostState extends ConsumerState<dynamic> {
+  // UNSAFE cases:
+  void unsafeFuturesAndListeners(Future<void> req, Stream<int> stream) {
+    req.then((_) {
+      setState(() {});
+      ref.read(someProvider);
+    });
+    req.catchError((_) {
+      ref.read(someProvider);
+    });
+    req.whenComplete(() {
+      setState(() {});
+    });
+    ref.listenManual(someProvider, (_, _) {
+      ref.read(otherProvider);
+    });
+    stream.listen((_) {
+      setState(() {});
+    });
+    Timer(Duration.zero, () {
+      setState(() {});
+    });
+  }
+
+  void nonDominantAndSecondAwait(Stream<int> stream, bool cond) {
+    stream.listen((_) {
+      if (cond) {
+        if (!mounted) return;
+      }
+      setState(() {});
+    });
+    stream.listen((_) async {
+      if (!mounted) return;
+      await Future<void>.delayed(Duration.zero);
+      setState(() {});
+    });
+  }
+
+  void tryFinallyOtherContextAndHof(
+    Stream<int> stream,
+    BuildContext pageContext,
+    List<int> items,
+  ) {
+    stream.listen((_) async {
+      if (!mounted) return;
+      try {
+        await Future<void>.delayed(Duration.zero);
+        if (!mounted) return;
+      } finally {
+        setState(() {});
+      }
+    });
+    stream.listen((_) {
+      if (!pageContext.mounted) return;
+      setState(() {});
+    });
+    stream.listen((_) {
+      items.forEach((_) {
+        if (!mounted) return;
+      });
+      setState(() {});
+    });
+    stream.listen((_) {
+      final Iterable<void Function()> deferred = items.map((_) {
+        if (!mounted) return () {};
+        return () {};
+      });
+      setState(() {});
+      deferred.length;
+    });
+  }
+
+  // SAFE cases:
+  void safeFuturesAndListeners(Future<void> req, Stream<int> stream) {
+    req.then((_) {
+      if (!mounted) return;
+      setState(() {});
+      ref.read(someProvider);
+    });
+    req.catchError((_) {
+      if (!mounted) return;
+      ref.read(someProvider);
+    });
+    req.whenComplete(() {
+      if (!mounted) return;
+      setState(() {});
+    });
+    ref.listenManual(someProvider, (_, _) {
+      if (!mounted) return;
+      ref.read(otherProvider);
+    });
+    Timer(Duration.zero, () {
+      if (!mounted) return;
+      setState(() {});
+    });
+    stream.listen((_) {
+      if (!mounted) return;
+      final List<BuildContext> list = const <int>[1]
+          .map((_) => context)
+          .toList();
+      list.length;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(someProvider, (_, _) {
+      ref.read(otherProvider);
+      setState(() {});
+    });
+    return const SizedBox.shrink();
+  }
+}
