@@ -52,7 +52,10 @@ import 'package:fluxer_dart/constants.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/features/chat/services/fork_composer_send_origin.dart';
 import 'package:fluxer_app/features/chat/services/fork_persona_send.dart';
+import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_command_runner.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
@@ -191,7 +194,12 @@ class ComposerSendFlow {
         return;
       }
       _ctx.resetComposerInputAfterSend();
-      unawaited(vm.sendMessage(text: resolved.trim()));
+      unawaited(
+        forkRunWithCapturedSendOrigin(
+          _ctx.forkCaptureComposerSendOrigin(channelId),
+          () => vm.sendMessage(text: resolved.trim()),
+        ),
+      );
       return;
     }
 
@@ -202,8 +210,46 @@ class ComposerSendFlow {
       return;
     }
 
+    // Fork: the send belongs to the account, session, channel, reply and
+    // draft it started from; one held or awaited goes on only if the composer
+    // still shows them (tyne-chat/tyne#955).
+    final ForkCapturedComposerSendOrigin forkOrigin = _ctx
+        .forkCaptureComposerSendOrigin(channelId);
+    final bool expectedSlashActive = _ctx.slashSession.isActive;
+    final List<int> expectedAttachmentIds = _ctx.forkStagedAttachmentIds(
+      forkOrigin,
+    );
+    bool canRetryHeldTextSend() => _ctx.forkMatchesHeldComposerSend(
+      forkOrigin,
+      expectedWireText: wireText,
+      expectedSlashActive: expectedSlashActive,
+      expectedAttachmentIds: expectedAttachmentIds,
+    );
+    bool matchesSubmittedWireDraft({bool allowEpochBump = false}) {
+      if (!mounted) {
+        return false;
+      }
+      if (allowEpochBump) {
+        if (accountUserIdOrNull(ref) != forkOrigin.userId ||
+            ref.read(chatViewModelProvider).channelId != forkOrigin.channelId) {
+          return false;
+        }
+      } else if (!_ctx.forkMatchesComposerSendOrigin(forkOrigin)) {
+        return false;
+      }
+      if (_ctx.slashSession.isActive != expectedSlashActive) {
+        return false;
+      }
+      final String currentWireText = _ctx.slashSession.isActive
+          ? _ctx.slashSession.toWireText()
+          : sendableWireText();
+      return currentWireText == wireText;
+    }
+
     if (command is ComposerReactionShorthand) {
-      if (await _tryReactionShorthand(channelId, command) || !context.mounted) {
+      if (await _tryReactionShorthand(channelId, command) ||
+          !context.mounted ||
+          !_ctx.forkMatchesComposerSendOrigin(forkOrigin)) {
         return;
       }
     }
@@ -223,12 +269,24 @@ class ComposerSendFlow {
 
     // Fork: `/name input` runs a community's command instead of posting the text.
     if (command is ComposerContentSend) {
-      if (await _forkRunGuildCommand(channelId, wireText) || !mounted) {
+      if (await _forkRunGuildCommand(
+            channelId,
+            wireText,
+            forkOrigin: forkOrigin,
+            shouldClearPostedDraft: () =>
+                matchesSubmittedWireDraft(allowEpochBump: true),
+          ) ||
+          !context.mounted ||
+          !_ctx.forkMatchesComposerSendOrigin(forkOrigin)) {
         return;
       }
     }
 
     if (command is ComposerReplaceCommand) {
+      // Fork: tyne-chat/tyne#955.
+      if (!canRetryHeldTextSend()) {
+        return;
+      }
       _ctx.insert.clearSlashSession();
       _ctx.controller.clear();
       vm.updateMessageText('');
@@ -316,10 +374,24 @@ class ComposerSendFlow {
       ref,
       channelId: channelId,
       baseContent: baseContent,
+      hasStagedAttachments: expectedAttachmentIds.isNotEmpty,
+      canProceed: canRetryHeldTextSend,
+      shouldClearDraft: matchesSubmittedWireDraft,
+      canRetryAsAccount: canRetryHeldTextSend,
       onSendAsAccount: () {
-        if (mounted) {
-          unawaited(onSendPressed());
+        if (ref.context.mounted && canRetryHeldTextSend()) {
+          final PersonaSendAsAccountOnce sendAsOnce = ref.read(
+            personaSendAsAccountOnceProvider.notifier,
+          );
+          unawaited(
+            onSendPressed().whenComplete(() {
+              try {
+                sendAsOnce.forkClear(channelId);
+              } on Object catch (_) {}
+            }),
+          );
         }
+        return null;
       },
     );
     if (persona == null || !mounted) {
@@ -331,12 +403,15 @@ class ComposerSendFlow {
       vm.updateMessageText('');
       return;
     }
+    if (!canRetryHeldTextSend()) {
+      return;
+    }
     FluxerHaptics.send();
     final bool proceed = await _confirmMentionsIfNeeded(
       channelId,
       persona.text,
     );
-    if (!proceed) {
+    if (!proceed || !mounted || !canRetryHeldTextSend()) {
       return;
     }
 
@@ -345,11 +420,14 @@ class ComposerSendFlow {
         .take(channelId);
     _ctx.resetComposerInputAfterSend();
     unawaited(
-      vm.sendMessage(
-        personaData: persona.personaData,
-        text: persona.text.trim(),
-        tts: tts,
-        stickerIds: <String>[?pendingSticker?.id],
+      forkRunWithCapturedSendOrigin(
+        forkOrigin,
+        () => vm.sendMessage(
+          personaData: persona.personaData,
+          text: persona.text.trim(),
+          tts: tts,
+          stickerIds: <String>[?pendingSticker?.id],
+        ),
       ),
     );
   }
@@ -600,13 +678,23 @@ extension on ComposerSendFlow {
       return true;
     }
     _ctx.closeAttachmentPanelAfterSend();
-    unawaited(vm.sendMessage(text: text));
+    unawaited(
+      forkRunWithCapturedSendOrigin(
+        _ctx.forkCaptureComposerSendOrigin(channelId),
+        () => vm.sendMessage(text: text),
+      ),
+    );
     return true;
   }
 
   /// Whether [wireText] was a command, and so needs no further sending. A
   /// command sends only text: staged attachments and an open reply stay.
-  Future<bool> _forkRunGuildCommand(String channelId, String wireText) async {
+  Future<bool> _forkRunGuildCommand(
+    String channelId,
+    String wireText, {
+    ForkCapturedComposerSendOrigin? forkOrigin,
+    bool Function()? shouldClearPostedDraft,
+  }) async {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final GuildCommandRunResult result = await ref
         .read(guildCommandRunnerProvider)
@@ -621,6 +709,11 @@ extension on ComposerSendFlow {
             text,
             _readCustomEmojiSendContext(channelId).lookupMarkdown,
           ),
+          forkOrigin: forkOrigin,
+          isOriginValid: () =>
+              mounted &&
+              (forkOrigin == null ||
+                  _ctx.forkMatchesComposerSendOrigin(forkOrigin)),
         );
     if (result is GuildCommandNotACommand) {
       return false;
@@ -629,14 +722,30 @@ extension on ComposerSendFlow {
       return true;
     }
     final ChatViewModel vm = ref.read(chatViewModelProvider.notifier);
-    switch (result) {
-      case GuildCommandNotACommand() || GuildCommandIgnored():
-        break;
-      case GuildCommandPosted():
+    if (result is GuildCommandPosted) {
+      final bool sameAccountChannel =
+          forkOrigin == null ||
+          (accountUserIdOrNull(ref) == forkOrigin.userId &&
+              ref.read(chatViewModelProvider).channelId ==
+                  forkOrigin.channelId);
+      if (sameAccountChannel) {
         FluxerHaptics.send();
-        _ctx.insert.clearSlashSession();
-        _ctx.controller.clear();
-        vm.updateMessageText('');
+        if (shouldClearPostedDraft == null || shouldClearPostedDraft()) {
+          _ctx.insert.clearSlashSession();
+          _ctx.controller.clear();
+          vm.updateMessageText('');
+        }
+      }
+      return true;
+    }
+    if (forkOrigin != null && !_ctx.forkMatchesComposerSendOrigin(forkOrigin)) {
+      return true;
+    }
+    switch (result) {
+      case GuildCommandNotACommand() ||
+          GuildCommandIgnored() ||
+          GuildCommandPosted():
+        break;
       case GuildCommandNeedsOneLine(:final String name):
         vm.insertClientSystemMessage(l10n.fork.guildCommandOneLine(name));
       case GuildCommandFailed(
