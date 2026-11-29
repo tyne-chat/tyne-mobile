@@ -94,7 +94,7 @@ Future<void> showUserProfileMoreMenu(
           buildCopyUserIdItem(scope),
         ],
         <Widget>[
-          if (!state.isSelf && isFriend)
+          if (!state.isSelf && !state.isRestricted && isFriend)
             buildRemoveFriendItem(scope, danger: true),
         ],
         buildUserSafetyItems(scope),
