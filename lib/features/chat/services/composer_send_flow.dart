@@ -219,11 +219,17 @@ class ComposerSendFlow {
     final List<int> expectedAttachmentIds = _ctx.forkStagedAttachmentIds(
       forkOrigin,
     );
+    final String? expectedPendingStickerId = ref
+        .read(pendingComposerStickerProvider)[channelId]
+        ?.id;
+    final bool hasPendingSticker = expectedPendingStickerId != null;
     bool canRetryHeldTextSend() => _ctx.forkMatchesHeldComposerSend(
       forkOrigin,
       expectedWireText: wireText,
       expectedSlashActive: expectedSlashActive,
       expectedAttachmentIds: expectedAttachmentIds,
+      checkPendingSticker: true,
+      expectedPendingStickerId: expectedPendingStickerId,
     );
     bool matchesSubmittedWireDraft({bool allowEpochBump = false}) {
       if (!mounted) {
@@ -375,6 +381,7 @@ class ComposerSendFlow {
       channelId: channelId,
       baseContent: baseContent,
       hasStagedAttachments: expectedAttachmentIds.isNotEmpty,
+      hasPendingSticker: hasPendingSticker,
       canProceed: canRetryHeldTextSend,
       shouldClearDraft: matchesSubmittedWireDraft,
       canRetryAsAccount: canRetryHeldTextSend,
