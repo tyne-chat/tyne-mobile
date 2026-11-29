@@ -5030,6 +5030,7 @@ class VoiceSession extends _$VoiceSession {
     _meshConversionTimer?.cancel();
     _meshConversionTimer = null;
     _voiceMovePreviousChannelId = null;
+    _lastChannelBitrate = null;
     _intentionalLiveKitTeardown = false;
     _lastLoggedE2eeChannelStatus = null;
     _clearE2eeSyncCache();
