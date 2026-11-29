@@ -141,17 +141,19 @@ void registerAppKeybindHandlers({
       return true;
     })
     ..register(KeybindAction.chatMarkAllInboxRead, () async {
-      final List<UnreadInboxEntry> entries = await ref.read(
+      // Fork: pre-capture container before awaiting so scope unmount cannot throw StateError.
+      final ProviderContainer container = ref.container;
+      final List<UnreadInboxEntry> entries = await container.read(
         unreadInboxChannelListProvider.future,
       );
       if (entries.isEmpty) {
         return false;
       }
-      final NotificationsRepository repo = ref.read(
+      final NotificationsRepository repo = container.read(
         notificationsRepositoryProvider,
       );
       await repo.markAllInboxChannelsAsRead(entries);
-      ref.invalidate(unreadInboxChannelListProvider);
+      container.invalidate(unreadInboxChannelListProvider);
       return true;
     })
     ..register(
