@@ -14,6 +14,9 @@ class VoiceDesktopFullscreen extends _$VoiceDesktopFullscreen
 
   @override
   bool build() {
+    _stopListening();
+    _listening = false;
+    _ownsWindowFullscreen = false;
     ref.onDispose(_stopListening);
     return false;
   }

@@ -114,11 +114,16 @@ Future<void> showGroupDmConversationMenu(
         ),
         confirmLabel: l10n.dmLeaveGroup,
         isDanger: true,
-        onConfirm: () => unawaited(
-          ref
-              .read(dmViewModelProvider.notifier)
-              .closeDmChannel(dm.id, isGroup: true),
-        ),
+        onConfirm: () {
+          if (!ref.context.mounted) {
+            return;
+          }
+          unawaited(
+            ref
+                .read(dmViewModelProvider.notifier)
+                .closeDmChannel(dm.id, isGroup: true),
+          );
+        },
       );
     case DmNavbarAction.copyChannelId:
       unawaited(copyToClipboard(context: context, value: dm.id));
