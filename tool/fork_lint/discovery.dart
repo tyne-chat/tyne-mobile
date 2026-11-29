@@ -23,6 +23,7 @@ class MobileTargetDescriptor {
     required this.changeKind,
     required this.mergeBase,
     this.unknownProvenance = false,
+    this.repoSubdir = '',
   });
 
   final String file;
@@ -35,6 +36,7 @@ class MobileTargetDescriptor {
   final MobileChangeKind changeKind;
   final String mergeBase;
   final bool unknownProvenance;
+  final String repoSubdir;
 
   bool get isWholeFileFork =>
       !unknownProvenance && changeKind == MobileChangeKind.added;
@@ -282,12 +284,14 @@ Future<Map<String, String?>?> _readGitFilesWithBatchZ(
   String ref,
   List<String> uniqueFiles, {
   required bool allowFallback,
+  String repoSubdir = '',
 }) async {
-  final Process proc = await Process.start('git', const <String>[
-    'cat-file',
-    '--batch',
-    '-Z',
-  ], environment: _gitCEnv());
+  final Process proc = await Process.start(
+    'git',
+    const <String>['cat-file', '--batch', '-Z'],
+    workingDirectory: repoSubdir.isEmpty ? null : repoSubdir,
+    environment: _gitCEnv(),
+  );
   final BytesBuilder stdoutBuilder = BytesBuilder(copy: false);
   final Future<void> stdoutDone = proc.stdout.forEach(stdoutBuilder.add);
   final Future<List<int>> stderrFuture = proc.stderr.fold<List<int>>(
@@ -295,10 +299,19 @@ Future<Map<String, String?>?> _readGitFilesWithBatchZ(
     (List<int> acc, List<int> chunk) => acc..addAll(chunk),
   );
 
+  final String stripPrefix = repoSubdir.isEmpty ? '' : '$repoSubdir/';
+  final List<String> gitRelFiles = <String>[
+    for (final String f in uniqueFiles)
+      if (stripPrefix.isNotEmpty && f.startsWith(stripPrefix))
+        f.substring(stripPrefix.length)
+      else
+        f,
+  ];
+
   proc.stdin.done.ignore();
   try {
-    for (final String f in uniqueFiles) {
-      proc.stdin.add(utf8.encode('$ref:$f\x00'));
+    for (final String gf in gitRelFiles) {
+      proc.stdin.add(utf8.encode('$ref:$gf\x00'));
     }
     await proc.stdin.close();
   } on Object {
@@ -361,12 +374,23 @@ Future<Map<String, String?>?> _readGitFilesWithBatchZ(
   return results;
 }
 
-Future<String?> _readSingleGitBlob(String ref, String repoFile) async {
-  final ProcessResult exists = await Process.run('git', <String>[
-    'cat-file',
-    '-e',
-    '$ref:$repoFile',
-  ], environment: _gitCEnv());
+Future<String?> _readSingleGitBlob(
+  String ref,
+  String repoFile, {
+  String repoSubdir = '',
+}) async {
+  final String stripPrefix = repoSubdir.isEmpty ? '' : '$repoSubdir/';
+  final String gitFile =
+      (stripPrefix.isNotEmpty && repoFile.startsWith(stripPrefix))
+      ? repoFile.substring(stripPrefix.length)
+      : repoFile;
+  final String? wd = repoSubdir.isEmpty ? null : repoSubdir;
+  final ProcessResult exists = await Process.run(
+    'git',
+    <String>['cat-file', '-e', '$ref:$gitFile'],
+    workingDirectory: wd,
+    environment: _gitCEnv(),
+  );
   if (exists.exitCode != 0) {
     final String errMsg = '${exists.stderr}'.trim();
     if (errMsg.isEmpty ||
@@ -380,7 +404,8 @@ Future<String?> _readSingleGitBlob(String ref, String repoFile) async {
   }
   final ProcessResult blob = await Process.run(
     'git',
-    <String>['cat-file', 'blob', '$ref:$repoFile'],
+    <String>['cat-file', 'blob', '$ref:$gitFile'],
+    workingDirectory: wd,
     stdoutEncoding: null,
     environment: _gitCEnv(),
   );
@@ -395,8 +420,9 @@ Future<String?> _readSingleGitBlob(String ref, String repoFile) async {
 
 Future<Map<String, String?>> _readGitFilesWithNewlineBatch(
   String ref,
-  List<String> uniqueFiles,
-) async {
+  List<String> uniqueFiles, {
+  String repoSubdir = '',
+}) async {
   final Map<String, String?> results = <String, String?>{};
   final List<String> safeBatch = <String>[];
   final List<String> newlineFiles = <String>[];
@@ -407,11 +433,15 @@ Future<Map<String, String?>> _readGitFilesWithNewlineBatch(
       safeBatch.add(f);
     }
   }
+  final String stripPrefix = repoSubdir.isEmpty ? '' : '$repoSubdir/';
+  final String? wd = repoSubdir.isEmpty ? null : repoSubdir;
   if (safeBatch.isNotEmpty) {
-    final Process proc = await Process.start('git', const <String>[
-      'cat-file',
-      '--batch',
-    ], environment: _gitCEnv());
+    final Process proc = await Process.start(
+      'git',
+      const <String>['cat-file', '--batch'],
+      workingDirectory: wd,
+      environment: _gitCEnv(),
+    );
     final BytesBuilder stdoutBuilder = BytesBuilder(copy: false);
     final Future<void> stdoutDone = proc.stdout.forEach(stdoutBuilder.add);
     final Future<List<int>> stderrFuture = proc.stderr.fold<List<int>>(
@@ -421,7 +451,10 @@ Future<Map<String, String?>> _readGitFilesWithNewlineBatch(
     proc.stdin.done.ignore();
     try {
       for (final String f in safeBatch) {
-        proc.stdin.add(utf8.encode('$ref:$f\n'));
+        final String gf = (stripPrefix.isNotEmpty && f.startsWith(stripPrefix))
+            ? f.substring(stripPrefix.length)
+            : f;
+        proc.stdin.add(utf8.encode('$ref:$gf\n'));
       }
       await proc.stdin.close();
     } on Object {
@@ -479,7 +512,7 @@ Future<Map<String, String?>> _readGitFilesWithNewlineBatch(
     }
   }
   for (final String f in newlineFiles) {
-    results[f] = await _readSingleGitBlob(ref, f);
+    results[f] = await _readSingleGitBlob(ref, f, repoSubdir: repoSubdir);
   }
   return results;
 }
@@ -490,6 +523,7 @@ Future<Map<String, String?>> readGitFilesAtRef(
   String ref,
   Iterable<String> repoFiles, {
   bool? preferBatchZ,
+  String repoSubdir = '',
 }) async {
   final Map<String, String?> results = <String, String?>{};
   if (ref.isEmpty) {
@@ -505,12 +539,17 @@ Future<Map<String, String?>> readGitFilesAtRef(
       ref,
       uniqueFiles,
       allowFallback: preferBatchZ != true,
+      repoSubdir: repoSubdir,
     );
     if (batchZ != null) {
       return batchZ;
     }
   }
-  return await _readGitFilesWithNewlineBatch(ref, uniqueFiles);
+  return await _readGitFilesWithNewlineBatch(
+    ref,
+    uniqueFiles,
+    repoSubdir: repoSubdir,
+  );
 }
 
 ({String mergeBase, Map<String, Set<int>?> changes, bool unknownProvenance})
@@ -540,6 +579,10 @@ _tryForkChanges(String upstream, {required bool failClosed}) {
     );
   }
 
+  const List<String> diffScopes = <String>[
+    'lib',
+    'packages/fluxer_markdown_native/lib',
+  ];
   final String base = (baseRes.stdout as String).trim();
   final Map<String, Set<int>?> changes = <String, Set<int>?>{};
   final Set<String> added = _git(<String>[
@@ -552,7 +595,7 @@ _tryForkChanges(String upstream, {required bool failClosed}) {
     '--diff-filter=A',
     base,
     '--',
-    'lib',
+    ...diffScopes,
   ]).split('\x00').where((String f) => f.isNotEmpty).toSet();
   final Set<String> modifiedFiles = _git(<String>[
     '-c',
@@ -564,7 +607,7 @@ _tryForkChanges(String upstream, {required bool failClosed}) {
     '--diff-filter=M',
     base,
     '--',
-    'lib',
+    ...diffScopes,
   ]).split('\x00').where((String f) => f.isNotEmpty).toSet();
 
   String? current;
@@ -586,7 +629,7 @@ _tryForkChanges(String upstream, {required bool failClosed}) {
     '--diff-filter=M',
     base,
     '--',
-    'lib',
+    ...diffScopes,
   ]).split('\n')) {
     if (line.startsWith('+++ ')) {
       current = _decodeDiffHeaderPath(line, modifiedFiles);
@@ -615,7 +658,7 @@ _tryForkChanges(String upstream, {required bool failClosed}) {
       '--others',
       '--exclude-standard',
       '--',
-      'lib',
+      ...diffScopes,
     ]).split('\x00'),
   ]) {
     if (file.isNotEmpty) {
@@ -632,6 +675,252 @@ MobileChangeKind _changeKindOf(Map<String, Set<int>?> changes, String file) {
   return changes[file] == null
       ? MobileChangeKind.added
       : MobileChangeKind.modified;
+}
+
+bool _isLintableMobilePath(String file) {
+  if (file.startsWith('lib/core/synced_preferences/proto/')) {
+    return file.endsWith('.proto');
+  }
+  return file.endsWith('.dart') && !_generatedPath.hasMatch(file);
+}
+
+({
+  String mergeBase,
+  Map<String, Set<int>?> changes,
+  bool resolvable,
+  bool unknownProvenance,
+})
+_discoverDartSdkChanges({
+  required String mobileMergeBase,
+  required bool failClosed,
+}) {
+  bool hasGitlink(String rev) {
+    if (rev.isEmpty) {
+      return false;
+    }
+    final ProcessResult treeRes = _runGit(<String>[
+      'ls-tree',
+      rev,
+      '--',
+      'dart_sdk',
+    ]);
+    if (treeRes.exitCode != 0) {
+      return false;
+    }
+    final List<String> parts = (treeRes.stdout as String).trim().split(
+      RegExp(r'\s+'),
+    );
+    return parts.length >= 3 && parts[1] == 'commit';
+  }
+
+  if (!Directory('dart_sdk/lib/gateway_client').existsSync()) {
+    final bool hasSubmoduleGitlink =
+        hasGitlink('HEAD') || hasGitlink(mobileMergeBase);
+    if (hasSubmoduleGitlink) {
+      if (failClosed) {
+        stderr.writeln(
+          'Unable to inspect `dart_sdk`: submodule is not initialized (run `git submodule update --init dart_sdk`).',
+        );
+        exit(2);
+      }
+      stderr.writeln(
+        'Warning: `dart_sdk` submodule is not initialized; SDK provenance is unknown for this scan.',
+      );
+      return (
+        mergeBase: '',
+        changes: <String, Set<int>?>{},
+        resolvable: false,
+        unknownProvenance: true,
+      );
+    }
+    return (
+      mergeBase: '',
+      changes: <String, Set<int>?>{},
+      resolvable: false,
+      unknownProvenance: false,
+    );
+  }
+
+  String base = '';
+  // Prefer the gitlink commit from the parent repo's merge-base so fresh submodule
+  // checkouts without a manual `upstream` remote in `dart_sdk` still resolve cleanly.
+  if (mobileMergeBase.isNotEmpty) {
+    final ProcessResult treeRes = _runGit(<String>[
+      'ls-tree',
+      mobileMergeBase,
+      '--',
+      'dart_sdk',
+    ]);
+    if (treeRes.exitCode == 0) {
+      final List<String> parts = (treeRes.stdout as String).trim().split(
+        RegExp(r'\s+'),
+      );
+      if (parts.length >= 3 && parts[1] == 'commit') {
+        final String gitlinkSha = parts[2];
+        final ProcessResult hasObj = _runGit(<String>[
+          '-C',
+          'dart_sdk',
+          'cat-file',
+          '-e',
+          '$gitlinkSha^{commit}',
+        ]);
+        if (hasObj.exitCode == 0) {
+          final ProcessResult headRes = _runGit(<String>[
+            '-C',
+            'dart_sdk',
+            'rev-parse',
+            'HEAD',
+          ]);
+          final String sdkHead = headRes.exitCode == 0
+              ? (headRes.stdout as String).trim()
+              : '';
+          final ProcessResult sdkRes = _runGit(<String>[
+            '-C',
+            'dart_sdk',
+            'merge-base',
+            'HEAD',
+            gitlinkSha,
+          ]);
+          if (sdkRes.exitCode == 0) {
+            final String mb = (sdkRes.stdout as String).trim();
+            // If SDK was rolled back to an ancestor of the baseline gitlink, diff against
+            // the baseline gitlink itself so reverted SDK code is still inspected.
+            if (mb == sdkHead && sdkHead.isNotEmpty && sdkHead != gitlinkSha) {
+              base = gitlinkSha;
+            } else {
+              base = mb;
+            }
+          }
+        }
+      }
+    }
+  }
+  if (base.isEmpty) {
+    final ProcessResult baseRes = _runGit(<String>[
+      '-C',
+      'dart_sdk',
+      'merge-base',
+      'HEAD',
+      'upstream/main',
+    ]);
+    if (baseRes.exitCode == 0) {
+      base = (baseRes.stdout as String).trim();
+    }
+  }
+
+  if (base.isEmpty) {
+    if (failClosed) {
+      stderr.writeln(
+        'Unable to resolve `dart_sdk` base commit from parent merge-base gitlink or `dart_sdk` `upstream/main` '
+        '(ensure `dart_sdk` is initialized and not missing shallow parent commits).',
+      );
+      exit(2);
+    }
+    stderr.writeln(
+      'Warning: unable to resolve `dart_sdk` base commit (or shallow `dart_sdk` clone needs fetching); SDK provenance is unknown for this scan.',
+    );
+    return (
+      mergeBase: '',
+      changes: <String, Set<int>?>{},
+      resolvable: false,
+      unknownProvenance: true,
+    );
+  }
+  final Map<String, Set<int>?> changes = <String, Set<int>?>{};
+
+  String sdkGit(List<String> args) {
+    final ProcessResult r = _runGit(<String>['-C', 'dart_sdk', ...args]);
+    return r.exitCode == 0 ? (r.stdout as String) : '';
+  }
+
+  final Set<String> added = sdkGit(<String>[
+    '-c',
+    'core.quotePath=false',
+    'diff',
+    '-z',
+    '--name-only',
+    '--no-renames',
+    '--diff-filter=A',
+    base,
+    '--',
+    'lib/gateway_client',
+  ]).split('\x00').where((String f) => f.isNotEmpty).toSet();
+  final Set<String> modifiedFiles = sdkGit(<String>[
+    '-c',
+    'core.quotePath=false',
+    'diff',
+    '-z',
+    '--name-only',
+    '--no-renames',
+    '--diff-filter=M',
+    base,
+    '--',
+    'lib/gateway_client',
+  ]).split('\x00').where((String f) => f.isNotEmpty).toSet();
+
+  String? current;
+  final RegExp hunk = RegExp(r'^@@ -\S+ \+(\d+)(?:,(\d+))? @@');
+  for (final String line in sdkGit(<String>[
+    '-c',
+    'core.quotePath=false',
+    '-c',
+    'diff.mnemonicPrefix=false',
+    '-c',
+    'diff.noprefix=false',
+    'diff',
+    '-U0',
+    '--no-color',
+    '--no-ext-diff',
+    '--src-prefix=a/',
+    '--dst-prefix=b/',
+    '--no-renames',
+    '--diff-filter=M',
+    base,
+    '--',
+    'lib/gateway_client',
+  ]).split('\n')) {
+    if (line.startsWith('+++ ')) {
+      final String? sdkRel = _decodeDiffHeaderPath(line, modifiedFiles);
+      current = sdkRel == null ? null : 'dart_sdk/$sdkRel';
+      if (current != null) {
+        changes.putIfAbsent(current, () => <int>{});
+      }
+    } else if (current != null) {
+      final RegExpMatch? match = hunk.firstMatch(line);
+      if (match == null) {
+        continue;
+      }
+      final int start = int.parse(match[1]!);
+      final int count = match[2] == null ? 1 : int.parse(match[2]!);
+      for (int i = 0; i < count; i++) {
+        changes[current]!.add(start + i);
+      }
+    }
+  }
+
+  for (final String sdkRel in <String>[
+    ...added,
+    ...sdkGit(<String>[
+      '-c',
+      'core.quotePath=false',
+      'ls-files',
+      '-z',
+      '--others',
+      '--exclude-standard',
+      '--',
+      'lib/gateway_client',
+    ]).split('\x00'),
+  ]) {
+    if (sdkRel.isNotEmpty) {
+      changes['dart_sdk/$sdkRel'] = null;
+    }
+  }
+  return (
+    mergeBase: base,
+    changes: changes,
+    resolvable: true,
+    unknownProvenance: false,
+  );
 }
 
 /// Discovers target Dart descriptors including fork-line sets and merge-base
@@ -651,28 +940,66 @@ List<MobileTargetDescriptor> discoverMobileTargetDescriptors({
     bool unknownProvenance,
   })
   forkInfo = _tryForkChanges(upstream, failClosed: !all);
+  final ({
+    String mergeBase,
+    Map<String, Set<int>?> changes,
+    bool resolvable,
+    bool unknownProvenance,
+  })
+  sdkInfo = _discoverDartSdkChanges(
+    mobileMergeBase: forkInfo.mergeBase,
+    failClosed: !all && given.isEmpty,
+  );
   final SplayTreeMap<String, MobileTargetDescriptor> ordered =
       SplayTreeMap<String, MobileTargetDescriptor>();
 
   if (all) {
     final Iterable<String> files = canonicalGiven.isNotEmpty
         ? canonicalGiven
-        : _git(<String>[
-            '-c',
-            'core.quotePath=false',
-            'ls-files',
-            '-z',
-            '--cached',
-            '--others',
-            '--exclude-standard',
-            '--',
-            'lib',
-          ]).split('\x00');
+        : <String>[
+            ..._git(<String>[
+              '-c',
+              'core.quotePath=false',
+              'ls-files',
+              '-z',
+              '--cached',
+              '--others',
+              '--exclude-standard',
+              '--',
+              'lib',
+              'packages/fluxer_markdown_native/lib/src/decode_binary.dart',
+            ]).split('\x00'),
+            if (Directory('dart_sdk/lib/gateway_client').existsSync())
+              for (final FileSystemEntity ent in Directory(
+                'dart_sdk/lib/gateway_client',
+              ).listSync())
+                if (ent is File) ent.path.replaceAll(r'\', '/'),
+          ];
     for (final String file in files) {
       if (file.isEmpty ||
-          !file.endsWith('.dart') ||
-          _generatedPath.hasMatch(file) ||
+          !_isLintableMobilePath(file) ||
           !File(file).existsSync()) {
+        continue;
+      }
+      final bool isSdk = file.startsWith('dart_sdk/');
+      final bool isProto = file.startsWith(
+        'lib/core/synced_preferences/proto/',
+      );
+      if (isSdk) {
+        final MobileChangeKind kind = sdkInfo.resolvable
+            ? _changeKindOf(sdkInfo.changes, file)
+            : MobileChangeKind.upstream;
+        ordered[file] = MobileTargetDescriptor(
+          file: file,
+          lines: null,
+          forkLines: sdkInfo.resolvable && kind == MobileChangeKind.modified
+              ? sdkInfo.changes[file]
+              : null,
+          changeKind: kind,
+          mergeBase: sdkInfo.mergeBase,
+          unknownProvenance: sdkInfo.unknownProvenance,
+          repoSubdir: 'dart_sdk',
+        );
         continue;
       }
       final MobileChangeKind kind = forkInfo.unknownProvenance
@@ -686,21 +1013,42 @@ List<MobileTargetDescriptor> discoverMobileTargetDescriptors({
             ? forkInfo.changes[file]
             : null,
         changeKind: kind,
-        mergeBase: forkInfo.mergeBase,
+        mergeBase: isProto ? '' : forkInfo.mergeBase,
         unknownProvenance: forkInfo.unknownProvenance,
       );
     }
   } else if (canonicalGiven.isNotEmpty) {
     for (final String file in canonicalGiven) {
-      if (!file.endsWith('.dart') ||
-          _generatedPath.hasMatch(file) ||
-          !File(file).existsSync()) {
+      if (!_isLintableMobilePath(file) || !File(file).existsSync()) {
+        continue;
+      }
+      if (file.startsWith('dart_sdk/')) {
+        final MobileChangeKind kind = sdkInfo.resolvable
+            ? _changeKindOf(sdkInfo.changes, file)
+            : MobileChangeKind.added;
+        final Set<int>? lines = kind == MobileChangeKind.upstream
+            ? <int>{}
+            : sdkInfo.changes[file];
+        ordered[file] = MobileTargetDescriptor(
+          file: file,
+          lines: lines,
+          forkLines: kind == MobileChangeKind.modified
+              ? sdkInfo.changes[file]
+              : null,
+          changeKind: kind,
+          mergeBase: sdkInfo.mergeBase,
+          unknownProvenance: sdkInfo.unknownProvenance,
+          repoSubdir: 'dart_sdk',
+        );
         continue;
       }
       final MobileChangeKind kind = _changeKindOf(forkInfo.changes, file);
       final Set<int>? lines = kind == MobileChangeKind.upstream
           ? <int>{}
           : forkInfo.changes[file];
+      final bool isProto = file.startsWith(
+        'lib/core/synced_preferences/proto/',
+      );
       ordered[file] = MobileTargetDescriptor(
         file: file,
         lines: lines,
@@ -708,27 +1056,47 @@ List<MobileTargetDescriptor> discoverMobileTargetDescriptors({
             ? forkInfo.changes[file]
             : null,
         changeKind: kind,
-        mergeBase: forkInfo.mergeBase,
+        mergeBase: isProto ? '' : forkInfo.mergeBase,
       );
     }
   } else {
     for (final MapEntry<String, Set<int>?> entry in forkInfo.changes.entries) {
       final String file = entry.key;
-      if (!file.endsWith('.dart') ||
-          _generatedPath.hasMatch(file) ||
-          !File(file).existsSync()) {
+      if (!_isLintableMobilePath(file) || !File(file).existsSync()) {
         continue;
       }
       final MobileChangeKind kind = entry.value == null
           ? MobileChangeKind.added
           : MobileChangeKind.modified;
+      final bool isProto = file.startsWith(
+        'lib/core/synced_preferences/proto/',
+      );
       ordered[file] = MobileTargetDescriptor(
         file: file,
         lines: entry.value,
         forkLines: entry.value,
         changeKind: kind,
-        mergeBase: forkInfo.mergeBase,
+        mergeBase: isProto ? '' : forkInfo.mergeBase,
       );
+    }
+    if (sdkInfo.resolvable) {
+      for (final MapEntry<String, Set<int>?> entry in sdkInfo.changes.entries) {
+        final String file = entry.key;
+        if (!_isLintableMobilePath(file) || !File(file).existsSync()) {
+          continue;
+        }
+        final MobileChangeKind kind = entry.value == null
+            ? MobileChangeKind.added
+            : MobileChangeKind.modified;
+        ordered[file] = MobileTargetDescriptor(
+          file: file,
+          lines: entry.value,
+          forkLines: entry.value,
+          changeKind: kind,
+          mergeBase: sdkInfo.mergeBase,
+          repoSubdir: 'dart_sdk',
+        );
+      }
     }
   }
 
