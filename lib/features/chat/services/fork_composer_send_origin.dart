@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/pending_composer_sticker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/services/composer_context.dart';
 
@@ -53,6 +54,8 @@ extension ForkComposerSendOrigin on ComposerContext {
     required String expectedWireText,
     required bool expectedSlashActive,
     List<int>? expectedAttachmentIds,
+    bool checkPendingSticker = false,
+    String? expectedPendingStickerId,
   }) {
     if (!forkMatchesComposerSendOrigin(origin)) {
       return false;
@@ -84,6 +87,11 @@ extension ForkComposerSendOrigin on ComposerContext {
           forkStagedAttachmentIds(origin),
           expectedAttachmentIds,
         )) {
+      return false;
+    }
+    if (checkPendingSticker &&
+        ref.read(pendingComposerStickerProvider)[origin.channelId]?.id !=
+            expectedPendingStickerId) {
       return false;
     }
     return true;
