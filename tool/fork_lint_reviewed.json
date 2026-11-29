@@ -3,37 +3,6 @@
   "entries": [
     {
       "linter": "async-ref",
-      "file": "lib/features/channels/presentation/modals/show_channel_invite_modal.dart",
-      "enclosing": "showChannelInviteModal",
-      "target": "ref",
-      "count": 3,
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream InvitePeopleFlow callbacks (createInvite, getRecipients, sendInvite) close over caller WidgetRef across modal await after context.mounted guard."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/channels/presentation/widgets/guild_sidebar/guild_sidebar_category_header.dart",
-      "enclosing": "_CategoryHeader._showCategoryActions",
-      "target": "ref",
-      "count": 2,
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream bottom sheet / action menu onAction callbacks close over ConsumerWidget ref across sheet/menu presentation."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/channels/presentation/widgets/guild_sidebar/guild_sidebar_channel_tile.dart",
-      "enclosing": "_ChannelTile._showChannelActions",
-      "target": "ref",
-      "count": 2,
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream bottom sheet / action menu onAction callbacks close over ConsumerWidget ref across sheet/menu presentation."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/chat/presentation/sheets/system_message_actions_sheet.dart",
-      "enclosing": "showSystemMessageActionsSheet",
-      "target": "ref",
-      "reason": "Checked in source (tyne-chat/tyne#955): upstream emoji picker onEmojiSelected callback calls _toggleReactionFromEmoji(ref, ...) after awaiting showMessageBottomSheet and context.mounted check."
-    },
-    {
-      "linter": "async-ref",
       "file": "lib/features/chat/presentation/widgets/composer/voice_message_recording_controller.dart",
       "enclosing": "VoiceMessageRecordingController._stopUpstream",
       "target": "_ref",
@@ -45,65 +14,6 @@
       "enclosing": "_MessageItemState._toggleTranslationOriginal",
       "target": "ref",
       "reason": "Checked in source (tyne-chat/tyne#943, tyne-chat/tyne#946, tyne-chat/tyne#950): unreachable upstream fallback bypassed by cross-file `forkToggleTranslationOriginal` early return at the top of `_toggleTranslationOriginal`."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/dm/presentation/widgets/dm_list.dart",
-      "enclosing": "_DMListState._showDmContextMenu",
-      "target": "ref",
-      "count": 6,
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream confirm modal and _runRelationshipAction callbacks capture State.ref after context menu await and mounted/context.mounted guard."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/forum/presentation/sheets/forum_post_composer_sheet.dart",
-      "enclosing": "_ForumPostComposerState._submit",
-      "count": 2,
-      "reason": "Checked in source (tyne-chat/tyne#955): upstream _submit guards !mounted || !widget.hostContext.mounted before passing widget.hostRef to openThreadById."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/friends/presentation/widgets/friends_list.dart",
-      "enclosing": "FriendsList._confirmRemoveRelationship",
-      "target": "ref",
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream confirm action closure invokes friendRepositoryProvider via _runRelationshipAction immediately after context.mounted check."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/friends/presentation/widgets/friends_list.dart",
-      "enclosing": "FriendsList._confirmCancelOutgoingRequest",
-      "target": "ref",
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream confirm action closure invokes friendRepositoryProvider via _runRelationshipAction immediately after context.mounted check."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/guilds/presentation/widgets/guild_navbar.dart",
-      "enclosing": "_GuildNavbarState._confirmCloseDm",
-      "target": "ref",
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream FluxerConfirmModal onConfirm callback reads dmViewModelProvider from State.ref after !context.mounted guard."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/members/presentation/menus/guild_member_context_menu.dart",
-      "enclosing": "GuildMemberContextMenu.show",
-      "target": "ref",
-      "count": 2,
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream FluxerActionMenu builder closes over ref while menu is displayed after initial permission load await."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/threads/presentation/thread_browser_sheet.dart",
-      "enclosing": "showThreadBrowserSheet",
-      "target": "hostRef",
-      "count": 2,
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream showThreadBrowserSheet guards generic context.mounted before passing hostRef into trailing button and sheet builder."
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/voice/presentation/widgets/participant_grid/grid_tile_actions.dart",
-      "enclosing": "VoiceGridTileActions.openMenu",
-      "target": "ref",
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream finally block guards stored _context.mounted before calling ref.read(voiceCallOverlayProvider.notifier)."
     },
     {
       "linter": "safety",
