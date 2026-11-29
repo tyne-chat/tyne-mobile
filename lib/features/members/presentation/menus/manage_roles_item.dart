@@ -32,7 +32,7 @@ Widget buildManageRolesMenuItem({
     ],
     onPressed: () {
       close();
-      if (!hostContext.mounted) {
+      if (!hostContext.mounted || !ref.context.mounted) {
         return;
       }
       unawaited(
