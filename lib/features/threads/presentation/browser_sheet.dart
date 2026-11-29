@@ -36,7 +36,7 @@ Future<void> showThreadBrowserSheet(
   final bool gateUp = await hostRef
       .read(shouldShowMatureContentGateProvider(parent.id).future)
       .catchError((Object _) => true);
-  if (gateUp || !context.mounted) {
+  if (gateUp || !context.mounted || !hostRef.context.mounted) {
     return;
   }
   return await FluxerBottomSheet.showScrollable<void>(
@@ -63,13 +63,18 @@ Future<void> showThreadBrowserSheet(
       hostContext: context,
       hostRef: hostRef,
     ),
-    builder: (sheetContext, scrollController, close) => _ThreadBrowserBody(
-      parent: parent,
-      hostContext: context,
-      hostRef: hostRef,
-      scrollController: scrollController,
-      close: close,
-    ),
+    builder: (sheetContext, scrollController, close) {
+      if (!hostRef.context.mounted) {
+        return const SizedBox.shrink();
+      }
+      return _ThreadBrowserBody(
+        parent: parent,
+        hostContext: context,
+        hostRef: hostRef,
+        scrollController: scrollController,
+        close: close,
+      );
+    },
   );
 }
 
@@ -144,6 +149,9 @@ class _CreateThreadButton extends ConsumerWidget {
       fitContent: true,
       onPressed: () {
         Navigator.of(context).pop();
+        if (!hostContext.mounted || !hostRef.context.mounted) {
+          return;
+        }
         unawaited(showCreateThreadSheet(hostContext, hostRef, parent: parent));
       },
     );
@@ -268,7 +276,7 @@ class _ThreadBrowserBodyState extends ConsumerState<_ThreadBrowserBody> {
     final WidgetRef hostRef = widget.hostRef;
     final BuildContext hostContext = widget.hostContext;
     widget.close();
-    if (hostContext.mounted) {
+    if (hostContext.mounted && hostRef.context.mounted) {
       await openThread(hostContext, hostRef, thread, fromParent: true);
     }
   }
@@ -301,9 +309,14 @@ class _ThreadBrowserBodyState extends ConsumerState<_ThreadBrowserBody> {
             )
           : null,
       onTap: () => unawaited(_open(thread)),
-      onLongPress: () => unawaited(
-        showThreadMenuSheet(widget.hostContext, widget.hostRef, thread),
-      ),
+      onLongPress: () {
+        if (!widget.hostContext.mounted || !widget.hostRef.context.mounted) {
+          return;
+        }
+        unawaited(
+          showThreadMenuSheet(widget.hostContext, widget.hostRef, thread),
+        );
+      },
     );
   }
 
