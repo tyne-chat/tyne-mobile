@@ -238,13 +238,17 @@ would leave one line in `build`. `UserProfileBanner` gained a hash branch no cal
 that touches `UserProfileView`'s `build`, constructor or private constants, check the persona profile.
 
 "Personas (N)" hooks into upstream's files at four places, each handing over to
-`persona_gallery_entry.dart` (five with the popout card's): a `forkNameTrailing` widget at the end of `UserProfileHeader`'s name row,
+`persona_gallery_entry.dart` (six with the popout card and desktop modal): a `forkNameTrailing` widget at the end of `UserProfileHeader`'s name row,
 `forkLeadingRows` first in `UserProfileMutualsSection`, and in `_buildLoadedView` a `forkPersonas` local
-(null for webhooks, bots and system accounts) passed to those two and to `ownPersonaGallerySection`,
-one line above the mutuals. Upstream's `user_profile_view_test.dart` overrides
+(null for webhooks, bots and system accounts) passed to those two, to `ownPersonaGallerySection`
+one line above the mutuals, and to `UserProfileModalData` / `UserProfileModalContent`
+(`modalPersonaGallerySection` and `accountPersonaNameTrailing`). Upstream's `user_profile_view_test.dart` overrides
 `publicPersonaListProvider` for the other account under a `// Fork:` comment: a request left running
 would fail its tests. The popout card (wide layouts with a pointer, `_buildPopoutCard`) shows the
-display tag and pill through one more element in its name `Wrap`.
+display tag and pill through one more element in its name `Wrap`. `UserMenuState` marks
+`isImportedPlaceholder` users restricted (`isRestricted`) and skips `offerInvites` so desktop
+context and More menus omit friend, invite, call, note, report, and block items, while
+`UserProfileModalActions` swaps Message/friend actions for `importedConversationModalAction`.
 
 ## Tests
 
