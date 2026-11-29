@@ -36,7 +36,7 @@ Future<void> showHomeButtonMenu(
       .read(fluxerDatabaseProvider)
       .dmChannelDao
       .getDmChannels();
-  if (!context.mounted) {
+  if (!context.mounted || !ref.context.mounted) {
     return;
   }
   final List<String> dmChannelIds = <String>[
@@ -45,14 +45,18 @@ Future<void> showHomeButtonMenu(
   await FluxerActionMenu.show(
     context,
     position: position,
-    builder: (BuildContext menuContext, VoidCallback close) =>
-        _buildHomeMenuItems(
-          hostContext: context,
-          ref: ref,
-          l10n: FluxerLocalizations.of(menuContext),
-          close: close,
-          dmChannelIds: dmChannelIds,
-        ),
+    builder: (BuildContext menuContext, VoidCallback close) {
+      if (!ref.context.mounted) {
+        return const <Widget>[];
+      }
+      return _buildHomeMenuItems(
+        hostContext: context,
+        ref: ref,
+        l10n: FluxerLocalizations.of(menuContext),
+        close: close,
+        dmChannelIds: dmChannelIds,
+      );
+    },
   );
 }
 
