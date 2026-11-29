@@ -2465,7 +2465,6 @@ void main() {
             'used_mobile_client': true,
             'pending_bulk_message_deletion': null,
           }),
-          rawGuilds: const <Map<String, dynamic>>[],
           privateChannels: const <ChannelResponse>[],
           relationships: const <RelationshipResponse>[],
           readStates: const <GatewayReadState>[],

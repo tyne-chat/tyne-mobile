@@ -26,6 +26,7 @@ import 'package:fluxer_dart/gateway_client/event_parser.dart';
 import 'package:fluxer_dart/gateway_client/fork_parse_skips.dart';
 
 import '../../helpers/open_test_database.dart';
+import '../../helpers/ready_guilds.dart';
 import 'gateway_event_handler_ready_snapshot_test.dart' hide main;
 
 const String _guildId = 'g1';
@@ -75,11 +76,13 @@ Future<FluxerDatabase> _sendReady(
       'deaf': false,
     },
   ];
+  final List<Map<String, dynamic>> rawGuilds = <Map<String, dynamic>>[guild];
   await handler.handle(
     ReadyEvent(
       sessionId: 'session-1',
       user: user,
-      rawGuilds: <Map<String, dynamic>>[guild],
+      guilds: readyGuilds(rawGuilds),
+      unavailableGuilds: readyUnavailableGuilds(rawGuilds),
       privateChannels: const [],
       relationships: const [],
       readStates: const [],

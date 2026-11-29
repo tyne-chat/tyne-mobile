@@ -1489,8 +1489,14 @@ class _DMListState extends ConsumerState<DMList> {
     final isFavorite =
         showFavorites &&
         await ref.read(favoriteChannelsRepositoryProvider).isFavorite(convo.id);
+    if (!mounted || !context.mounted) {
+      return;
+    }
     final List<CommunityInviteCandidate> inviteCandidates =
-        convo.isGroup || convo.isBot || convo.isSystem
+        convo.isGroup ||
+            convo.isBot ||
+            convo.isSystem ||
+            convo.forkImportedRecipient
         ? const <CommunityInviteCandidate>[]
         : await resolveCommunityInviteCandidates(ref, convo.recipientId);
     if (!mounted || !context.mounted) {
