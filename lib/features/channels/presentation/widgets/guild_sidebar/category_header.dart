@@ -277,7 +277,7 @@ class _CategoryHeader extends ConsumerWidget {
       guildId,
       category.id,
     );
-    if (!context.mounted) {
+    if (!context.mounted || !ref.context.mounted) {
       return;
     }
     final String? mutedHint = isMuted
@@ -297,7 +297,7 @@ class _CategoryHeader extends ConsumerWidget {
         await ref.read(
           effectiveGuildChannelPermissionBitsProvider(category.id).future,
         );
-    if (!context.mounted) {
+    if (!context.mounted || !ref.context.mounted) {
       return;
     }
     final Set<String> collapsedCategoryIds =
@@ -334,16 +334,22 @@ class _CategoryHeader extends ConsumerWidget {
             scrollController: scrollController,
             groups: groups,
             menuState: menuState,
-            onAction: (CategoryMenuAction action) => _handleCategoryMenuAction(
-              action,
-              menuContext: sheetContext,
-              parentContext: context,
-              ref: ref,
-              close: close,
-              menuState: menuState,
-              channelIds: channelIds,
-              allCategoryIds: allCategoryIds,
-            ),
+            onAction: (CategoryMenuAction action) {
+              if (!ref.context.mounted) {
+                close();
+                return;
+              }
+              _handleCategoryMenuAction(
+                action,
+                menuContext: sheetContext,
+                parentContext: context,
+                ref: ref,
+                close: close,
+                menuState: menuState,
+                channelIds: channelIds,
+                allCategoryIds: allCategoryIds,
+              );
+            },
           );
         },
       );
@@ -351,24 +357,45 @@ class _CategoryHeader extends ConsumerWidget {
     return await FluxerActionMenu.show(
       context,
       position: position,
-      builder: (menuContext, close) => categoryMenuGroupsToWidgets(
-        context: menuContext,
-        groups: groups,
-        menuState: menuState,
-        onMuteFor: (int? durationSeconds) => unawaited(
-          _muteCategory(ref, close: close, durationSeconds: durationSeconds),
-        ),
-        onAction: (CategoryMenuAction action) => _handleCategoryMenuAction(
-          action,
-          menuContext: menuContext,
-          parentContext: context,
-          ref: ref,
-          close: close,
+      builder: (menuContext, close) {
+        if (!ref.context.mounted) {
+          return const <Widget>[];
+        }
+        return categoryMenuGroupsToWidgets(
+          context: menuContext,
+          groups: groups,
           menuState: menuState,
-          channelIds: channelIds,
-          allCategoryIds: allCategoryIds,
-        ),
-      ),
+          onMuteFor: (int? durationSeconds) {
+            if (!ref.context.mounted) {
+              close();
+              return;
+            }
+            unawaited(
+              _muteCategory(
+                ref,
+                close: close,
+                durationSeconds: durationSeconds,
+              ),
+            );
+          },
+          onAction: (CategoryMenuAction action) {
+            if (!ref.context.mounted) {
+              close();
+              return;
+            }
+            _handleCategoryMenuAction(
+              action,
+              menuContext: menuContext,
+              parentContext: context,
+              ref: ref,
+              close: close,
+              menuState: menuState,
+              channelIds: channelIds,
+              allCategoryIds: allCategoryIds,
+            );
+          },
+        );
+      },
     );
   }
 
@@ -512,7 +539,7 @@ class _CategoryHeader extends ConsumerWidget {
       muteTitle: FluxerLocalizations.of(context).categoryMuteCategory,
       useRootNavigator: isMobileLayout(context),
     );
-    if (selection == null) {
+    if (selection == null || !ref.context.mounted) {
       return;
     }
     await _muteCategory(
