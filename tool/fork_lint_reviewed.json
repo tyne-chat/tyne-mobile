@@ -144,13 +144,6 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/core/push/unified_push/unified_push_mobile_device_registration.dart",
-      "symbol": "UnifiedPushMobileDeviceRegistration._endpointSubscription",
-      "reason": "Checked in source (tyne-chat/tyne#955): cancels any prior `_endpointSubscription` via `unawaited(_endpointSubscription?.cancel())` before assigning `endpointStream.listen(...)` in `build()`, and cancels/clears via `ref.onDispose`."
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._foregroundResyncGeneration",
       "reason": "Checked in source (tyne-chat/tyne#955): monotonic foreground-resync epoch counter compared with `<` against `_lastReconciledForegroundGenerationByChannel` in `_messagesNeedResync`."
