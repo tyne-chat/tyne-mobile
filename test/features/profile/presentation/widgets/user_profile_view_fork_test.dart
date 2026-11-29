@@ -9,20 +9,31 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
+import 'package:fluxer_app/features/guilds/domain/guild.dart';
+import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/profile/domain/imported_placeholder.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
+import 'package:fluxer_app/features/profile/domain/public_persona.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/imported_user_tag.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/persona_gallery_entry.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_relationship_button.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_view.dart';
+import 'package:fluxer_app/features/profile/providers/imported_conversation_provider.dart';
+import 'package:fluxer_app/features/profile/providers/mutual_groups_provider.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:fluxer_app/features/profile/providers/public_persona_list_provider.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast_overlay.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_dart/export.dart';
+import 'package:riverpod/src/framework.dart' show Override;
 
+import '../../../../helpers/input_modality_override.dart';
 import '../../../../helpers/open_test_database.dart';
 import '../../../../helpers/test_l10n.dart';
 import 'user_profile_view_test.dart' hide main;
@@ -48,6 +59,11 @@ class _UnloadedPersonas extends MyPersonasNotifier {
     loads++;
     return _state;
   }
+}
+
+class _EmptyGuildList extends GuildListViewModel {
+  @override
+  GuildListViewState build() => const GuildListViewState(guilds: <Guild>[]);
 }
 
 void main() {
@@ -328,5 +344,268 @@ void main() {
       expect(find.byType(ImportedUserTag), findsNothing);
       await releaseTestWidgetTree(tester);
     });
+  });
+
+  group('desktop account profile modal (tyne-chat/tyne#969)', () {
+    UserProfileFullResponse modalProfile({
+      required int flags,
+      bool bot = false,
+    }) => UserProfileFullResponse(
+      user: UserPartialResponse(
+        id: forkKOtherUserId,
+        username: 'generalstrax',
+        discriminator: '4821',
+        globalName: 'generalstrax',
+        avatar: null,
+        avatarColor: null,
+        flags: flags,
+        bot: bot,
+      ),
+      userProfile: const UserProfileFullResponseUserProfile(
+        bio: null,
+        pronouns: null,
+        banner: null,
+        accentColor: null,
+      ),
+      timezoneOffset: null,
+    );
+
+    Future<void> pumpModal(
+      WidgetTester tester, {
+      required String userId,
+      required List<Override> baseOverrides,
+      List<Override> extraOverrides = const <Override>[],
+    }) async {
+      tester.view.physicalSize = const Size(1000, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final ScrollController scrollController = ScrollController();
+      addTearDown(scrollController.dispose);
+      final colorTheme = buildDarkColorTheme();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: baseOverrides,
+          child: ProviderScope(
+            overrides: <Override>[
+              inputModalityOverride(touch: false),
+              guildListViewModelProvider.overrideWith(_EmptyGuildList.new),
+              mutualGroupsProvider(
+                userId,
+              ).overrideWithValue(const <DmConversation>[]),
+              fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+              ...extraOverrides,
+            ],
+            child: MaterialApp(
+              locale: kTestLocale,
+              localizationsDelegates:
+                  FluxerLocalizations.localizationsDelegates,
+              supportedLocales: FluxerLocalizations.supportedLocales,
+              theme: buildFluxerTheme(
+                colorTheme: colorTheme,
+                textTheme: FluxerTextTheme.fromColors(colorTheme),
+                layoutTheme: FluxerLayoutTheme.scaled(),
+              ),
+              home: DesktopPointerUiScope(
+                child: FluxerToastOverlay(
+                  child: Scaffold(
+                    body: UserProfileView(
+                      userId: userId,
+                      autoFocusNote: false,
+                      modal: true,
+                      useCurrentUserCache: userId == forkKUserId,
+                      scrollController: scrollController,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'imported placeholder modal without imported DM shows tag and omits Message/Open DM/Add friend',
+      (tester) async {
+        await pumpModal(
+          tester,
+          userId: forkKOtherUserId,
+          baseOverrides: forkUpstream.otherUserOverrides(
+            Future<UserProfileFullResponse?>.value(
+              modalProfile(flags: kForkUserFlagImported),
+            ),
+            null,
+          ),
+          extraOverrides: <Override>[
+            importedConversationProvider(
+              forkKOtherUserId,
+            ).overrideWith((Ref ref) => null),
+          ],
+        );
+
+        expect(find.byType(ImportedUserTag), findsOneWidget);
+        expect(find.text(testL10n.userProfileMessage), findsNothing);
+        expect(find.text(testL10n.userProfileOpenDm), findsNothing);
+        expect(
+          find.byWidgetPredicate(
+            (Widget w) =>
+                w is PhosphorIcon && w.icon == PhosphorIconsFill.userPlus,
+          ),
+          findsNothing,
+        );
+        await releaseTestWidgetTree(tester);
+      },
+    );
+
+    testWidgets(
+      'imported placeholder modal with imported DM shows Open DM and omits Message/Add friend',
+      (tester) async {
+        await pumpModal(
+          tester,
+          userId: forkKOtherUserId,
+          baseOverrides: forkUpstream.otherUserOverrides(
+            Future<UserProfileFullResponse?>.value(
+              modalProfile(flags: kForkUserFlagImported),
+            ),
+            null,
+          ),
+          extraOverrides: <Override>[
+            importedConversationProvider(
+              forkKOtherUserId,
+            ).overrideWith((Ref ref) => 'dm_imported_1'),
+          ],
+        );
+
+        expect(find.byType(ImportedUserTag), findsOneWidget);
+        expect(find.text(testL10n.userProfileOpenDm), findsOneWidget);
+        expect(find.text(testL10n.userProfileMessage), findsNothing);
+        expect(
+          find.byWidgetPredicate(
+            (Widget w) =>
+                w is PhosphorIcon && w.icon == PhosphorIconsFill.userPlus,
+          ),
+          findsNothing,
+        );
+        await releaseTestWidgetTree(tester);
+      },
+    );
+
+    testWidgets(
+      'imported bot modal shows Imported tag and no persona gallery',
+      (tester) async {
+        await pumpModal(
+          tester,
+          userId: forkKOtherUserId,
+          baseOverrides: forkUpstream.otherUserOverrides(
+            Future<UserProfileFullResponse?>.value(
+              modalProfile(flags: kForkUserFlagImported, bot: true),
+            ),
+            null,
+          ),
+          extraOverrides: <Override>[
+            importedConversationProvider(
+              forkKOtherUserId,
+            ).overrideWith((Ref ref) => null),
+          ],
+        );
+
+        expect(find.byType(ImportedUserTag), findsOneWidget);
+        expect(find.byType(PersonaGalleryRow), findsNothing);
+        await releaseTestWidgetTree(tester);
+      },
+    );
+
+    testWidgets(
+      'ordinary account modal shows display tag pill and Personas gallery row',
+      (tester) async {
+        await pumpModal(
+          tester,
+          userId: forkKOtherUserId,
+          baseOverrides: forkUpstream.otherUserOverrides(
+            Future<UserProfileFullResponse?>.value(modalProfile(flags: 0)),
+            null,
+          ),
+          extraOverrides: <Override>[
+            publicPersonaListProvider(forkKOtherUserId).overrideWith(
+              (Ref ref) => const PublicPersonaListLoaded(
+                PublicPersonaList(
+                  personas: <PublicPersona>[
+                    PublicPersona(id: 'p1', name: 'Ada'),
+                  ],
+                  displayTagText: 'SYS',
+                ),
+              ),
+            ),
+          ],
+        );
+
+        expect(find.text('SYS'), findsOneWidget);
+        expect(find.byType(PersonaGalleryPill), findsOneWidget);
+        expect(find.byType(PersonaGalleryRow), findsOneWidget);
+        await releaseTestWidgetTree(tester);
+      },
+    );
+
+    testWidgets(
+      'own account modal shows Personas gallery section in Overview',
+      (tester) async {
+        await pumpModal(
+          tester,
+          userId: forkKUserId,
+          baseOverrides: forkUpstream.overrides(),
+          extraOverrides: <Override>[
+            myPersonasProvider.overrideWith(
+              () => _FakeMyPersonasNotifier(const <Persona>[
+                Persona(id: 'p1', name: 'Sneaks'),
+              ]),
+            ),
+          ],
+        );
+
+        expect(find.byType(PersonaGalleryPill), findsOneWidget);
+        expect(find.byType(PersonaGalleryRow), findsOneWidget);
+        await releaseTestWidgetTree(tester);
+      },
+    );
+
+    testWidgets(
+      'imported placeholder More menu keeps Copy Username and hides Block/Report/Call',
+      (tester) async {
+        await pumpModal(
+          tester,
+          userId: forkKOtherUserId,
+          baseOverrides: forkUpstream.otherUserOverrides(
+            Future<UserProfileFullResponse?>.value(
+              modalProfile(flags: kForkUserFlagImported),
+            ),
+            null,
+          ),
+          extraOverrides: <Override>[
+            importedConversationProvider(
+              forkKOtherUserId,
+            ).overrideWith((Ref ref) => null),
+          ],
+        );
+
+        await tester.tap(
+          find.byWidgetPredicate(
+            (Widget w) =>
+                w is PhosphorIcon && w.icon == PhosphorIconsBold.dotsThree,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(testL10n.userProfileCopyUsername), findsOneWidget);
+        expect(find.text(testL10n.userMenuBlock), findsNothing);
+        expect(find.text(testL10n.userMenuReportProfile), findsNothing);
+        expect(find.text(testL10n.userMenuRemoveFriend), findsNothing);
+        expect(find.text(testL10n.userMenuStartVoiceCall), findsNothing);
+        await releaseTestWidgetTree(tester);
+      },
+    );
   });
 }

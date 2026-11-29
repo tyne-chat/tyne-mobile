@@ -74,8 +74,9 @@ Never edit generated code by hand; change its source and regenerate. Check the f
 before editing it: `GENERATED CODE - DO NOT MODIFY BY HAND`, `This is a generated file - do not edit`
 or `@generated` means a tool rewrites it.
 
-- **`dart_sdk/`**: generated from the server's OpenAPI spec, except `lib/gateway_client/` and
-  `lib/gateway.dart`. The fix for a missing or wrong type is in the server's schema, followed by a
+- **`dart_sdk/`**: generated from the server's OpenAPI spec, except `lib/gateway_client/`,
+  `lib/gateway.dart`, `lib/rest_client/`, and `lib/rest.dart`. The fix for a missing or wrong type
+  is in the server's schema, followed by a
   regeneration (`dart_sdk/AGENTS.md`). For a quick experiment the app can reach the API without the
   SDK (`fluxerDioProvider` for REST, `UnknownGatewayEvent` for gateway events), but anything that
   ships goes through the schema. Fork helpers and wrappers go in the app, not in the SDK.

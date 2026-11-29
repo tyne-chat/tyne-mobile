@@ -294,10 +294,6 @@ class ChannelNotificationMenuContent extends ConsumerWidget {
 
   Future<void> _openMuteSheet(BuildContext context, WidgetRef ref) async {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final GuildUserSettingsRepository settingsRepo = ref.read(
-      guildUserSettingsRepositoryProvider,
-    );
-    final toast = ref.read(toastProvider.notifier);
     final MuteSelection? selection = await showMuteDurationSheet(
       context,
       muteTitle: l10n.notificationMuteChannel,

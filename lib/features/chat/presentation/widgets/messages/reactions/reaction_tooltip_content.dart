@@ -43,11 +43,11 @@ class ReactionTooltipContent extends ConsumerWidget {
       ),
     );
     final String? guildId = ref.watch(contextualGuildIdProvider);
-    final List<UserPartialResponse> users =
+    final List<ReactionUserItemResponse> users =
         reactors.value?.users.take(_kTooltipReactorCount).toList() ??
-        const <UserPartialResponse>[];
+        const <ReactionUserItemResponse>[];
     final List<String> names = <String>[
-      for (final UserPartialResponse user in users)
+      for (final ReactionUserItemResponse user in users)
         _reactorName(ref, user, guildId),
     ];
     final TextStyle primaryStyle = context.textStyles.label.copyWith(
@@ -122,9 +122,14 @@ class ReactionTooltipContent extends ConsumerWidget {
 
   String _reactorName(
     WidgetRef ref,
-    UserPartialResponse user,
+    ReactionUserItemResponse user,
     String? guildId,
   ) {
+    // Fork: show the reacting persona's name when the reaction came from a persona.
+    final MessageSubprofileResponseSchema? subprofile = user.subprofile;
+    if (subprofile != null && subprofile.name.isNotEmpty) {
+      return subprofile.name;
+    }
     if (guildId != null && guildId.isNotEmpty) {
       final GuildUserDisplay? display = ref
           .watch(guildUserDisplayFromDbProvider((user.id, guildId)))
