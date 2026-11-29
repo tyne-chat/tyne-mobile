@@ -64,7 +64,7 @@ Future<void> confirmHideFavorites(BuildContext context, WidgetRef ref) async {
     isDanger: true,
     onConfirm: () {},
   );
-  if (confirmed != true) {
+  if (confirmed != true || !ref.context.mounted) {
     return;
   }
   await ref

@@ -45,6 +45,12 @@ class PushDeliveryDetails extends _$PushDeliveryDetails {
 
   @override
   Future<PushDeliveryDetailsState> build() async {
+    _exemptionResumeListener?.dispose();
+    _exemptionResumeListener = null;
+    ref.onDispose(() {
+      _exemptionResumeListener?.dispose();
+      _exemptionResumeListener = null;
+    });
     final PushProviderKind pushProvider = AppBuildConfig.pushProvider;
     final bool isOfficialInstance = ref.watch(isActiveInstanceOfficialProvider);
     final bool relayConsentGranted = ref.watch(pushRelayConsentProvider);
