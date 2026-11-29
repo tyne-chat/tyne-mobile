@@ -44,7 +44,8 @@ class _ExampleState extends ConsumerState<ExampleWidget> {
 
   test('unmounted-listener flags unguarded setState/ref in deferred callbacks', () {
     expect(
-      _lint('''
+      _lint(
+        '''
 class _ExampleState extends ConsumerState<ExampleWidget> {
   void setup(Stream<int> stream) {
     ref.listenManual(activeChannelIdProvider, (prev, next) {
@@ -73,7 +74,9 @@ class _ExampleState extends ConsumerState<ExampleWidget> {
     return const SizedBox.shrink();
   }
 }
-'''),
+''',
+        rules: const <String>{'unmounted-listener'},
+      ),
       <String>[
         'lib/example.dart:4:7: [unmounted-listener] `ref` read in `listenManual` callback without `mounted` check',
         'lib/example.dart:7:7: [unmounted-listener] `setState` in `listen` callback without `mounted` check',

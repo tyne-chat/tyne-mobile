@@ -150,6 +150,7 @@ class GuildCommandsNotifier extends Notifier<GuildCommandsState> {
       }));
       return;
     }
+    // safety-lint-ignore[unbounded-parallel-io]: TODO(tyne-chat/tyne#990) bound concurrent guild command refreshes
     await Future.wait(_stale.toList().map(_refreshGuild));
   }
 
