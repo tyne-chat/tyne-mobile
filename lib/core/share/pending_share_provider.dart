@@ -51,6 +51,7 @@ class PendingShare extends _$PendingShare {
     _mediaSubscription = null;
     ref.onDispose(() {
       _forkListenGeneration++;
+      // safety-lint-ignore[unhandled-async-ondispose]: TODO(tyne-chat/tyne#990) handle subscription cancel error in disposing zone
       unawaited(_mediaSubscription?.cancel() ?? Future<void>.value());
       _mediaSubscription = null;
     });
@@ -120,6 +121,7 @@ class PendingShare extends _$PendingShare {
       return;
     }
     _mediaSubscription = sub;
+    // safety-lint-ignore[unhandled-async-ondispose]: TODO(tyne-chat/tyne#990) handle subscription cancel error in disposing zone
     ref.onDispose(() => unawaited(sub.cancel()));
   }
 
