@@ -107,3 +107,23 @@ bool _hasImportedConversation(WidgetRef ref, String userId) {
   }
   return ref.watch(importedConversationProvider(userId)).value != null;
 }
+
+/// The desktop modal's Open DM button for the placeholder with [userId],
+/// sized to sit inside [Row(mainAxisSize: MainAxisSize.min)].
+Widget? importedConversationModalAction(
+  BuildContext context,
+  WidgetRef ref, {
+  required String userId,
+  required VoidCallback onOpen,
+}) {
+  if (!_hasImportedConversation(ref, userId)) {
+    return null;
+  }
+  return FluxerButton.primary(
+    label: FluxerLocalizations.of(context).userProfileOpenDm,
+    icon: PhosphorIconsFill.chatTeardrop,
+    size: FluxerButtonSize.small,
+    fitContent: true,
+    onPressed: onOpen,
+  );
+}
