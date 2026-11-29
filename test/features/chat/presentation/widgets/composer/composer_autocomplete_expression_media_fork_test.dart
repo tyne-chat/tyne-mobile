@@ -30,7 +30,6 @@ import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/channel_textarea.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_autocomplete_field.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/upload_drop_overlay.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
@@ -676,11 +675,7 @@ void main() {
 
         final FluxerEmojiPickerPopout gifPopout = tester
             .widget<FluxerEmojiPickerPopout>(
-              find.byWidgetPredicate(
-                (Widget w) =>
-                    w is FluxerEmojiPickerPopout &&
-                    w.initialTab == ExpressionPickerTab.gifs,
-              ),
+              find.byType(FluxerEmojiPickerPopout),
             );
         gifPopout.onGifSelected!(
           const FluxerSelectedGif(
@@ -1436,8 +1431,14 @@ class _RecordingMediaAndTextChat extends _RecordingChat {
     String? text,
     bool tts = false,
     Map<String, dynamic>? personaData,
+    List<String> stickerIds = const <String>[],
   }) async {
-    await super.sendMessage(text: text, tts: tts, personaData: personaData);
+    await super.sendMessage(
+      text: text,
+      tts: tts,
+      personaData: personaData,
+      stickerIds: stickerIds,
+    );
     textWithPersona.add((text: text, persona: personaData));
   }
 

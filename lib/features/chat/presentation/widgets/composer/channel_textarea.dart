@@ -141,6 +141,7 @@ import 'package:fluxer_app/features/chat/providers/pickers/timestamp_insert_prov
 import 'package:fluxer_app/features/chat/services/timestamp_inline_token.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_persona_tag_selection.dart';
+import 'package:fluxer_app/features/chat/utils/composer/fork_sticker_staging.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_command_editing.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_command_runner.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
@@ -608,7 +609,10 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         channelId,
       ).select((CloudComposerAttachments a) => a.items.isNotEmpty),
     );
-    if (hasAttachments) {
+    final bool hasPendingSticker = ref
+        .read(pendingComposerStickerProvider)
+        .containsKey(channelId);
+    if (hasAttachments || hasPendingSticker) {
       return false;
     }
     final Persona? persona = forkPersonaSelectedByTags(
@@ -2451,15 +2455,22 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
   void _handleStickerSelection(StickerEntry sticker) {
     final ChatViewState chatState = ref.read(chatViewModelProvider);
     final String channelId = chatState.channelId;
-    final bool hasDraft =
-        _slashSession.isActive ||
-        chatState.editingMessage != null ||
-        hasVisibleContent(_sendableWireText());
     final bool hasAttachments = ref
         .read(cloudUploadControllerProvider(readAccountUserId(ref), channelId))
         .items
         .isNotEmpty;
-    if (hasDraft || hasAttachments) {
+    final MyPersonasNotifier personasNotifier = ref.read(
+      myPersonasProvider.notifier,
+    );
+    if (forkShouldStageStickerSelection(
+      slashSessionActive: _slashSession.isActive,
+      isEditing: chatState.editingMessage != null,
+      hasAttachments: hasAttachments,
+      wireText: _sendableWireText(),
+      loadedPersonas: ref.read(myPersonasProvider).asData?.value,
+      knownTags: personasNotifier.knownTags,
+      latchedPersonaId: ref.read(activePersonaProvider).latchedIdFor(channelId),
+    )) {
       ref
           .read(pendingComposerStickerProvider.notifier)
           .stage(channelId, sticker);
@@ -2487,6 +2498,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       expectedWireText: expectedWireText,
       expectedSlashActive: expectedSlashActive,
       expectedAttachmentIds: expectedAttachmentIds,
+      checkPendingSticker: true,
     );
     final resolution = await resolveOutgoingPersona(
       ref: ref,
@@ -2514,7 +2526,10 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     if (!mounted || resolution == null || !canRetryHeldStickerSend()) {
       return;
     }
-    final ChatViewModel vm = ref.read(chatViewModelProvider.notifier);
+    _clearSlashSession();
+    _controller.clear();
+    final ChatViewModel vm = ref.read(chatViewModelProvider.notifier)
+      ..updateMessageText('');
     unawaited(
       forkRunWithCapturedSendOrigin(
         forkOrigin,
@@ -2794,11 +2809,17 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     final List<int> expectedAttachmentIds = _forkStagedAttachmentIds(
       forkOrigin,
     );
+    final String? expectedPendingStickerId = ref
+        .read(pendingComposerStickerProvider)[channelId]
+        ?.id;
+    final bool hasPendingSticker = expectedPendingStickerId != null;
     bool canRetryHeldTextSend() => _forkMatchesHeldComposerSend(
       forkOrigin,
       expectedWireText: wireText,
       expectedSlashActive: expectedSlashActive,
       expectedAttachmentIds: expectedAttachmentIds,
+      checkPendingSticker: true,
+      expectedPendingStickerId: expectedPendingStickerId,
     );
     bool matchesSubmittedWireDraft({bool allowEpochBump = false}) {
       if (!mounted) {
@@ -2941,7 +2962,9 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
 
     // Check in-chat unlatch command: "\\" clears active persona latch
     final String trimmed = baseContent.trim();
-    if (trimmed == r'\\') {
+    if (trimmed == r'\\' &&
+        expectedAttachmentIds.isEmpty &&
+        !hasPendingSticker) {
       final activeState = ref.read(activePersonaProvider);
       if (activeState.latchedIdFor(channelId) != null) {
         final String clearedMessage = FluxerLocalizations.of(
@@ -2983,7 +3006,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       ref: ref,
       rawText: baseContent,
       channelId: channelId,
-      allowEmptyContent: expectedAttachmentIds.isNotEmpty,
+      allowEmptyContent: expectedAttachmentIds.isNotEmpty || hasPendingSticker,
       canProceed: canRetryHeldTextSend,
       canRetryAsAccount: canRetryHeldTextSend,
       onSendAsAccount: () {
@@ -3646,6 +3669,8 @@ extension on _ChannelTextareaState {
     required String expectedWireText,
     required bool expectedSlashActive,
     List<int>? expectedAttachmentIds,
+    bool checkPendingSticker = false,
+    String? expectedPendingStickerId,
   }) {
     if (!_forkMatchesComposerSendOrigin(origin)) {
       return false;
@@ -3677,6 +3702,11 @@ extension on _ChannelTextareaState {
           _forkStagedAttachmentIds(origin),
           expectedAttachmentIds,
         )) {
+      return false;
+    }
+    if (checkPendingSticker &&
+        ref.read(pendingComposerStickerProvider)[origin.channelId]?.id !=
+            expectedPendingStickerId) {
       return false;
     }
     return true;

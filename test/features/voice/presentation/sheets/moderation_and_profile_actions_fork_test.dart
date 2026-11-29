@@ -17,6 +17,7 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/dm/data/dm_repository.dart';
+import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
 import 'package:fluxer_app/features/friends/data/friend_repository.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
@@ -192,6 +193,10 @@ class _NullUserNote extends UserNoteViewModel {
 
 class _RecordingDmRepository extends Fake implements DmRepository {
   int ensureDmCalls = 0;
+
+  @override
+  Stream<List<DmConversation>> watchDmChannels() =>
+      Stream<List<DmConversation>>.value(const <DmConversation>[]);
 
   @override
   Future<String> ensureDmChannel(String recipientId) async {

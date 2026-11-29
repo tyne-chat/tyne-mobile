@@ -170,13 +170,6 @@ class FluxerDatabase extends _$FluxerDatabase {
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
-    // Fork: the fork's columns are not tied to a schema version (fork_schema.dart).
-    beforeOpen: (details) async {
-      if (!details.wasCreated) {
-        await ensureForkSchema(this, createMigrator());
-      }
-      await ensureForkMessageIndexes(this);
-    },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.addColumn(messages, messages.authorName);
@@ -1817,6 +1810,11 @@ class FluxerDatabase extends _$FluxerDatabase {
     },
     beforeOpen: (OpeningDetails details) async {
       _opened = true;
+      // Fork: the fork's columns are not tied to a schema version (fork_schema.dart).
+      if (!details.wasCreated) {
+        await ensureForkSchema(this, createMigrator());
+      }
+      await ensureForkMessageIndexes(this);
       await customStatement('PRAGMA optimize=0x10002');
     },
   );

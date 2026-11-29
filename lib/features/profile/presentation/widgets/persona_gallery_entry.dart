@@ -360,3 +360,35 @@ class _RowIcon extends StatelessWidget {
     );
   }
 }
+
+/// The desktop modal overview's persona section (for self or another user):
+/// [gap] above the "Personas (N)" card when anything inside it is shown, else
+/// empty.
+List<Widget> modalPersonaGallerySection(
+  WidgetRef ref,
+  PersonaGalleryOwner? owner, {
+  required double gap,
+}) {
+  if (owner == null) {
+    return const <Widget>[];
+  }
+  if (owner.isSelf) {
+    return <Widget>[
+      SizedBox(height: gap),
+      _OwnPersonaGallerySection(owner: owner),
+    ];
+  }
+  final List<Widget> rows = personaGalleryLeadingRows(ref, owner);
+  if (rows.isEmpty) {
+    return const <Widget>[];
+  }
+  return <Widget>[
+    SizedBox(height: gap),
+    Builder(
+      builder: (BuildContext context) => FluxerListSection(
+        backgroundColor: context.colors.backgroundSecondary,
+        children: rows,
+      ),
+    ),
+  ];
+}

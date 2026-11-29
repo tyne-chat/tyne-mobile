@@ -37,6 +37,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/features/profile/presentation/widgets/persona_gallery_entry.dart';
+
 class UserProfileModalContent extends ConsumerStatefulWidget {
   const UserProfileModalContent({
     required this.data,
@@ -131,7 +135,7 @@ class _UserProfileModalContentState
           ),
           avatarUrl: data.avatarUrl,
         ),
-        canCall: data.canCall,
+        canCall: !data.forkImported && data.canCall,
         hasGuildProfile: data.hasGuildProfile,
         isShowingGlobalProfile: data.isShowingGlobalProfile,
         onToggleGlobalProfile: widget.callbacks.onToggleGlobalProfile,
@@ -181,6 +185,7 @@ class _UserProfileModalContentState
       actions: user == null
           ? const SizedBox.shrink()
           : UserProfileModalActions(
+              forkImported: data.forkImported,
               user: user,
               displayName: data.displayName,
               isSelf: data.isCurrentUser,
@@ -198,6 +203,10 @@ class _UserProfileModalContentState
             SizedBox(height: context.layout.s2),
           ],
           UserProfileHeader(
+            forkNameTrailing: accountPersonaNameTrailing(
+              data.forkPersonas,
+              imported: data.forkImported,
+            ),
             username: data.username,
             discriminator: data.discriminator,
             displayName: data.displayName,
@@ -291,6 +300,11 @@ class _UserProfileModalContentState
             guildName: data.guildName,
             guildIconUrl: data.guildIconUrl,
             timezoneOffset: data.timezoneOffset,
+          ),
+          ...modalPersonaGallerySection(
+            ref,
+            data.forkPersonas,
+            gap: _kSectionGap,
           ),
           if (guildId != null) ...<Widget>[
             const SizedBox(height: _kSectionGap),
