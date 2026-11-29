@@ -529,6 +529,108 @@ void main() {
   );
 
   testWidgets(
+    'registerAppKeybindHandlers chatMarkAllInboxRead survives unmount across both awaits (tyne-chat/tyne#980)',
+    (WidgetTester tester) async {
+      final Completer<List<UnreadInboxEntry>> entriesCompleter =
+          Completer<List<UnreadInboxEntry>>();
+      final Completer<void> markAllCompleter = Completer<void>();
+      final db.FluxerDatabase mockDb = openTestDatabase();
+      final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.invalid'))
+        ..httpClientAdapter = _EmptyHttpAdapter();
+
+      int inboxBuilds = 0;
+      const UnreadInboxEntry entry = UnreadInboxEntry(
+        channelId: 'inbox-kb-all-1',
+        guildId: 'g-1',
+        isDm: false,
+        mentionCount: 0,
+        isCollapsed: false,
+        recencyComparator: 1,
+        ackMessageId: null,
+        lastMessageId: null,
+      );
+
+      final ProviderContainer container = ProviderContainer(
+        overrides: coreTestProviderOverrides(
+          database: mockDb,
+          extra: <Override>[
+            fluxerDioProvider.overrideWithValue(dio),
+            fluxerClientProvider.overrideWithValue(
+              FluxerClient(dio, baseUrl: 'https://api.fluxer.invalid'),
+            ),
+            unreadInboxChannelListProvider.overrideWith((Ref ref) {
+              inboxBuilds += 1;
+              return inboxBuilds == 1
+                  ? Stream<List<UnreadInboxEntry>>.fromFuture(
+                      entriesCompleter.future,
+                    )
+                  : Stream<List<UnreadInboxEntry>>.value(
+                      const <UnreadInboxEntry>[entry],
+                    );
+            }),
+            notificationsRepositoryProvider.overrideWith(
+              (Ref ref) => _SuspendingNotificationsRepository(
+                database: ref.watch(fluxerDatabaseProvider),
+                messageRepository: ref.watch(messageRepositoryProvider),
+                client: ref.watch(fluxerClientProvider),
+                currentUserId: ref.watch(currentUserIdProvider),
+                markAllCompleter: markAllCompleter,
+              ),
+            ),
+          ],
+        ),
+      );
+      addTearDown(container.dispose);
+      final ProviderSubscription<AsyncValue<List<UnreadInboxEntry>>> inboxSub =
+          container.listen(unreadInboxChannelListProvider, (_, _) {});
+      addTearDown(inboxSub.close);
+      await tester.pump();
+      final int initialBuilds = inboxBuilds;
+
+      final ValueNotifier<bool> mountHandlers = ValueNotifier<bool>(true);
+      addTearDown(mountHandlers.dispose);
+      await tester.pumpWidget(
+        _shell(
+          container: container,
+          child: ValueListenableBuilder<bool>(
+            valueListenable: mountHandlers,
+            builder: (_, bool mounted, _) {
+              if (!mounted) {
+                return const SizedBox.shrink();
+              }
+              return Consumer(
+                builder: (BuildContext c, WidgetRef ref, _) {
+                  registerKeybindHandlers(ref: ref, context: c);
+                  return const SizedBox.shrink();
+                },
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final Future<bool> inboxFuture = container
+          .read(keybindHandlerRegistryProvider)
+          .invoke(KeybindAction.chatMarkAllInboxRead);
+      await tester.pump();
+
+      mountHandlers.value = false;
+      await tester.pump();
+
+      entriesCompleter.complete(const <UnreadInboxEntry>[entry]);
+      await tester.pump();
+      markAllCompleter.complete();
+      await tester.pump();
+
+      expect(await inboxFuture, isTrue);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(inboxBuilds, greaterThan(initialBuilds));
+    },
+  );
+
+  testWidgets(
     'showAddGuildModal and loadInvitePeopleRecipients handle caller unmount during async fetches',
     (WidgetTester tester) async {
       final WellKnownFluxerResponse fakeWellKnown = await FakeWellKnown()
