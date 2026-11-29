@@ -261,3 +261,41 @@ Future<void> sendInviteLinkMessage({
       .read(messageRepositoryProvider)
       .sendMessage(channelId: targetId, content: url);
 }
+
+// Fork: container-backed entrypoints so InvitePeopleFlow callbacks survive caller unmount.
+Future<({String url, String channelName, bool useVanityUrl})?>
+forkCreateChannelInviteLink({
+  required ProviderContainer container,
+  required String channelId,
+  required String channelName,
+  int maxAge = kDefaultInviteMaxAgeSeconds,
+  int maxUses = 0,
+  bool temporary = false,
+}) => _createChannelInviteLinkInContainer(
+  container: container,
+  channelId: channelId,
+  channelName: channelName,
+  maxAge: maxAge,
+  maxUses: maxUses,
+  temporary: temporary,
+);
+
+Future<void> forkSendInviteLinkMessage({
+  required ProviderContainer container,
+  required String? channelId,
+  required String? recipientId,
+  required String url,
+}) async {
+  String? targetId = channelId;
+  if (targetId == null && recipientId != null) {
+    targetId = await container
+        .read(dmRepositoryProvider)
+        .ensureDmChannel(recipientId);
+  }
+  if (targetId == null) {
+    return;
+  }
+  await container
+      .read(messageRepositoryProvider)
+      .sendMessage(channelId: targetId, content: url);
+}

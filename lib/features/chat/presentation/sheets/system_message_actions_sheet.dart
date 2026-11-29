@@ -64,7 +64,20 @@ Future<void> showSystemMessageActionsSheet(
     onQuickReaction: (item) =>
         _forkToggleQuickReaction(chatNotifier, message, item),
   );
-  if (action == null || (action != MessageAction.delete && !context.mounted)) {
+  if (action == null) {
+    return;
+  }
+  if (action == MessageAction.delete) {
+    unawaited(
+      _forkConfirmDeleteSystemMessage(
+        chatNotifier,
+        message: message,
+        guildId: guildId,
+      ),
+    );
+    return;
+  }
+  if (!context.mounted || !ref.context.mounted) {
     return;
   }
   handleSystemMessageAction(
@@ -119,6 +132,8 @@ void handleSystemMessageAction(
   }
   switch (action) {
     case MessageAction.addReaction:
+      final ChatViewModel reactionNotifier =
+          forkChatNotifier ?? ref.read(chatViewModelProvider.notifier);
       unawaited(
         FluxerEmojiPickerSheet.show(
           context,
@@ -126,7 +141,7 @@ void handleSystemMessageAction(
           visibleTabs: const [ExpressionPickerTab.emojis],
           usageHistory: EmojiUsageHistory.reaction,
           onEmojiSelected: (emoji) =>
-              toggleSystemMessageReactionFromEmoji(ref, message, emoji),
+              _forkToggleReactionFromEmoji(reactionNotifier, message, emoji),
         ),
       );
     case MessageAction.viewReactions:
@@ -298,4 +313,23 @@ Future<void> _forkConfirmDeleteSystemMessage(
   if (confirmed ?? false) {
     unawaited(chatNotifier.deleteMessage(message.id));
   }
+}
+
+void _forkToggleReactionFromEmoji(
+  ChatViewModel notifier,
+  Message message,
+  FluxerSelectedEmoji emoji,
+) {
+  if (emoji.isCustom) {
+    unawaited(
+      notifier.toggleReaction(
+        message.id,
+        emoji.name,
+        emojiId: emoji.emojiId,
+        animated: emoji.animated,
+      ),
+    );
+    return;
+  }
+  unawaited(notifier.toggleReaction(message.id, emoji.surrogates));
 }
