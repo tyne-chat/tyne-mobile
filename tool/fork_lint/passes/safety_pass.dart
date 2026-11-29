@@ -62,21 +62,26 @@ Set<String> _collectFormalParamNames(FunctionBody body) {
 
 void _collectOnDisposeInvocationResets(
   MethodInvocation call,
-  Map<String, MethodDeclaration> methodsByName,
+  Map<String, MethodDeclaration> syncMethodsByName,
   Set<String> declaredFields,
   Set<String> enclosingShadows,
   Set<String> out,
 ) {
   if (call.methodName.name != 'onDispose' ||
-      call.argumentList.arguments.isEmpty) {
+      call.isNullAware ||
+      call.argumentList.arguments.length != 1) {
     return;
   }
-  final Argument arg = call.argumentList.arguments.first;
+  final Argument rawArg = call.argumentList.arguments.single;
+  final AstNode arg = rawArg is Expression ? rawArg.unParenthesized : rawArg;
   if (arg is FunctionExpression) {
+    if (arg.body.keyword != null || arg.body.star != null) {
+      return;
+    }
     out.addAll(
       definitelyResetFieldsInBody(
         arg.body,
-        methodsByName,
+        syncMethodsByName,
         null,
         declaredFields,
         enclosingShadows,
@@ -85,19 +90,22 @@ void _collectOnDisposeInvocationResets(
     return;
   }
   if (arg is Expression) {
-    final Expression unwrapped = arg.unParenthesized;
-    final String? methodName = DartFileIR.fieldTargetName(unwrapped);
+    final bool isExplicitThis =
+        (arg is PropertyAccess && arg.target is ThisExpression) ||
+        (arg is PrefixedIdentifier && arg.prefix.name == 'this');
+    final String? methodName = DartFileIR.fieldTargetName(arg);
     final bool shadowedLocal =
-        unwrapped is SimpleIdentifier &&
-        enclosingShadows.contains(unwrapped.name);
+        !isExplicitThis &&
+        methodName != null &&
+        enclosingShadows.contains(methodName);
     final MethodDeclaration? helper = (methodName == null || shadowedLocal)
         ? null
-        : methodsByName[methodName];
+        : syncMethodsByName[methodName];
     if (helper != null) {
       out.addAll(
         definitelyResetFieldsInBody(
           helper.body,
-          methodsByName,
+          syncMethodsByName,
           null,
           declaredFields,
         ),
@@ -116,6 +124,15 @@ Set<String> _collectUnconditionalOnDisposeResets(
   if (buildBody is! BlockFunctionBody) {
     return reset;
   }
+  final Map<String, MethodDeclaration> syncMethodsByName =
+      <String, MethodDeclaration>{
+        for (final MapEntry<String, MethodDeclaration> e
+            in methodsByName.entries)
+          if (!e.value.isStatic &&
+              e.value.body.keyword == null &&
+              e.value.body.star == null)
+            e.key: e.value,
+      };
   final Set<String> enclosingShadows = _collectFormalParamNames(buildBody);
   for (final Statement stmt in buildBody.block.statements) {
     if (stmt is VariableDeclarationStatement) {
@@ -130,6 +147,9 @@ Set<String> _collectUnconditionalOnDisposeResets(
       stmt.declaration.pattern.accept(collector);
     }
   }
+  if (enclosingShadows.contains('ref')) {
+    return reset;
+  }
   for (final Statement stmt in buildBody.block.statements) {
     if (ir.containsSyncControlExitOrAwait(stmt)) {
       break;
@@ -138,29 +158,745 @@ Set<String> _collectUnconditionalOnDisposeResets(
       continue;
     }
     final Expression expr = stmt.expression.unParenthesized;
-    if (expr is MethodInvocation && expr.target?.toSource() == 'ref') {
-      _collectOnDisposeInvocationResets(
-        expr,
-        methodsByName,
-        declaredFields,
-        enclosingShadows,
-        reset,
-      );
-    } else if (expr is CascadeExpression && expr.target.toSource() == 'ref') {
-      for (final Expression section in expr.cascadeSections) {
-        if (section is MethodInvocation) {
-          _collectOnDisposeInvocationResets(
-            section,
-            methodsByName,
-            declaredFields,
-            enclosingShadows,
-            reset,
-          );
+    if (expr is MethodInvocation && !expr.isNullAware) {
+      final Expression? target = expr.target?.unParenthesized;
+      if (target is SimpleIdentifier && target.name == 'ref') {
+        _collectOnDisposeInvocationResets(
+          expr,
+          syncMethodsByName,
+          declaredFields,
+          enclosingShadows,
+          reset,
+        );
+      }
+    } else if (expr is CascadeExpression && !expr.isNullAware) {
+      final Expression target = expr.target.unParenthesized;
+      if (target is SimpleIdentifier && target.name == 'ref') {
+        for (final Expression section in expr.cascadeSections) {
+          if (section is MethodInvocation &&
+              section.isCascaded &&
+              section.target == null &&
+              !section.isNullAware) {
+            _collectOnDisposeInvocationResets(
+              section,
+              syncMethodsByName,
+              declaredFields,
+              enclosingShadows,
+              reset,
+            );
+          }
+          if (ir.containsSyncControlExitOrAwait(section)) {
+            break;
+          }
         }
       }
     }
   }
   return reset;
+}
+
+final RegExp _buildScopedCollectionType = RegExp(
+  r'^(Map|Set|List|Queue|HashMap|LinkedHashMap|HashSet|LinkedHashSet)\b',
+);
+
+class _ScopedDeclaredNameCollector extends RecursiveAstVisitor<void> {
+  _ScopedDeclaredNameCollector(this.names, {this.descendIntoClosures = false});
+
+  final Set<String> names;
+  final bool descendIntoClosures;
+
+  @override
+  void visitVariableDeclaration(VariableDeclaration node) {
+    if (node.parent?.parent is! FieldDeclaration &&
+        node.parent?.parent is! TopLevelVariableDeclaration) {
+      names.add(node.name.lexeme);
+    }
+    super.visitVariableDeclaration(node);
+  }
+
+  @override
+  void visitDeclaredVariablePattern(DeclaredVariablePattern node) {
+    names.add(node.name.lexeme);
+    super.visitDeclaredVariablePattern(node);
+  }
+
+  @override
+  void visitFunctionDeclaration(FunctionDeclaration node) {
+    names.add(node.name.lexeme);
+    if (descendIntoClosures) {
+      super.visitFunctionDeclaration(node);
+    }
+  }
+
+  @override
+  void visitFunctionExpression(FunctionExpression node) {
+    if (descendIntoClosures) {
+      super.visitFunctionExpression(node);
+    }
+  }
+
+  @override
+  void visitCatchClause(CatchClause node) {
+    final String? exc = node.exceptionParameter?.name.lexeme;
+    if (exc != null && exc.isNotEmpty) {
+      names.add(exc);
+    }
+    final String? st = node.stackTraceParameter?.name.lexeme;
+    if (st != null && st.isNotEmpty) {
+      names.add(st);
+    }
+    super.visitCatchClause(node);
+  }
+
+  @override
+  void visitRegularFormalParameter(RegularFormalParameter node) {
+    final String? n = node.name?.lexeme;
+    if (n != null && n.isNotEmpty) {
+      names.add(n);
+    }
+    super.visitRegularFormalParameter(node);
+  }
+}
+
+final Set<String> _safeNullableTeardownMethods = <String>{
+  'cancel',
+  'close',
+  'dispose',
+  'stop',
+};
+
+String? _terminalIdentifierOfTarget(Expression expr) {
+  final Expression cur = expr.unParenthesized;
+  if (cur is SimpleIdentifier) {
+    return cur.name;
+  }
+  if (cur is PrefixedIdentifier) {
+    return cur.identifier.name;
+  }
+  if (cur is PropertyAccess) {
+    return cur.propertyName.name;
+  }
+  return null;
+}
+
+ClassDeclaration? _enclosingClassNode(AstNode node) {
+  AstNode? cur = node;
+  while (cur != null) {
+    if (cur is ClassDeclaration) {
+      return cur;
+    }
+    cur = cur.parent;
+  }
+  return null;
+}
+
+bool _isInsideExtensionOrMixin(AstNode node) {
+  AstNode? cur = node;
+  while (cur != null) {
+    if (cur is ExtensionDeclaration ||
+        cur is ExtensionTypeDeclaration ||
+        cur is MixinDeclaration) {
+      return true;
+    }
+    cur = cur.parent;
+  }
+  return false;
+}
+
+bool _otherClassCouldReferenceTarget(
+  ClassDeclaration otherClass,
+  String targetClassName,
+) {
+  final RegExp word = RegExp('\\b${RegExp.escape(targetClassName)}\\b');
+  final String? ext = otherClass.extendsClause?.toSource();
+  if (ext != null && word.hasMatch(ext)) {
+    return true;
+  }
+  final String? mix = otherClass.withClause?.toSource();
+  if (mix != null && word.hasMatch(mix)) {
+    return true;
+  }
+  final String? impl = otherClass.implementsClause?.toSource();
+  return impl != null && word.hasMatch(impl);
+}
+
+class _UnitFieldWriteInspector extends RecursiveAstVisitor<void> {
+  _UnitFieldWriteInspector(
+    this.classNode,
+    this.className,
+    this.fieldName, {
+    required this.isBool,
+  });
+
+  final ClassDeclaration classNode;
+  final String className;
+  final String fieldName;
+  final bool isBool;
+  bool invalid = false;
+  final List<AssignmentExpression> nonResetWrites = <AssignmentExpression>[];
+
+  bool _isUnrelatedUnqualifiedWrite(AstNode site) {
+    if (_isInsideExtensionOrMixin(site)) {
+      return false;
+    }
+    final ClassDeclaration? enc = _enclosingClassNode(site);
+    if (enc == null) {
+      return true;
+    }
+    if (identical(enc, classNode)) {
+      return false;
+    }
+    return !_otherClassCouldReferenceTarget(enc, className);
+  }
+
+  @override
+  void visitAssignedVariablePattern(AssignedVariablePattern node) {
+    if (node.name.lexeme == fieldName && !_isUnrelatedUnqualifiedWrite(node)) {
+      invalid = true;
+    }
+    super.visitAssignedVariablePattern(node);
+  }
+
+  @override
+  void visitForEachPartsWithIdentifier(ForEachPartsWithIdentifier node) {
+    if (_terminalIdentifierOfTarget(node.identifier) == fieldName) {
+      final bool isUnqualified =
+          DartFileIR.fieldTargetName(node.identifier) == fieldName &&
+          !(node.identifier is PropertyAccess &&
+              (node.identifier as PropertyAccess).isCascaded);
+      if (!isUnqualified || !_isUnrelatedUnqualifiedWrite(node)) {
+        invalid = true;
+      }
+    }
+    super.visitForEachPartsWithIdentifier(node);
+  }
+
+  @override
+  void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
+    if (node.fieldName.name == fieldName &&
+        !_isUnrelatedUnqualifiedWrite(node)) {
+      invalid = true;
+    }
+    super.visitConstructorFieldInitializer(node);
+  }
+
+  @override
+  void visitFieldFormalParameter(FieldFormalParameter node) {
+    if (node.name.lexeme == fieldName && !_isUnrelatedUnqualifiedWrite(node)) {
+      invalid = true;
+    }
+    super.visitFieldFormalParameter(node);
+  }
+
+  @override
+  void visitSuperFormalParameter(SuperFormalParameter node) {
+    if (node.name.lexeme == fieldName && !_isUnrelatedUnqualifiedWrite(node)) {
+      invalid = true;
+    }
+    super.visitSuperFormalParameter(node);
+  }
+
+  @override
+  void visitPrefixExpression(PrefixExpression node) {
+    final String op = node.operator.lexeme;
+    if ((op == '++' || op == '--') &&
+        _terminalIdentifierOfTarget(node.operand) == fieldName) {
+      final bool isUnqualified =
+          DartFileIR.fieldTargetName(node.operand) == fieldName &&
+          !(node.operand is PropertyAccess &&
+              (node.operand as PropertyAccess).isCascaded);
+      if (!isUnqualified || !_isUnrelatedUnqualifiedWrite(node)) {
+        invalid = true;
+      }
+    }
+    super.visitPrefixExpression(node);
+  }
+
+  @override
+  void visitPostfixExpression(PostfixExpression node) {
+    final String op = node.operator.lexeme;
+    if ((op == '++' || op == '--') &&
+        _terminalIdentifierOfTarget(node.operand) == fieldName) {
+      final bool isUnqualified =
+          DartFileIR.fieldTargetName(node.operand) == fieldName &&
+          !(node.operand is PropertyAccess &&
+              (node.operand as PropertyAccess).isCascaded);
+      if (!isUnqualified || !_isUnrelatedUnqualifiedWrite(node)) {
+        invalid = true;
+      }
+    }
+    super.visitPostfixExpression(node);
+  }
+
+  @override
+  void visitAssignmentExpression(AssignmentExpression node) {
+    final Expression lhs = node.leftHandSide.unParenthesized;
+    if (_terminalIdentifierOfTarget(lhs) == fieldName) {
+      final bool isCascaded = lhs is PropertyAccess && lhs.isCascaded;
+      final bool isSelfTarget =
+          !isCascaded && DartFileIR.fieldTargetName(lhs) == fieldName;
+      if (!isSelfTarget) {
+        invalid = true;
+      } else if (identical(_enclosingClassNode(node), classNode) &&
+          !_isInsideExtensionOrMixin(node)) {
+        if (node.operator.lexeme != '=') {
+          invalid = true;
+        } else {
+          final bool isReset = isBool
+              ? _isFalseLiteral(node.rightHandSide)
+              : _isNullLiteral(node.rightHandSide);
+          if (!isReset) {
+            nonResetWrites.add(node);
+          }
+        }
+      } else if (!_isUnrelatedUnqualifiedWrite(node)) {
+        invalid = true;
+      }
+    }
+    super.visitAssignmentExpression(node);
+  }
+}
+
+bool _isDirectNullAwareFieldTeardown(MethodInvocation call, String fieldName) {
+  if (!call.isNullAware ||
+      call.isCascaded ||
+      call.argumentList.arguments.isNotEmpty ||
+      !_safeNullableTeardownMethods.contains(call.methodName.name)) {
+    return false;
+  }
+  final Expression? target = call.target?.unParenthesized;
+  return target != null && DartFileIR.fieldTargetName(target) == fieldName;
+}
+
+bool _isSafePreResetOnDisposeExpr(
+  Expression expr,
+  String fieldName,
+  ClassIR classIR,
+  Set<String> localShadows,
+) {
+  final Expression cur = expr.unParenthesized;
+  if (cur is MethodInvocation) {
+    if (_isDirectNullAwareFieldTeardown(cur, fieldName)) {
+      return true;
+    }
+    if (!cur.isNullAware &&
+        !cur.isCascaded &&
+        cur.target == null &&
+        cur.methodName.name == 'unawaited' &&
+        cur.argumentList.arguments.length == 1 &&
+        !localShadows.contains('unawaited') &&
+        !classIR.methodsByName.containsKey('unawaited')) {
+      final Argument innerArg = cur.argumentList.arguments.single;
+      if (innerArg is Expression) {
+        final Expression unwrappedInner = innerArg.unParenthesized;
+        return unwrappedInner is MethodInvocation &&
+            _isDirectNullAwareFieldTeardown(unwrappedInner, fieldName);
+      }
+    }
+    return false;
+  }
+  if (cur is FunctionExpressionInvocation &&
+      cur.typeArguments == null &&
+      cur.argumentList.arguments.length == 1 &&
+      !localShadows.contains('unawaited') &&
+      !classIR.methodsByName.containsKey('unawaited')) {
+    final Expression fn = cur.function.unParenthesized;
+    if (fn is SimpleIdentifier && fn.name == 'unawaited') {
+      final Argument innerArg = cur.argumentList.arguments.single;
+      if (innerArg is Expression) {
+        final Expression unwrappedInner = innerArg.unParenthesized;
+        return unwrappedInner is MethodInvocation &&
+            _isDirectNullAwareFieldTeardown(unwrappedInner, fieldName);
+      }
+    }
+  }
+  return false;
+}
+
+bool _onDisposeBlockSafelyResetsField(
+  Block block,
+  ClassIR classIR,
+  String fieldName,
+  Set<String> localShadows, {
+  required bool isBool,
+}) {
+  for (final Statement stmt in block.statements) {
+    if (stmt is EmptyStatement) {
+      continue;
+    }
+    if (stmt is ExpressionStatement) {
+      final Expression expr = stmt.expression.unParenthesized;
+      if (expr is AssignmentExpression &&
+          _isResetAssignmentForKind(expr, fieldName, isBool: isBool)) {
+        return true;
+      }
+      if (!isBool &&
+          _isSafePreResetOnDisposeExpr(
+            expr,
+            fieldName,
+            classIR,
+            localShadows,
+          )) {
+        continue;
+      }
+      return false;
+    }
+    if (stmt is VariableDeclarationStatement && !stmt.variables.isLate) {
+      bool allCapturesSafe = true;
+      for (final VariableDeclaration v in stmt.variables.variables) {
+        final Expression? init = v.initializer?.unParenthesized;
+        if (init != null && DartFileIR.fieldTargetName(init) != fieldName) {
+          allCapturesSafe = false;
+          break;
+        }
+      }
+      if (allCapturesSafe) {
+        continue;
+      }
+      return false;
+    }
+    if (stmt is TryStatement && stmt.finallyBlock != null) {
+      return _onDisposeBlockSafelyResetsField(
+        stmt.finallyBlock!,
+        classIR,
+        fieldName,
+        localShadows,
+        isBool: isBool,
+      );
+    }
+    return false;
+  }
+  return false;
+}
+
+bool _onDisposeBodySafelyResetsField(
+  FunctionBody body,
+  ClassIR classIR,
+  String fieldName,
+  Set<String> localShadows, {
+  required bool isBool,
+}) {
+  if (body.keyword != null || body.star != null) {
+    return false;
+  }
+  if (body is ExpressionFunctionBody) {
+    final Expression expr = body.expression.unParenthesized;
+    return expr is AssignmentExpression &&
+        _isResetAssignmentForKind(expr, fieldName, isBool: isBool);
+  }
+  if (body is BlockFunctionBody) {
+    return _onDisposeBlockSafelyResetsField(
+      body.block,
+      classIR,
+      fieldName,
+      localShadows,
+      isBool: isBool,
+    );
+  }
+  return false;
+}
+
+Set<String> _collectSyncBodyDeclaredNames(
+  MethodDeclaration method, {
+  bool includeOwnParams = true,
+}) {
+  final Set<String> names = <String>{};
+  if (includeOwnParams) {
+    for (final FormalParameter p
+        in method.parameters?.parameters ?? const <FormalParameter>[]) {
+      if (p is FieldFormalParameter || p is SuperFormalParameter) {
+        continue;
+      }
+      final String? n = p.name?.lexeme;
+      if (n != null && n.isNotEmpty) {
+        names.add(n);
+      }
+    }
+  }
+  method.body.accept(
+    _ScopedDeclaredNameCollector(names, descendIntoClosures: false),
+  );
+  return names;
+}
+
+Set<String> _collectClosureDeclaredNames(FunctionExpression closure) {
+  final Set<String> names = <String>{};
+  for (final FormalParameter p
+      in closure.parameters?.parameters ?? const <FormalParameter>[]) {
+    if (p is FieldFormalParameter || p is SuperFormalParameter) {
+      continue;
+    }
+    final String? n = p.name?.lexeme;
+    if (n != null && n.isNotEmpty) {
+      names.add(n);
+    }
+  }
+  closure.body.accept(
+    _ScopedDeclaredNameCollector(names, descendIntoClosures: true),
+  );
+  return names;
+}
+
+bool _isSyncBuildBlockWrite(
+  AssignmentExpression assignment,
+  MethodDeclaration buildMethod,
+) {
+  AstNode? stmt = assignment.parent;
+  while (stmt is ParenthesizedExpression) {
+    stmt = stmt.parent;
+  }
+  if (stmt is! ExpressionStatement) {
+    return false;
+  }
+  final AstNode? block = stmt.parent;
+  if (block is! Block) {
+    return false;
+  }
+  AstNode? cur = block;
+  while (cur != null && !identical(cur, buildMethod.body)) {
+    if (cur is ClassDeclaration ||
+        (cur is MethodDeclaration && !identical(cur, buildMethod)) ||
+        cur is ConstructorDeclaration ||
+        cur is FunctionExpression ||
+        cur is FunctionDeclaration ||
+        cur is WhileStatement ||
+        cur is DoStatement ||
+        cur is ForStatement ||
+        cur is ForElement ||
+        cur is CatchClause ||
+        cur is SwitchExpression) {
+      return false;
+    }
+    cur = cur.parent;
+  }
+  return identical(cur, buildMethod.body);
+}
+
+bool _onDisposeInvocationResetsField(
+  MethodInvocation call,
+  ClassIR classIR,
+  String fieldName,
+  Set<String> buildShadows, {
+  required bool isBool,
+}) {
+  if (call.methodName.name != 'onDispose' ||
+      call.isNullAware ||
+      call.argumentList.arguments.length != 1) {
+    return false;
+  }
+  final Argument rawArg = call.argumentList.arguments.single;
+  final AstNode arg = rawArg is Expression ? rawArg.unParenthesized : rawArg;
+  if (arg is FunctionExpression) {
+    final Set<String> closureNames = _collectClosureDeclaredNames(arg);
+    if (closureNames.contains(fieldName)) {
+      return false;
+    }
+    return _onDisposeBodySafelyResetsField(
+      arg.body,
+      classIR,
+      fieldName,
+      <String>{...buildShadows, ...closureNames},
+      isBool: isBool,
+    );
+  }
+  if (arg is Expression) {
+    final bool isExplicitThis =
+        (arg is PropertyAccess && arg.target is ThisExpression) ||
+        (arg is PrefixedIdentifier && arg.prefix.name == 'this');
+    final String? helperName = DartFileIR.fieldTargetName(arg);
+    if (helperName == null) {
+      return false;
+    }
+    if (!isExplicitThis && buildShadows.contains(helperName)) {
+      return false;
+    }
+    final MethodDeclaration? helper = classIR.methodsByName[helperName];
+    if (helper == null ||
+        helper.isStatic ||
+        helper.body is! BlockFunctionBody ||
+        helper.body.keyword != null ||
+        helper.body.star != null) {
+      return false;
+    }
+    final Set<String> helperShadows = _collectSyncBodyDeclaredNames(helper);
+    if (helperShadows.contains(fieldName)) {
+      return false;
+    }
+    return _onDisposeBodySafelyResetsField(
+      helper.body,
+      classIR,
+      fieldName,
+      helperShadows,
+      isBool: isBool,
+    );
+  }
+  return false;
+}
+
+bool _statementIsBuildScopedOnDisposeReset(
+  Statement stmt,
+  ClassIR classIR,
+  String fieldName,
+  Set<String> buildShadows, {
+  required bool isBool,
+}) {
+  if (stmt is! ExpressionStatement) {
+    return false;
+  }
+  final Expression expr = stmt.expression.unParenthesized;
+  if (expr is MethodInvocation && !expr.isNullAware && !expr.isCascaded) {
+    final Expression? target = expr.target?.unParenthesized;
+    if (target is SimpleIdentifier && target.name == 'ref') {
+      return _onDisposeInvocationResetsField(
+        expr,
+        classIR,
+        fieldName,
+        buildShadows,
+        isBool: isBool,
+      );
+    }
+  } else if (expr is CascadeExpression &&
+      !expr.isNullAware &&
+      expr.cascadeSections.isNotEmpty) {
+    final Expression target = expr.target.unParenthesized;
+    if (target is SimpleIdentifier && target.name == 'ref') {
+      final Expression firstSection = expr.cascadeSections.first;
+      return firstSection is MethodInvocation &&
+          firstSection.isCascaded &&
+          firstSection.target == null &&
+          !firstSection.isNullAware &&
+          _onDisposeInvocationResetsField(
+            firstSection,
+            classIR,
+            fieldName,
+            buildShadows,
+            isBool: isBool,
+          );
+    }
+  }
+  return false;
+}
+
+bool _hasOnlyGeneratedPartDirectives(CompilationUnit unit) {
+  for (final Directive d in unit.directives) {
+    if (d is PartOfDirective) {
+      return false;
+    }
+    if (d is PartDirective) {
+      final String? uri = d.uri.stringValue;
+      if (uri == null ||
+          (!uri.endsWith('.g.dart') && !uri.endsWith('.freezed.dart'))) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool _isBuildScopedOnDisposeField(
+  DartFileIR ir,
+  MethodDeclaration buildMethod,
+  ClassIR classIR,
+  VariableDeclaration field,
+  String fieldName,
+  String? typeSrc,
+  ClassFieldUsage? usage,
+) {
+  final CompilationUnit? compUnit = ir.sourceUnit.unit;
+  if (compUnit == null ||
+      !fieldName.startsWith('_') ||
+      !_hasOnlyGeneratedPartDirectives(compUnit)) {
+    return false;
+  }
+  final FunctionBody buildBody = buildMethod.body;
+  if (buildBody is! BlockFunctionBody ||
+      buildBody.keyword != null ||
+      buildBody.star != null) {
+    return false;
+  }
+  final AstNode? declList = field.parent;
+  if (declList is! VariableDeclarationList ||
+      declList.isFinal ||
+      declList.isLate) {
+    return false;
+  }
+  final AstNode? fieldDecl = declList.parent;
+  if (fieldDecl is FieldDeclaration && fieldDecl.isStatic) {
+    return false;
+  }
+  for (final MethodDeclaration m
+      in classIR.node.body.childEntities.whereType<MethodDeclaration>()) {
+    if ((m.isSetter || m.isGetter) && m.name.lexeme == fieldName) {
+      return false;
+    }
+  }
+
+  final bool isBool =
+      typeSrc == 'bool' &&
+      field.initializer != null &&
+      _isFalseLiteral(field.initializer!);
+  final bool isNullable =
+      typeSrc != null &&
+      typeSrc.endsWith('?') &&
+      !_buildScopedCollectionType.hasMatch(typeSrc) &&
+      (field.initializer == null || _isNullLiteral(field.initializer!));
+  if (!isBool && !isNullable) {
+    return false;
+  }
+
+  if (usage == null ||
+      usage.increments != 0 ||
+      usage.decrements != 0 ||
+      usage.assignments.isEmpty) {
+    return false;
+  }
+
+  final _UnitFieldWriteInspector unitWrites = _UnitFieldWriteInspector(
+    classIR.node,
+    classIR.name,
+    fieldName,
+    isBool: isBool,
+  );
+  compUnit.accept(unitWrites);
+  if (unitWrites.invalid || unitWrites.nonResetWrites.length != 1) {
+    return false;
+  }
+
+  final Set<String> buildShadows = _collectSyncBodyDeclaredNames(buildMethod);
+  if (buildShadows.contains('ref') || buildShadows.contains(fieldName)) {
+    return false;
+  }
+
+  final AssignmentExpression write = unitWrites.nonResetWrites.single;
+  if (!_isSyncBuildBlockWrite(write, buildMethod)) {
+    return false;
+  }
+
+  AstNode? writeStmt = write.parent;
+  while (writeStmt is ParenthesizedExpression) {
+    writeStmt = writeStmt.parent;
+  }
+  if (writeStmt is! ExpressionStatement || writeStmt.parent is! Block) {
+    return false;
+  }
+  final Block block = writeStmt.parent! as Block;
+  final int idx = block.statements.indexOf(writeStmt);
+  if (idx == -1) {
+    return false;
+  }
+
+  int i = idx + 1;
+  while (i < block.statements.length && block.statements[i] is EmptyStatement) {
+    i++;
+  }
+  return i < block.statements.length &&
+      _statementIsBuildScopedOnDisposeReset(
+        block.statements[i],
+        classIR,
+        fieldName,
+        buildShadows,
+        isBool: isBool,
+      );
 }
 
 bool _isFalseLiteral(Expression expr) {
@@ -858,6 +1594,15 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
       if (_isPureMonotonicIntCounter(field, typeSrc, usage) ||
           _isTryFinallyScopedMutex(ir, field, fieldName, typeSrc, usage) ||
           _isSequentialFutureQueue(field, fieldName, typeSrc, usage) ||
+          _isBuildScopedOnDisposeField(
+            ir,
+            buildMethod,
+            classIR,
+            field,
+            fieldName,
+            typeSrc,
+            usage,
+          ) ||
           _isWhenCompleteWorkerField(
             ir,
             field,
