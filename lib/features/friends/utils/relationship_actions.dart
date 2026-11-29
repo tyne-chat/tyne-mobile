@@ -77,16 +77,16 @@ Future<void> sendFriendRequestTo(
   FluxerLocalizations l10n,
   String userId,
 ) async {
+  final friendRepo = ref.read(friendRepositoryProvider);
+  final toasts = ref.read(toastProvider.notifier);
   try {
-    await ref.read(friendRepositoryProvider).sendFriendRequest(userId);
-    ref
-        .read(toastProvider.notifier)
-        .show(
-          FluxerToast(
-            message: l10n.dmFriendRequestSentToast,
-            variant: FluxerToastVariant.success,
-          ),
-        );
+    await friendRepo.sendFriendRequest(userId);
+    toasts.show(
+      FluxerToast(
+        message: l10n.dmFriendRequestSentToast,
+        variant: FluxerToastVariant.success,
+      ),
+    );
   } on Object catch (error) {
     await showApiErrorFromRoot(ApiErrorAction.sendFriendRequest, error);
   }
@@ -118,9 +118,10 @@ Future<void> _runRelationshipAction(
   ApiErrorAction errorAction,
   Future<void> Function() action,
 ) async {
+  final ProviderContainer container = ref.container;
   try {
     await action();
-    ref.invalidate(friendsListProvider);
+    container.invalidate(friendsListProvider);
   } on Object catch (error, stackTrace) {
     talker.error('[Relationship] action failed: $error', error, stackTrace);
     await showApiErrorFromRoot(errorAction, error);
