@@ -115,6 +115,9 @@ mixin _ChannelMenuActions {
       l10n: l10n,
       state: menuState,
     );
+    if (!context.mounted || !ref.context.mounted) {
+      return;
+    }
     if (!usesDesktopPointerUi(context)) {
       return await FluxerBottomSheet.showScrollable<void>(
         context,
@@ -127,14 +130,20 @@ mixin _ChannelMenuActions {
             scrollController: scrollController,
             groups: groups,
             menuState: menuState,
-            onAction: (ChannelMenuAction action) => _handleChannelMenuAction(
-              action,
-              hostContext: context,
-              menuContext: sheetContext,
-              ref: ref,
-              close: close,
-              menuState: menuState,
-            ),
+            onAction: (ChannelMenuAction action) {
+              if (!ref.context.mounted) {
+                close();
+                return;
+              }
+              _handleChannelMenuAction(
+                action,
+                hostContext: context,
+                menuContext: sheetContext,
+                ref: ref,
+                close: close,
+                menuState: menuState,
+              );
+            },
           );
         },
       );
@@ -142,30 +151,50 @@ mixin _ChannelMenuActions {
     return await FluxerActionMenu.show(
       context,
       position: position,
-      builder: (menuContext, close) => channelMenuGroupsToWidgets(
-        context: menuContext,
-        groups: groups,
-        menuState: menuState,
-        onMuteFor: (int? durationSeconds) => unawaited(
-          _muteChannel(ref, close: close, durationSeconds: durationSeconds),
-        ),
-        onDuplicateSelect: (FluxerKeyModifiers modifiers) {
-          close();
-          unawaited(
-            modifiers.shift
-                ? _duplicateChannelImmediately(context, ref)
-                : _duplicateChannel(context, ref),
-          );
-        },
-        onAction: (ChannelMenuAction action) => _handleChannelMenuAction(
-          action,
-          hostContext: context,
-          menuContext: menuContext,
-          ref: ref,
-          close: close,
+      builder: (menuContext, close) {
+        if (!ref.context.mounted) {
+          return const <Widget>[];
+        }
+        return channelMenuGroupsToWidgets(
+          context: menuContext,
+          groups: groups,
           menuState: menuState,
-        ),
-      ),
+          onMuteFor: (int? durationSeconds) {
+            if (!ref.context.mounted) {
+              close();
+              return;
+            }
+            unawaited(
+              _muteChannel(ref, close: close, durationSeconds: durationSeconds),
+            );
+          },
+          onDuplicateSelect: (FluxerKeyModifiers modifiers) {
+            close();
+            if (!context.mounted || !ref.context.mounted) {
+              return;
+            }
+            unawaited(
+              modifiers.shift
+                  ? _duplicateChannelImmediately(context, ref)
+                  : _duplicateChannel(context, ref),
+            );
+          },
+          onAction: (ChannelMenuAction action) {
+            if (!ref.context.mounted) {
+              close();
+              return;
+            }
+            _handleChannelMenuAction(
+              action,
+              hostContext: context,
+              menuContext: menuContext,
+              ref: ref,
+              close: close,
+              menuState: menuState,
+            );
+          },
+        );
+      },
     );
   }
 
@@ -318,6 +347,9 @@ mixin _ChannelMenuActions {
       return;
     }
     final int? flags = await _loadChannelOverrideFlags(ref);
+    if (!ref.context.mounted) {
+      return;
+    }
     await ref
         .read(guildUserSettingsRepositoryProvider)
         .updateChannelOverride(
@@ -454,7 +486,7 @@ mixin _ChannelMenuActions {
       muteTitle: l10n.notificationMuteChannel,
       useRootNavigator: isMobileLayout(context),
     );
-    if (selection == null) {
+    if (selection == null || !ref.context.mounted) {
       return;
     }
     await _muteChannel(
