@@ -327,12 +327,18 @@ class _ForumPostComposerState extends ConsumerState<_ForumPostComposer> {
     container
         .read(threadCreateCooldownsProvider.notifier)
         .start(forum.id, forum.rateLimitPerUser);
-    if (!mounted || !widget.hostContext.mounted || !sameSession(container)) {
+    if (!mounted ||
+        !widget.hostContext.mounted ||
+        !widget.hostRef.context.mounted ||
+        !sameSession(container)) {
       return;
     }
     final BuildContext hostContext = widget.hostContext;
     final WidgetRef hostRef = widget.hostRef;
     widget.close();
+    if (!hostContext.mounted || !hostRef.context.mounted) {
+      return;
+    }
     await openThreadById(
       hostContext,
       hostRef,
