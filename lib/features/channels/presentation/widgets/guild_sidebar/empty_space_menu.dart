@@ -24,6 +24,9 @@ Future<void> showChannelListContextMenu(
   await ref
       .read(guildPermissionsProvider(readAccountUserId(ref)).notifier)
       .refreshPermissions(guild.id);
+  if (!context.mounted || !ref.context.mounted) {
+    return;
+  }
   final int permissions =
       ref.read(guildPermissionsProvider(readAccountUserId(ref)))[guild.id] ?? 0;
   final bool canManageChannels = hasPermission(
@@ -32,15 +35,15 @@ Future<void> showChannelListContextMenu(
   );
   final bool canInvite =
       await resolveGuildInvitableChannel(ref: ref, guildId: guild.id) != null;
-  final bool hideMutedChannels =
-      ref.read(guildMuteProvider(guild.id)).value?.hideMutedChannels ?? false;
-  if (!context.mounted) {
+  if (!context.mounted || !ref.context.mounted) {
     return;
   }
+  final bool hideMutedChannels =
+      ref.read(guildMuteProvider(guild.id)).value?.hideMutedChannels ?? false;
 
   void run(GuildAction action, VoidCallback close) {
     close();
-    if (context.mounted) {
+    if (context.mounted && ref.context.mounted) {
       unawaited(runGuildMenuAction(context, ref, guild: guild, action: action));
     }
   }

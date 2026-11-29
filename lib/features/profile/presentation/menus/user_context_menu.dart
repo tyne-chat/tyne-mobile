@@ -53,7 +53,7 @@ class UserContextMenu {
         message: message,
       ),
     );
-    if (!context.mounted) {
+    if (!context.mounted || !ref.context.mounted) {
       return;
     }
     await FluxerActionMenu.show(
@@ -65,6 +65,9 @@ class UserContextMenu {
           ? null
           : UserMenuSheetSubtitle(state: state),
       builder: (BuildContext menuContext, VoidCallback close) {
+        if (!ref.context.mounted) {
+          return const <Widget>[];
+        }
         final UserMenuScope scope = UserMenuScope(
           hostContext: context,
           ref: ref,
