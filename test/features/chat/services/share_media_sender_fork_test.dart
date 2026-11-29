@@ -124,7 +124,10 @@ class _GatedXFile extends XFile {
 Future<void> _pumpUntil(WidgetTester tester, bool Function() isDone) async {
   for (int i = 0; i < 200 && !isDone(); i++) {
     await tester.pump(const Duration(milliseconds: 10));
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    final Duration realWait = i < 10
+        ? Duration.zero
+        : const Duration(milliseconds: 25);
+    await tester.runAsync(() => Future<void>.delayed(realWait));
   }
   expect(isDone(), isTrue);
 }
@@ -359,8 +362,10 @@ void main() {
     'completes send without error when caller WidgetRef unmounts during await',
     (WidgetTester tester) async {
       final FluxerDatabase db = openTestDatabase();
-      await db.channelDao.upsertChannel(
-        ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+      await tester.runAsync(
+        () => db.channelDao.upsertChannel(
+          ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+        ),
       );
       final _RecordingMessageRepository repo = _RecordingMessageRepository();
       final Completer<bool> immuneCompleter = Completer<bool>();
@@ -422,8 +427,10 @@ void main() {
     WidgetTester tester,
   ) async {
     final FluxerDatabase db = openTestDatabase();
-    await db.channelDao.upsertChannel(
-      ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+    await tester.runAsync(
+      () => db.channelDao.upsertChannel(
+        ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+      ),
     );
     final _RecordingMessageRepository repo = _RecordingMessageRepository();
     late ShareMediaSender sender;
@@ -471,8 +478,10 @@ void main() {
       final File mediaFile = File('${tempDir.path}/photo.jpg')
         ..writeAsBytesSync(<int>[1, 2, 3, 4]);
       final FluxerDatabase db = openTestDatabase();
-      await db.channelDao.upsertChannel(
-        ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+      await tester.runAsync(
+        () => db.channelDao.upsertChannel(
+          ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+        ),
       );
       final _RecordingMessageRepository repo = _RecordingMessageRepository();
       final Completer<void> prepareGate = Completer<void>();
@@ -549,11 +558,15 @@ void main() {
       final File mediaFile = File('${tempDir.path}/photo.jpg')
         ..writeAsBytesSync(<int>[1, 2, 3, 4]);
       final FluxerDatabase db = openTestDatabase();
-      await db.channelDao.upsertChannel(
-        ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+      await tester.runAsync(
+        () => db.channelDao.upsertChannel(
+          ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+        ),
       );
-      await db.channelDao.upsertChannel(
-        ChannelsCompanion.insert(id: 'c2', guildId: 'g1', name: 'random'),
+      await tester.runAsync(
+        () => db.channelDao.upsertChannel(
+          ChannelsCompanion.insert(id: 'c2', guildId: 'g1', name: 'random'),
+        ),
       );
       final _RecordingMessageRepository repo = _RecordingMessageRepository();
       final Completer<bool> immuneGate = Completer<bool>();
@@ -659,18 +672,23 @@ void main() {
       final String? prevFallback = accountUserIdTestFallback;
       addTearDown(() => accountUserIdTestFallback = prevFallback);
       final FluxerDatabase db = openTestDatabase();
-      await db.channelDao.upsertChannel(
-        ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+      await tester.runAsync(
+        () => db.channelDao.upsertChannel(
+          ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+        ),
       );
       for (final String? nextAccount in <String?>['u2', null]) {
         accountUserIdTestFallback = prevFallback;
         final _RecordingMessageRepository repo = _RecordingMessageRepository();
+        final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.test/v1'))
+          ..httpClientAdapter = _CapturingHttpAdapter();
         final Completer<void> fileReached = Completer<void>();
         final Completer<void> fileGate = Completer<void>();
         final ProviderContainer container = ProviderContainer(
           overrides: [
             instanceRuntimeConfigOverride(),
             fluxerDatabaseProvider.overrideWithValue(db),
+            fluxerDioProvider.overrideWithValue(dio),
             currentUserIdProvider.overrideWith(_MutableCurrentUserId.new),
             messageRepositoryProvider.overrideWithValue(repo),
             slowmodeTrackerProvider.overrideWith(_FakeSlowmodeTracker.new),
@@ -763,8 +781,10 @@ void main() {
       final String? prevFallback = accountUserIdTestFallback;
       addTearDown(() => accountUserIdTestFallback = prevFallback);
       final FluxerDatabase db = openTestDatabase();
-      await db.channelDao.upsertChannel(
-        ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+      await tester.runAsync(
+        () => db.channelDao.upsertChannel(
+          ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+        ),
       );
       for (final String? nextAccount in <String?>['u2', null]) {
         accountUserIdTestFallback = prevFallback;
@@ -775,10 +795,13 @@ void main() {
           sendReached: sendReached,
           sendError: Exception('network aborted'),
         );
+        final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.test/v1'))
+          ..httpClientAdapter = _CapturingHttpAdapter();
         final ProviderContainer container = ProviderContainer(
           overrides: [
             instanceRuntimeConfigOverride(),
             fluxerDatabaseProvider.overrideWithValue(db),
+            fluxerDioProvider.overrideWithValue(dio),
             currentUserIdProvider.overrideWith(_MutableCurrentUserId.new),
             messageRepositoryProvider.overrideWithValue(repo),
             slowmodeTrackerProvider.overrideWith(_FakeSlowmodeTracker.new),
@@ -861,8 +884,10 @@ void main() {
       final File stagedPhoto = File('${tempDir.path}/multipart.jpg')
         ..writeAsBytesSync(<int>[1, 2, 3, 4]);
       final FluxerDatabase db = openTestDatabase();
-      await db.channelDao.upsertChannel(
-        ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+      await tester.runAsync(
+        () => db.channelDao.upsertChannel(
+          ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+        ),
       );
 
       final _CapturingHttpAdapter adapter = _CapturingHttpAdapter();
