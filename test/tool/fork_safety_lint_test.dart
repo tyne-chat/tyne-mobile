@@ -1391,4 +1391,290 @@ class InferredAndPatternNotifier extends _$InferredAndPatternNotifier {
       );
     },
   );
+
+  test(
+    'exempts sync build-only writes post-dominated by synchronous ref.onDispose while flagging near-misses (tyne-chat/tyne#973)',
+    () {
+      expect(
+        _lint(
+          r'''
+part 'example.g.dart';
+
+@Riverpod(keepAlive: true)
+class BuildScopedDisposeSafeNotifier extends _$BuildScopedDisposeSafeNotifier {
+  StreamSubscription<int>? _sub;
+  bool _listening = false;
+  StreamSubscription<int>? _tearOffSub;
+  StreamSubscription<int>? _capturedFirstSub;
+  StreamSubscription<int>? _finallyResetSub;
+  bool _guardReady = true;
+
+  void _resetTearOff() {
+    _tearOffSub?.cancel();
+    _tearOffSub = null;
+  }
+
+  @override
+  int build() {
+    _guardReady = true;
+    if (!shouldRun()) {
+      return 0;
+    }
+    unawaited(_sub?.cancel());
+    _sub = stream.listen((_) {});
+    ref.onDispose(() {
+      unawaited(_sub?.cancel());
+      _sub = null;
+    });
+    _listening = true;
+    ref
+      ..onDispose(() {
+        _listening = false;
+      })
+      ..listen(otherProvider, (_, _) {});
+    _tearOffSub = stream.listen((_) {});
+    ref.onDispose(_resetTearOff);
+    _capturedFirstSub = stream.listen((_) {});
+    ref.onDispose(() {
+      final old = _capturedFirstSub;
+      _capturedFirstSub = null;
+      old?.cancel();
+    });
+    _finallyResetSub = stream.listen((_) {});
+    ref.onDispose(() {
+      try {
+        riskyTeardown();
+      } finally {
+        _finallyResetSub = null;
+      }
+    });
+    return 1;
+  }
+}
+
+@Riverpod(keepAlive: true)
+class BuildScopedDisposeUnsafeNotifier extends _$BuildScopedDisposeUnsafeNotifier {
+  StreamSubscription<int>? _outsideBuild;
+  StreamSubscription<int>? _missingNullReset;
+  StreamSubscription<int>? _asyncOnDispose;
+  StreamSubscription<int>? _earlyReturnBeforeDispose;
+  StreamSubscription<int>? _closureWrite;
+  StreamSubscription<int>? _loopWrite;
+  StreamSubscription<int>? _twoWrites;
+  StreamSubscription<int>? _shadowedInClosure;
+  StreamSubscription<int>? _interveningCall;
+  StreamSubscription<int>? _patternAssigned;
+  StreamSubscription<int>? _precedingCascadeSection;
+  StreamSubscription<int>? _chainedCascadeReceiver;
+  StreamSubscription<int>? _throwingBeforeResetInDispose;
+  StreamSubscription<int>? _bangCancelBeforeReset;
+  StreamSubscription<int>? publicFieldSub;
+  StreamSubscription<int>? _externallyWrittenSub;
+
+  @override
+  int build() {
+    if (shouldSkip()) {
+      return 0;
+    }
+    _missingNullReset = stream.listen((_) {});
+    ref.onDispose(() {
+      _missingNullReset?.cancel();
+    });
+    _asyncOnDispose = stream.listen((_) {});
+    ref.onDispose(() async {
+      _asyncOnDispose = null;
+    });
+    _earlyReturnBeforeDispose = stream.listen((_) {});
+    if (shouldBail()) {
+      return 2;
+    }
+    ref.onDispose(() {
+      _earlyReturnBeforeDispose = null;
+    });
+    addPostFrameCallback((_) {
+      _closureWrite = stream.listen((_) {});
+    });
+    ref.onDispose(() {
+      _closureWrite = null;
+    });
+    for (final s in streams) {
+      _loopWrite = s.listen((_) {});
+    }
+    ref.onDispose(() {
+      _loopWrite = null;
+    });
+    _twoWrites = stream.listen((_) {});
+    _twoWrites = stream.listen((_) {});
+    ref.onDispose(() {
+      _twoWrites = null;
+    });
+    _shadowedInClosure = stream.listen((_) {});
+    ref.onDispose(() {
+      StreamSubscription<int>? _shadowedInClosure;
+      _shadowedInClosure = null;
+    });
+    _interveningCall = stream.listen((_) {});
+    mayThrowSync();
+    ref.onDispose(() {
+      _interveningCall = null;
+    });
+    _patternAssigned = stream.listen((_) {});
+    (_patternAssigned, _) = (stream.listen((_) {}), 1);
+    ref.onDispose(() {
+      _patternAssigned = null;
+    });
+    _precedingCascadeSection = stream.listen((_) {});
+    ref
+      ..listen(otherProvider, (_, _) {})
+      ..onDispose(() {
+        _precedingCascadeSection = null;
+      });
+    _chainedCascadeReceiver = stream.listen((_) {});
+    ref..read(otherProvider).onDispose(() {
+      _chainedCascadeReceiver = null;
+    });
+    _throwingBeforeResetInDispose = stream.listen((_) {});
+    ref.onDispose(() {
+      riskyCleanupThatThrows();
+      _throwingBeforeResetInDispose = null;
+    });
+    _bangCancelBeforeReset = stream.listen((_) {});
+    ref.onDispose(() {
+      _bangCancelBeforeReset!.cancel();
+      _bangCancelBeforeReset = null;
+    });
+    publicFieldSub = stream.listen((_) {});
+    ref.onDispose(() {
+      publicFieldSub = null;
+    });
+    _externallyWrittenSub = stream.listen((_) {});
+    ref.onDispose(() {
+      _externallyWrittenSub = null;
+    });
+    ref.onDispose(() {
+      _outsideBuild = null;
+    });
+    return 0;
+  }
+
+  void startOutside() {
+    _outsideBuild = stream.listen((_) {});
+  }
+}
+
+void writePrivateOutsideClass(BuildScopedDisposeUnsafeNotifier n) {
+  n._externallyWrittenSub = stream.listen((_) {});
+}
+
+@Riverpod(keepAlive: true)
+class AsyncBuildScopedUnsafeNotifier extends _$AsyncBuildScopedUnsafeNotifier {
+  StreamSubscription<int>? _asyncBuildField;
+
+  @override
+  Future<int> build() async {
+    if (shouldSkip()) {
+      return 0;
+    }
+    await setup();
+    _asyncBuildField = stream.listen((_) {});
+    ref.onDispose(() {
+      _asyncBuildField = null;
+    });
+    return 0;
+  }
+}
+
+@Riverpod(keepAlive: true)
+class ShadowedRefNotifier extends _$ShadowedRefNotifier {
+  StreamSubscription<int>? _sub;
+
+  @override
+  int build() {
+    if (shouldSkip()) {
+      return 0;
+    }
+    final ref = fakeRef();
+    _sub = stream.listen((_) {});
+    ref.onDispose(() {
+      _sub = null;
+    });
+    return 0;
+  }
+}
+
+@Riverpod(keepAlive: true)
+class ShadowedRefUnconditionalNotifier extends _$ShadowedRefUnconditionalNotifier {
+  StreamSubscription<int>? _outsideSub;
+  StreamSubscription<int>? _delayedAsyncDisposeSub;
+  StreamSubscription<int>? _wrongCascadeTargetSub;
+
+  @override
+  int build() {
+    ref.onDispose(() async {
+      await teardown();
+      _delayedAsyncDisposeSub = null;
+    });
+    ref..read(otherProvider).onDispose(() {
+      _wrongCascadeTargetSub = null;
+    });
+    final refLocal = fakeRef();
+    return _helper(refLocal);
+  }
+
+  int _helper(Object _) => 0;
+
+  void start() {
+    _outsideSub = stream.listen((_) {});
+    _delayedAsyncDisposeSub = stream.listen((_) {});
+    _wrongCascadeTargetSub = stream.listen((_) {});
+  }
+}
+
+@Riverpod(keepAlive: true)
+class ShadowedRefTopOfBuildNotifier extends _$ShadowedRefTopOfBuildNotifier {
+  StreamSubscription<int>? _outsideSub;
+
+  @override
+  int build() {
+    final ref = fakeRef();
+    ref.onDispose(() {
+      _outsideSub = null;
+    });
+    return 0;
+  }
+
+  void start() {
+    _outsideSub = stream.listen((_) {});
+  }
+}
+''',
+          rules: const <String>{'keepalive-reset'},
+        ),
+        <String>[
+          'lib/example.dart:57:28: [keepalive-reset] mutable field `_outsideBuild` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:58:28: [keepalive-reset] mutable field `_missingNullReset` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:59:28: [keepalive-reset] mutable field `_asyncOnDispose` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:60:28: [keepalive-reset] mutable field `_earlyReturnBeforeDispose` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:61:28: [keepalive-reset] mutable field `_closureWrite` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:62:28: [keepalive-reset] mutable field `_loopWrite` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:63:28: [keepalive-reset] mutable field `_twoWrites` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:64:28: [keepalive-reset] mutable field `_shadowedInClosure` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:65:28: [keepalive-reset] mutable field `_interveningCall` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:66:28: [keepalive-reset] mutable field `_patternAssigned` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:67:28: [keepalive-reset] mutable field `_precedingCascadeSection` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:68:28: [keepalive-reset] mutable field `_chainedCascadeReceiver` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:69:28: [keepalive-reset] mutable field `_throwingBeforeResetInDispose` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:70:28: [keepalive-reset] mutable field `_bangCancelBeforeReset` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:71:28: [keepalive-reset] mutable field `publicFieldSub` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:72:28: [keepalive-reset] mutable field `_externallyWrittenSub` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:171:28: [keepalive-reset] mutable field `_asyncBuildField` on `@Riverpod(keepAlive: true)` notifier `AsyncBuildScopedUnsafeNotifier` is not reset in `build()`',
+          'lib/example.dart:189:28: [keepalive-reset] mutable field `_sub` on `@Riverpod(keepAlive: true)` notifier `ShadowedRefNotifier` is not reset in `build()`',
+          'lib/example.dart:207:28: [keepalive-reset] mutable field `_outsideSub` on `@Riverpod(keepAlive: true)` notifier `ShadowedRefUnconditionalNotifier` is not reset in `build()`',
+          'lib/example.dart:208:28: [keepalive-reset] mutable field `_delayedAsyncDisposeSub` on `@Riverpod(keepAlive: true)` notifier `ShadowedRefUnconditionalNotifier` is not reset in `build()`',
+          'lib/example.dart:209:28: [keepalive-reset] mutable field `_wrongCascadeTargetSub` on `@Riverpod(keepAlive: true)` notifier `ShadowedRefUnconditionalNotifier` is not reset in `build()`',
+          'lib/example.dart:235:28: [keepalive-reset] mutable field `_outsideSub` on `@Riverpod(keepAlive: true)` notifier `ShadowedRefTopOfBuildNotifier` is not reset in `build()`',
+        ],
+      );
+    },
+  );
 }
