@@ -883,6 +883,7 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
   }) async {
     final l10n = FluxerLocalizations.of(context);
     final db = ref.read(fluxerDatabaseProvider);
+    final dmVm = ref.read(dmViewModelProvider.notifier);
     final user = await db.userDao.getUserById(dm.recipientId);
     final relationship = isDmGroupType(dm.type)
         ? null
@@ -907,11 +908,7 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
       confirmLabel: isGroup ? l10n.dmLeaveGroup : l10n.dmCloseDm,
       isDanger: true,
       onConfirm: () {
-        unawaited(
-          ref
-              .read(dmViewModelProvider.notifier)
-              .closeDmChannel(dm.id, isGroup: isGroup),
-        );
+        unawaited(dmVm.closeDmChannel(dm.id, isGroup: isGroup));
       },
     );
   }
