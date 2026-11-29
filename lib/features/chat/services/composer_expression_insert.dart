@@ -21,6 +21,8 @@ import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/features/chat/services/fork_composer_send_origin.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
+import 'package:fluxer_app/features/chat/utils/composer/fork_sticker_staging.dart';
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 
 class ComposerExpressionInsert {
   ComposerExpressionInsert(this._ctx);
@@ -120,7 +122,10 @@ class ComposerExpressionInsert {
         .read(cloudUploadControllerProvider(readAccountUserId(ref), channelId))
         .items
         .isNotEmpty;
-    if (hasDraft || hasAttachments) {
+    // Fork: a draft of only a persona's tags does not hold the sticker back;
+    // it goes out as that persona.
+    if ((hasDraft || hasAttachments) &&
+        _forkStagesSelectedSticker(chatState, hasAttachments)) {
       ref
           .read(pendingComposerStickerProvider.notifier)
           .stage(channelId, sticker);
@@ -150,6 +155,7 @@ class ComposerExpressionInsert {
       expectedWireText: expectedWireText,
       expectedSlashActive: expectedSlashActive,
       expectedAttachmentIds: expectedAttachmentIds,
+      checkPendingSticker: true,
     );
     final resolution = await resolveOutgoingPersona(
       ref: ref,
@@ -179,13 +185,38 @@ class ComposerExpressionInsert {
         !canRetryHeldStickerSend()) {
       return;
     }
-    final ChatViewModel vm = ref.read(chatViewModelProvider.notifier);
+    clearSlashSession();
+    _ctx.controller.clear();
+    final ChatViewModel vm = ref.read(chatViewModelProvider.notifier)
+      ..updateMessageText('');
     unawaited(
       forkRunWithCapturedSendOrigin(
         forkOrigin,
         () =>
             vm.sendStickerMessage(sticker, personaData: resolution.personaData),
       ),
+    );
+  }
+
+  // Fork: whether a picked sticker waits for the draft; not when the draft is
+  // only a persona's tags.
+  bool _forkStagesSelectedSticker(
+    ChatViewState chatState,
+    bool hasAttachments,
+  ) {
+    final MyPersonasNotifier personasNotifier = ref.read(
+      myPersonasProvider.notifier,
+    );
+    return forkShouldStageStickerSelection(
+      slashSessionActive: _ctx.slashSession.isActive,
+      isEditing: chatState.editingMessage != null,
+      hasAttachments: hasAttachments,
+      wireText: _ctx.send.sendableWireText(),
+      loadedPersonas: ref.read(myPersonasProvider).asData?.value,
+      knownTags: personasNotifier.knownTags,
+      latchedPersonaId: ref
+          .read(activePersonaProvider)
+          .latchedIdFor(chatState.channelId),
     );
   }
 
