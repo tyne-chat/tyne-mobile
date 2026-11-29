@@ -414,6 +414,646 @@
       "file": "lib/shared/widgets/fluxer_render_error_placeholder.dart",
       "target": "variable _kFallbackErrorMessage",
       "reason": "Checked in source (tyne-chat/tyne#946): last-resort fallback (`l10n?.genericError ?? _kFallbackErrorMessage`) used only when ErrorWidget renders before or outside Localizations."
+    },
+    {
+      "linter": "safety",
+      "rule": "gateway-parse-skips-and-isolate",
+      "file": "dart_sdk/lib/gateway_client/gateway_types.dart",
+      "enclosing": "_voiceStateMember",
+      "symbol": "catch",
+      "target": "ForkGatewayParseSkips.report",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "state-and-notifier-dispose",
+      "file": "lib/core/audio/chat_attachment/chat_attachment_audio_controller.dart",
+      "symbol": "ChatAttachmentAudioController",
+      "target": "dispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/badge/app_icon_badge_coordinator.dart",
+      "enclosing": "AppIconBadgeCoordinator.build",
+      "symbol": "_pushSub?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/deep_links/deep_link_handler.dart",
+      "enclosing": "DeepLinkHandler.build",
+      "symbol": "_subscription?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/desktop/notifications/desktop_message_notification_binding.dart",
+      "enclosing": "desktopMessageNotificationBinding",
+      "symbol": "sub.cancel",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/permissions/channel_effective_permissions.dart",
+      "symbol": "subscription.cancel",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/app/fluxer_sfx_provider.dart",
+      "enclosing": "fluxerSfx",
+      "symbol": "sfx.dispose()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/app/fluxer_sfx_provider.dart",
+      "enclosing": "fluxerMessageSfxBinding",
+      "symbol": "sub.cancel",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_connection_provider.dart",
+      "enclosing": "gatewayConnection",
+      "symbol": "connection.dispose",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_performance_providers.dart",
+      "enclosing": "channelLastMessageIndex",
+      "symbol": "index.dispose()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_performance_providers.dart",
+      "enclosing": "messageWriteBatcher",
+      "symbol": "batcher.dispose()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_performance_providers.dart",
+      "enclosing": "mentionFeedWriteBatcher",
+      "symbol": "batcher.dispose()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_performance_providers.dart",
+      "enclosing": "reactionWriteBatcher",
+      "symbol": "batcher.dispose()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_provider.dart",
+      "enclosing": "gatewayConnectBinding",
+      "symbol": "backgroundDropGuard?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_provider.dart",
+      "enclosing": "gatewayEventListener",
+      "symbol": "subscription.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_reconnect_provider.dart",
+      "enclosing": "gatewayStateListener",
+      "symbol": "subscription.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_reconnect_provider.dart",
+      "enclosing": "gatewayReconnectBannerListener",
+      "symbol": "subscription.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_reconnect_provider.dart",
+      "enclosing": "connectivityListener",
+      "symbol": "subscription.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "notifier-rebuild-mounted",
+      "file": "lib/core/providers/instance/well_known_provider.dart",
+      "enclosing": "WellKnown.build",
+      "symbol": "_applyIfMounted",
+      "target": "build",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/push/apns/apple_push_notification_tap_binding.dart",
+      "enclosing": "applePushNotificationTapBinding",
+      "symbol": "subscription.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/push/fcm/fcm_mobile_device_registration.dart",
+      "enclosing": "FcmMobileDeviceRegistration.build",
+      "symbol": "tokenRefreshSubscription.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/push/push_notifications_coordinator.dart",
+      "enclosing": "PushNotificationsCoordinator.build",
+      "symbol": "_messageSubscription?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/push/unified_push/unified_push_mobile_device_registration.dart",
+      "enclosing": "UnifiedPushMobileDeviceRegistration.build",
+      "symbol": "_endpointSubscription?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "synced-field-adapter-wholesale",
+      "file": "lib/core/synced_preferences/fields/favorites_synced_field.dart",
+      "symbol": "FavoritesSyncedField",
+      "target": "SyncedFieldAdapter",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "synced-field-adapter-wholesale",
+      "file": "lib/core/synced_preferences/fields/guild_folders_synced_field.dart",
+      "symbol": "GuildFoldersSyncedField",
+      "target": "SyncedFieldAdapter",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "synced-field-adapter-wholesale",
+      "file": "lib/core/synced_preferences/fields/local_spam_overrides_synced_field.dart",
+      "symbol": "LocalSpamOverridesSyncedField",
+      "target": "SyncedFieldAdapter",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "synced-field-adapter-wholesale",
+      "file": "lib/core/synced_preferences/fields/unread_channels_synced_field.dart",
+      "symbol": "UnreadChannelsSyncedField",
+      "target": "SyncedFieldAdapter",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/auth/presentation/widgets/login_form.dart",
+      "enclosing": "_LoginFormState.build",
+      "symbol": "AnimatedSize",
+      "target": "context.motion.fast",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unbounded-parallel-io",
+      "file": "lib/features/auth/utils/account_switch_actions.dart",
+      "enclosing": "AccountSwitchActions.jumpToNewestOtherAccountMention",
+      "symbol": "authRepository.getSession()",
+      "target": "Future.wait",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/bookmarks/providers/saved_messages_provider.dart",
+      "enclosing": "SavedMessagesNotifier.build",
+      "symbol": "_realtimeSub?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/channels/providers/ack_batcher_gateway_listener_provider.dart",
+      "enclosing": "ackBatcherGatewayListener",
+      "symbol": "subscription.cancel",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/channels/providers/ack_batcher_provider.dart",
+      "enclosing": "ackBatcher",
+      "symbol": "batcher.dispose()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/channels/providers/channel_list_view_model.dart",
+      "enclosing": "ChannelListViewModel.build",
+      "symbol": "_subscription?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/channels/providers/read_state_write_batcher_provider.dart",
+      "enclosing": "readStateWriteBatcher",
+      "symbol": "batcher.dispose()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/channels/providers/unread_provider.dart",
+      "enclosing": "channelUnread",
+      "symbol": "sourcesSub.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/chat/presentation/sheets/channel_details_identity.dart",
+      "enclosing": "_TopicCard.build",
+      "symbol": "AnimatedSize",
+      "target": "context.motion.fast",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/chat/presentation/widgets/channel/channel_attachment_area.dart",
+      "enclosing": "ChannelAttachmentArea.build",
+      "symbol": "AnimatedSize",
+      "target": "context.motion.panel",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/chat/presentation/widgets/composer/channel_textarea.dart",
+      "enclosing": "_composerSlot",
+      "symbol": "AnimatedSize",
+      "target": "context.motion.panel",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/chat/presentation/widgets/composer/mobile_composer_bar.dart",
+      "enclosing": "MobileComposerBar.build",
+      "symbol": "AnimatedSize",
+      "target": "context.motion.panel",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "message-row-modal-host",
+      "file": "lib/features/chat/presentation/widgets/messages/system/system_message_desktop_frame.dart",
+      "enclosing": "_SystemMessageDesktopFrameState._showMenu",
+      "symbol": "showMessageContextMenu",
+      "target": "showMessageContextMenu",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "state-and-notifier-dispose",
+      "file": "lib/features/chat/presentation/widgets/pickers/favorite_media_picker_content.dart",
+      "enclosing": "_FavoriteMediaMasonryGridState",
+      "symbol": "_FavoriteMediaMasonryGridState._ownedScrollController",
+      "target": "_ownedScrollController",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "state-and-notifier-dispose",
+      "file": "lib/features/chat/presentation/widgets/pickers/gif_picker_content.dart",
+      "enclosing": "_CategoryGridState",
+      "symbol": "_CategoryGridState._ownedScrollController",
+      "target": "_ownedScrollController",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "state-and-notifier-dispose",
+      "file": "lib/features/chat/presentation/widgets/pickers/gif_picker_content.dart",
+      "enclosing": "_VirtualMasonryGridState",
+      "symbol": "_VirtualMasonryGridState._ownedScrollController",
+      "target": "_ownedScrollController",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/chat/providers/channel/channel_details_providers.dart",
+      "enclosing": "ChannelPins.build",
+      "symbol": "_realtimeSub?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "enclosing": "ChatViewModel.build",
+      "symbol": "_eventsSub?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/chat/providers/messages/message_realtime_provider.dart",
+      "enclosing": "messageRealtimeBus",
+      "symbol": "bus.dispose",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/dm/providers/dm_view_model.dart",
+      "enclosing": "DmViewModel.build",
+      "symbol": "_dmSub?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/dm/providers/unread_dm_provider.dart",
+      "enclosing": "UnreadDmChannels.build",
+      "symbol": "_dmSubscription?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/forum/providers/forum_first_messages_provider.dart",
+      "enclosing": "ForumFirstMessages.build",
+      "symbol": "subscription.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/guilds/presentation/modals/add_guild_modal.dart",
+      "enclosing": "_AddGuildFlowState._buildDialog",
+      "symbol": "AnimatedSize",
+      "target": "MediaQuery.disableAnimationsOf(context) ? Duration.zero : context.motion.panel",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/guilds/presentation/widgets/guild_navbar_folder.dart",
+      "enclosing": "_GuildFolderWidgetState.build",
+      "symbol": "AnimatedSize",
+      "target": "context.motion.panel",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/guilds/providers/guild_list_view_model.dart",
+      "enclosing": "GuildListViewModel.build",
+      "symbol": "_subscription?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "enclosing": "GuildReadState.build",
+      "symbol": "readStateSub.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/input/providers/global_shortcuts_provider.dart",
+      "enclosing": "GlobalShortcuts.build",
+      "symbol": "_stopHook()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/notifications/presentation/widgets/unread_channel_inbox_card.dart",
+      "enclosing": "_UnreadChannelInboxCardState.build",
+      "symbol": "AnimatedSize",
+      "target": "_animateSize ? context.motion.normal : Duration.zero",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/notifications/providers/notifications_providers.dart",
+      "enclosing": "unreadInboxChannelList",
+      "symbol": "sub.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/settings/providers/commerce/plutonium_store_provider.dart",
+      "enclosing": "PremiumStoreNotifier.build",
+      "symbol": "purchases.cancel()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unbounded-parallel-io",
+      "file": "lib/features/settings/providers/commerce/plutonium_store_provider.dart",
+      "enclosing": "PremiumStoreNotifier._restorePass",
+      "symbol": "ref.read(fluxerClientProvider).premium.claimAppStoreTransaction()",
+      "target": "Future.wait",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/settings/providers/view_models/user_settings_view_model.dart",
+      "enclosing": "UserSettingsViewModel._watchUser",
+      "symbol": "subscription.cancel",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/settings/providers/view_models/user_settings_view_model.dart",
+      "enclosing": "UserSettingsViewModel._watchSettings",
+      "symbol": "subscription.cancel",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/ui/stepped_carousel/fluxer_stepped_carousel.dart",
+      "enclosing": "_FluxerSteppedCarouselState.build",
+      "symbol": "AnimatedSize",
+      "target": "reduceMotion ? Duration.zero : motion.panel",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/voice/presentation/widgets/voice_connection_status/voice_connection_details_popout.dart",
+      "enclosing": "_DesktopAdvancedAccordion.build",
+      "symbol": "AnimatedSize",
+      "target": "duration",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/providers/voice_connection_stats_provider.dart",
+      "enclosing": "VoiceConnectionStatsNotifier.build",
+      "symbol": "_listener?.dispose()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "state-and-notifier-dispose",
+      "file": "lib/features/voice/services/mesh/voice_mesh_peer.dart",
+      "symbol": "VoiceMeshPeer",
+      "target": "dispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "state-and-notifier-dispose",
+      "file": "lib/features/voice/services/mesh/voice_mesh_transport.dart",
+      "symbol": "VoiceMeshTransport",
+      "target": "dispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/services/voice_wakelock_coordinator.dart",
+      "enclosing": "voiceWakelockCoordinator",
+      "symbol": "apply(shouldEnable: false)",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/tts/fluxer_tts_provider.dart",
+      "enclosing": "FluxerTtsService.build",
+      "symbol": "_engine.dispose()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/tts/fluxer_tts_provider.dart",
+      "enclosing": "fluxerTtsBinding",
+      "symbol": "sub.cancel",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/utils/audio/entrance_sound_playback.dart",
+      "enclosing": "entranceSoundPlayer",
+      "symbol": "player.dispose()",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/utils/audio/speaker_route.dart",
+      "enclosing": "VoiceIosNativeRouteSync.build",
+      "symbol": "subscription.cancel",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/utils/audio/speaker_route.dart",
+      "enclosing": "VoiceAvailableOutputRoutes.build",
+      "symbol": "subscription.cancel",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/utils/audio/speaker_route.dart",
+      "enclosing": "VoiceOutputDevices.build",
+      "symbol": "subscription.cancel",
+      "target": "ref.onDispose",
+      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
     }
   ]
 }
