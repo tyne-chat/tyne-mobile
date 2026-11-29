@@ -1666,6 +1666,9 @@ class _DMListState extends ConsumerState<DMList> {
       return;
     }
 
+    final friendRepo = ref.read(friendRepositoryProvider);
+    final dmVm = ref.read(dmViewModelProvider.notifier);
+
     if (result is CommunityInviteCandidate) {
       unawaited(
         sendCommunityInvite(ref, l10n, candidate: result, channelId: convo.id),
@@ -1792,9 +1795,7 @@ class _DMListState extends ConsumerState<DMList> {
             unawaited(
               _runRelationshipAction(
                 ApiErrorAction.removeFriend,
-                () => ref
-                    .read(friendRepositoryProvider)
-                    .removeRelationship(convo.recipientId),
+                () => friendRepo.removeRelationship(convo.recipientId),
               ),
             );
           },
@@ -1802,9 +1803,7 @@ class _DMListState extends ConsumerState<DMList> {
       case _DmAction.addFriend:
         final l10n = FluxerLocalizations.of(context);
         try {
-          await ref
-              .read(friendRepositoryProvider)
-              .sendFriendRequest(convo.recipientId);
+          await friendRepo.sendFriendRequest(convo.recipientId);
           if (!mounted) {
             break;
           }
@@ -1825,16 +1824,12 @@ class _DMListState extends ConsumerState<DMList> {
       case _DmAction.acceptFriendRequest:
         await _runRelationshipAction(
           ApiErrorAction.acceptFriendRequest,
-          () => ref
-              .read(friendRepositoryProvider)
-              .acceptFriendRequest(convo.recipientId),
+          () => friendRepo.acceptFriendRequest(convo.recipientId),
         );
       case _DmAction.ignoreFriendRequest:
         await _runRelationshipAction(
           ApiErrorAction.ignoreFriendRequest,
-          () => ref
-              .read(friendRepositoryProvider)
-              .removeRelationship(convo.recipientId),
+          () => friendRepo.removeRelationship(convo.recipientId),
         );
       case _DmAction.block:
         if (!mounted) {
@@ -1850,9 +1845,7 @@ class _DMListState extends ConsumerState<DMList> {
             unawaited(
               _runRelationshipAction(
                 ApiErrorAction.blockUser,
-                () => ref
-                    .read(friendRepositoryProvider)
-                    .blockUser(convo.recipientId),
+                () => friendRepo.blockUser(convo.recipientId),
               ),
             );
           },
@@ -1870,9 +1863,7 @@ class _DMListState extends ConsumerState<DMList> {
             unawaited(
               _runRelationshipAction(
                 ApiErrorAction.unblockUser,
-                () => ref
-                    .read(friendRepositoryProvider)
-                    .removeRelationship(convo.recipientId),
+                () => friendRepo.removeRelationship(convo.recipientId),
               ),
             );
           },
@@ -1899,11 +1890,7 @@ class _DMListState extends ConsumerState<DMList> {
           confirmLabel: convo.isGroup ? l10n.dmLeaveGroup : l10n.dmCloseDm,
           isDanger: true,
           onConfirm: () {
-            unawaited(
-              ref
-                  .read(dmViewModelProvider.notifier)
-                  .closeDmChannel(convo.id, isGroup: convo.isGroup),
-            );
+            unawaited(dmVm.closeDmChannel(convo.id, isGroup: convo.isGroup));
           },
         );
         if (confirmed != true && mounted) {
