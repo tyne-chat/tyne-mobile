@@ -11,6 +11,7 @@ import 'package:analyzer/source/line_info.dart';
 import '../ir.dart';
 import '../rules.dart' show kAllSafetyRules;
 import '../source_unit.dart';
+import 'safety_roadmap_rules.dart' show runSafetyRoadmapPass;
 
 export '../rules.dart' show kAllSafetyRules;
 
@@ -613,9 +614,7 @@ Set<String> _collectSyncBodyDeclaredNames(
       }
     }
   }
-  method.body.accept(
-    _ScopedDeclaredNameCollector(names, descendIntoClosures: false),
-  );
+  method.body.accept(_ScopedDeclaredNameCollector(names));
   return names;
 }
 
@@ -3153,6 +3152,7 @@ void runSafetyPass(
     enabledRules: rules,
   );
   ir.sourceUnit.unit!.accept(visitor);
+  runSafetyRoadmapPass(ir, emit, rules: rules);
 }
 
 class _DeclaredPatternNameCollector extends RecursiveAstVisitor<void> {
