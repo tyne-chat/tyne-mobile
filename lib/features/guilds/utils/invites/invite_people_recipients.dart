@@ -62,3 +62,15 @@ Future<List<InvitePeopleRecipient>> loadInvitePeopleRecipients({
   final List<DmConversation> dms = await dmRepository.getDmChannels();
   return buildInvitePeopleRecipients(friends: friends, dms: dms, l10n: l10n);
 }
+
+// Fork: container-backed entrypoint so InvitePeopleFlow recipient loading survives caller unmount.
+Future<List<InvitePeopleRecipient>> forkLoadInvitePeopleRecipients({
+  required ProviderContainer container,
+  required FluxerLocalizations l10n,
+}) async {
+  final friendRepository = container.read(friendRepositoryProvider);
+  final dmRepository = container.read(dmRepositoryProvider);
+  final List<Friend> friends = await friendRepository.getRelationships();
+  final List<DmConversation> dms = await dmRepository.getDmChannels();
+  return buildInvitePeopleRecipients(friends: friends, dms: dms, l10n: l10n);
+}
