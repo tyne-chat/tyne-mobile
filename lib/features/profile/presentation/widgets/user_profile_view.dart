@@ -445,6 +445,8 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
     if (widget.modal) {
       return UserProfileModalContent(
         data: UserProfileModalData(
+          forkImported: forkImported,
+          forkPersonas: forkPersonas,
           userId: userId,
           user: actionUser,
           username: username,
