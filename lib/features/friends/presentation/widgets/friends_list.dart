@@ -809,6 +809,7 @@ class FriendsList extends ConsumerWidget {
     WidgetRef ref,
     Friend friend,
   ) async {
+    final friendRepo = ref.read(friendRepositoryProvider);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String title = l10n.addFriendIgnoreTitle;
     final String description = l10n.addFriendIgnoreConfirmDescription(
@@ -836,9 +837,9 @@ class FriendsList extends ConsumerWidget {
     }
     await _runRelationshipAction(
       context,
-      ref,
+      null,
       ApiErrorAction.ignoreFriendRequest,
-      () => ref.read(friendRepositoryProvider).removeRelationship(friend.id),
+      () => friendRepo.removeRelationship(friend.id),
     );
   }
 
@@ -847,6 +848,7 @@ class FriendsList extends ConsumerWidget {
     WidgetRef ref,
     Friend friend,
   ) async {
+    final friendRepo = ref.read(friendRepositoryProvider);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String title = l10n.friendsCancelRequest;
     final String description = l10n.friendCancelRequestConfirmDescription(
@@ -874,15 +876,15 @@ class FriendsList extends ConsumerWidget {
     }
     await _runRelationshipAction(
       context,
-      ref,
+      null,
       ApiErrorAction.cancelFriendRequest,
-      () => ref.read(friendRepositoryProvider).removeRelationship(friend.id),
+      () => friendRepo.removeRelationship(friend.id),
     );
   }
 
   Future<void> _runRelationshipAction(
     BuildContext context,
-    WidgetRef ref,
+    WidgetRef? ref,
     ApiErrorAction errorAction,
     Future<void> Function() call,
   ) async {

@@ -186,7 +186,7 @@ class _GuildSidebarState extends ConsumerState<GuildSidebar> {
     await ref
         .read(guildPermissionsProvider(readAccountUserId(ref)).notifier)
         .refreshPermissions(guild.id);
-    if (!context.mounted) {
+    if (!mounted || !context.mounted) {
       return;
     }
 

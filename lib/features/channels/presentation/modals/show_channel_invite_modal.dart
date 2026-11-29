@@ -18,6 +18,8 @@ Future<void> showChannelInviteModal(
   String? vanityUrlCode,
 }) async {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+  final ProviderContainer forkContainer = ref.container;
+  final String forkInviteBaseUrl = ref.read(instanceInviteBaseUrlProvider);
   final guild = await ref
       .read(fluxerDatabaseProvider)
       .guildDao
@@ -29,7 +31,7 @@ Future<void> showChannelInviteModal(
   String? vanityUrl;
   if (useVanityUrl && vanityUrlCode != null && vanityUrlCode.isNotEmpty) {
     vanityUrl = GuildInvitesUtils.buildInviteUrl(
-      inviteBaseUrl: ref.read(instanceInviteBaseUrlProvider),
+      inviteBaseUrl: forkInviteBaseUrl,
       code: vanityUrlCode,
     );
   }
@@ -44,8 +46,8 @@ Future<void> showChannelInviteModal(
           int maxUses = 0,
           bool temporary = false,
         }) {
-          return createChannelInviteLink(
-            ref: ref,
+          return forkCreateChannelInviteLink(
+            container: forkContainer,
             channelId: channelId,
             channelName: channelName,
             maxAge: maxAge,
@@ -53,10 +55,11 @@ Future<void> showChannelInviteModal(
             temporary: temporary,
           );
         },
-    getRecipients: () => loadInvitePeopleRecipients(ref: ref, l10n: l10n),
+    getRecipients: () =>
+        forkLoadInvitePeopleRecipients(container: forkContainer, l10n: l10n),
     sendInvite: (String? channelId, String? recipientId, String inviteUrl) {
-      return sendInviteLinkMessage(
-        ref: ref,
+      return forkSendInviteLinkMessage(
+        container: forkContainer,
         channelId: channelId,
         recipientId: recipientId,
         url: inviteUrl,
