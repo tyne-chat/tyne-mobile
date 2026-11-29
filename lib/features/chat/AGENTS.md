@@ -232,8 +232,9 @@ The largest fork edits inside upstream's lines, which conflict first when upstre
 - `presentation/widgets/composer/composer_autocomplete_field_state.dart`: a persona block in the middle
   of `_renderMentionRows`.
 - `presentation/widgets/composer/channel_textarea.dart`: the persona step in `_onSendPressed`, the pill,
-  and `_forkHandleGifSelection`/`_forkHandleStickerSelection`, which hold copies of upstream's handler
-  bodies: an upstream fix to those handlers has to be copied over by hand.
+  and `_forkHandleGifSelection`/`_forkHandleStickerSelection` (backed by
+  `utils/composer/fork_sticker_staging.dart`), which wrap upstream's handler bodies: an upstream
+  fix to those handlers has to be carried over by hand.
 - `services/composer_mention_controller.dart`: persona mentions and timestamp chips.
 - `presentation/sheets/message_reactions_sheet.dart`: persona reactors.
 
@@ -271,8 +272,10 @@ the generator fail until both learn it.
 
 ## Known differences and gaps
 
-- Sending a sticker, an auto-sent GIF or meme clears the draft, as upstream's app does. The web app
-  keeps it (tyne-chat/tyne#122).
+- Stickers stage into a pending slot when the composer has visible text (past any persona tag or
+  `\` escape), attachments, an active edit, or a slash command (`forkShouldStageStickerSelection`);
+  empty/tag-only/escape-only picks send immediately and clear the composer prefix, matching web.
+  Sending an auto-sent GIF or meme still clears the draft, as upstream's app does (`tyne-chat/tyne#122`).
 - The wide (tablet) layout has no persona pill; tags and the selection still apply.
 - Persona side effects run before the @everyone confirmation, so cancelling it keeps them.
 - A selected persona with `auto_tag_disabled` is dropped from text sends (tyne-chat/tyne#130).
