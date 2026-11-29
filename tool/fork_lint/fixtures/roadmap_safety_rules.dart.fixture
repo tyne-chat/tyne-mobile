@@ -1,0 +1,61 @@
+// Fixture corpus for tyne-chat/tyne#983 mobile `safety` roadmap rules.
+
+@riverpod
+class FixtureUnsafeNotifierRebuild extends _$FixtureUnsafeNotifierRebuild {
+  @override
+  Future<int> build() async {
+    final id = ref.watch(activeIdProvider);
+    final res = await fetchRemote(id);
+    if (!ref.mounted) {
+      return 0;
+    }
+    return res;
+  }
+}
+
+@riverpod
+class FixtureSafeNotifierRebuild extends _$FixtureSafeNotifierRebuild {
+  int _generation = 0;
+
+  @override
+  Future<int> build() async {
+    final gen = ++_generation;
+    final id = ref.watch(activeIdProvider);
+    final res = await fetchRemote(id);
+    if (!ref.mounted || gen != _generation) {
+      return 0;
+    }
+    return res;
+  }
+}
+
+class _FixtureLeakyState extends State<ExampleWidget> {
+  final TextEditingController _leakedController = TextEditingController();
+  final FocusNode _cleanedFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _cleanedFocus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSize(
+      duration: context.motion.panel,
+      child: const SizedBox.shrink(),
+    );
+  }
+}
+
+class FixtureLeakyChangeNotifier extends ChangeNotifier {
+  Timer? _idleTimer;
+
+  void start() {
+    _idleTimer = Timer(const Duration(seconds: 1), () {});
+  }
+
+  Future<void> close() async {
+    _idleTimer?.cancel();
+  }
+}

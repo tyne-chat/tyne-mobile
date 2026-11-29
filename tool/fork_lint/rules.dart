@@ -15,6 +15,18 @@ const Set<String> kAllSafetyRules = <String>{
   'chat-layout',
   'build-network',
   'keepalive-reset',
+  'reduced-motion-animated-size',
+  'notifier-rebuild-mounted',
+  'unbounded-parallel-io',
+  'state-and-notifier-dispose',
+  'unhandled-async-ondispose',
+  'drift-table-migration-fork-schema',
+  'sdk-shallow-tojson-roundtrip',
+  'gateway-parse-skips-and-isolate',
+  'dead-synced-prefs-proto',
+  'synced-field-adapter-wholesale',
+  'message-row-modal-host',
+  'persona-and-markdown-hygiene',
 };
 
 const Map<String, Set<String>> kRulesByLinter = <String, Set<String>>{
