@@ -12,8 +12,13 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/features/profile/presentation/widgets/imported_conversation_button.dart';
+
 class UserProfileModalActions extends ConsumerWidget {
   const UserProfileModalActions({
+    this.forkImported = false,
     required this.user,
     required this.displayName,
     required this.isSelf,
@@ -24,6 +29,7 @@ class UserProfileModalActions extends ConsumerWidget {
     super.key,
   });
 
+  final bool forkImported;
   final UserPartialResponse user;
   final String displayName;
   final bool isSelf;
@@ -41,9 +47,19 @@ class UserProfileModalActions extends ConsumerWidget {
       ),
     );
     final bool blocked = relationship?.friendStatus == FriendStatus.blocked;
-    final Widget? relationshipButton = isSelf
+    final Widget? relationshipButton = isSelf || forkImported
         ? null
         : _relationshipButton(context, ref, l10n);
+    final Widget? importedButton = forkImported && !isSelf
+        ? importedConversationModalAction(
+            context,
+            ref,
+            userId: user.id,
+            onOpen: onMessage,
+          )
+        : null;
+    final bool hasPrimaryButton =
+        isSelf || (forkImported ? importedButton != null : !dmsDisabled);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -55,7 +71,9 @@ class UserProfileModalActions extends ConsumerWidget {
             fitContent: true,
             onPressed: onEditProfile,
           )
-        else if (!dmsDisabled)
+        else if (importedButton != null)
+          importedButton
+        else if (!forkImported && !dmsDisabled)
           FluxerButton.primary(
             label: blocked ? l10n.userProfileOpenDm : l10n.userProfileMessage,
             icon: PhosphorIconsFill.chatTeardrop,
@@ -67,7 +85,8 @@ class UserProfileModalActions extends ConsumerWidget {
           SizedBox(width: context.layout.s2),
           relationshipButton,
         ],
-        SizedBox(width: context.layout.s2),
+        if (hasPrimaryButton || relationshipButton != null)
+          SizedBox(width: context.layout.s2),
         Builder(
           builder: (BuildContext anchorContext) => FluxerButton.secondary(
             icon: PhosphorIconsBold.dotsThree,

@@ -4,8 +4,14 @@ import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/features/profile/providers/public_persona_list_provider.dart';
+
 class UserProfileModalData {
   const UserProfileModalData({
+    this.forkImported = false,
+    this.forkPersonas,
     required this.userId,
     required this.user,
     required this.username,
@@ -45,6 +51,8 @@ class UserProfileModalData {
     required this.profileLimited,
   });
 
+  final bool forkImported;
+  final PersonaGalleryOwner? forkPersonas;
   final String userId;
   final UserPartialResponse? user;
   final String username;
