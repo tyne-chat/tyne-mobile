@@ -226,7 +226,6 @@ void main() {
       ReadyEvent(
         sessionId: 'session-1',
         user: forkUpstream.user(),
-        rawGuilds: const <Map<String, dynamic>>[],
         privateChannels: const [],
         relationships: const [],
         readStates: const [],

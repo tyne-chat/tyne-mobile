@@ -15,6 +15,10 @@ import 'package:fluxer_app/shared/utils/display_name.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/features/profile/domain/imported_placeholder.dart';
+
 class UserMenuState {
   const UserMenuState({
     required this.target,
@@ -57,7 +61,7 @@ class UserMenuState {
   String get userId => target.userId;
   FriendStatus? get friendStatus => relationship?.friendStatus;
   bool get isBlocked => friendStatus == FriendStatus.blocked;
-  bool get isRestricted => target.isSystem;
+  bool get isRestricted => target.isSystem || isImportedPlaceholder(user.flags);
 }
 
 Future<UserPartialResponse?> resolveUserMenuUser(
@@ -80,8 +84,19 @@ Future<UserMenuState> resolveUserMenuState(
   final bool directMessagesDisabled = ref
       .read(instanceRuntimeConfigProvider)
       .directMessagesDisabled;
+  final bool canMention = ref
+      .read(composerFocusCoordinatorProvider)
+      .canInsertUserMention;
+  final bool developerMode = ref
+      .read(userSettingsViewModelProvider)
+      .developerMode;
+  final bool uniqueUsernames = ref.read(uniqueUsernamesProvider);
   final bool offerInvites =
-      !isSelf && !target.isBot && !target.isSystem && !directMessagesDisabled;
+      !isSelf &&
+      !target.isBot &&
+      !target.isSystem &&
+      !isImportedPlaceholder(target.user.flags) &&
+      !directMessagesDisabled;
   final (
     List<Friend> relationships,
     List<CommunityInviteCandidate> invites,
@@ -105,8 +120,8 @@ Future<UserMenuState> resolveUserMenuState(
     target: target,
     isSelf: isSelf,
     relationship: relationship,
-    canMention: ref.read(composerFocusCoordinatorProvider).canInsertUserMention,
-    developerMode: ref.read(userSettingsViewModelProvider).developerMode,
+    canMention: canMention,
+    developerMode: developerMode,
     directMessagesDisabled: directMessagesDisabled,
     inviteCandidates: invites,
     displayName: resolveDisplayName(
@@ -118,7 +133,7 @@ Future<UserMenuState> resolveUserMenuState(
     tag: formatUserTag(
       user.username,
       user.discriminator,
-      uniqueUsernames: ref.read(uniqueUsernamesProvider),
+      uniqueUsernames: uniqueUsernames,
       bot: target.isBot,
     ),
     avatarUrl: FluxerMediaUrl.userAvatar(userId: user.id, hash: user.avatar),
