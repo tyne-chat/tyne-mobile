@@ -44,7 +44,7 @@ class GuildMemberContextMenu {
         ),
       ),
     ).wait;
-    if (!context.mounted || menuState == null) {
+    if (!context.mounted || !ref.context.mounted || menuState == null) {
       return;
     }
 
@@ -55,6 +55,9 @@ class GuildMemberContextMenu {
       sheetLeading: UserMenuSheetAvatar(state: state),
       sheetSubtitle: UserMenuSheetSubtitle(state: state),
       builder: (BuildContext menuContext, VoidCallback close) {
+        if (!ref.context.mounted) {
+          return const <Widget>[];
+        }
         final FluxerLocalizations l10n = FluxerLocalizations.of(menuContext);
         final UserMenuScope scope = UserMenuScope(
           hostContext: context,
@@ -160,7 +163,7 @@ class GuildMemberContextMenu {
       ],
       onPressed: () {
         close();
-        if (!hostContext.mounted) {
+        if (!hostContext.mounted || !ref.context.mounted) {
           return;
         }
         unawaited(
