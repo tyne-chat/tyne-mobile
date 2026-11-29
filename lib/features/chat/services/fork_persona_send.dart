@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/pending_composer_sticker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_persona_tag_selection.dart';
@@ -39,10 +40,11 @@ Future<ForkPersonaSend?> forkResolvePersonaSend(
   bool Function()? canProceed,
   bool Function()? shouldClearDraft,
   bool? hasStagedAttachments,
+  bool hasPendingSticker = false,
 }) async {
   // Check in-chat unlatch command: "\\" clears active persona latch
   final String trimmed = baseContent.trim();
-  if (trimmed == r'\\') {
+  if (trimmed == r'\\' && hasStagedAttachments != true && !hasPendingSticker) {
     final activeState = ref.read(activePersonaProvider);
     if (activeState.latchedIdFor(channelId) != null) {
       final String clearedMessage = ref
@@ -94,7 +96,7 @@ Future<ForkPersonaSend?> forkResolvePersonaSend(
     ref: ref,
     rawText: baseContent,
     channelId: channelId,
-    allowEmptyContent: hasPendingAttachments,
+    allowEmptyContent: hasPendingAttachments || hasPendingSticker,
     canProceed: canProceed,
     canRetryAsAccount: canRetryAsAccount,
     onSendAsAccount: onSendAsAccount,
@@ -123,7 +125,10 @@ Future<bool> _forkSelectPersonaByTagsOnly(
       channelId,
     ).select((CloudComposerAttachments a) => a.items.isNotEmpty),
   );
-  if (hasAttachments) {
+  final bool hasPendingSticker = ref
+      .read(pendingComposerStickerProvider)
+      .containsKey(channelId);
+  if (hasAttachments || hasPendingSticker) {
     return false;
   }
   final Persona? persona = forkPersonaSelectedByTags(
