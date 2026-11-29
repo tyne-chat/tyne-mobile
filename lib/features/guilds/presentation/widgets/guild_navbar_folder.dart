@@ -929,19 +929,23 @@ Future<_GuildMenuTarget> _resolveGuildMenuTarget(
       guild;
   final unread = ref.read(guildReadStateProvider)[guild.id];
   final muteState = ref.read(guildMuteProvider(guild.id)).value;
+  final bool isOwner = current.ownerId == ref.read(currentUserIdProvider);
+  final bool developerMode = ref
+      .read(userSettingsViewModelProvider)
+      .developerMode;
   final int permissions = await _resolveGuildMenuPermissions(ref, guild.id);
-  if (!context.mounted) {
-    return;
+  bool canInvite = false;
+  if (ref.context.mounted) {
+    canInvite = await _resolveGuildCanInvite(ref, guild.id);
   }
-  final bool canInvite = await _resolveGuildCanInvite(ref, guild.id);
   return (
     guild: current,
     hasUnread: !current.unavailable && (unread?.hasUnread ?? false),
     isMuted: muteState?.isMuted ?? false,
     muteEndTime: muteState?.muteEndTime,
     hideMutedChannels: muteState?.hideMutedChannels ?? false,
-    isOwner: current.ownerId == ref.read(currentUserIdProvider),
-    developerMode: ref.read(userSettingsViewModelProvider).developerMode,
+    isOwner: isOwner,
+    developerMode: developerMode,
     permissions: permissions,
     canInvite: canInvite,
   );
@@ -974,7 +978,7 @@ Future<void> presentGuildMenuSheet(
     compactHeaderList: compactHeaderList,
   );
   onMenuClosed?.call();
-  if (action == null || !context.mounted) {
+  if (action == null || !context.mounted || !ref.context.mounted) {
     return;
   }
   await runGuildMenuAction(context, ref, guild: guild, action: action);
