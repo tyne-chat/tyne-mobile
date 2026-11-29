@@ -23,7 +23,8 @@ class FluxerUserProfileSheet {
     Message? message,
   }) {
     // Fork: the popout card has no persona view, so a persona's profile opens the full sheet.
-    if (personaId != null) {
+    if ((personaId != null && personaId.isNotEmpty) ||
+        (message?.isPersona ?? false)) {
       return showFull(
         context,
         userId: userId,
@@ -95,7 +96,11 @@ class FluxerUserProfileSheet {
     bool isWebhook = false,
     Message? message,
   }) {
-    if (!isWebhook && usesDesktopPointerUi(context)) {
+    // Fork: the desktop account modal has no persona view, so a persona's profile opens the sheet dialog.
+    if (!isWebhook &&
+        (personaId == null || personaId.isEmpty) &&
+        !(message?.isPersona ?? false) &&
+        usesDesktopPointerUi(context)) {
       return showUserProfileModal(
         context,
         userId: userId,
