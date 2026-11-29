@@ -16,6 +16,7 @@ import 'discovery.dart';
 import 'ir.dart';
 import 'passes/async_ref_pass.dart';
 import 'passes/safety_pass.dart';
+import 'passes/safety_roadmap_rules.dart' show safetyNeedsSemanticResolution;
 import 'passes/string_pass.dart';
 import 'rules.dart';
 import 'source_unit.dart';
@@ -545,6 +546,7 @@ Future<DartPipelineResult> lintDartFileWithPipeline(
       asyncRefRules: asyncRefRules,
       forkLines: effectiveForkLines,
       allForkLines: allForkLines,
+      isModifiedFile: lines != null && lines.isEmpty,
       explicitRules: explicitRules,
       resolveWithAnalyzer: resolveWithAnalyzer,
       forceOverlay: forceOverlay,
@@ -565,6 +567,7 @@ Future<DartPipelineResult> lintDartFileWithPipeline(
     asyncRefRules: asyncRefRules,
     forkLines: effectiveForkLines,
     allForkLines: allForkLines,
+    isModifiedFile: true,
     explicitRules: explicitRules,
     resolveWithAnalyzer: resolveWithAnalyzer,
     forceOverlay: forceOverlay,
@@ -622,6 +625,67 @@ Future<DartPipelineResult> lintDartFileWithPipeline(
   );
 }
 
+DartPipelineResult? _checkDeadSyncedPrefsProto({
+  required String file,
+  required Set<int>? lines,
+  required Set<String> active,
+  required Set<String> safetyRules,
+  required Set<int>? forkLines,
+  required bool allForkLines,
+  bool isModifiedFile = false,
+}) {
+  if (!file.startsWith('lib/core/synced_preferences/proto/')) {
+    return null;
+  }
+  final List<MobileLintDiagnostic> diags = <MobileLintDiagnostic>[];
+  final bool hasForkEdit =
+      allForkLines ||
+      isModifiedFile ||
+      (forkLines != null && forkLines.isNotEmpty);
+  final int targetLine = (forkLines != null && forkLines.isNotEmpty)
+      ? (forkLines.toList()..sort()).first
+      : 1;
+  final bool lineEnabled =
+      lines == null ||
+      lines.contains(targetLine) ||
+      (isModifiedFile && lines.isEmpty);
+  if (hasForkEdit &&
+      lineEnabled &&
+      active.contains('safety') &&
+      safetyRules.contains('dead-synced-prefs-proto')) {
+    const String msg =
+        'editing dead `lib/core/synced_preferences/proto/` has no effect '
+        '(synced preference protos are generated from `fluxer/packages/schema/proto/`; tyne-chat/tyne#822)';
+    diags.add(
+      MobileLintDiagnostic(
+        linter: 'safety',
+        rule: 'dead-synced-prefs-proto',
+        file: file,
+        line: targetLine,
+        col: 1,
+        seq: 0,
+        message: msg,
+        formatted: '$file:$targetLine:1: [dead-synced-prefs-proto] $msg',
+        symbol: 'proto',
+        target: file,
+        isForkLine: true,
+      ),
+    );
+  }
+  return DartPipelineResult(
+    problemsByLinter: <String, List<String>>{
+      for (final String l in kAllMobileLinters)
+        if (active.contains(l))
+          l: <String>[
+            for (final MobileLintDiagnostic d in diags)
+              if (d.linter == l) d.formatted,
+          ],
+    },
+    diagnostics: diags,
+    parseCount: 0,
+  );
+}
+
 Future<DartPipelineResult> _lintVersionAsync({
   required String file,
   required String source,
@@ -636,9 +700,22 @@ Future<DartPipelineResult> _lintVersionAsync({
   required bool resolveWithAnalyzer,
   required bool? forceOverlay,
   required ReviewedLintCatalog? reviewed,
+  bool isModifiedFile = false,
   bool checkDirectives = true,
   void Function(String file)? onParse,
 }) async {
+  final DartPipelineResult? protoRes = _checkDeadSyncedPrefsProto(
+    file: file,
+    lines: lines,
+    active: active,
+    safetyRules: safetyRules,
+    forkLines: forkLines,
+    allForkLines: allForkLines,
+    isModifiedFile: isModifiedFile,
+  );
+  if (protoRes != null) {
+    return protoRes;
+  }
   int parseCount = 0;
   final DartSourceUnit sourceUnit = DartSourceUnit.parse(
     file,
@@ -664,9 +741,15 @@ Future<DartPipelineResult> _lintVersionAsync({
 
   CompilationUnit? resolvedUnit;
   LineInfo? resolvedLineInfo;
-  if (resolveWithAnalyzer &&
-      active.contains('async-ref') &&
-      sourceUnit.hasAwait) {
+  final bool isAuxRepoTarget =
+      file.startsWith('dart_sdk/') ||
+      file.startsWith('packages/fluxer_markdown_native/');
+  final bool needsAnalyzer =
+      !isAuxRepoTarget &&
+      ((active.contains('async-ref') && sourceUnit.hasAwait) ||
+          (active.contains('safety') &&
+              safetyNeedsSemanticResolution(source, safetyRules)));
+  if (resolveWithAnalyzer && needsAnalyzer) {
     final bool useOverlay = forceOverlay ?? !_diskMatchesSource(file, source);
     final ({CompilationUnit? unit, LineInfo? lineInfo}) res =
         await MobileAnalyzerSession.instance.resolveUnit(
@@ -712,6 +795,18 @@ DartPipelineResult _lintSingleVersion({
   bool checkDirectives = true,
   void Function(String file)? onParse,
 }) {
+  final DartPipelineResult? protoRes = _checkDeadSyncedPrefsProto(
+    file: file,
+    lines: lines,
+    active: active,
+    safetyRules: safetyRules,
+    forkLines: forkLines,
+    allForkLines: allForkLines,
+    isModifiedFile: lines != null && lines.isEmpty,
+  );
+  if (protoRes != null) {
+    return protoRes;
+  }
   int parseCount = 0;
   final DartSourceUnit sourceUnit = DartSourceUnit.parse(
     file,
@@ -821,10 +916,16 @@ DartPipelineResult _runPassesOnIR({
     return true;
   }
 
-  if (active.contains('string')) {
+  final bool isAuxSafetyOnlyTarget =
+      file.startsWith('dart_sdk/') ||
+      file.startsWith('packages/fluxer_markdown_native/');
+
+  if (active.contains('string') && !isAuxSafetyOnlyTarget) {
     runStringPass(ir, emit);
   }
-  if (active.contains('async-ref') && asyncRefRules.contains('async-ref')) {
+  if (active.contains('async-ref') &&
+      asyncRefRules.contains('async-ref') &&
+      !isAuxSafetyOnlyTarget) {
     runAsyncRefPass(ir, emit);
   }
   if (active.contains('safety')) {
@@ -1118,6 +1219,7 @@ Future<void> runForkLintCli(
       asyncRefRules: selection.asyncRefRules,
       forkLines: desc.forkLines,
       allForkLines: desc.isWholeFileFork,
+      isModifiedFile: desc.changeKind == MobileChangeKind.modified,
       explicitRules: selection.explicitRules,
       resolveWithAnalyzer: true,
       forceOverlay: false,
@@ -1145,13 +1247,18 @@ Future<void> runForkLintCli(
   // for modified files where HEAD surfaced non-directive findings on non-fork lines.
   if (pendingBaseChecks.isNotEmpty) {
     final Map<String, String?> mergeBaseSources = <String, String?>{};
-    final Map<String, List<String>> filesByBase = <String, List<String>>{};
+    final Map<({String subdir, String ref}), List<String>> filesByBase =
+        <({String subdir, String ref}), List<String>>{};
     for (final entry in pendingBaseChecks) {
-      (filesByBase[entry.desc.mergeBase] ??= <String>[]).add(entry.desc.file);
+      final key = (subdir: entry.desc.repoSubdir, ref: entry.desc.mergeBase);
+      (filesByBase[key] ??= <String>[]).add(entry.desc.file);
     }
-    for (final MapEntry<String, List<String>> e in filesByBase.entries) {
+    for (final MapEntry<({String subdir, String ref}), List<String>> e
+        in filesByBase.entries) {
       try {
-        mergeBaseSources.addAll(await readGitFilesAtRef(e.key, e.value));
+        mergeBaseSources.addAll(
+          await readGitFilesAtRef(e.key.ref, e.value, repoSubdir: e.key.subdir),
+        );
       } on Object catch (err) {
         stderr.writeln(err);
         exit(2);
