@@ -2,6 +2,8 @@
 
 // Fork: VoiceGridTileActions.openMenu clears overlay menu pin when the tile
 // unmounts while its participant context menu is open (tyne-chat/tyne#969).
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
@@ -102,5 +104,88 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(container.read(voiceCallOverlayProvider).isMenuPinned, isFalse);
     },
+  );
+
+  testWidgets(
+    'VoiceGridTileActions.openMenu opens nothing when the tile unmounts '
+    'while the participant is being looked up',
+    (WidgetTester tester) async {
+      final db.FluxerDatabase database = openTestDatabase();
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          ...coreTestProviderOverrides(database: database),
+          inputModalityOverride(touch: true),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final ValueNotifier<bool> mountTile = ValueNotifier<bool>(true);
+      addTearDown(mountTile.dispose);
+
+      await tester.pumpWidget(_tileHost(container, mountTile));
+
+      // The participant lookup reads the database; an open transaction holds
+      // that read until the tile is gone.
+      final Completer<void> releaseLookup = Completer<void>();
+      final Future<void> lookupHold = database.transaction(
+        () => releaseLookup.future,
+      );
+      await tester.tap(find.text('OpenMenu'));
+      mountTile.value = false;
+      await tester.pump();
+      releaseLookup.complete();
+      await lookupHold;
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 4));
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(container.read(voiceCallOverlayProvider).isMenuPinned, isFalse);
+    },
+  );
+}
+
+Widget _tileHost(ProviderContainer container, ValueNotifier<bool> mountTile) {
+  const VoiceGridTile tile = VoiceGridTile(
+    data: VoiceChannelParticipantData(
+      userId: 'u2',
+      voice: VoiceState(userId: 'u2', channelId: 'voice-1'),
+    ),
+    source: VoiceParticipantTileSource.camera,
+  );
+  final colorTheme = buildDarkColorTheme();
+  return UncontrolledProviderScope(
+    container: container,
+    child: MaterialApp(
+      navigatorKey: rootNavigatorKey,
+      locale: kTestLocale,
+      localizationsDelegates: fluxerLocalizationsDelegates,
+      supportedLocales: FluxerLocalizations.supportedLocales,
+      theme: buildFluxerTheme(
+        colorTheme: colorTheme,
+        textTheme: FluxerTextTheme.fromColors(colorTheme),
+        layoutTheme: FluxerLayoutTheme.scaled(),
+      ),
+      home: Scaffold(
+        body: ValueListenableBuilder<bool>(
+          valueListenable: mountTile,
+          builder: (_, bool mounted, _) {
+            if (!mounted) {
+              return const SizedBox.shrink();
+            }
+            return Consumer(
+              builder: (BuildContext _, WidgetRef ref, _) => ElevatedButton(
+                onPressed: () => VoiceGridTileActions(
+                  ref: ref,
+                  guildId: null,
+                  channelId: 'voice-1',
+                ).openMenu(tile, Offset.zero),
+                child: const Text('OpenMenu'),
+              ),
+            );
+          },
+        ),
+      ),
+    ),
   );
 }
