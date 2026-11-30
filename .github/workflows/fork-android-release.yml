@@ -9,7 +9,8 @@ name: Tyne Android release
 #   discovery check against production) and hands on an UNSIGNED APK and its sha256. It gets only
 #   what ships inside the APK anyway, from the `tyne-android-build` environment: the Firebase
 #   config (TYNE_ANDROID_GOOGLE_SERVICES_JSON_B64) and the crash report settings (TYNE_MEASURE_API_URL,
-#   TYNE_MEASURE_ANDROID_API_KEY_CANARY).
+#   TYNE_MEASURE_ANDROID_API_KEY_CANARY). When Maven Central refuses a download, the build is tried
+#   again with Google's mirror of it, and so on in turn (up to four attempts; see the step).
 # - `sign` checks out nothing and runs only the steps written below and actions pinned by commit. It
 #   is the only job in the `tyne-android-release` environment, which holds the key
 #   (TYNE_ANDROID_RELEASE_KEYSTORE_B64, _STORE_PASSWORD, _KEY_ALIAS, _KEY_PASSWORD) and which only the
@@ -132,12 +133,52 @@ jobs:
           [ -n "$GOOGLE_SERVICES_JSON_B64" ] || { echo "::error::TYNE_ANDROID_GOOGLE_SERVICES_JSON_B64 is not set."; exit 1; }
           printf '%s' "$GOOGLE_SERVICES_JSON_B64" | base64 -d > android/app/google-services.json
 
+      # Maven Central sometimes answers GitHub's runners "429 Too Many Requests" (the release of 1.2.34,
+      # 2026-11-30), and Gradle then gives up on it for the whole run. So the build takes turns: Maven
+      # Central, then Google's mirror of it (tool/fork_maven_central_mirror.init.gradle), then, after a
+      # pause, each once more. Only a failed download is tried again; any other failure ends the job.
       - name: Build the unsigned APK
         env:
           VERSION: ${{ inputs.version }}
           MEASURE_API_URL: ${{ secrets.TYNE_MEASURE_API_URL }}
           MEASURE_ANDROID_API_KEY_CANARY: ${{ secrets.TYNE_MEASURE_ANDROID_API_KEY_CANARY }}
-        run: bash tool/fork_android_build.sh release --version "$VERSION" --out "$RUNNER_TEMP/out"
+        run: |
+          set -uo pipefail
+          init="$HOME/.gradle/init.d/fork_maven_central_mirror.init.gradle"
+          mkdir -p "$(dirname "$init")"
+          trap 'rm -f "$init"' EXIT
+          sources=(central mirror central mirror)
+          pauses=(0 0 180 0)
+          for i in "${!sources[@]}"; do
+            source="${sources[$i]}"
+            if [ "$source" = mirror ]; then
+              cp tool/fork_maven_central_mirror.init.gradle "$init"
+            else
+              rm -f "$init"
+            fi
+            if [ "${pauses[$i]}" -gt 0 ]; then
+              echo "Waiting ${pauses[$i]} s before going back to Maven Central."
+              sleep "${pauses[$i]}"
+            fi
+            echo "::group::Attempt $((i + 1)) of ${#sources[@]}: artifacts from $([ "$source" = mirror ] && echo "Google's mirror of Maven Central" || echo "Maven Central")"
+            log="$RUNNER_TEMP/build-$i.log"
+            bash tool/fork_android_build.sh release --version "$VERSION" --out "$RUNNER_TEMP/out" 2>&1 | tee "$log"
+            rc=${PIPESTATUS[0]}
+            echo "::endgroup::"
+            if [ "$rc" = 0 ]; then
+              [ "$i" = 0 ] || echo "::notice::Built on attempt $((i + 1)), with artifacts from $source."
+              exit 0
+            fi
+            if ! grep -Eq "Received status code (429|5[0-9][0-9])|Could not (GET|HEAD) 'https?://|Could not get resource 'https?://|(Read|Connect) timed out|Connection reset|terminated the handshake|disabled due to earlier error" "$log"; then
+              echo "::error::Attempt $((i + 1)) failed, not while downloading: not tried again. Its output is in the group above."
+              exit "$rc"
+            fi
+            reason=$(grep -Eo -m1 "Received status code [0-9]+ from server: [A-Za-z ]+" "$log" ||
+              grep -Eo -m1 "(Read|Connect) timed out|Connection reset|terminated the handshake|Could not (GET|HEAD) 'https?://[^/']+" "$log" || true)
+            echo "::warning::Attempt $((i + 1)) could not download from $source (${reason:-see its output})."
+          done
+          echo "::error::Every attempt failed while downloading, from Maven Central and from Google's mirror."
+          exit 1
 
       - name: Keep the unsigned APK for the signing job
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
