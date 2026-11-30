@@ -1135,6 +1135,17 @@ int? _evalSmallIntBoundExpr(
     if (localInit != null && localInit.unParenthesized is IntegerLiteral) {
       return (localInit.unParenthesized as IntegerLiteral).value;
     }
+    // A `const` the analyzer resolved, such as a top-level
+    // `const int _maxGuildRefreshes = 3;` (tyne-chat/tyne#990). The resolved
+    // element is whatever the name means here, so a local or field shadowing
+    // the constant is not taken for it; unresolved, nothing is assumed.
+    final Element? element = u.element;
+    final VariableElement? variable = element is PropertyAccessorElement
+        ? element.variable
+        : (element is VariableElement ? element : null);
+    if (variable != null && variable.isConst) {
+      return variable.computeConstantValue()?.toIntValue();
+    }
   }
   return null;
 }
