@@ -31,6 +31,12 @@ name: Tyne iOS TestFlight
 # IPA from a folder on the same Mac instead of the artifact: GitHub's artifact and cache storage
 # reaches that Mac at about 2 MB/s (tyne-chat/tyne#892).
 #
+# `notes` sets TestFlight's "What to Test" for the build (plain text, at most 4000 characters): the
+# `testflight-notes` job waits until App Store Connect lists the uploaded build (often 5 to 30 minutes),
+# then writes the text into its en-US entry. It runs only code written here, with the
+# same App Store Connect key, and as a job of its own: "Re-run failed jobs" repeats it without
+# uploading again.
+#
 # `destination: phone` builds a test build for the registered test iPhones instead: Ad Hoc
 # profiles (TYNE_IOS_ADHOC_PROFILE_*, made with the maintainers' make_adhoc_profiles.py), no
 # upload and no artifact. It needs TYNE_IOS_RUNNER: the IPA is left on that Mac, where an agent
@@ -41,6 +47,10 @@ on:
     inputs:
       build_name:
         description: "Version shown in TestFlight (CFBundleShortVersionString). Empty: pubspec.yaml's version."
+        required: false
+        default: ""
+      notes:
+        description: "What to Test in TestFlight (plain text, at most 4000 characters). Empty: none."
         required: false
         default: ""
       destination:
@@ -453,3 +463,115 @@ jobs:
       - name: Clean up the API key
         if: always()
         run: rm -rf "$HOME/.appstoreconnect/private_keys"
+
+  testflight-notes:
+    name: What to Test in TestFlight
+    needs: [build, upload]
+    if: inputs.destination != 'phone' && inputs.notes != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment: tyne-testflight
+    permissions: {}
+    steps:
+      - name: Set What to Test once App Store Connect lists the build
+        env:
+          ASC_KEY_P8: ${{ secrets.TYNE_ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.TYNE_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.TYNE_ASC_ISSUER_ID }}
+          BUILD_NAME: ${{ needs.build.outputs.build_name }}
+          BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export ASC_KEY_FILE="$RUNNER_TEMP/asc.p8"
+          trap 'rm -f "$ASC_KEY_FILE"' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_FILE"
+          python3 -I - <<'PY'
+          import base64, json, os, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+
+          BASE = os.environ.get("ASC_API", "https://api.appstoreconnect.apple.com")
+          BUNDLE_ID = "chat.tyne.app"
+          KEY_FILE = os.environ["ASC_KEY_FILE"]
+          KEY_ID, ISSUER = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
+          NAME, NUMBER = os.environ["BUILD_NAME"], os.environ["BUILD_NUMBER"]
+          NOTES = os.environ["NOTES"].strip()
+          WAIT_S = int(os.environ.get("WAIT_S", "2400"))
+          POLL_S = int(os.environ.get("POLL_S", "30"))
+          if len(NOTES) > 4000:
+              sys.exit(f"::error::What to Test is {len(NOTES)} characters; TestFlight takes at most 4000.")
+
+
+          def b64(data: bytes) -> str:
+              return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+          def der_to_raw(der: bytes) -> bytes:
+              """An ECDSA signature from openssl (DER: SEQUENCE of two INTEGERs) as JWT's r || s, 32 bytes each."""
+              assert der[0] == 0x30, "not a DER sequence"
+              i = 2 if der[1] < 0x80 else 2 + (der[1] & 0x7F)
+              out = b""
+              for _ in range(2):
+                  assert der[i] == 0x02, "not a DER integer"
+                  n = der[i + 1]
+                  out += der[i + 2:i + 2 + n].lstrip(b"\0").rjust(32, b"\0")
+                  i += 2 + n
+              return out
+
+
+          def token() -> str:
+              now = int(time.time())
+              head = b64(json.dumps({"alg": "ES256", "kid": KEY_ID, "typ": "JWT"}).encode())
+              body = b64(json.dumps({"iss": ISSUER, "iat": now, "exp": now + 900, "aud": "appstoreconnect-v1"}).encode())
+              der = subprocess.run(["openssl", "dgst", "-sha256", "-sign", KEY_FILE], input=f"{head}.{body}".encode(),
+                                   capture_output=True, check=True).stdout
+              return f"{head}.{body}.{b64(der_to_raw(der))}"
+
+
+          def api(method: str, path: str, query: dict | None = None, data: dict | None = None) -> dict:
+              url = BASE + path + ("?" + urllib.parse.urlencode(query) if query else "")
+              request = urllib.request.Request(url, method=method, data=json.dumps(data).encode() if data else None,
+                                               headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(request, timeout=60) as response:
+                      text = response.read()
+                      return json.loads(text) if text else {}
+              except urllib.error.HTTPError as error:
+                  sys.exit(f"::error::App Store Connect answered {error.code} to {method} {path}: {error.read()[:600].decode(errors='replace')}")
+
+
+          apps = api("GET", "/v1/apps", {"filter[bundleId]": BUNDLE_ID, "fields[apps]": "bundleId"})["data"]
+          if len(apps) != 1:
+              sys.exit(f"::error::No single App Store Connect app for {BUNDLE_ID}")
+          app_id = apps[0]["id"]
+
+          # The upload is done, but Apple lists the build only some minutes later.
+          deadline, build = time.time() + WAIT_S, None
+          while build is None:
+              found = api("GET", "/v1/builds", {"filter[app]": app_id, "filter[version]": NUMBER,
+                                                "filter[preReleaseVersion.version]": NAME, "limit": "1"})["data"]
+              if found:
+                  build = found[0]
+                  break
+              if time.time() > deadline:
+                  sys.exit(f"::error::Tyne {NAME} ({NUMBER}) did not appear in App Store Connect within {WAIT_S // 60} minutes. "
+                           "Re-run this job once it shows in TestFlight.")
+              print(f"Waiting for App Store Connect to list Tyne {NAME} ({NUMBER}) ...", flush=True)
+              time.sleep(POLL_S)
+          print(f"Build {build['id']}: processing state {build['attributes'].get('processingState')}")
+
+          localizations = api("GET", f"/v1/builds/{build['id']}/betaBuildLocalizations")["data"]
+          target = next((l for l in localizations if l["attributes"].get("locale") == "en-US"), None)
+          if target is None and localizations:
+              target = localizations[0]
+          if target:
+              api("PATCH", f"/v1/betaBuildLocalizations/{target['id']}", data={"data": {
+                  "type": "betaBuildLocalizations", "id": target["id"], "attributes": {"whatsNew": NOTES}}})
+              locale = target["attributes"].get("locale")
+          else:
+              api("POST", "/v1/betaBuildLocalizations", data={"data": {
+                  "type": "betaBuildLocalizations", "attributes": {"locale": "en-US", "whatsNew": NOTES},
+                  "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}})
+              locale = "en-US"
+          print(f"::notice::What to Test set for Tyne {NAME} ({NUMBER}) ({locale}, {len(NOTES)} characters).")
+          PY
