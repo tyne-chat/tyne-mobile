@@ -124,8 +124,8 @@ has the same panel.
   brand colour, grey at 0, nothing until loaded.
 - **Sizes:** 6 dp between signals and 26–48 dp per signal, so sixteen signals make two rows of
   eight on a phone (`signalBarSignalSize`; not yet checked on a device).
-- **Sheet** (`SignalsEverywhereSheet.show`, from the globe with the open chat, or from the profile
-  menu without one): "Set everywhere (N chats)" over the signals ticked `everywhere`, Turn all off
+- **Sheet** (`SignalsEverywhereSheet.show`, the same from the globe and the profile menu): "Set
+  everywhere (N chats)" over the signals ticked `everywhere`, N being the chats listed below, Turn all off
   and Restore…, then every chat the app knows (the DM list, or the local database with a community
   the account is in), newest first: icon (the person in a DM; the community with the channel type
   in the corner), bold name, community or Direct message / Group DM on a second line, and the
@@ -134,8 +134,8 @@ has the same panel.
   closes the sheet and opens the chat; a tile or Turn all off acts and closes the sheet (Chiara,
   2026-11-11); a long press on a row offers "Turn off signals" for that chat
   (`MySignalsNotifier.turnOffChat`, through `ChannelSignalsNotifier.withdrawOwn`) and the sheet stays
-  open. The open chat counts only when the bar is on there and the account may post; its signal is
-  lit as `composerSignalPersona`, the others keep theirs.
+  open. A tile changes only the listed chats, never the open one besides (Seraphim,
+  tyne-chat/tyne#995); each keeps the persona of its newest signal.
 - **Restore…** loads the preview (one GET), then a `FluxerConfirmSheet` with what the last change
   was and when, every chat with what is on now and after (`SignalsRestorePreview`; past ten the
   rows scroll under a separate heading table, with fixed column widths keeping the two in line),
