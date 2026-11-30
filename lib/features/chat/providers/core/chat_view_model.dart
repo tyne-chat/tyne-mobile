@@ -10001,6 +10001,7 @@ class ChatViewModel extends _$ChatViewModel {
     _loadingMoreOwner = null;
     _loadingNewerOwner = null;
     _tailProbeLedger = null;
+    _pointerDeletionProbe = null;
     for (final CancelToken stop in _forkEditFileSaves.values) {
       stop.cancel();
     }
