@@ -10,7 +10,6 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channel_content.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
@@ -20,7 +19,6 @@ import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/signal_bar/domain/signal_bar_models.dart';
 import 'package:fluxer_app/features/signal_bar/providers/signal_bar_providers.dart';
-import 'package:fluxer_app/features/signal_bar/providers/signal_persona_affirmation.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_guild_icon_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
@@ -160,26 +158,20 @@ SignalChatInfo? resolveSignalChat(
 }
 
 /// The signals-everywhere sheet: set a ticked signal in every chat where the
-/// account has one on (and the open chat), turn all off, restore; and every
-/// such chat, newest first, a tap away.
+/// account has one on, turn all off, restore; and every such chat, newest
+/// first, a tap away. The same from the strip's globe and the profile menu: a
+/// signal set everywhere changes only the chats listed, never the open one
+/// besides (Seraphim, tyne-chat/tyne#995).
 class SignalsEverywhereSheet {
   SignalsEverywhereSheet._();
 
-  /// [openChannelId] is the chat whose strip opened the sheet; null from the
-  /// profile menu.
-  static Future<void> show(
-    BuildContext context, {
-    String? openChannelId,
-    String? openGuildId,
-  }) {
+  static Future<void> show(BuildContext context) {
     return FluxerBottomSheet.show<void>(
       context,
       useRootNavigator: true,
       builder: (BuildContext sheetContext, VoidCallback close) {
         return FluxerBottomSheetContent(
           child: SignalsEverywhereSheetBody(
-            openChannelId: openChannelId,
-            openGuildId: openGuildId,
             onClose: close,
             // Navigates while the sheet, and so [ref], is still there, then
             // closes it: the navigation reads providers after its own waits.
@@ -217,16 +209,12 @@ class SignalsEverywhereSheet {
 
 class SignalsEverywhereSheetBody extends ConsumerStatefulWidget {
   const SignalsEverywhereSheetBody({
-    required this.openChannelId,
-    required this.openGuildId,
     required this.onClose,
     required this.onOpenChat,
     required this.onRestore,
     super.key,
   });
 
-  final String? openChannelId;
-  final String? openGuildId;
   final VoidCallback onClose;
   final Future<void> Function(SignalChatInfo chat, WidgetRef ref) onOpenChat;
   final void Function(WidgetRef ref) onRestore;
@@ -252,44 +240,9 @@ class _SignalsEverywhereSheetBodyState
     });
   }
 
-  /// Whether a tile may set a signal in the open chat now.
-  bool _canSetInOpenChat() {
-    final String? channelId = widget.openChannelId;
-    if (channelId == null || channelId.isEmpty) {
-      return false;
-    }
-    final Map<String, List<SignalEntry>> channels = ref.watch(
-      channelSignalsProvider,
-    );
-    if (!ref
-        .read(channelSignalsProvider.notifier)
-        .isEnabledIn(channels, channelId)) {
-      return false;
-    }
-    return ref
-            .watch(channelMessagePermissionsProvider(channelId))
-            .value
-            ?.canSendMessages ??
-        true;
-  }
-
-  /// [channelId] is the open chat when a signal may be set there now; worked
-  /// out in [build], since a tap must not watch providers.
-  void _setEverywhere(SignalBarSignal signal, String? channelId) {
+  void _setEverywhere(SignalBarSignal signal) {
     FluxerHaptics.light();
-    unawaited(
-      _mySignals.setEverywhere(
-        signal.id,
-        channelId: channelId,
-        personaId: channelId == null
-            ? null
-            : composerSignalPersona(
-                ref.read,
-                channelId,
-                latchedPersonaId: latchedSignalPersonaId(ref.read, channelId),
-              )?.id,
-      ),
-    );
+    unawaited(_mySignals.setEverywhere(signal.id));
   }
 
   /// The long-press menu of a chat: turn off the account's signals there.
@@ -345,13 +298,7 @@ class _SignalsEverywhereSheetBodyState
                 case final SignalChatInfo info)
               (chat: chat, info: info),
         ];
-    final String? setChannelId = _canSetInOpenChat()
-        ? widget.openChannelId
-        : null;
-    final bool openCounts =
-        setChannelId != null &&
-        !chats.any((c) => c.chat.channelId == setChannelId);
-    final int scope = chats.length + (openCounts ? 1 : 0);
+    final int scope = chats.length;
     final int columns = chats.fold<int>(
       1,
       (int most, c) => math.max(most, c.chat.signals.length),
@@ -385,7 +332,7 @@ class _SignalsEverywhereSheetBodyState
                   onTap: busy || scope == 0
                       ? null
                       : () {
-                          _setEverywhere(signal, setChannelId);
+                          _setEverywhere(signal);
                           widget.onClose();
                         },
                 ),
