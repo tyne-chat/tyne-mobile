@@ -528,11 +528,11 @@ class ForkLocalizationsSl extends ForkLocalizations {
       'Za novosti se pridružite naši skupini v aplikaciji Signal';
 
   @override
-  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+  String get instanceOutageBody => 'Tyne se še naprej poskuša znova povezati.';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
-    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+    return 'Na $domain poteka vzdrževanje. Tyne se bo samodejno znova povezal, ko bo spet na voljo.';
   }
 
   @override
