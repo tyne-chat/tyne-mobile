@@ -152,6 +152,11 @@ List<Widget> buildVoiceParticipantMenuItems(
   required VoiceParticipantMenuTarget target,
   required VoiceParticipantMenuContext menuContext,
 }) {
+  // Fork: the menu rebuilds while it closes, and the tile that opened it may
+  // be gone by then; its context and ref must not be read (tyne-chat/tyne#969).
+  if (!hostContext.mounted || !hostRef.context.mounted) {
+    return const <Widget>[];
+  }
   final VoiceState voice = watchTargetVoiceState(ref, target);
   final VoiceParticipantMenuTarget live = voiceParticipantMenuTargetWithVoice(
     target: target,
