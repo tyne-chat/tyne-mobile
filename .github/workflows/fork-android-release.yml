@@ -1,0 +1,252 @@
+name: Tyne Android release
+
+# Builds Tyne for Android from this commit, signs it with Tyne's release key and publishes it as a
+# GitHub release, which the in-app updater installs (tyne-chat/tyne#993).
+#
+# Three jobs, so the release key never meets code from this repository:
+#
+# - `build` runs the repository's code (tool/fork_android_build.sh release: the oss profile, the
+#   discovery check against production) and hands on an UNSIGNED APK and its sha256. It gets only
+#   what ships inside the APK anyway, from the `tyne-android-build` environment: the Firebase
+#   config (TYNE_ANDROID_GOOGLE_SERVICES_JSON_B64) and the crash report settings (TYNE_MEASURE_API_URL,
+#   TYNE_MEASURE_ANDROID_API_KEY_CANARY).
+# - `sign` checks out nothing and runs only the steps written below and actions pinned by commit. It
+#   is the only job in the `tyne-android-release` environment, which holds the key
+#   (TYNE_ANDROID_RELEASE_KEYSTORE_B64, _STORE_PASSWORD, _KEY_ALIAS, _KEY_PASSWORD) and which only the
+#   `tyne` branch may use. It signs with apksigner (v2, as Gradle signed Tyne's earlier releases) and
+#   stops unless the result carries exactly Tyne's certificate, below.
+# - `publish` (unless `publish` is false) records the version code as the tag android-code/<code>
+#   (the rulesets keep tags from moving, so a code is never handed out twice), then creates the
+#   release v<name> on this commit with the signed APK and the notes. The notes reach the shell as
+#   data (an environment variable), never as part of a script.
+#
+# Afterwards, the release goes onto Chiara's phone through the maintainers' phone broker.
+# Flutter and the actions are pinned as upstream pins them in android-fdroid-build-check.yml; keep
+# them in step when upstream moves.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version name and code, e.g. 1.2.34+251. The code must be above every android-code/* tag."
+        required: true
+      notes:
+        description: "Release notes (Markdown, user-facing; see the release runbook). Required to publish."
+        required: false
+        default: ""
+      publish:
+        description: "Publish the release. false: build and sign only (the signed APK is kept as an artifact for a day)."
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-android-release
+  cancel-in-progress: false
+
+env:
+  # Tyne's release certificate (SHA-256): the signer of every published Tyne APK.
+  TYNE_RELEASE_CERT: 221c16e5a4b568a4d18803de9b0ef915eecdbbf1c0cef36c7831e3a725a16b7b
+  APP_ID: chat.tyne.app
+
+jobs:
+  build:
+    name: Build (unsigned)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: tyne-android-build
+    outputs:
+      name: ${{ steps.inputs.outputs.name }}
+      code: ${{ steps.inputs.outputs.code }}
+    steps:
+      - name: Check the inputs
+        id: inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != refs/heads/tyne ]; then
+            echo "::error::Releases are built from the tyne branch, not $GITHUB_REF."
+            exit 1
+          fi
+          if [[ ! "$VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]]; then
+            echo "::error::version must look like 1.2.34+251."
+            exit 1
+          fi
+          name="${BASH_REMATCH[1]}"
+          code="${BASH_REMATCH[2]}"
+          highest=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/android-code/" --jq '.[].ref' |
+            sed 's#refs/tags/android-code/##' | sort -n | tail -n 1)
+          if [ -n "$highest" ] && [ "$code" -le "$highest" ]; then
+            echo "::error::Version code $code is not above the highest one handed out, $highest."
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$name" >/dev/null 2>&1; then
+            echo "::error::The tag v$name exists already."
+            exit 1
+          fi
+          if [ "$PUBLISH" = true ]; then
+            compact=$(printf '%s' "$NOTES" | tr -d '[:space:]')
+            if [ "${#compact}" -lt 40 ] || printf '%s' "$NOTES" | grep -qi 'Fluxer Android release with personas support'; then
+              echo "::error::Publishing needs real release notes (bulleted, user-facing; see the release runbook)."
+              exit 1
+            fi
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Building $APP_ID $name+$code from $GITHUB_SHA (highest code so far: ${highest:-none})."
+
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Write the Firebase config
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.TYNE_ANDROID_GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          set -euo pipefail
+          [ -n "$GOOGLE_SERVICES_JSON_B64" ] || { echo "::error::TYNE_ANDROID_GOOGLE_SERVICES_JSON_B64 is not set."; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON_B64" | base64 -d > android/app/google-services.json
+
+      - name: Build the unsigned APK
+        env:
+          VERSION: ${{ inputs.version }}
+          MEASURE_API_URL: ${{ secrets.TYNE_MEASURE_API_URL }}
+          MEASURE_ANDROID_API_KEY_CANARY: ${{ secrets.TYNE_MEASURE_ANDROID_API_KEY_CANARY }}
+        run: bash tool/fork_android_build.sh release --version "$VERSION" --out "$RUNNER_TEMP/out"
+
+      - name: Keep the unsigned APK for the signing job
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: unsigned-apk
+          path: ${{ runner.temp }}/out/
+          retention-days: 1
+          if-no-files-found: error
+
+  sign:
+    name: Sign (no repository code)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: tyne-android-release
+    permissions: {}
+    steps:
+      - name: Fetch the unsigned APK
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: unsigned-apk
+          path: ${{ runner.temp }}/in
+
+      - name: Sign with Tyne's release key
+        env:
+          NAME: ${{ needs.build.outputs.name }}
+          CODE: ${{ needs.build.outputs.code }}
+          KEYSTORE_B64: ${{ secrets.TYNE_ANDROID_RELEASE_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.TYNE_ANDROID_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.TYNE_ANDROID_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.TYNE_ANDROID_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          in="$RUNNER_TEMP/in"
+          unsigned="$in/tyne-release-$NAME+$CODE.apk"
+          (cd "$in" && sha256sum -c "tyne-release-$NAME+$CODE.apk.sha256")
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;37.0.0" >/dev/null
+          bt="$ANDROID_HOME/build-tools/37.0.0"
+          if "$bt/apksigner" verify "$unsigned" >/dev/null 2>&1; then
+            echo "::error::The APK the build job handed on is signed already."
+            exit 1
+          fi
+          keys="$(mktemp -d)"
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$keys/release.keystore"
+          printf '%s' "$STORE_PASSWORD" > "$keys/store.pass"
+          printf '%s' "$KEY_PASSWORD" > "$keys/key.pass"
+          mkdir -p "$RUNNER_TEMP/out"
+          signed="$RUNNER_TEMP/out/tyne-v$NAME.apk"
+          "$bt/apksigner" sign --ks "$keys/release.keystore" --ks-pass "file:$keys/store.pass" \
+            --ks-key-alias "$KEY_ALIAS" --key-pass "file:$keys/key.pass" \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
+            --out "$signed" "$unsigned"
+          rm -rf "$keys"
+          certs=$("$bt/apksigner" verify --print-certs "$signed" | sed -n 's/.*certificate SHA-256 digest: //p' | sort -u)
+          if [ "$certs" != "$TYNE_RELEASE_CERT" ]; then
+            echo "::error::The signed APK carries certificate(s) '$certs', not Tyne's."
+            exit 1
+          fi
+          "$bt/zipalign" -c -P 16 4 "$signed"
+          badging=$("$bt/aapt2" dump badging "$signed")
+          grep -q "^package: name='$APP_ID' versionCode='$CODE' " <<<"$badging" || {
+            echo "::error::The APK is not $APP_ID with version code $CODE."
+            exit 1
+          }
+          if grep -q application-debuggable <<<"$badging"; then
+            echo "::error::The APK is debuggable."
+            exit 1
+          fi
+          (cd "$RUNNER_TEMP/out" && sha256sum "tyne-v$NAME.apk" > "tyne-v$NAME.apk.sha256")
+          cat "$RUNNER_TEMP/out/tyne-v$NAME.apk.sha256"
+
+      - name: Keep the signed APK
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: signed-apk
+          path: ${{ runner.temp }}/out/
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: [build, sign]
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the signed APK
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: signed-apk
+          path: ${{ runner.temp }}/release
+
+      - name: Record the version code and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.build.outputs.name }}
+          CODE: ${{ needs.build.outputs.code }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/release"
+          sha256sum -c "tyne-v$NAME.apk.sha256"
+          # Fails if the code was handed out meanwhile: tags cannot be moved.
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/android-code/$CODE" -f sha="$GITHUB_SHA" >/dev/null
+          printf '%s\n' "$NOTES" > notes.md
+          gh release create "v$NAME" "tyne-v$NAME.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Tyne v$NAME" --notes-file notes.md
+          echo "Published v$NAME ($CODE) from $GITHUB_SHA: $(cut -d' ' -f1 "tyne-v$NAME.apk.sha256")"
