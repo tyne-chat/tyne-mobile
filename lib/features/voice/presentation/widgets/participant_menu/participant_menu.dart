@@ -59,7 +59,7 @@ class VoiceParticipantMenuContext {
   final List<Channel> moveTargets;
 }
 
-Future<VoiceParticipantMenuContext> resolveVoiceParticipantMenuContext(
+Future<VoiceParticipantMenuContext?> resolveVoiceParticipantMenuContext(
   WidgetRef ref,
   VoiceParticipantMenuTarget target,
 ) async {
@@ -76,6 +76,11 @@ Future<VoiceParticipantMenuContext> resolveVoiceParticipantMenuContext(
         avatarColor: null,
         flags: 0,
       );
+  // Fork: the tile that opened the menu can unmount while its user is read;
+  // its ref must not be read after that (tyne-chat/tyne#969).
+  if (!ref.context.mounted) {
+    return null;
+  }
   final (
     UserMenuState userState,
     GuildMemberMenuState? memberState,
@@ -114,9 +119,13 @@ Future<void> showVoiceParticipantMenu(
   required VoiceParticipantMenuTarget target,
   required Offset position,
 }) async {
-  final VoiceParticipantMenuContext menuContext =
+  final VoiceParticipantMenuContext? menuContext =
       await resolveVoiceParticipantMenuContext(ref, target);
   if (!context.mounted) {
+    return;
+  }
+  // Fork: no menu once the tile that opened it is gone (tyne-chat/tyne#969).
+  if (menuContext == null || !ref.context.mounted) {
     return;
   }
   final UserMenuState state = menuContext.userState;
@@ -127,19 +136,23 @@ Future<void> showVoiceParticipantMenu(
     sheetLeading: UserMenuSheetAvatar(state: state),
     sheetSubtitle: UserMenuSheetSubtitle(state: state),
     builder:
-        (
-          BuildContext menuBuildContext,
-          WidgetRef menuRef,
-          VoidCallback close,
-        ) => buildVoiceParticipantMenuItems(
-          FluxerLocalizations.of(menuBuildContext),
-          menuRef,
-          hostContext: context,
-          hostRef: ref,
-          close: close,
-          target: target,
-          menuContext: menuContext,
-        ),
+        (BuildContext menuBuildContext, WidgetRef menuRef, VoidCallback close) {
+          // Fork: the menu rebuilds while it closes, and the tile that opened
+          // it may be gone by then; its context and ref must not be read
+          // (tyne-chat/tyne#969).
+          if (!context.mounted || !ref.context.mounted) {
+            return const <Widget>[];
+          }
+          return buildVoiceParticipantMenuItems(
+            FluxerLocalizations.of(menuBuildContext),
+            menuRef,
+            hostContext: context,
+            hostRef: ref,
+            close: close,
+            target: target,
+            menuContext: menuContext,
+          );
+        },
   );
 }
 
@@ -152,11 +165,6 @@ List<Widget> buildVoiceParticipantMenuItems(
   required VoiceParticipantMenuTarget target,
   required VoiceParticipantMenuContext menuContext,
 }) {
-  // Fork: the menu rebuilds while it closes, and the tile that opened it may
-  // be gone by then; its context and ref must not be read (tyne-chat/tyne#969).
-  if (!hostContext.mounted || !hostRef.context.mounted) {
-    return const <Widget>[];
-  }
   final VoiceState voice = watchTargetVoiceState(ref, target);
   final VoiceParticipantMenuTarget live = voiceParticipantMenuTargetWithVoice(
     target: target,
