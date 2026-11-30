@@ -47,12 +47,14 @@ class PendingShare extends _$PendingShare {
   @override
   SharedMediaPayload? build() {
     final int listenGeneration = ++_forkListenGeneration;
-    unawaited(_mediaSubscription?.cancel());
+    // Fork: ignore() so a failed cancel is not left unhandled in whatever zone
+    // rebuilds or disposes the provider; the platform channel reports its own
+    // (tyne-chat/tyne#823, #990).
+    _mediaSubscription?.cancel().ignore();
     _mediaSubscription = null;
     ref.onDispose(() {
       _forkListenGeneration++;
-      // safety-lint-ignore[unhandled-async-ondispose]: TODO(tyne-chat/tyne#990) handle subscription cancel error in disposing zone
-      unawaited(_mediaSubscription?.cancel() ?? Future<void>.value());
+      _mediaSubscription?.cancel().ignore();
       _mediaSubscription = null;
     });
     if (!forkIsMobilePlatform) {
@@ -117,12 +119,11 @@ class PendingShare extends _$PendingShare {
           },
         );
     if (!ref.mounted || generation != _forkListenGeneration) {
-      unawaited(sub.cancel());
+      sub.cancel().ignore();
       return;
     }
     _mediaSubscription = sub;
-    // safety-lint-ignore[unhandled-async-ondispose]: TODO(tyne-chat/tyne#990) handle subscription cancel error in disposing zone
-    ref.onDispose(() => unawaited(sub.cancel()));
+    ref.onDispose(() => sub.cancel().ignore());
   }
 
   void _handleMedia(List<SharedMediaFile> received) {
