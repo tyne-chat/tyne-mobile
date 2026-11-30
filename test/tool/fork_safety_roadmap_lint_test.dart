@@ -757,6 +757,50 @@ Future<void> batchCases(
         isTrue,
       );
 
+      // tyne-chat/tyne#990: a bound that is a resolved `const` (guild commands'
+      // `_maxGuildRefreshes`) bounds the batch; a mutable, `final` or shadowed
+      // name does not, and neither does a const above the batch limit.
+      Future<int> constBoundFindings(String bound, {String local = ''}) async =>
+          (await lintDartFileWithPipeline(
+            'lib/fork_lint_const_bound_probe.dart',
+            '''
+import 'package:dio/dio.dart';
+
+$bound
+
+class Refresher {
+  Refresher(this.dio);
+  final Dio dio;
+  final Set<String> _stale = <String>{};
+  bool loaded = false;
+
+  Future<void> ensureLoaded() async {
+    $local
+    if (!loaded || _stale.length > _maxRefreshes) {
+      await dio.get<void>('/all');
+      return;
+    }
+    await Future.wait(_stale.toList().map((String id) => dio.get<void>('/one/\$id')));
+  }
+}
+''',
+            null,
+            linters: const <String>['safety'],
+            safetyRules: const <String>{'unbounded-parallel-io'},
+          )).problems.length;
+      expect(await constBoundFindings('const int _maxRefreshes = 3;'), 0);
+      expect(await constBoundFindings('const int _maxRefreshes = 2 + 1;'), 0);
+      expect(await constBoundFindings('const int _maxRefreshes = 50;'), 1);
+      expect(await constBoundFindings('int _maxRefreshes = 3;'), 1);
+      expect(await constBoundFindings('final int _maxRefreshes = 3;'), 1);
+      expect(
+        await constBoundFindings(
+          'const int _maxRefreshes = 3;',
+          local: 'var _maxRefreshes = 3; _maxRefreshes = dio.hashCode;',
+        ),
+        1,
+      );
+
       // F-006 / F-032 / F-038: deletion-only SDK catch edit and deletion-only dead proto edit fire.
       final DartPipelineResult sdkDeletionRes = await lintDartFileWithPipeline(
         'dart_sdk/lib/gateway_client/event_parser.dart',
