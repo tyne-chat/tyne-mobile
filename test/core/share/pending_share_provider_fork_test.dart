@@ -49,6 +49,30 @@ class _ScriptedReceiveSharingIntent extends ReceiveSharingIntent {
   }
 }
 
+/// A share stream whose cancel fails, as a platform stream's teardown can.
+class _FailingCancelReceiveSharingIntent extends ReceiveSharingIntent {
+  int listens = 0;
+  int cancels = 0;
+
+  @override
+  Future<List<SharedMediaFile>> getInitialMedia() =>
+      Completer<List<SharedMediaFile>>().future;
+
+  @override
+  Stream<List<SharedMediaFile>> getMediaStream() {
+    return StreamController<List<SharedMediaFile>>(
+      onListen: () => listens++,
+      onCancel: () {
+        cancels++;
+        return Future<void>.error(StateError('cancel failed'));
+      },
+    ).stream;
+  }
+
+  @override
+  Future<dynamic> reset() async {}
+}
+
 class _MobilePendingShare extends PendingShare {
   @override
   bool get forkIsMobilePlatform => true;
@@ -136,6 +160,34 @@ void main() {
         SharedMediaFile(path: 'after_dispose.jpg', type: SharedMediaType.image),
       ]);
       await pumpEventQueue();
+    },
+  );
+
+  test(
+    'a failed stream cancel on rebuild or dispose is not left unhandled in the zone (tyne-chat/tyne#990)',
+    () async {
+      final ReceiveSharingIntent previous = ReceiveSharingIntent.instance;
+      final _FailingCancelReceiveSharingIntent fakeIntent =
+          _FailingCancelReceiveSharingIntent();
+      ReceiveSharingIntent.instance = fakeIntent;
+      addTearDown(() => ReceiveSharingIntent.instance = previous);
+
+      final ProviderContainer container = ProviderContainer(
+        overrides: [pendingShareProvider.overrideWith(_MobilePendingShare.new)],
+      )..read(pendingShareProvider);
+      await pumpEventQueue();
+      expect(fakeIntent.listens, 1);
+
+      container
+        ..invalidate(pendingShareProvider)
+        ..read(pendingShareProvider);
+      await pumpEventQueue();
+      expect(fakeIntent.listens, 2);
+      expect(fakeIntent.cancels, 1);
+
+      container.dispose();
+      await pumpEventQueue();
+      expect(fakeIntent.cancels, 2);
     },
   );
 }
