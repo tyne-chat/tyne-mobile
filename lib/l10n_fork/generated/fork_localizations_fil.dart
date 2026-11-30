@@ -532,11 +532,12 @@ class ForkLocalizationsFil extends ForkLocalizations {
       'Sumali sa aming Signal chat para sa mga update';
 
   @override
-  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+  String get instanceOutageBody =>
+      'Patuloy na sinusubukan ng Tyne na kumonekta muli.';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
-    return '$domain is undergoing maintenance. Tyne reconnects on its own once it\'s back.';
+    return 'Kasalukuyang nasa maintenance ang $domain. Kusang kokonekta muli ang Tyne kapag bumalik na ito.';
   }
 
   @override
