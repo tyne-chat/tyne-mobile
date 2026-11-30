@@ -347,22 +347,18 @@ void main() {
     );
 
     test(
-      'sets a signal everywhere in one request with the open chat',
+      'sets a signal everywhere in one request naming no chat (tyne-chat/tyne#995)',
       () async {
         repository.summary = UserSignalsSummary(
           chats: <UserSignalChat>[
-            _chat('open', <String>['sleeping'], 3),
+            _chat('listed', <String>['sleeping'], 3),
           ],
           restoreAvailable: true,
         );
 
-        await notifier().setEverywhere(
-          'sleeping',
-          channelId: 'open',
-          personaId: '7',
-        );
+        await notifier().setEverywhere('sleeping');
 
-        expect(repository.calls, <String>['PUT sleeping open 7']);
+        expect(repository.calls, <String>['PUT sleeping - -']);
         expect(
           container.read(mySignalsProvider).summary!.restoreAvailable,
           isTrue,
@@ -371,7 +367,7 @@ void main() {
     );
 
     test('turns all off with no chat and no persona', () async {
-      await notifier().setEverywhere(null, channelId: 'open', personaId: '7');
+      await notifier().setEverywhere(null);
 
       expect(repository.calls, <String>['PUT - - -']);
     });
@@ -685,8 +681,6 @@ void main() {
           child: Scaffold(
             body: SingleChildScrollView(
               child: SignalsEverywhereSheetBody(
-                openChannelId: null,
-                openGuildId: null,
                 onClose: () => opened.add('closed'),
                 onOpenChat: (SignalChatInfo chat, WidgetRef ref) async =>
                     opened.add(chat.channelId),
@@ -703,6 +697,69 @@ void main() {
       await pumpFluxerFramesQuick(tester);
       return repository;
     }
+
+    testWidgets(
+      "from the strip's globe in a chat with no signal on, counts and sets "
+      'only the listed chats (tyne-chat/tyne#995)',
+      (WidgetTester tester) async {
+        final _RecordingRepository repository = _RecordingRepository()
+          ..summary = UserSignalsSummary(
+            chats: <UserSignalChat>[
+              _chat('alice', <String>['reading'], 2),
+              _chat('bob', <String>['reading'], 1),
+            ],
+            restoreAvailable: false,
+          );
+        await tester.pumpWidget(
+          pumpFluxerApp(
+            overrides: sheetOverrides(repository, <String>[
+              'alice',
+              'bob',
+              'open',
+            ]),
+            child: const Scaffold(
+              body: Align(
+                alignment: Alignment.bottomCenter,
+                child: SignalBarStrip(
+                  channelId: 'open',
+                  guildId: '',
+                  backgroundColor: Color(0xFF202020),
+                  dividerColor: Color(0xFF404040),
+                ),
+              ),
+            ),
+          ),
+        );
+        final ProviderContainer container = ProviderScope.containerOf(
+          tester.element(find.byType(SignalBarStrip)),
+        );
+        await container.read(signalBarConfigProvider.notifier).refresh();
+        await container.read(mySignalsProvider.notifier).refresh();
+        await pumpFluxerFramesQuick(tester);
+
+        await tester.tap(
+          find.byKey(const ValueKey<String>('signal-bar-globe')),
+        );
+        await pumpFluxerFramesQuick(tester);
+
+        expect(find.text('SET EVERYWHERE (2 CHATS)'), findsOneWidget);
+        await tester.tap(
+          find.byKey(
+            const ValueKey<String>('signals-everywhere-tile-sleeping'),
+          ),
+        );
+        await pumpFluxerFramesQuick(tester);
+
+        expect(
+          repository.calls.where((String call) => call.startsWith('PUT')),
+          <String>['PUT sleeping - -'],
+        );
+
+        // The summary's retry timer outlives the tree; let it run on the fake clock.
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(kMySignalsRetryDelay);
+      },
+    );
 
     testWidgets(
       'offers ticked signals, lists known chats newest first, and opens one',
