@@ -948,22 +948,14 @@ class MySignalsNotifier extends Notifier<MySignalsState> {
     }
   }
 
-  /// Sets [signalId] in every chat where the account has a signal on, and in
-  /// [channelId] as [personaId]; with [signalId] null, turns every signal of
-  /// the account's off. One request; the chats follow through their events.
-  Future<void> setEverywhere(
-    String? signalId, {
-    String? channelId,
-    String? personaId,
-  }) {
+  /// Sets [signalId] in every chat where the account has a signal on, and
+  /// only there (tyne-chat/tyne#995); with [signalId] null, turns every signal
+  /// of the account's off. One request; the chats follow through their events.
+  Future<void> setEverywhere(String? signalId) {
     return _send(
       () => ref
           .read(signalBarRepositoryProvider)
-          .setEverywhere(
-            signalId: signalId,
-            channelId: signalId == null ? null : channelId,
-            personaId: signalId == null || channelId == null ? null : personaId,
-          ),
+          .setEverywhere(signalId: signalId),
     );
   }
 
