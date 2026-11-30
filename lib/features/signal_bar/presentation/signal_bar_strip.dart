@@ -105,13 +105,7 @@ class _SignalBarStripState extends ConsumerState<SignalBarStrip> {
 
   void _openEverywhere() {
     FluxerHaptics.light();
-    unawaited(
-      SignalsEverywhereSheet.show(
-        context,
-        openChannelId: widget.channelId,
-        openGuildId: widget.guildId,
-      ),
-    );
+    unawaited(SignalsEverywhereSheet.show(context));
   }
 
   @override
