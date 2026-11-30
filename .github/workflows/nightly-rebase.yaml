@@ -77,8 +77,11 @@ jobs:
   nightly-rebase:
     if: ${{ !inputs.test_issue }}
     runs-on: ubuntu-24.04
-    # Chain worst case: see the monorepo's workflow (Flutter 180 since 2026-11-14, tyne-chat/tyne#643).
-    timeout-minutes: 180
+    # Chain worst case: see the monorepo's workflow. 300 since 2026-11-30 (180 since 2026-11-14,
+    # tyne-chat/tyne#643): the baseline gate takes about an hour and each run of the Flutter suite about
+    # 45 minutes, so a night with one repair round ran out of its 170-minute budget about 6 minutes
+    # before the repair's verification would have finished (tyne-chat/tyne#1001).
+    timeout-minutes: 300
 
     # The agent this run uses (tyne-tools rebase/pipeline_issues.py); the publish job needs it too, for
     # the model its issues name and for starting the next repository with the same agent.
@@ -201,7 +204,7 @@ jobs:
           if [ "${{ inputs.refresh_only }}" = "true" ]; then
             FLAGS="$FLAGS --refresh-only"
           fi
-          echo "REBASE_ARGS=--profile flutter --time-budget-minutes 170 --result-dir /tmp/rebase_result $FLAGS" >> "$GITHUB_ENV"
+          echo "REBASE_ARGS=--profile flutter --time-budget-minutes 280 --result-dir /tmp/rebase_result $FLAGS" >> "$GITHUB_ENV"
 
       # Only the agent steps (3a, 4a, ...) get the model credentials: the other steps run upstream's
       # installs, builds and tests. Within an agent step, the orchestrator keeps them from every command
