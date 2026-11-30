@@ -17,8 +17,17 @@ configurations.all {
 
 val requestedTasks = gradle.startParameter.taskNames.joinToString(" ").lowercase()
 val googleServicesJson = file("google-services.json")
-// Fork: google-services.json has no client for the Play test build's application ID.
-if ((googleServicesJson.exists() || requestedTasks.contains("fcm")) && !project.hasProperty("tynePlayTest")) {
+// Fork: the test apps (Tyne Test, Tyne Dev; see the end of this file) have IDs of their own. Their builds
+// apply the plugin only when google-services.json lists that ID, which the plugin would otherwise
+// refuse; without it they have no push through Google.
+val forkTestAppId = when {
+    project.hasProperty("tynePlayTest") -> "chat.tyne.app.test"
+    project.hasProperty("tyneDev") -> "chat.tyne.app.dev"
+    else -> null
+}
+val forkGoogleServicesListsApp = forkTestAppId == null ||
+    (googleServicesJson.exists() && googleServicesJson.readText().contains("\"$forkTestAppId\""))
+if ((googleServicesJson.exists() || requestedTasks.contains("fcm")) && forkGoogleServicesListsApp) {
     apply(plugin = "com.google.gms.google-services")
 }
 
@@ -279,12 +288,26 @@ dependencies {
     add("fcmImplementation", "com.google.android.play:integrity:1.5.0")
 }
 
-// Fork: `build_apk.sh --play-test` builds Tyne as a separate app for Play's Internal app sharing.
-// Play re-signs those builds, so they could not install over the GitHub build's chat.tyne.app.
+// Fork: Tyne Test (`tynePlayTest`), the test app on Google Play (tyne-chat/tyne#462), and Tyne Dev
+// (`tyneDev`), the test app built and installed locally (tool/fork_android_build.sh). Each is an app of
+// its own next to Tyne: Play re-signs Tyne Test, and Tyne Dev is signed with a development key, so
+// neither could update chat.tyne.app, and no test build needs Tyne's release key. Neither sends crash
+// reports into Tyne's.
+if (project.hasProperty("tynePlayTest") && project.hasProperty("tyneDev")) {
+    throw GradleException("tynePlayTest and tyneDev build different apps: give one of them.")
+}
 if (project.hasProperty("tynePlayTest")) {
     android.productFlavors.getByName("canary") {
         applicationId = "chat.tyne.app.test"
         manifestPlaceholders["appLabel"] = "Tyne Test"
+        manifestPlaceholders["measureApiKey"] = ""
+    }
+}
+if (project.hasProperty("tyneDev")) {
+    android.productFlavors.getByName("canary") {
+        applicationId = "chat.tyne.app.dev"
+        manifestPlaceholders["appLabel"] = "Tyne Dev"
+        manifestPlaceholders["measureApiKey"] = ""
     }
 }
 
