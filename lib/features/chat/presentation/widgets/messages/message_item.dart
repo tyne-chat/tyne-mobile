@@ -134,6 +134,7 @@ import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
 import 'package:fluxer_app/features/threads/domain/fork_original_poster.dart';
 import 'package:fluxer_app/features/threads/providers/thread_owner_persona_provider.dart';
 import 'package:fluxer_app/shared/widgets/fork_repaint_only_image.dart';
+import 'package:fluxer_app/shared/widgets/rebuild_safe_layout_builder.dart';
 
 const double _kMessageActionBarOffset = 48;
 
@@ -703,8 +704,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final bool hasTagIcon = msg.personaTagIcon?.trim().isNotEmpty ?? false;
     final Widget? personaOpTag = _personaOpTag(context, msg);
     final String opTagText = FluxerLocalizations.of(context).userTagOp;
-    // safety-lint-ignore[chat-layout]: leaf author header row; subtree never holds MessageList
-    return LayoutBuilder(
+    return RebuildSafeLayoutBuilder(
       builder: (context, constraints) {
         final TextScaler textScaler = MediaQuery.textScalerOf(context);
         final double scale =
