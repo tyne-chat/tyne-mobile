@@ -122,9 +122,23 @@ class _RecordingRepository implements SignalBarRepository {
     String? personaId,
   }) async {}
 
+  /// Signals whose DELETE fails, and the most DELETEs in flight at once.
+  final Set<String> failDeactivate = <String>{};
+  int _deactivatesInFlight = 0;
+  int mostDeactivatesInFlight = 0;
+
   @override
   Future<void> deactivate(String channelId, String signalId) async {
     calls.add('DELETE $channelId $signalId');
+    _deactivatesInFlight++;
+    if (_deactivatesInFlight > mostDeactivatesInFlight) {
+      mostDeactivatesInFlight = _deactivatesInFlight;
+    }
+    await Future<void>.value();
+    _deactivatesInFlight--;
+    if (failDeactivate.contains(signalId)) {
+      throw DioLikeFailure();
+    }
   }
 
   @override
@@ -396,6 +410,34 @@ void main() {
 
         expect(repository.calls, <String>['GET summary']);
         expect(container.read(mySignalsProvider).summary, isNotNull);
+      },
+    );
+
+    test(
+      'turns a chat off one DELETE at a time, and reloads once after a failure (tyne-chat/tyne#990)',
+      () async {
+        repository.summary = UserSignalsSummary(
+          chats: <UserSignalChat>[
+            _chat('a', <String>['s1', 's2', 's3', 's4', 's5'], 1),
+          ],
+          restoreAvailable: false,
+        );
+        await notifier().refresh();
+        repository.failDeactivate.add('s2');
+
+        await notifier().turnOffChat('a');
+        await pumpEventQueue();
+
+        expect(repository.mostDeactivatesInFlight, 1);
+        expect(repository.calls, <String>[
+          'GET summary',
+          'DELETE a s1',
+          'DELETE a s2',
+          'DELETE a s3',
+          'DELETE a s4',
+          'DELETE a s5',
+          'GET summary',
+        ]);
       },
     );
 
