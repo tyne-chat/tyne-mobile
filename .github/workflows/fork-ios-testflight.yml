@@ -40,9 +40,11 @@ name: Tyne iOS TestFlight
 # automatic distribution). Testers get it, and a notification, once Beta App Review approves it: for a
 # new version that can take a day, later builds of the same version are often approved in minutes.
 # Beta App Review needs What to Test, so external testers need notes; the first job checks that
-# before the build starts. The job runs only code written here, with the same App Store Connect key,
-# and as a job of its own: "Re-run failed jobs" repeats it without uploading again, and skips what is
-# done already.
+# before the build starts. The job runs only code written here, as a job of its own: "Re-run failed
+# jobs" repeats it without uploading again, and skips what is done already. It has a key of its own,
+# with the App Manager role (submitting for review needs it), in the `tyne-testflight-testers`
+# environment (TYNE_ASC_TESTERS_KEY_P8, TYNE_ASC_TESTERS_KEY_ID, TYNE_ASC_ISSUER_ID), which only the
+# `tyne` branch may use; the upload keeps the Developer key (tyne-chat/tyne#893).
 #
 # `destination: phone` builds a test build for the registered test iPhones instead: Ad Hoc
 # profiles (TYNE_IOS_ADHOC_PROFILE_*, made with the maintainers' make_adhoc_profiles.py), no
@@ -52,10 +54,6 @@ name: Tyne iOS TestFlight
 on:
   workflow_dispatch:
     inputs:
-      build_name:
-        description: "Version shown in TestFlight (CFBundleShortVersionString). Empty: pubspec.yaml's version."
-        required: false
-        default: ""
       notes:
         description: "What to Test in TestFlight (plain text, at most 4000 characters). Needed for external testers."
         required: false
@@ -281,15 +279,13 @@ jobs:
           puts "Manual signing for #{signed.join(', ')}"
           RUBY
 
+      # The version is always pubspec.yaml's (upstream's numbering). There is no input for another one:
+      # a different version starts a new one in App Store Connect for good, and its first build waits
+      # for a full Beta App Review (1.2.34 by mistake, 2026-11-30).
       - name: Work out the version
         id: version
-        env:
-          BUILD_NAME_INPUT: ${{ inputs.build_name }}
         run: |
-          BUILD_NAME="$BUILD_NAME_INPUT"
-          if [ -z "$BUILD_NAME" ]; then
-            BUILD_NAME="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)"
-          fi
+          BUILD_NAME="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)"
           if ! [[ "$BUILD_NAME" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
             echo "::error::'$BUILD_NAME' is not a version App Store Connect accepts (up to three numbers)"
             exit 1
@@ -487,13 +483,16 @@ jobs:
     if: inputs.destination != 'phone' && inputs.notes != ''
     runs-on: ubuntu-latest
     timeout-minutes: 80
-    environment: tyne-testflight
+    # A key of its own: submitting for Beta App Review needs the App Manager role, and the upload's
+    # key in `tyne-testflight` has the Developer role only (tyne-chat/tyne#893). This environment
+    # holds nothing else and only the tyne branch may use it.
+    environment: tyne-testflight-testers
     permissions: {}
     steps:
       - name: Set What to Test, then give the build to the external testers
         env:
-          ASC_KEY_P8: ${{ secrets.TYNE_ASC_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.TYNE_ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.TYNE_ASC_TESTERS_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.TYNE_ASC_TESTERS_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.TYNE_ASC_ISSUER_ID }}
           BUILD_NAME: ${{ needs.build.outputs.build_name }}
           BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
@@ -502,6 +501,10 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ]; then
+            echo "::error::The tyne-testflight-testers environment lacks its App Store Connect key (TYNE_ASC_TESTERS_KEY_P8, TYNE_ASC_TESTERS_KEY_ID, TYNE_ASC_ISSUER_ID)."
+            exit 1
+          fi
           export ASC_KEY_FILE="$RUNNER_TEMP/asc.p8"
           trap 'rm -f "$ASC_KEY_FILE"' EXIT
           printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_FILE"
@@ -629,7 +632,9 @@ jobs:
                     if not g["attributes"].get("isInternalGroup") or not g["attributes"].get("hasAccessToAllBuilds")]
           if not wanted:
               sys.exit("::error::App Store Connect has no external TestFlight group for Tyne.")
-          has = {g["id"] for g in api("GET", f"/v1/builds/{build['id']}/betaGroups", {"limit": "200"})["data"]}
+          # (The API refuses GET /v1/builds/{id}/betaGroups; the build with its groups included works.)
+          current = api("GET", f"/v1/builds/{build['id']}", {"include": "betaGroups", "limit[betaGroups]": "50"})
+          has = {g["id"] for g in current["data"]["relationships"]["betaGroups"]["data"]}
           missing = [g for g in wanted if g["id"] not in has]
           if missing:
               api("POST", f"/v1/builds/{build['id']}/relationships/betaGroups",
