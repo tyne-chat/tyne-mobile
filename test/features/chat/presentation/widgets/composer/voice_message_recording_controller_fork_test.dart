@@ -7036,6 +7036,14 @@ class _ScriptedAudioRecorder extends Fake implements AudioRecorder {
   int stopCalls = 0;
   int cancelCalls = 0;
   int disposeCalls = 0;
+  void Function(RecordConfig config)? onConfigChanged;
+
+  @override
+  Future<void> setOnConfigChanged(
+    void Function(RecordConfig config)? callback,
+  ) async {
+    onConfigChanged = callback;
+  }
 
   @override
   Future<Stream<Uint8List>> startStream(RecordConfig config) async {
