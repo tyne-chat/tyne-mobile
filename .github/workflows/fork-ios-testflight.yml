@@ -31,11 +31,18 @@ name: Tyne iOS TestFlight
 # IPA from a folder on the same Mac instead of the artifact: GitHub's artifact and cache storage
 # reaches that Mac at about 2 MB/s (tyne-chat/tyne#892).
 #
-# `notes` sets TestFlight's "What to Test" for the build (plain text, at most 4000 characters): the
-# `testflight-notes` job waits until App Store Connect lists the uploaded build (often 5 to 30 minutes),
-# then writes the text into its en-US entry. It runs only code written here, with the
-# same App Store Connect key, and as a job of its own: "Re-run failed jobs" repeats it without
-# uploading again.
+# `notes` sets TestFlight's "What to Test" for the build (plain text, at most 4000 characters), and
+# `external_testers` (on unless set to false) gives the build to the testers outside the team too. The
+# `testflight` job waits until App Store Connect lists the uploaded build (often 5 to 30 minutes) and
+# writes the notes into its en-US entry. Then, for external testers, it waits until Apple has processed
+# the build, submits it for Beta App Review and adds it to every group that does not get each build by
+# itself (the external "Beta testers" group with the public link, and any internal group without
+# automatic distribution). Testers get it, and a notification, once Beta App Review approves it: for a
+# new version that can take a day, later builds of the same version are often approved in minutes.
+# Beta App Review needs What to Test, so external testers need notes; the first job checks that
+# before the build starts. The job runs only code written here, with the same App Store Connect key,
+# and as a job of its own: "Re-run failed jobs" repeats it without uploading again, and skips what is
+# done already.
 #
 # `destination: phone` builds a test build for the registered test iPhones instead: Ad Hoc
 # profiles (TYNE_IOS_ADHOC_PROFILE_*, made with the maintainers' make_adhoc_profiles.py), no
@@ -50,9 +57,13 @@ on:
         required: false
         default: ""
       notes:
-        description: "What to Test in TestFlight (plain text, at most 4000 characters). Empty: none."
+        description: "What to Test in TestFlight (plain text, at most 4000 characters). Needed for external testers."
         required: false
         default: ""
+      external_testers:
+        description: "Also give the build to the external TestFlight testers (Beta App Review first). false: the team's internal testers only."
+        type: boolean
+        default: true
       destination:
         description: "testflight: upload to App Store Connect. phone: an Ad Hoc build installed on the test iPhone from the maintainers' Mac."
         required: false
@@ -82,8 +93,14 @@ jobs:
         env:
           DESTINATION: ${{ inputs.destination }}
           OWN_RUNNER: ${{ vars.TYNE_IOS_RUNNER }}
+          EXTERNAL: ${{ inputs.external_testers }}
+          NOTES: ${{ inputs.notes }}
         run: |
           set -euo pipefail
+          if [ "$DESTINATION" = testflight ] && [ "$EXTERNAL" = true ] && [ -z "$(printf '%s' "$NOTES" | tr -d '[:space:]')" ]; then
+            echo "::error::External testers need What to Test (Beta App Review asks for it): give notes, or set external_testers to false"
+            exit 1
+          fi
           if [ "$DESTINATION" = phone ] && [ -z "$OWN_RUNNER" ]; then
             echo "::error::A phone build installs from the maintainers' Mac; set TYNE_IOS_RUNNER first"
             exit 1
@@ -464,16 +481,16 @@ jobs:
         if: always()
         run: rm -rf "$HOME/.appstoreconnect/private_keys"
 
-  testflight-notes:
-    name: What to Test in TestFlight
+  testflight:
+    name: What to Test and testers in TestFlight
     needs: [build, upload]
     if: inputs.destination != 'phone' && inputs.notes != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 80
     environment: tyne-testflight
     permissions: {}
     steps:
-      - name: Set What to Test once App Store Connect lists the build
+      - name: Set What to Test, then give the build to the external testers
         env:
           ASC_KEY_P8: ${{ secrets.TYNE_ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.TYNE_ASC_KEY_ID }}
@@ -481,6 +498,7 @@ jobs:
           BUILD_NAME: ${{ needs.build.outputs.build_name }}
           BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
           NOTES: ${{ inputs.notes }}
+          EXTERNAL: ${{ inputs.external_testers }}
         run: |
           set -euo pipefail
           umask 077
@@ -496,7 +514,8 @@ jobs:
           KEY_ID, ISSUER = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
           NAME, NUMBER = os.environ["BUILD_NAME"], os.environ["BUILD_NUMBER"]
           NOTES = os.environ["NOTES"].strip()
-          WAIT_S = int(os.environ.get("WAIT_S", "2400"))
+          EXTERNAL = os.environ.get("EXTERNAL") == "true"
+          WAIT_S = int(os.environ.get("WAIT_S", "3600"))
           POLL_S = int(os.environ.get("POLL_S", "30"))
           if len(NOTES) > 4000:
               sys.exit(f"::error::What to Test is {len(NOTES)} characters; TestFlight takes at most 4000.")
@@ -574,4 +593,51 @@ jobs:
                   "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}})
               locale = "en-US"
           print(f"::notice::What to Test set for Tyne {NAME} ({NUMBER}) ({locale}, {len(NOTES)} characters).")
+          if not EXTERNAL:
+              sys.exit(0)
+
+          # Only a processed build can be submitted for Beta App Review or added to an external group.
+          while True:
+              state = api("GET", f"/v1/builds/{build['id']}")["data"]["attributes"].get("processingState")
+              external = api("GET", f"/v1/builds/{build['id']}/buildBetaDetail")["data"]["attributes"].get("externalBuildState")
+              if state in ("FAILED", "INVALID") or external == "PROCESSING_EXCEPTION":
+                  sys.exit(f"::error::Apple's processing of Tyne {NAME} ({NUMBER}) failed ({state}, {external}); see App Store Connect.")
+              if state == "VALID" and external != "PROCESSING":
+                  break
+              if time.time() > deadline:
+                  sys.exit(f"::error::Tyne {NAME} ({NUMBER}) was still processing after {WAIT_S // 60} minutes ({state}, {external}). "
+                           "Re-run this job once TestFlight shows it ready.")
+              print(f"Waiting for Apple to process Tyne {NAME} ({NUMBER}): {state}, external testing {external} ...", flush=True)
+              time.sleep(POLL_S)
+          print(f"Processed; external testing: {external}")
+
+          if external in ("MISSING_EXPORT_COMPLIANCE", "BETA_REJECTED", "EXPIRED"):
+              sys.exit(f"::error::Tyne {NAME} ({NUMBER}) cannot go to external testers: {external}. "
+                       "MISSING_EXPORT_COMPLIANCE: ios/Runner/Info.plist lost ITSAppUsesNonExemptEncryption.")
+          if external == "READY_FOR_BETA_SUBMISSION":
+              api("POST", "/v1/betaAppReviewSubmissions", data={"data": {
+                  "type": "betaAppReviewSubmissions",
+                  "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}})
+              print("Submitted for Beta App Review.")
+          else:
+              print(f"Not submitted again: Beta App Review has it already ({external}).")
+
+          # Every group that does not get each build by itself: the external ones, and internal ones
+          # without automatic distribution.
+          groups = api("GET", f"/v1/apps/{app_id}/betaGroups", {"limit": "200"})["data"]
+          wanted = [g for g in groups
+                    if not g["attributes"].get("isInternalGroup") or not g["attributes"].get("hasAccessToAllBuilds")]
+          if not wanted:
+              sys.exit("::error::App Store Connect has no external TestFlight group for Tyne.")
+          has = {g["id"] for g in api("GET", f"/v1/builds/{build['id']}/betaGroups", {"limit": "200"})["data"]}
+          missing = [g for g in wanted if g["id"] not in has]
+          if missing:
+              api("POST", f"/v1/builds/{build['id']}/relationships/betaGroups",
+                  data={"data": [{"type": "betaGroups", "id": g["id"]} for g in missing]})
+          detail = api("GET", f"/v1/builds/{build['id']}/buildBetaDetail")["data"]["attributes"]
+          names = ", ".join(repr(g["attributes"].get("name")) for g in wanted)
+          print(f"::notice::Tyne {NAME} ({NUMBER}) is in {names}; external testing: {detail.get('externalBuildState')}. "
+                "Testers get it once Beta App Review approves it.")
+          if not detail.get("autoNotifyEnabled"):
+              print("::warning::Automatic notification is off for this build: testers will not be told it is there.")
           PY
