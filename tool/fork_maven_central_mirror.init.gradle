@@ -1,0 +1,52 @@
+// Fork (tyne-chat/tyne#993): Google's mirror of Maven Central in place of Maven Central, for the
+// builds of one Gradle run.
+//
+// Maven Central sometimes answers GitHub's runners "429 Too Many Requests" (2026-11-30, the release
+// of 1.2.34), and Gradle then switches the repository off for the rest of the run instead of trying
+// another one. fork-android-release.yml puts this file in ~/.gradle/init.d for every other attempt, so
+// the release build takes turns between Maven Central and the mirror. Nothing in the app's own Gradle
+// files changes. Gradle applies it to every build of the run, the Flutter SDK's Gradle plugin (an
+// included build) among them.
+//
+// Try it: ./gradlew --init-script ../tool/fork_maven_central_mirror.init.gradle help --info
+
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def centralHosts = ['repo.maven.apache.org', 'repo1.maven.org']
+def mirrorName = 'MavenCentralGoogleMirror'
+
+// Maven Central, under either of its names, becomes the mirror.
+def redirect = { RepositoryHandler repositories ->
+    repositories.configureEach { repository ->
+        if (repository instanceof MavenArtifactRepository && repository.url?.host in centralHosts) {
+            repository.url = mirrorUrl
+        }
+    }
+}
+
+beforeSettings { settings ->
+    redirect(settings.buildscript.repositories)
+    redirect(settings.dependencyResolutionManagement.repositories)
+    // Plugins look in the mirror first: the Gradle Plugin Portal sends requests for what Maven Central
+    // holds (the Kotlin plugin's artifacts, for one) on to Maven Central.
+    def plugins = settings.pluginManagement.repositories
+    redirect(plugins)
+    plugins.maven { name = mirrorName; url = mirrorUrl }
+}
+
+// A build that names no plugin repository gets the Plugin Portal by default, but only while it has none:
+// give it back, after the mirror.
+settingsEvaluated { settings ->
+    def plugins = settings.pluginManagement.repositories
+    if (plugins.size() == 1 && plugins.first().name == mirrorName) {
+        plugins.gradlePluginPortal()
+    }
+}
+
+allprojects {
+    redirect(buildscript.repositories)
+    redirect(repositories)
+}
+
+gradle.projectsLoaded {
+    println "Maven Central replaced by Google's mirror (${mirrorUrl}) for this run."
+}
