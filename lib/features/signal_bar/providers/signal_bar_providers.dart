@@ -619,20 +619,19 @@ class ChannelSignalsNotifier extends Notifier<Map<String, List<SignalEntry>>> {
         ),
       );
     }
-    final List<bool> results = await Future.wait(<Future<bool>>[
-      for (final String signalId in signalIds)
-        ref
-            .read(signalBarRepositoryProvider)
-            .deactivate(channelId, signalId)
-            .then(
-              (_) => true,
-              onError: (Object err) {
-                debugPrint('[SignalBar] Failed to withdraw signal: $err');
-                return false;
-              },
-            ),
-    ]);
-    final bool ok = results.every((bool done) => done);
+    // One at a time: a bar holds up to 50 signals (tyne-chat/tyne#990).
+    final SignalBarRepository repository = ref.read(
+      signalBarRepositoryProvider,
+    );
+    bool ok = true;
+    for (final String signalId in signalIds) {
+      try {
+        await repository.deactivate(channelId, signalId);
+      } on Object catch (err) {
+        debugPrint('[SignalBar] Failed to withdraw signal: $err');
+        ok = false;
+      }
+    }
     if (!ok && state.containsKey(channelId)) {
       unawaited(loadChannel(channelId));
     }
