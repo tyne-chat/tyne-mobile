@@ -126,6 +126,7 @@ import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
 import 'package:fluxer_app/features/threads/domain/fork_original_poster.dart';
 import 'package:fluxer_app/features/threads/providers/thread_owner_persona_provider.dart';
 import 'package:fluxer_app/shared/widgets/fork_repaint_only_image.dart';
+import 'package:fluxer_app/shared/widgets/rebuild_safe_layout_builder.dart';
 
 const _kMentionColor = Color.from(
   alpha: 1,
@@ -865,8 +866,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         ? msg.personaTagIcon!.trim()
         : null;
 
-    // safety-lint-ignore[chat-layout]: leaf author header row; subtree never holds MessageList
-    return LayoutBuilder(
+    return RebuildSafeLayoutBuilder(
       builder: (context, constraints) {
         final double maxAvailable = constraints.maxWidth;
         if (!maxAvailable.isFinite || maxAvailable <= 0) {
