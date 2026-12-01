@@ -1476,4 +1476,8 @@ class ForkLocalizationsHr extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'razmak nakon emotikona';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Pravila privatnosti aplikacije Tyne';
 }

@@ -1460,4 +1460,7 @@ class ForkLocalizationsArt extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'weka pi sitelen pilin';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy => 'lipu len pi ilo Tyne';
 }
