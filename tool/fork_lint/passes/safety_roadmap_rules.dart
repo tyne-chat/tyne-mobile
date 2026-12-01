@@ -13,6 +13,7 @@ import 'package:analyzer/source/line_info.dart';
 
 import '../ir.dart';
 import '../rules.dart' show kAllSafetyRules;
+import 'dispose_future_prover.dart';
 import 'safety_pass.dart' show SafetyEmit;
 
 const Set<String> _kMotionDurationGetters = <String>{
@@ -3582,6 +3583,10 @@ class _RoadmapSafetyVisitor extends RecursiveAstVisitor<void> {
     }
     for (final AstNode target
         in reportTargets.isEmpty ? <AstNode>[reportTarget] : reportTargets) {
+      // A Future that provably cannot fail needs no handling.
+      if (DisposeFutureProver.shared.provesSafe(target)) {
+        continue;
+      }
       final String desc = target.toSource();
       _report(
         target,
