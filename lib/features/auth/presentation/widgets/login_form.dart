@@ -30,6 +30,10 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/keyboard_focus_restore.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
+
 class LoginForm extends ConsumerStatefulWidget {
   const LoginForm({this.heading, super.key});
 
@@ -331,7 +335,7 @@ class _LoginFormState extends ConsumerState<LoginForm>
                 color: context.colors.textTertiary,
               ),
             SizedBox(height: layout.s6),
-            AnimatedSize(
+            ForkAnimatedSize(
               duration: context.motion.fast,
               curve: context.motion.curve,
               alignment: Alignment.topCenter,
