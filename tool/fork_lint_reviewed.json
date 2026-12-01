@@ -533,16 +533,6 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/desktop/notifications/desktop_message_notification_binding.dart",
-      "enclosing": "desktopMessageNotificationBinding",
-      "symbol": "sub.cancel",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
-      "hash": "81c8b733f90164c5"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
       "file": "lib/core/permissions/channel_effective_permissions.dart",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
@@ -558,16 +548,6 @@
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): FluxerSFX.dispose() awaits two audioplayers dispose() calls unguarded, but the keepAlive provider is never disposed or invalidated in the app, so only tests reach it.",
       "hash": "86b45c2744f2204b"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/app/fluxer_sfx_provider.dart",
-      "enclosing": "fluxerMessageSfxBinding",
-      "symbol": "sub.cancel",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
-      "hash": "d61e0594b20902bf"
     },
     {
       "linter": "safety",
@@ -622,46 +602,6 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/gateway/gateway_provider.dart",
-      "enclosing": "gatewayConnectBinding",
-      "symbol": "backgroundDropGuard?.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail.",
-      "hash": "91b62016c9d539dd"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/gateway/gateway_provider.dart",
-      "enclosing": "gatewayEventListener",
-      "symbol": "subscription.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail.",
-      "hash": "bac774cccdd1c8d1"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/gateway/gateway_reconnect_provider.dart",
-      "enclosing": "gatewayStateListener",
-      "symbol": "subscription.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail.",
-      "hash": "fe543995741919d9"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/gateway/gateway_reconnect_provider.dart",
-      "enclosing": "gatewayReconnectBannerListener",
-      "symbol": "subscription.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail.",
-      "hash": "e894ed819c7da79a"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
       "file": "lib/core/providers/gateway/gateway_reconnect_provider.dart",
       "enclosing": "connectivityListener",
       "symbol": "subscription.cancel()",
@@ -701,16 +641,6 @@
     },
     {
       "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/core/push/unified_push/unified_push_mobile_device_registration.dart",
-      "enclosing": "UnifiedPushMobileDeviceRegistration.build",
-      "symbol": "_endpointSubscription?.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
-      "hash": "88122739983320b6"
-    },
-    {
-      "linter": "safety",
       "rule": "unbounded-parallel-io",
       "file": "lib/features/auth/utils/account_switch_actions.dart",
       "enclosing": "AccountSwitchActions.jumpToNewestOtherAccountMention",
@@ -718,26 +648,6 @@
       "target": "Future.wait",
       "reason": "Checked in source (tyne-chat/tyne#990): one mentions request per other signed-in account, each with that account's own token and rate limit; only a handful of accounts are stored.",
       "hash": "86ee47431e06f118"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/features/bookmarks/providers/saved_messages_provider.dart",
-      "enclosing": "SavedMessagesNotifier.build",
-      "symbol": "_realtimeSub?.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
-      "hash": "2c6c67ab07d20f0b"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/features/channels/providers/ack_batcher_gateway_listener_provider.dart",
-      "enclosing": "ackBatcherGatewayListener",
-      "symbol": "subscription.cancel",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail.",
-      "hash": "10518fb7302cb1e0"
     },
     {
       "linter": "safety",
@@ -822,36 +732,6 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/chat/providers/channel/channel_details_providers.dart",
-      "enclosing": "ChannelPins.build",
-      "symbol": "_realtimeSub?.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
-      "hash": "609d65c504410197"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "enclosing": "ChatViewModel.build",
-      "symbol": "_eventsSub?.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
-      "hash": "4bded2880c7f81b2"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/features/chat/providers/messages/message_realtime_provider.dart",
-      "enclosing": "messageRealtimeBus",
-      "symbol": "bus.dispose",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails.",
-      "hash": "36a8384919e8e8ca"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
       "file": "lib/features/dm/providers/dm_view_model.dart",
       "enclosing": "DmViewModel.build",
       "symbol": "_dmSub?.cancel()",
@@ -868,16 +748,6 @@
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
       "hash": "3e878459a5865f5c"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/features/forum/providers/forum_first_messages_provider.dart",
-      "enclosing": "ForumFirstMessages.build",
-      "symbol": "subscription.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
-      "hash": "03727244a38ce718"
     },
     {
       "linter": "safety",
@@ -908,16 +778,6 @@
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail.",
       "hash": "c468175e7841044c"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/features/notifications/providers/notifications_providers.dart",
-      "enclosing": "unreadInboxChannelList",
-      "symbol": "sub.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a mergeVoidStreams subscription (a broadcast controller) and closes a StreamController; neither can fail.",
-      "hash": "cbed37476978e4de"
     },
     {
       "linter": "safety",
@@ -1010,16 +870,6 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/voice/tts/fluxer_tts_provider.dart",
-      "enclosing": "fluxerTtsBinding",
-      "symbol": "sub.cancel",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
-      "hash": "0baa9f33220a32c2"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
       "file": "lib/features/voice/utils/audio/entrance_sound_playback.dart",
       "enclosing": "entranceSoundPlayer",
       "symbol": "player.dispose()",
@@ -1078,24 +928,6 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/push/push_notifications_coordinator.dart",
-      "symbol": "_pickerSubscription?.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels UnifiedPushService.distributorPickerRequests, a StreamController.broadcast(), whose cancel() cannot fail.",
-      "hash": "5efe97eedf6d24e1"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/core/push/push_notifications_coordinator.dart",
-      "symbol": "_hydrationSubscription?.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels SyncedPreferencesStore.hydrations, a StreamController.broadcast(), whose cancel() cannot fail.",
-      "hash": "5efe97eedf6d24e1"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
       "file": "lib/features/channels/providers/channel_list_view_model.dart",
       "symbol": "_guildSubscription?.cancel()",
       "target": "ref.onDispose",
@@ -1109,15 +941,6 @@
       "symbol": "indexSub.cancel()",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a ChannelLastMessageIndex stream: flushStream is a StreamController.broadcast() and flushesFor's controller only does synchronous map bookkeeping in onCancel, so cancel() cannot fail.",
-      "hash": "763d6d98c26223c9"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/features/channels/providers/unread_provider.dart",
-      "symbol": "controller.close()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails.",
       "hash": "763d6d98c26223c9"
     },
     {
@@ -1160,15 +983,6 @@
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
       "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
-      "symbol": "_lastMessageIndexSub?.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a ChannelLastMessageIndex stream: flushStream is a StreamController.broadcast() and flushesFor's controller only does synchronous map bookkeeping in onCancel, so cancel() cannot fail.",
-      "hash": "ff51fbe473c32017"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
       "symbol": "settingsSub.cancel()",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
@@ -1200,15 +1014,6 @@
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
       "hash": "ff51fbe473c32017"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/features/notifications/providers/notifications_providers.dart",
-      "symbol": "controller.close()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails.",
-      "hash": "cbed37476978e4de"
     },
     {
       "linter": "safety",
