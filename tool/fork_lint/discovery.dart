@@ -7,6 +7,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'rules.dart' show isForkTestFile;
+
 export 'rules.dart' show kAllMobileLinters;
 
 final RegExp _generatedPath = RegExp(
@@ -582,6 +584,8 @@ _tryForkChanges(String upstream, {required bool failClosed}) {
   const List<String> diffScopes = <String>[
     'lib',
     'packages/fluxer_markdown_native/lib',
+    // Fork test files, for `fork-test-sleep` only (tyne-chat/tyne#1019).
+    'test',
   ];
   final String base = (baseRes.stdout as String).trim();
   final Map<String, Set<int>?> changes = <String, Set<int>?>{};
@@ -678,6 +682,9 @@ MobileChangeKind _changeKindOf(Map<String, Set<int>?> changes, String file) {
 }
 
 bool _isLintableMobilePath(String file) {
+  if (file.startsWith('test/')) {
+    return isForkTestFile(file);
+  }
   if (file.startsWith('lib/core/synced_preferences/proto/')) {
     return file.endsWith('.proto');
   }
@@ -968,6 +975,8 @@ List<MobileTargetDescriptor> discoverMobileTargetDescriptors({
               '--',
               'lib',
               'packages/fluxer_markdown_native/lib/src/decode_binary.dart',
+              // Fork test files, for `fork-test-sleep` only (tyne-chat/tyne#1019).
+              'test',
             ]).split('\x00'),
             if (Directory('dart_sdk/lib/gateway_client').existsSync())
               for (final FileSystemEntity ent in Directory(
