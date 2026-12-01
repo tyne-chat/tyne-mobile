@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Persone ni bilo mogoče odblokirati. Poskusi znova.",
     "advancedSettingSpaceAfterEmojiLabel": "Dodaj presledek za emojijem",
     "advancedSettingSpaceAfterEmojiDescription": "Izklopite, če želite emojije postaviti tik drug ob drugega, za slike iz več emojijev.",
-    "advancedSettingSpaceAfterEmojiKeyword": "presledek za emojijem"
+    "advancedSettingSpaceAfterEmojiKeyword": "presledek za emojijem",
+    "userSettingsNavTyneAppPrivacyPolicy": "Pravilnik o zasebnosti aplikacije Tyne"
 }

@@ -1398,6 +1398,9 @@ class ForkLocalizationsZh extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => '表情间距';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy => 'Tyne 应用隐私政策';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2794,4 +2797,7 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => '表情符號間距';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy => 'Tyne 應用程式隱私權政策';
 }
