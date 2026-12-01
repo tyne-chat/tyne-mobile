@@ -35,6 +35,10 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 import 'package:go_router/go_router.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/providers/instance/fork_fluxer_hosted_provider.dart';
+
 void registerAppKeybindHandlers({
   required WidgetRef ref,
   required BuildContext context,
@@ -80,6 +84,11 @@ void registerAppKeybindHandlers({
     ..register(
       KeybindAction.miscHelp,
       whenMounted((BuildContext context) async {
+        // Fork: Fluxer's help center only for an instance Fluxer hosts; the
+        // web opens nothing elsewhere (tyne-chat/tyne#1023).
+        if (!ref.read(forkInstanceIsFluxerHostedProvider)) {
+          return false;
+        }
         await handleExternalLinkTap(context, InstanceConstants.helpCenterUrl);
         return true;
       }),

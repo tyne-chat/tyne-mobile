@@ -1326,7 +1326,7 @@
       "rule": "upstream-branding",
       "file": "lib/features/chat/presentation/widgets/attachments/attachment_expiry_footnote.dart",
       "symbol": "fluxer.com",
-      "reason": "TODO(tyne-chat/tyne#1023): the expiry footnote links Fluxer's help.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1023): linked only when the instance is not self-hosted (ForkAttachmentExpiryLink); elsewhere the footnote keeps its text without the link.",
       "hash": "f1f47edfb553ec23"
     },
     {
