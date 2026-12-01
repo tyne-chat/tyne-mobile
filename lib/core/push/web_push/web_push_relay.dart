@@ -68,3 +68,7 @@ const String _forkApnsRelayOrigin = String.fromEnvironment(
 
 String get _apnsRelayOrigin =>
     _forkApnsRelayOrigin.isEmpty ? kPushRelayOrigin : _forkApnsRelayOrigin;
+
+/// Whether this build's APNs relay URLs name the fork's own relay host rather
+/// than Fluxer's relay (tyne-chat/tyne#1027).
+bool get forkHasOwnApnsRelay => _forkApnsRelayOrigin.isNotEmpty;
