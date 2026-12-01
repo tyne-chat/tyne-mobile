@@ -1492,4 +1492,8 @@ class ForkLocalizationsSl extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'presledek za emojijem';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Pravilnik o zasebnosti aplikacije Tyne';
 }
