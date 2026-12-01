@@ -1226,7 +1226,7 @@
       "file": "lib/core/instance/instance_constants.dart",
       "symbol": "fluxer.com",
       "count": 3,
-      "reason": "TODO(tyne-chat/tyne#1022): lines 9-10 are the Terms/Privacy fallback and the Fluxer app privacy row (#1022); line 11 is the help center the rail button and Ctrl+Shift+H open (#1023).",
+      "reason": "Reviewed in source (tyne-chat/tyne#1022, #1023): lines 9-10 are the Terms/Privacy fallback, used only once the instance's .well-known says it is not self-hosted (the app privacy row opens Tyne's policy); line 11, the help center, is shown and bound to Ctrl+Shift+H only when not self-hosted.",
       "hash": [
         "1104ddc1cdc9d760",
         "99ee16944ce58d9c",
