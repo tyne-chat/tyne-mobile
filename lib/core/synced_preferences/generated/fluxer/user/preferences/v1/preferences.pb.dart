@@ -16,6 +16,7 @@ import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
 import 'accessibility.pb.dart' as $0;
+import 'fork_emoji_pins.pb.dart' as $2;
 import 'pickers.pb.dart' as $1;
 import 'preferences.pbenum.dart';
 
@@ -66,6 +67,7 @@ class SyncedPreferences extends $pb.GeneratedMessage {
     AnnouncementPromptsState? announcementPrompts,
     DoubleTapAction? doubleTapAction,
     SwipeAction? swipeRightToLeftAction,
+    $2.EmojiPinsState? emojiPins,
   }) {
     final result = SyncedPreferences._();
     if (accessibility != null) result.accessibility = accessibility;
@@ -117,6 +119,7 @@ class SyncedPreferences extends $pb.GeneratedMessage {
     if (doubleTapAction != null) result.doubleTapAction = doubleTapAction;
     if (swipeRightToLeftAction != null)
       result.swipeRightToLeftAction = swipeRightToLeftAction;
+    if (emojiPins != null) result.emojiPins = emojiPins;
     return result;
   }
 
@@ -223,6 +226,8 @@ class SyncedPreferences extends $pb.GeneratedMessage {
         enumValues: DoubleTapAction.values)
     ..aE<SwipeAction>(118, _omitFieldNames ? '' : 'swipeRightToLeftAction',
         enumValues: SwipeAction.values)
+    ..aOM<$2.EmojiPinsState>(2200, _omitFieldNames ? '' : 'emojiPins',
+        subBuilder: $2.EmojiPinsState.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -480,6 +485,7 @@ class SyncedPreferences extends $pb.GeneratedMessage {
   @$pb.TagNumber(81)
   LocalUserSpamOverrides ensureLocalSpamOverrides() => $_ensure(20);
 
+  /// Fork: optional, so that a missing value reads as on (tyne-chat/tyne#535). Same wire format.
   @$pb.TagNumber(82)
   $core.bool get sanitizeUrls => $_getBF(21);
   @$pb.TagNumber(82)
@@ -696,6 +702,20 @@ class SyncedPreferences extends $pb.GeneratedMessage {
   $core.bool hasSwipeRightToLeftAction() => $_has(40);
   @$pb.TagNumber(118)
   void clearSwipeRightToLeftAction() => $_clearField(118);
+
+  /// Fork fields. The fork numbers its own fields from 2200 up, in this block; never give a
+  /// fork field the next number after upstream's last one (`accessibility.proto` says why), and
+  /// never one of 120 to 125, which the fork once used (`RetiredSyncedPreferenceFields.ts`).
+  @$pb.TagNumber(2200)
+  $2.EmojiPinsState get emojiPins => $_getN(41);
+  @$pb.TagNumber(2200)
+  set emojiPins($2.EmojiPinsState value) => $_setField(2200, value);
+  @$pb.TagNumber(2200)
+  $core.bool hasEmojiPins() => $_has(41);
+  @$pb.TagNumber(2200)
+  void clearEmojiPins() => $_clearField(2200);
+  @$pb.TagNumber(2200)
+  $2.EmojiPinsState ensureEmojiPins() => $_ensure(41);
 }
 
 class SpellcheckSettings extends $pb.GeneratedMessage {
@@ -1877,6 +1897,8 @@ class NagbarDismissals extends $pb.GeneratedMessage {
     $core.Iterable<$core.MapEntry<$core.String, $core.bool>>? priceAnnouncement,
     $core.Iterable<$core.MapEntry<$core.String, $core.bool>>? legacyPriceOptIn,
     $core.bool? androidApp,
+    $core.bool? iosApp,
+    $core.bool? mobileApp,
   }) {
     final result = NagbarDismissals._();
     if (iosInstall != null) result.iosInstall = iosInstall;
@@ -1906,6 +1928,8 @@ class NagbarDismissals extends $pb.GeneratedMessage {
     if (legacyPriceOptIn != null)
       result.legacyPriceOptIn.addEntries(legacyPriceOptIn);
     if (androidApp != null) result.androidApp = androidApp;
+    if (iosApp != null) result.iosApp = iosApp;
+    if (mobileApp != null) result.mobileApp = mobileApp;
     return result;
   }
 
@@ -1964,6 +1988,8 @@ class NagbarDismissals extends $pb.GeneratedMessage {
         valueFieldType: $pb.PbFieldType.OB,
         packageName: const $pb.PackageName('fluxer.user.preferences.v1'))
     ..aOB(20, _omitFieldNames ? '' : 'androidApp')
+    ..aOB(21, _omitFieldNames ? '' : 'iosApp')
+    ..aOB(22, _omitFieldNames ? '' : 'mobileApp')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2119,6 +2145,24 @@ class NagbarDismissals extends $pb.GeneratedMessage {
   $core.bool hasAndroidApp() => $_has(17);
   @$pb.TagNumber(20)
   void clearAndroidApp() => $_clearField(20);
+
+  @$pb.TagNumber(21)
+  $core.bool get iosApp => $_getBF(18);
+  @$pb.TagNumber(21)
+  set iosApp($core.bool value) => $_setBool(18, value);
+  @$pb.TagNumber(21)
+  $core.bool hasIosApp() => $_has(18);
+  @$pb.TagNumber(21)
+  void clearIosApp() => $_clearField(21);
+
+  @$pb.TagNumber(22)
+  $core.bool get mobileApp => $_getBF(19);
+  @$pb.TagNumber(22)
+  set mobileApp($core.bool value) => $_setBool(19, value);
+  @$pb.TagNumber(22)
+  $core.bool hasMobileApp() => $_has(19);
+  @$pb.TagNumber(22)
+  void clearMobileApp() => $_clearField(22);
 }
 
 class DismissedUpsells extends $pb.GeneratedMessage {
