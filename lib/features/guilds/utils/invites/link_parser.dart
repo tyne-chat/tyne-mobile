@@ -90,7 +90,7 @@ String? parseInviteCode(
     return null;
   }
   final Set<String> bases = <String>{
-    ...kOfficialInviteUrlBases,
+    ...forkOfficialInviteUrlBases(),
     ...inviteUrlBases,
   };
   final List<String> sortedBases = bases.toList()
@@ -101,9 +101,7 @@ String? parseInviteCode(
       return code;
     }
   }
-  final RegExpMatch? genericMatch = _genericInvitePathPattern.firstMatch(
-    trimmed,
-  );
+  final RegExpMatch? genericMatch = forkInstanceInvitePathMatch(trimmed);
   if (genericMatch != null) {
     return genericMatch.group(1);
   }
@@ -179,4 +177,60 @@ String? _normalizeUrlBase(String urlBase) {
         .replaceFirst(RegExp('^https?://', caseSensitive: false), '')
         .toLowerCase();
   }
+}
+
+// Fork: an invite link is this instance's only on one of the instance's own hosts
+// (tyne-chat/tyne#1024). Fluxer's invite bases are the instance's own only on Fluxer's instance, as
+// in `findMessageInviteCodes` above: on a self-hosted one such as Tyne's, a fluxer.gg link names a
+// community on another service, and looking its code up here finds an invalid invite or a different
+// community that uses the same vanity code. Upstream's catch-all `/invite/` pattern also claimed any
+// site's `/invite/` path; it now accepts the instance's hosts only. A link that neither matches is
+// an ordinary link: tapped, it opens in the browser; pasted into Add or Join community, it is not an
+// invite of this instance.
+
+/// The official invite bases [parseInviteCode] always tries: Fluxer's, unless the instance is
+/// self-hosted.
+List<String> forkOfficialInviteUrlBases() =>
+    InstanceEndpoints.selfHosted ? const <String>[] : kOfficialInviteUrlBases;
+
+/// The first match of upstream's `/invite/` pattern in [input] on one of [forkInstanceInviteHosts]
+/// that starts a link: at the start of [input] or after a character that does not continue a host,
+/// path or query, so that an address inside another site's link never counts.
+RegExpMatch? forkInstanceInvitePathMatch(String input) {
+  final Set<String> hosts = forkInstanceInviteHosts();
+  for (final RegExpMatch match in _genericInvitePathPattern.allMatches(input)) {
+    if (match.start > 0 && _forkUrlCharacter.hasMatch(input[match.start - 1])) {
+      continue;
+    }
+    if (hosts.contains(_forkInviteHost(match.group(0)!))) {
+      return match;
+    }
+  }
+  return null;
+}
+
+/// The hosts whose `/invite/` links are this instance's: its web app's and its invite endpoint's,
+/// and Fluxer's unless the instance is self-hosted.
+Set<String> forkInstanceInviteHosts() => <String>{
+  for (final String base in <String>[
+    InstanceEndpoints.webApp,
+    InstanceEndpoints.invite,
+    ...forkOfficialInviteUrlBases(),
+    if (!InstanceEndpoints.selfHosted) ..._officialMessageInviteUrlBases,
+  ])
+    ?_forkInviteHost(base),
+};
+
+final RegExp _forkUrlCharacter = RegExp(r'[a-zA-Z0-9.\-_~:/?#@%&=+]');
+
+String? _forkInviteHost(String url) {
+  final String trimmed = url.trim();
+  final Uri? uri = Uri.tryParse(
+    trimmed.contains('://') ? trimmed : 'https://$trimmed',
+  );
+  final String host = uri?.host.toLowerCase() ?? '';
+  if (host.isEmpty) {
+    return null;
+  }
+  return host.startsWith('www.') ? host.substring(4) : host;
 }
