@@ -1472,4 +1472,8 @@ class ForkLocalizationsFil extends ForkLocalizations {
   @override
   String get advancedSettingSpaceAfterEmojiKeyword =>
       'espasyo pagkatapos ng emoji';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Patakaran sa privacy ng Tyne app';
 }
