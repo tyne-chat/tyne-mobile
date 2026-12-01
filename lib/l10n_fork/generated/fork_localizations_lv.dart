@@ -1475,4 +1475,8 @@ class ForkLocalizationsLv extends ForkLocalizations {
   @override
   String get advancedSettingSpaceAfterEmojiKeyword =>
       'atstarpe aiz emocijzīmes';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Tyne lietotnes privātuma politika';
 }

@@ -157,6 +157,11 @@ class InstanceConfigSnapshot {
     if (configured != null) {
       return configured;
     }
+    // Fork: Fluxer's terms and privacy policy only for an instance that says
+    // Fluxer hosts it, not while its `.well-known` is unknown (tyne-chat/tyne#1022).
+    if (wellKnown == null) {
+      return null;
+    }
     if (wellKnown?.features.selfHosted ?? false) {
       return null;
     }
