@@ -2869,7 +2869,8 @@ class _RoadmapSafetyVisitor extends RecursiveAstVisitor<void> {
         'reduced-motion-animated-size',
         '`AnimatedSize(duration: ${durationExpr.toSource()})` evaluates to '
             '`Duration.zero` under Reduced Motion and mutates `RenderAnimatedSize` '
-            'during `performLayout` (bypass `AnimatedSize` when `disableAnimations` is true; tyne-chat/tyne#944)',
+            'during `performLayout` (use `ForkAnimatedSize` from `lib/shared/widgets/`, '
+            'or bypass `AnimatedSize` when `disableAnimations` is true; tyne-chat/tyne#944)',
         symbol: 'AnimatedSize',
         target: durationExpr.toSource(),
       );

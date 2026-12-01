@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
+
 class FluxerSteppedCarousel<T> extends StatefulWidget {
   const FluxerSteppedCarousel({
     required this.step,
@@ -43,7 +46,7 @@ class _FluxerSteppedCarouselState<T> extends State<FluxerSteppedCarousel<T>> {
     final motion = context.motion;
 
     return ClipRect(
-      child: AnimatedSize(
+      child: ForkAnimatedSize(
         duration: reduceMotion ? Duration.zero : motion.panel,
         curve: motion.curve,
         alignment: Alignment.topCenter,
