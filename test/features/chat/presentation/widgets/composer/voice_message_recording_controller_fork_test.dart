@@ -73,6 +73,7 @@ import 'package:fluxer_dart/export.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../../fork_support/wait_until.dart';
 import '../../../../../helpers/composer_channel_textarea_harness.dart';
 import '../../../../../helpers/instance_runtime_config_override.dart';
 import '../../../../../helpers/noop_guild_member_hydration_service.dart';
@@ -522,10 +523,11 @@ void main() {
           stopDone = true;
         }),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      await _pumpUntil(
+        tester,
+        () => service._pendingStop,
+        'stop() to wait on the recorder',
       );
-      await tester.pump();
 
       // Unmount host widget (its State.dispose calls controller.dispose()) before
       // recordingService.stop() resolves.
@@ -541,10 +543,7 @@ void main() {
           waveform: 'AA==',
         ),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-      await tester.pump();
+      await _pumpUntil(tester, () => stopDone, 'stop() to finish');
 
       expect(stopDone, isTrue);
       expect(service.disposed, isTrue);
@@ -613,10 +612,11 @@ void main() {
       unawaited(
         controller.stop(send: true).whenComplete(() => stopChannelDone = true),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      await _pumpUntil(
+        tester,
+        () => service._pendingStop,
+        'stop() to wait on the recorder',
       );
-      await tester.pump();
 
       chat.setComposerChannel(channelId: 'c2', messageText: '');
       service.stopCompleter.complete(
@@ -626,12 +626,11 @@ void main() {
           waveform: 'AA==',
         ),
       );
-      for (int i = 0; i < 20 && !stopChannelDone; i++) {
-        await tester.pump();
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-      }
+      await _pumpUntil(
+        tester,
+        () => stopChannelDone,
+        'stop() to finish after the channel switch',
+      );
 
       expect(stopChannelDone, isTrue);
       expect(chat.sendCount, 0);
@@ -645,10 +644,11 @@ void main() {
       unawaited(
         controller.stop(send: true).whenComplete(() => stopUserDone = true),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      await _pumpUntil(
+        tester,
+        () => service._pendingStop,
+        'stop() to wait on the recorder',
       );
-      await tester.pump();
 
       container.read(currentUserIdProvider.notifier).set('u2');
       service.stopCompleter.complete(
@@ -658,12 +658,11 @@ void main() {
           waveform: 'AA==',
         ),
       );
-      for (int i = 0; i < 20 && !stopUserDone; i++) {
-        await tester.pump();
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-      }
+      await _pumpUntil(
+        tester,
+        () => stopUserDone,
+        'stop() to finish after the user switch',
+      );
 
       expect(stopUserDone, isTrue);
       expect(chat.sendCount, 0);
@@ -864,10 +863,13 @@ void main() {
         ),
       );
       final Future<void> stopFuture = controller.stop(send: true);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 15)),
+      // Once the recorder's stop() has returned, the controller has handed the
+      // recording to ChatViewModel.sendVoiceMessage in the same microtask run.
+      await _pumpUntil(
+        tester,
+        () => !service.isRecording,
+        'the recorder stop to hand the recording to ChatViewModel',
       );
-      await tester.pump();
 
       // Switch to c2 while queued send is waiting on _sendPreparation.
       await chat.switchChannel('c2');
@@ -1163,12 +1165,14 @@ void main() {
           .setToken('tok-u2', issuerBaseUrl: 'https://api.fluxer.test/v1');
       firstPostGate.complete();
 
-      for (int i = 0; i < 80 && queuedWav.existsSync(); i++) {
-        await tester.pump(const Duration(milliseconds: 10));
-        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      }
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      // Deleting the queued WAV is the aborted send's last step.
+      await _pumpUntil(
+        tester,
+        () =>
+            !queuedWav.existsSync() &&
+            container.read(messageUploadSessionsProvider('u1')).isEmpty,
+        'the queued send to abort and delete its WAV',
+        step: const Duration(milliseconds: 10),
       );
       await tester.pump();
 
@@ -1375,16 +1379,12 @@ void main() {
       expect(sourceWav.existsSync(), isTrue);
 
       postGate.complete();
-      for (
-        int i = 0;
-        i < 80 && (File(stagedPath).existsSync() || sourceWav.existsSync());
-        i++
-      ) {
-        await tester.pump(const Duration(milliseconds: 10));
-        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      }
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      // Deleting the WAV is the successful send's last step.
+      await _pumpUntil(
+        tester,
+        () => !File(stagedPath).existsSync() && !sourceWav.existsSync(),
+        'the sent WAV to be deleted',
+        step: const Duration(milliseconds: 10),
       );
       await tester.pump();
 
@@ -1402,20 +1402,15 @@ void main() {
           waveform: 'AA==',
         ),
       );
-      for (
-        int i = 0;
-        i < 80 &&
-            (stagedSourceWav.existsSync() ||
-                container.read(messageUploadSessionsProvider('u1')).isNotEmpty);
-        i++
-      ) {
-        await tester.pump(const Duration(milliseconds: 10));
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 5)),
-        );
-      }
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      // The source goes once its copy is claimed, the session once the POST
+      // succeeds, right before the sent message is committed.
+      await _pumpUntil(
+        tester,
+        () =>
+            !stagedSourceWav.existsSync() &&
+            container.read(messageUploadSessionsProvider('u1')).isEmpty,
+        'the staged-copy send to finish',
+        step: const Duration(milliseconds: 10),
       );
       await tester.pump();
 
@@ -1509,14 +1504,15 @@ void main() {
       );
       bool stopDone = false;
       unawaited(stopFuture.whenComplete(() => stopDone = true));
-      for (int i = 0; i < 60 && !stopDone; i++) {
-        await tester.pump(const Duration(milliseconds: 10));
-        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      }
-      expect(stopDone, isTrue);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      // stop() deletes the WAV before it completes; the cancel queued behind it
+      // needs no I/O, so the pump below runs it to the end.
+      await _pumpUntil(
+        tester,
+        () => stopDone,
+        'stop() to finish',
+        step: const Duration(milliseconds: 10),
       );
+      expect(stopDone, isTrue);
       await tester.pump();
 
       expect(service.discardDuringPendingStop, isFalse);
@@ -1632,22 +1628,14 @@ void main() {
           .read(fluxerAuthTokenProvider.notifier)
           .setToken('tok-u2', issuerBaseUrl: 'https://api.fluxer.test/v1');
       postGateA.complete();
-      for (
-        int i = 0;
-        i < 60 &&
-            (wavOne.existsSync() ||
-                containerA
-                    .read(messageUploadSessionsProvider('u1'))
-                    .isNotEmpty);
-        i++
-      ) {
-        await tester.pump(const Duration(milliseconds: 10));
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 5)),
-        );
-      }
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      // Deleting the WAV is the send's last step after the 200.
+      await _pumpUntil(
+        tester,
+        () =>
+            !wavOne.existsSync() &&
+            containerA.read(messageUploadSessionsProvider('u1')).isEmpty,
+        'the send to clean up after the 200',
+        step: const Duration(milliseconds: 10),
       );
       await tester.pump();
 
@@ -1761,14 +1749,12 @@ void main() {
 
       containerB.dispose();
       postGateB.complete();
-      for (int i = 0; i < 60 && wavTwo.existsSync(); i++) {
-        await tester.pump(const Duration(milliseconds: 10));
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 5)),
-        );
-      }
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      // Deleting the WAV is the failed send's last step.
+      await _pumpUntil(
+        tester,
+        () => !wavTwo.existsSync(),
+        'the failed send to delete its WAV',
+        step: const Duration(milliseconds: 10),
       );
       await tester.pump();
       expect(wavTwo.existsSync(), isFalse);
@@ -2504,18 +2490,14 @@ void main() {
 
       await sendFuture;
       unseenGetGate.complete();
-      for (
-        int i = 0;
-        i < 80 &&
-            (container.read(messageUploadSessionsProvider('u1')).isNotEmpty ||
-                firstWav.existsSync());
-        i++
-      ) {
-        await tester.pump(const Duration(milliseconds: 10));
-        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      }
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      // Deleting the WAV is the aborted adoption's last step.
+      await _pumpUntil(
+        tester,
+        () =>
+            container.read(messageUploadSessionsProvider('u1')).isEmpty &&
+            !firstWav.existsSync(),
+        'the aborted adoption to clean up',
+        step: const Duration(milliseconds: 10),
       );
       await tester.pump();
 
@@ -2600,7 +2582,11 @@ void main() {
 
       await service.start(maxDurationSeconds: 60);
       expect(service.isRecording, isTrue);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      // stop() returns no recording without PCM data.
+      await waitUntil(
+        () => service.capturedDurationMs > 0,
+        'the scripted recorder to deliver its PCM chunk',
+      );
       final VoiceMessagePreparedRecording? prepared = await service.stop();
       expect(prepared, isNotNull);
       expect(initialPaths.contains(prepared!.filePath), isFalse);
@@ -2663,7 +2649,11 @@ void main() {
       final ChatViewModel chat = container.read(chatViewModelProvider.notifier);
       await chat.switchChannel('c1');
 
-      final Future<void> sendFuture = chat.sendMessage(text: 'secret-u1');
+      final List<Duration> firedTimers = <Duration>[];
+      final Future<void> sendFuture = _runRecordingFiredTimers(
+        firedTimers,
+        () => chat.sendMessage(text: 'secret-u1'),
+      );
       await first429Reached.future;
 
       container.read(currentUserIdProvider.notifier).set('u2');
@@ -2672,7 +2662,14 @@ void main() {
           .setToken('tok-u2', issuerBaseUrl: 'https://api.fluxer.test/v1');
 
       await sendFuture;
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+      // The 429 asks for 0.08 s before the retry. Once that timer has run, the
+      // send has either retried or given up; any retry POST then reaches the
+      // adapter within the event queue.
+      await waitUntil(
+        () => firedTimers.contains(const Duration(milliseconds: 80)),
+        'the 429 retry delay to pass',
+      );
+      await pumpEventQueue();
 
       final List<(String, String, String?)> posts = adapter.requests
           .where((r) => r.$1 == 'POST' && r.$2.endsWith('/messages'))
@@ -2768,7 +2765,8 @@ void main() {
       final ChatViewModel chat = container.read(chatViewModelProvider.notifier);
       await chat.switchChannel('c1');
       await firstLookupReached.future;
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      // Let the failed lookup's 500 settle; its own retry backs off for 2 s.
+      await pumpEventQueue();
       expect(listAttempts, 1);
 
       await chat.retryMessageSend(expiredNonce);
@@ -2910,7 +2908,8 @@ void main() {
       await unseen2Reached.future;
 
       unseen1Gate.complete();
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      // The stale lookup's response goes through fakes only: let it settle.
+      await pumpEventQueue();
 
       expect(
         adapter.requests.where((r) => r.$1 == 'GET' && r.$2.endsWith('/9101')),
@@ -2990,7 +2989,10 @@ void main() {
 
       await service.start(maxDurationSeconds: 60);
       expect(service.isRecording, isTrue);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await waitUntil(
+        () => service.capturedDurationMs > 0 && tempDir.listSync().isNotEmpty,
+        'the scripted PCM chunk and its temp file',
+      );
       final List<String> initialPaths = tempDir
           .listSync()
           .map((FileSystemEntity e) => e.path)
@@ -3008,7 +3010,11 @@ void main() {
 
       await service.start(maxDurationSeconds: 60);
       expect(service.isRecording, isTrue);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      // stop() returns no recording without PCM data.
+      await waitUntil(
+        () => service.capturedDurationMs > 0,
+        'the scripted recorder to deliver its PCM chunk',
+      );
       final VoiceMessagePreparedRecording? prepared = await service.stop();
       expect(prepared, isNotNull);
       expect(initialPaths.contains(prepared!.filePath), isFalse);
@@ -3097,7 +3103,10 @@ void main() {
         () => controller.startLocked(context: hostContext, channelId: 'c1'),
       );
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        () => waitUntil(
+          () => service.capturedDurationMs > 0,
+          'the first scripted recorder to deliver its PCM chunk',
+        ),
       );
       controller.durationMs.value = kVoiceMessageMinSendDurationMs + 200;
       await tester.runAsync(() => controller.stop(send: true));
@@ -3112,8 +3121,12 @@ void main() {
       await tester.runAsync(
         () => controller.startLocked(context: hostContext, channelId: 'c1'),
       );
+      // The service's stop() returns no recording without PCM data.
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        () => waitUntil(
+          () => service.capturedDurationMs > 0,
+          'the second scripted recorder to deliver its PCM chunk',
+        ),
       );
       controller.durationMs.value = kVoiceMessageMinSendDurationMs + 200;
       await tester.runAsync(() => controller.stop(send: true));
@@ -3181,7 +3194,10 @@ void main() {
       addTearDown(sub.cancel);
 
       await service.start(maxDurationSeconds: 60);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await waitUntil(
+        () => service.capturedDurationMs > 0 && tempDir.listSync().isNotEmpty,
+        'the scripted PCM chunk and its temp file',
+      );
       expect(tempDir.listSync(), isNotEmpty);
 
       await service.dispose();
@@ -3282,16 +3298,12 @@ void main() {
       await accessReached.future;
       accessGate.complete(GuildComposerAccess.allowed);
       await controlSend;
-      for (
-        int i = 0;
-        i < 40 &&
-            adapter.requests
-                .where((r) => r.$1 == 'POST' && r.$2.endsWith('/messages'))
-                .isEmpty;
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      await waitUntil(
+        () => adapter.requests.any(
+          (r) => r.$1 == 'POST' && r.$2.endsWith('/messages'),
+        ),
+        'the control send to POST',
+      );
       expect(
         adapter.requests.where(
           (r) => r.$1 == 'POST' && r.$2.endsWith('/messages'),
@@ -3313,7 +3325,9 @@ void main() {
 
       accessGate.complete(GuildComposerAccess.allowed);
       await switchedSend;
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      // switchedSend covers the whole preparation; a POST it wrongly detached
+      // would go through fakes only, so it would reach the adapter by now.
+      await pumpEventQueue();
 
       // Pre-captured composer origin passed after switching accounts also aborts.
       await forkRunWithCapturedSendOrigin((
@@ -3323,7 +3337,7 @@ void main() {
         replyingTo: null,
         replyMentioning: true,
       ), () => chat.sendMessage(text: 'from-composer-u1'));
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await pumpEventQueue();
 
       expect(
         adapter.requests.where(
@@ -3411,20 +3425,15 @@ void main() {
           .setToken('relogin-u1', issuerBaseUrl: 'https://api.fluxer.test/v1');
 
       await sendFuture;
-      for (
-        int i = 0;
-        i < 40 &&
-            container
-                .read(chatViewModelProvider)
-                .messages
-                .where((Message m) => m.content == 'retry-me')
-                .every(
-                  (Message m) => m.deliveryState != MessageDeliveryState.failed,
-                );
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      // After the 429's 0.08 s retry delay the cancelled send is marked failed.
+      await waitUntil(
+        () => container
+            .read(chatViewModelProvider)
+            .messages
+            .where((Message m) => m.content == 'retry-me')
+            .any((Message m) => m.deliveryState == MessageDeliveryState.failed),
+        'the cancelled retry to mark the message failed',
+      );
 
       expect(
         adapter.requests.where(
@@ -3569,7 +3578,8 @@ void main() {
       container
           .read(fluxerAuthTokenProvider.notifier)
           .setToken('tok-u2', issuerBaseUrl: 'https://api.fluxer.test/v1');
-      await Future<void>.delayed(const Duration(milliseconds: 10));
+      // Let u2's local-send restore (in-memory database) settle.
+      await pumpEventQueue();
 
       container.read(currentUserIdProvider.notifier).set('u1');
       container
@@ -3586,7 +3596,8 @@ void main() {
       await unseen2Reached.future;
 
       fetch1Gate.complete();
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      // The stale fetch's response goes through fakes only: let it settle.
+      await pumpEventQueue();
 
       expect(
         container
@@ -3601,17 +3612,15 @@ void main() {
       );
 
       unseen2Gate.complete();
-      for (
-        int i = 0;
-        i < 40 &&
-            !container
-                .read(chatViewModelProvider)
-                .messages
-                .any((Message m) => m.id == '9102');
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      await waitUntil(
+        () => container
+            .read(chatViewModelProvider)
+            .messages
+            .any((Message m) => m.id == '9102'),
+        'the current lookup to adopt 9102',
+      );
+      // Let the adoption's database writes settle before teardown closes it.
+      await pumpEventQueue();
 
       expect(
         container
@@ -3712,7 +3721,8 @@ void main() {
       final ChatViewModel chat = container.read(chatViewModelProvider.notifier);
       await chat.switchChannel('c1');
       await firstLookupFailed.future;
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      // Let the failed lookup's 500 settle; its own retry backs off for 2 s.
+      await pumpEventQueue();
       expect(listAttempts, 1);
 
       container
@@ -3831,16 +3841,15 @@ void main() {
       u1Gate.complete(GuildComposerAccess.allowed);
       await u1Send;
       await u2Send;
-      for (
-        int i = 0;
-        i < 40 &&
-            adapter.requests
-                .where((r) => r.$1 == 'POST' && r.$2.endsWith('/messages'))
-                .isEmpty;
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      await waitUntil(
+        () => adapter.requests.any(
+          (r) => r.$1 == 'POST' && r.$2.endsWith('/messages'),
+        ),
+        'a send to POST',
+      );
+      // Let the rest (the send, u2's page refresh) settle in the fakes and the
+      // in-memory database before teardown closes it.
+      await pumpEventQueue();
 
       final List<(String, String, String?)> posts = adapter.requests
           .where((r) => r.$1 == 'POST' && r.$2.endsWith('/messages'))
@@ -3946,7 +3955,11 @@ void main() {
         timestamp: DateTime.utc(2026, 11, 27, 12),
       );
       chat.startReply(replyC1);
-      await Future<void>.delayed(const Duration(milliseconds: 10));
+      await waitUntil(
+        () =>
+            container.read(chatViewModelProvider).replyingTo?.id == 'reply-c1',
+        'startReply to set the c1 reply target',
+      );
       expect(container.read(chatViewModelProvider).replyingTo?.id, 'reply-c1');
 
       pauseNextAccess = true;
@@ -3955,21 +3968,24 @@ void main() {
 
       await chat.switchChannel('c2');
       chat.startReply(replyC2);
-      await Future<void>.delayed(const Duration(milliseconds: 10));
+      await waitUntil(
+        () =>
+            container.read(chatViewModelProvider).replyingTo?.id == 'reply-c2',
+        'startReply to set the c2 reply target',
+      );
       expect(container.read(chatViewModelProvider).replyingTo?.id, 'reply-c2');
 
       accessGate.complete(GuildComposerAccess.allowed);
       await sendFuture;
-      for (
-        int i = 0;
-        i < 40 &&
-            adapter.requests
-                .where((r) => r.$1 == 'POST' && r.$2.endsWith('/messages'))
-                .isEmpty;
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      await waitUntil(
+        () => adapter.requests.any(
+          (r) => r.$1 == 'POST' && r.$2.endsWith('/messages'),
+        ),
+        'the queued reply to POST',
+      );
+      // Let the rest (the send, c2's page refresh) settle in the fakes and the
+      // in-memory database before teardown closes it.
+      await pumpEventQueue();
 
       final List<(String, String, String?)> posts = adapter.requests
           .where((r) => r.$1 == 'POST' && r.$2.endsWith('/messages'))
@@ -4188,24 +4204,21 @@ void main() {
       container
           .read(fluxerAuthTokenProvider.notifier)
           .setToken('tok-u2', issuerBaseUrl: 'https://api.fluxer.test/v1');
-      await Future<void>.delayed(const Duration(milliseconds: 10));
+      // Let u2's local-send restore (in-memory database) settle.
+      await pumpEventQueue();
 
       container.read(currentUserIdProvider.notifier).set('u1');
       container
           .read(fluxerAuthTokenProvider.notifier)
           .setToken('tok-u1-back', issuerBaseUrl: 'https://api.fluxer.test/v1');
       await container.read(chatViewModelProvider.notifier).switchChannel('c1');
-      for (
-        int i = 0;
-        i < 40 &&
-            !container
-                .read(chatViewModelProvider)
-                .messages
-                .any((Message m) => m.id == '9500');
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      await waitUntil(
+        () => container
+            .read(chatViewModelProvider)
+            .messages
+            .any((Message m) => m.id == '9500'),
+        'the reloaded page to show 9500',
+      );
       expect(
         container
             .read(chatViewModelProvider)
@@ -4216,7 +4229,9 @@ void main() {
       );
 
       postGate.complete();
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      // The stale 200 goes through fakes and the in-memory database only: let
+      // it settle before checking it changed nothing.
+      await pumpEventQueue();
 
       expect(
         container
@@ -4293,29 +4308,35 @@ void main() {
       container.read(currentUserIdProvider.notifier).set('u1');
       final ChatViewModel chat = container.read(chatViewModelProvider.notifier);
       await chat.switchChannel('c1');
-      for (
-        int i = 0;
-        i < 40 &&
-            !container
-                .read(chatViewModelProvider)
-                .messages
-                .any((Message m) => m.id == 'm-src');
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      await waitUntil(
+        () => container
+            .read(chatViewModelProvider)
+            .messages
+            .any((Message m) => m.id == 'm-src'),
+        'the page with the forward source to load',
+      );
 
-      await chat.forwardMessage(
-        sourceChannelId: 'c1',
-        sourceMessageId: 'm-src',
-        destinationChannelIds: <String>['c1'],
-        comment: 'with comment',
+      final List<Duration> firedTimers = <Duration>[];
+      await _runRecordingFiredTimers(
+        firedTimers,
+        () => chat.forwardMessage(
+          sourceChannelId: 'c1',
+          sourceMessageId: 'm-src',
+          destinationChannelIds: <String>['c1'],
+          comment: 'with comment',
+        ),
       );
       await first429Reached.future;
 
       containerDisposed = true;
       container.dispose();
-      await Future<void>.delayed(const Duration(milliseconds: 120));
+      // The 429 asks for 0.08 s before the retry, which must then find the
+      // container disposed and give up without reading it.
+      await waitUntil(
+        () => firedTimers.contains(const Duration(milliseconds: 80)),
+        'the 429 retry delay to pass',
+      );
+      await pumpEventQueue();
     },
   );
 
@@ -4365,7 +4386,11 @@ void main() {
       );
 
       await service.start(maxDurationSeconds: 60);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      // The temp file the final check expects to be gone must exist first.
+      await waitUntil(
+        () => service.capturedDurationMs > 0 && tempDir.listSync().isNotEmpty,
+        'the scripted PCM chunk and its temp file',
+      );
 
       final Future<void> discardFuture = expectLater(
         service.discard(),
@@ -4461,7 +4486,17 @@ void main() {
         destinationChannelIds: <String>['c1'],
         comment: 'with comment',
       );
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await waitUntil(
+        () => <String>['m-fwd-1', 'm-fwd-2'].every(
+          (String id) => container
+              .read(chatViewModelProvider)
+              .messages
+              .any((Message m) => m.id == id && !m.isSending),
+        ),
+        'the forward and its comment to settle',
+      );
+      // Clearing the local-send rows is in-memory database work: let it land.
+      await pumpEventQueue();
 
       expect(postCount, 2);
       final List<Message> messages = container
@@ -4580,7 +4615,13 @@ void main() {
 
       postGate.complete();
       await sendFuture;
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      // Deleting the WAV is the send's last step after the 200; the database
+      // writes it started are in-memory work, so let them land too.
+      await waitUntil(
+        () => !voiceFile.existsSync(),
+        'the sent voice message to delete its WAV',
+      );
+      await pumpEventQueue();
 
       final List<Message> settled = container
           .read(chatViewModelProvider)
@@ -4725,7 +4766,9 @@ void main() {
 
       accessGate.complete(GuildComposerAccess.allowed);
       await Future.wait(<Future<void>>[firstSend, secondSend]);
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await waitUntil(() => postedReplyIds.length >= 2, 'both replies to POST');
+      // Any extra POST would go through fakes only: let it arrive.
+      await pumpEventQueue();
 
       expect(postedReplyIds, <String?>['m-r1', 'm-r2']);
     },
@@ -4906,24 +4949,21 @@ void main() {
       container
           .read(fluxerAuthTokenProvider.notifier)
           .setToken('tok-u2', issuerBaseUrl: 'https://api.fluxer.test/v1');
-      await Future<void>.delayed(const Duration(milliseconds: 10));
+      // Let u2's local-send restore (in-memory database) settle.
+      await pumpEventQueue();
 
       container.read(currentUserIdProvider.notifier).set('u1');
       container
           .read(fluxerAuthTokenProvider.notifier)
           .setToken('tok-u1-back', issuerBaseUrl: 'https://api.fluxer.test/v1');
       await container.read(chatViewModelProvider.notifier).switchChannel('c1');
-      for (
-        int i = 0;
-        i < 40 &&
-            !container
-                .read(chatViewModelProvider)
-                .messages
-                .any((Message m) => m.id == '9500');
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      await waitUntil(
+        () => container
+            .read(chatViewModelProvider)
+            .messages
+            .any((Message m) => m.id == '9500'),
+        'the reloaded page to show 9500',
+      );
       expect(
         container
             .read(chatViewModelProvider)
@@ -4934,7 +4974,9 @@ void main() {
       );
 
       gatedDao.snapshotGate.complete();
-      await Future<void>.delayed(const Duration(milliseconds: 40));
+      // The paused stale write resumes in the in-memory database only: let it
+      // settle before checking it changed nothing.
+      await pumpEventQueue();
 
       expect(
         (await db.messageDao.getMessage('c1', '9500'))?.content,
@@ -5324,7 +5366,12 @@ void main() {
 
       accessGate.complete(GuildComposerAccess.allowed);
       await Future.wait(<Future<void>>[firstSend, secondSend]);
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await waitUntil(
+        () => postedPersonaIds.length >= 2,
+        'both persona sends to POST',
+      );
+      // Any extra POST would go through fakes only: let it arrive.
+      await pumpEventQueue();
 
       expect(postedPersonaIds, <String?>['p-1', 'p-2']);
 
@@ -5364,7 +5411,12 @@ void main() {
 
       accessGate.complete(GuildComposerAccess.allowed);
       await Future.wait(<Future<void>>[nonTtsSend, ttsSend]);
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await waitUntil(
+        () => postedTtsFlags.length >= 4,
+        'both TTS-flag sends to POST',
+      );
+      // Any extra POST would go through fakes only: let it arrive.
+      await pumpEventQueue();
 
       expect(postedTtsFlags.sublist(2), <bool?>[null, true]);
     },
@@ -5430,7 +5482,13 @@ void main() {
           chatViewModelProvider.notifier,
         );
         await chat.switchChannel('c1');
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await waitUntil(
+          () => container
+              .read(chatViewModelProvider)
+              .messages
+              .any((Message m) => m.id == 'm-src'),
+          'the page with the forward source to load',
+        );
 
         final Future<void> forwardFuture = chat.forwardMessage(
           sourceChannelId: 'c1',
@@ -5450,7 +5508,9 @@ void main() {
         }
         personas.finishWith(null);
         await forwardFuture;
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+        // forwardFuture covers the whole forward; anything it wrongly left
+        // running would go through fakes only, so it would have landed by now.
+        await pumpEventQueue();
 
         if (!disposeContainer) {
           expect(container.read(toastProvider), isEmpty);
@@ -5563,7 +5623,13 @@ void main() {
       await accessReached.future;
 
       chat.updateMessageText('replacement draft');
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      // ChatViewModel saves the draft after a 0.4 s debounce.
+      await _waitUntilRead(
+        () async =>
+            (await db.composerDraftDao.getDraft('c1'))?.content ==
+            'replacement draft',
+        'the debounced save of the replacement draft',
+      );
       expect(
         (await db.composerDraftDao.getDraft('c1'))?.content,
         'replacement draft',
@@ -5571,7 +5637,15 @@ void main() {
 
       accessGate.complete(GuildComposerAccess.allowed);
       await queuedSend;
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await waitUntil(
+        () => adapter.postedJsonBodies.any(
+          (Map<String, dynamic> body) => body.containsKey('content'),
+        ),
+        'the queued send to POST',
+      );
+      // The rest of the send, and any draft write it makes, goes through fakes
+      // and the in-memory database: let it settle.
+      await pumpEventQueue();
 
       final List<Map<String, dynamic>> postedMessages = adapter.postedJsonBodies
           .where((Map<String, dynamic> body) => body.containsKey('content'))
@@ -5837,7 +5911,14 @@ void main() {
 
       accessGate.complete(GuildComposerAccess.allowed);
       await queuedSend;
-      await Future<void>.delayed(const Duration(milliseconds: 550));
+      // c2's draft is saved by its 0.4 s debounce timer, unless the c1 send
+      // cancelled it; the c1 draft delete started before queuedSend completed.
+      await _waitUntilRead(
+        () async =>
+            (await db.composerDraftDao.getDraft('c2'))?.content ==
+            'c2 pending draft',
+        'the debounced save of the c2 draft',
+      );
 
       expect(await db.composerDraftDao.getDraft('c1'), isNull);
       expect(
@@ -6843,6 +6924,61 @@ void main() {
     },
   );
 }
+
+/// Pumps until [done] holds, letting real I/O such as temp file deletes finish
+/// between pumps, and fails with [what] after 10 s. Each pump advances the fake
+/// clock by [step].
+Future<void> _pumpUntil(
+  WidgetTester tester,
+  bool Function() done,
+  String what, {
+  Duration? step,
+}) async {
+  final Stopwatch waited = Stopwatch()..start();
+  await tester.pump(step);
+  while (!done()) {
+    if (waited.elapsed > const Duration(seconds: 10)) {
+      fail('Timed out waiting for $what');
+    }
+    await tester.runAsync(pumpEventQueue);
+    await tester.pump(step);
+  }
+}
+
+/// Like [waitUntil], for a condition that has to be read asynchronously, such
+/// as a database row.
+Future<void> _waitUntilRead(Future<bool> Function() done, String what) {
+  bool lastRead = false;
+  Future<void>? reading;
+  return waitUntil(() {
+    reading ??= done().then((bool value) {
+      lastRead = value;
+      reading = null;
+    });
+    return lastRead;
+  }, what);
+}
+
+/// Runs [body] in a zone that adds the duration of each timer it starts to
+/// [fired] once that timer has run, so a test can wait for a real delay in the
+/// code under test (such as a 429 retry delay) to pass instead of sleeping.
+T _runRecordingFiredTimers<T>(List<Duration> fired, T Function() body) =>
+    runZoned<T>(
+      body,
+      zoneSpecification: ZoneSpecification(
+        createTimer:
+            (
+              Zone self,
+              ZoneDelegate parent,
+              Zone zone,
+              Duration duration,
+              void Function() callback,
+            ) => parent.createTimer(zone, duration, () {
+              callback();
+              fired.add(duration);
+            }),
+      ),
+    );
 
 ProviderContainer _createChatTestContainer({
   required FluxerDatabase db,
