@@ -49,7 +49,7 @@ String? channelJumpHostFromBaseUrl(String baseUrl) {
 }
 
 Set<String> channelJumpLinkHosts({String? instanceWebAppBase}) {
-  final Set<String> hosts = Set<String>.from(kOfficialChannelJumpHosts);
+  final Set<String> hosts = Set<String>.from(forkOfficialChannelJumpHosts());
   final String? instanceHost = channelJumpHostFromBaseUrl(
     instanceWebAppBase ?? InstanceEndpoints.webApp,
   );
@@ -81,6 +81,8 @@ String? _instanceJumpLinkPatternBase;
 RegExp? _instanceJumpLinkPattern;
 
 RegExp instanceChannelJumpLinkPattern() {
+  // Fork: tyne-chat/tyne#1025.
+  _forkForgetPatternWhenSelfHostedChanges();
   final String base = InstanceEndpoints.webApp;
   final RegExp? cached = _instanceJumpLinkPattern;
   if (cached != null && base == _instanceJumpLinkPatternBase) {
@@ -136,4 +138,28 @@ ChannelJumpLink? parseChannelJumpLink(
   }
 
   return ChannelJumpLink(scope: scope, channelId: channelId);
+}
+
+// Fork: a channel link is this instance's only on the instance's own host (tyne-chat/tyne#1025).
+// Fluxer's hosts are the instance's own only on Fluxer's instance, as with gift and invite links. On
+// a self-hosted one such as Tyne's, a https://fluxer.app/channels/... link points at a channel on
+// another service: it is an ordinary link, not an in-app channel pill, and opens in the browser.
+// `kOfficialChannelJumpHosts` itself stays whole, because the deep link policy uses it to recognise
+// Fluxer's links as another instance's.
+
+/// Fluxer's channel-link hosts, unless the instance is self-hosted.
+Set<String> forkOfficialChannelJumpHosts() =>
+    InstanceEndpoints.selfHosted ? const <String>{} : kOfficialChannelJumpHosts;
+
+bool? _forkPatternSelfHosted;
+
+/// Drops the cached [instanceChannelJumpLinkPattern] when the instance's self-hosted flag changed
+/// since it was built: the web app base it is keyed on stays the same when the flag arrives with
+/// the instance's configuration.
+void _forkForgetPatternWhenSelfHostedChanges() {
+  if (_forkPatternSelfHosted == InstanceEndpoints.selfHosted) {
+    return;
+  }
+  _forkPatternSelfHosted = InstanceEndpoints.selfHosted;
+  _instanceJumpLinkPattern = null;
 }

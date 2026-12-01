@@ -1254,7 +1254,7 @@
       "rule": "upstream-branding",
       "file": "lib/core/utils/channel_jump_link.dart",
       "symbol": "fluxer.com",
-      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1025): this instance's channel-link hosts only when it is not self-hosted (forkOfficialChannelJumpHosts); the deep link policy uses the list to recognise Fluxer's links as another instance's.",
       "hash": "a5a07cb868827402"
     },
     {
@@ -1262,7 +1262,7 @@
       "rule": "upstream-branding",
       "file": "lib/core/utils/channel_jump_link.dart",
       "symbol": "canary.fluxer.com",
-      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1025): this instance's channel-link hosts only when it is not self-hosted (forkOfficialChannelJumpHosts); the deep link policy uses the list to recognise Fluxer's links as another instance's.",
       "hash": "a5a07cb868827402"
     },
     {
@@ -1270,7 +1270,7 @@
       "rule": "upstream-branding",
       "file": "lib/core/utils/channel_jump_link.dart",
       "symbol": "fluxer.app",
-      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1025): this instance's channel-link hosts only when it is not self-hosted (forkOfficialChannelJumpHosts); the deep link policy uses the list to recognise Fluxer's links as another instance's.",
       "hash": "a5a07cb868827402"
     },
     {
@@ -1278,7 +1278,7 @@
       "rule": "upstream-branding",
       "file": "lib/core/utils/channel_jump_link.dart",
       "symbol": "canary.fluxer.app",
-      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1025): this instance's channel-link hosts only when it is not self-hosted (forkOfficialChannelJumpHosts); the deep link policy uses the list to recognise Fluxer's links as another instance's.",
       "hash": "a5a07cb868827402"
     },
     {
@@ -1286,7 +1286,7 @@
       "rule": "upstream-branding",
       "file": "lib/core/utils/channel_jump_link.dart",
       "symbol": "web.fluxer.app",
-      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1025): this instance's channel-link hosts only when it is not self-hosted (forkOfficialChannelJumpHosts); the deep link policy uses the list to recognise Fluxer's links as another instance's.",
       "hash": "a5a07cb868827402"
     },
     {
@@ -1294,7 +1294,7 @@
       "rule": "upstream-branding",
       "file": "lib/core/utils/channel_jump_link.dart",
       "symbol": "web.canary.fluxer.app",
-      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1025): this instance's channel-link hosts only when it is not self-hosted (forkOfficialChannelJumpHosts); the deep link policy uses the list to recognise Fluxer's links as another instance's.",
       "hash": "a5a07cb868827402"
     },
     {
@@ -1302,7 +1302,7 @@
       "rule": "upstream-branding",
       "file": "lib/core/utils/channel_jump_link.dart",
       "symbol": "web.fluxer.com",
-      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1025): this instance's channel-link hosts only when it is not self-hosted (forkOfficialChannelJumpHosts); the deep link policy uses the list to recognise Fluxer's links as another instance's.",
       "hash": "a5a07cb868827402"
     },
     {
@@ -1310,7 +1310,7 @@
       "rule": "upstream-branding",
       "file": "lib/core/utils/channel_jump_link.dart",
       "symbol": "web.canary.fluxer.com",
-      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1025): this instance's channel-link hosts only when it is not self-hosted (forkOfficialChannelJumpHosts); the deep link policy uses the list to recognise Fluxer's links as another instance's.",
       "hash": "a5a07cb868827402"
     },
     {
@@ -1668,15 +1668,6 @@
       "symbol": "canary.fluxer.app",
       "reason": "Reviewed in source (tyne-chat/tyne#1018): on iOS adds ?view=app to Fluxer links that are already being opened, and recognises Fluxer's site for badge gating.",
       "hash": "31f3e31d41dde6c6"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-branding",
-      "file": "lib/shared/markdown/fluxer_markdown_adapter.dart",
-      "symbol": "fluxer.app",
-      "count": 3,
-      "reason": "TODO(tyne-chat/tyne#1025): the intermediate form of fluxer: links, which follows the channel-jump hosts.",
-      "hash": "b082d3e0a1c0f81b"
     }
   ]
 }
