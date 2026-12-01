@@ -1,0 +1,206 @@
+// Fixture corpus for `keepalive-reset` soundness (tyne-chat/tyne#976 F-008,
+// F-009, F-010, F-025): every field marked `// reported` is reported, the
+// others are credited. Each reported one was credited by the earlier rule.
+import 'dart:async';
+
+const int _kDefault = 3;
+
+bool _enabled() => DateTime.now().millisecond >= 0;
+
+class Closer {
+  void close() => throw StateError('closed twice');
+}
+
+class Canceller {
+  void cancel() => throw StateError('cancelled twice');
+}
+
+// F-008: a call before the onDispose can throw and end build() first.
+@Riverpod(keepAlive: true)
+class F008Cascade extends _$F008Cascade {
+  bool _flag = false; // reported
+
+  @override
+  int build() {
+    ref
+      ..listen<int>(otherProvider, (_, _) {})
+      ..onDispose(() => _flag = false);
+    return 0;
+  }
+
+  void mark() => _flag = true;
+}
+
+@Riverpod(keepAlive: true)
+class F008Statement extends _$F008Statement {
+  bool _flag = false; // reported
+
+  @override
+  int build() {
+    final int seed = ref.watch(otherProvider);
+    ref.onDispose(() => _flag = false);
+    return seed;
+  }
+
+  void mark() => _flag = true;
+}
+
+// F-008 near misses: an inert prologue, and the onDispose first in a cascade.
+@Riverpod(keepAlive: true)
+class F008Inert extends _$F008Inert {
+  bool _flag = false;
+  int _count = 0;
+  int _mode = 0;
+
+  @override
+  int build() {
+    _count = 0;
+    _mode = _kDefault;
+    final List<int> seen = <int>[];
+    ref.onDispose(() => _flag = false);
+    return seen.length + _count + _mode;
+  }
+
+  void mark() {
+    _flag = true;
+    _count = 1;
+    _mode = 2;
+  }
+}
+
+@Riverpod(keepAlive: true)
+class F008CascadeFirst extends _$F008CascadeFirst {
+  bool _flag = false;
+
+  @override
+  int build() {
+    ref
+      ..onDispose(() => _flag = false)
+      ..listen<int>(otherProvider, (_, _) {});
+    return 0;
+  }
+
+  void mark() => _flag = true;
+}
+
+// F-009 / F-028: only a cancel that cannot throw may precede the reset. The
+// write sits in a branch, so only the onDispose right after it can credit it.
+@Riverpod(keepAlive: true)
+class F009Broadcast extends _$F009Broadcast {
+  final StreamController<int> _c = StreamController<int>.broadcast();
+  StreamSubscription<int>? _broadcastSub;
+
+  @override
+  int build() {
+    if (_enabled()) {
+      _broadcastSub = _c.stream.listen((_) {});
+      ref.onDispose(() {
+        unawaited(_broadcastSub?.cancel());
+        _broadcastSub = null;
+      });
+    }
+    return 0;
+  }
+}
+
+@Riverpod(keepAlive: true)
+class F009Close extends _$F009Close {
+  Closer? _closer; // reported
+
+  @override
+  int build() {
+    if (_enabled()) {
+      _closer = Closer();
+      ref.onDispose(() {
+        _closer?.close();
+        _closer = null;
+      });
+    }
+    return 0;
+  }
+}
+
+@Riverpod(keepAlive: true)
+class F028Cancel extends _$F028Cancel {
+  Canceller? _canceller; // reported
+
+  @override
+  int build() {
+    if (_enabled()) {
+      _canceller = Canceller();
+      ref.onDispose(() {
+        _canceller?.cancel();
+        _canceller = null;
+      });
+    }
+    return 0;
+  }
+}
+
+// F-010: a subclass two levels down writes the field unqualified.
+@Riverpod(keepAlive: true)
+class F010Base extends _$F010Base {
+  final StreamController<int> _c = StreamController<int>.broadcast();
+  StreamSubscription<int>? _sub; // reported
+
+  @override
+  int build() {
+    if (_enabled()) {
+      _sub = _c.stream.listen((_) {});
+      ref.onDispose(() {
+        unawaited(_sub?.cancel());
+        _sub = null;
+      });
+    }
+    return 0;
+  }
+}
+
+class F010Mid extends F010Base {}
+
+class F010Leaf extends F010Mid {
+  void hijack(StreamSubscription<int> other) {
+    _sub = other;
+  }
+}
+
+// F-025: the helper torn off into onDispose is overridden by a subclass.
+@Riverpod(keepAlive: true)
+class F025Overridden extends _$F025Overridden {
+  bool _flag = false; // reported
+
+  @override
+  int build() {
+    ref.onDispose(_reset);
+    return 0;
+  }
+
+  void _reset() {
+    _flag = false;
+  }
+
+  void mark() => _flag = true;
+}
+
+class F025Override extends F025Overridden {
+  @override
+  void _reset() {}
+}
+
+// F-025 near miss: nothing overrides the helper.
+@Riverpod(keepAlive: true)
+class F025Kept extends _$F025Kept {
+  bool _flag = false;
+
+  @override
+  int build() {
+    ref.onDispose(_reset);
+    return 0;
+  }
+
+  void _reset() {
+    _flag = false;
+  }
+
+  void mark() => _flag = true;
+}
