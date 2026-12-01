@@ -27,3 +27,12 @@ List<String> forkInstanceEndpoints() => <String>[
   InstanceEndpoints.invite,
   InstanceEndpoints.gift,
 ];
+
+// Fork: Fluxer's own domains (upstream's `implicitlyTrustedDomains`) are trusted only on Fluxer's
+// instance (tyne-chat/tyne#1028). On a self-hosted one such as Tyne's, a link to Fluxer leaves for
+// another service and gets the external-link warning like any other site; the instance's own hosts
+// stay trusted by [forkIsInstanceHost]. The web app does the same (`TrustedDomain.ts`).
+
+/// Upstream's built-in trusted domains, [builtIn], unless the instance is self-hosted.
+List<String> forkBuiltInTrustedDomains(List<String> builtIn) =>
+    InstanceEndpoints.selfHosted ? const <String>[] : builtIn;
