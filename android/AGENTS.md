@@ -138,6 +138,7 @@ reply path for iOS sends the same).
 | No restore of the Flutter fragment (tyne-chat/tyne#634) | fork-owned `ForkFreshStartActivity.kt`, `ForkMainActivity`'s base class, in place of `AudioServiceFragmentActivity`. Flutter takes its view ids from `View.generateViewId()`, in an order that differs between a process started from the launcher and one started by a push, so a fragment restored across the two found no container and Tyne opened black |
 | Keyboard inset fix | in `ForkMainActivity.kt`: `onWindowFocusChanged`, `insetResync`, `scheduleInsetResync`, `resyncFlutterInsets`, two companion constants, `onDestroy` |
 | Push library | `embedded-fcm-distributor` for every flavour, its keep rule last in `app/proguard-rules.pro`, and the google-services plugin applied whenever `app/google-services.json` exists (upstream: `fcm` tasks only) |
+| No https app links (tyne-chat/tyne#1039) | upstream's two `autoVerify` filters for Fluxer's hosts removed from the main manifest, with a `<!-- Fork: … -->` comment in their place. `stable` and `beta` lose them too; neither is shipped |
 | SDK level | `compileSdk = 37` in place of Flutter's value, with null-safe `taskInfo` in `InAppBrowserTasks` and `SsoAuthSessionTasks`; nothing records why |
 
 Upstream changes the main manifest, `MainActivity.kt` and `app/build.gradle.kts` most, so rebase
@@ -205,8 +206,13 @@ line (Kotlin has no fork-imports rule, and this keeps imports out of upstream's 
   in `tool/fork_ios_identity.py`. Links inside messages stay `fluxer:`.
 - **The SSO callback stays `fluxer://auth/sso/callback`**, as the instance decides: the filter on
   `SsoCallbackActivity`, `SsoAuthSessionTasks`, `SsoAuthService.callbackUrlScheme`, `LoginViewModel`.
-- **https links:** the `autoVerify` filters name Fluxer's hosts, for which upstream's server lists only
-  Fluxer's apps, and none names a Tyne instance. From Android 12, unverified links open in the browser.
+- **https links:** none. Upstream's two `autoVerify` filters named Fluxer's hosts (`web.fluxer.app`,
+  `web.canary.fluxer.app`, `fluxer.gg`), for which upstream's server lists only Fluxer's apps, so Tyne
+  offered itself for Fluxer's links; the fork removed them (tyne-chat/tyne#1039), and no filter names a
+  Tyne instance. iOS claims no `applinks` either: `tool/fork_ios_identity.py` replaces upstream's
+  associated domains with `webcredentials:` for the instance. `MainActivity`'s
+  `OFFICIAL_APP_LINK_HOSTS` (an OAuth hand-over to the browser) stays as upstream's; no filter brings it
+  those links any more. `test/build/upstream_link_domains_fork_test.dart` checks both platforms.
 - **Passkeys** need nothing here. Credential Manager (the `passkeys` plugin) offers an instance's
   passkeys only when its `/.well-known/assetlinks.json` names the app and its certificate. tyne-chat/tyne
   appends that statement to upstream's (`fluxer_app_proxy/src/routes/fork_android_association.rs`) and
@@ -250,7 +256,8 @@ if the user opted in and the build has a Measure key and URL.
 - **Dart ends** (in the root guide's test list): `test/core/deep_links/fork_app_link_scheme_test.dart`,
   `test/core/updater/`, `test/core/push/`, and upstream's `android_keyboard_insets_test.dart` and
   `mobile_keyboard_metrics_provider_test.dart` under `test/features/chat/`. After a manifest change also
-  run `test/build/oss_configure_build_test.dart`, which is not in that list.
+  run `test/build/configure_build_test.dart` and `test/build/upstream_link_domains_fork_test.dart`,
+  which are not in that list.
 - **Off a device:** build the `canaryUnifiedpush` release APK and check its merged manifest, package
   name, version code and signer.
 - **Opening after Android ended the process** (tyne-chat/tyne#634): open Tyne, go home,
