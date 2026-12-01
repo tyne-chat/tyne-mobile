@@ -914,6 +914,150 @@
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a Pigeon/EventChannel broadcast stream or LiveKit's device-change stream; cancel() cannot fail."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/badge/app_icon_badge_coordinator.dart",
+      "symbol": "AppIconBadgeService.clear()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): clears the badge from the keepAlive coordinator's dispose, which runs only when the whole container goes away, not in the app's lifetime."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/providers/gateway/gateway_provider.dart",
+      "symbol": "dispatcher.dispose()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/push/push_notifications_coordinator.dart",
+      "symbol": "_pickerSubscription?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels UnifiedPushService.distributorPickerRequests, a StreamController.broadcast(), whose cancel() cannot fail."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/core/push/push_notifications_coordinator.dart",
+      "symbol": "_hydrationSubscription?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels SyncedPreferencesStore.hydrations, a StreamController.broadcast(), whose cancel() cannot fail."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/channels/providers/channel_list_view_model.dart",
+      "symbol": "_guildSubscription?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch (GuildRepository.watchServerById), whose cancel only does synchronous bookkeeping."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/channels/providers/unread_provider.dart",
+      "symbol": "indexSub.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a ChannelLastMessageIndex stream: flushStream is a StreamController.broadcast() and flushesFor's controller only does synchronous map bookkeeping in onCancel, so cancel() cannot fail."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/channels/providers/unread_provider.dart",
+      "symbol": "controller.close()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/dm/providers/dm_view_model.dart",
+      "symbol": "_friendSub?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/dm/providers/unread_dm_provider.dart",
+      "symbol": "_readStateSubscription?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "symbol": "channelSub.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "symbol": "joinedThreadSub.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "symbol": "_lastMessageIndexSub?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a ChannelLastMessageIndex stream: flushStream is a StreamController.broadcast() and flushesFor's controller only does synchronous map bookkeeping in onCancel, so cancel() cannot fail."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "symbol": "settingsSub.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "symbol": "guildSub.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "symbol": "roleSub.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "symbol": "memberSub?.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/notifications/providers/notifications_providers.dart",
+      "symbol": "controller.close()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails."
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/services/voice_wakelock_coordinator.dart",
+      "symbol": "activity.setActive(active: false)",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#990): VoiceProcessActivity.setActive catches every error itself (voice_process_activity.dart:16-26)."
     }
   ]
 }
