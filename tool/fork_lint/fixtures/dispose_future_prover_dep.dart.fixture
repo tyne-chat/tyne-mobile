@@ -1,0 +1,130 @@
+// Fixture library for the `unhandled-async-ondispose` Future prover
+// (tyne-chat/tyne#990). The test writes it under lib/ for the run, so the
+// prover reads it unresolved, as it reads production code in other libraries.
+// Every "not proven" class below was proven by the first draft of the prover.
+import 'dart:async';
+
+/// Proven: a broadcast controller behind a getter, through a transform.
+class SafeBus {
+  final StreamController<int> _c = StreamController<int>.broadcast();
+
+  Stream<int> get stream => _c.stream.map((int e) => e);
+
+  Future<void> dispose() => _c.close();
+}
+
+/// Not proven: a single-subscription controller.
+class SingleBus {
+  final StreamController<int> _c = StreamController<int>();
+
+  Stream<int> get stream => _c.stream;
+}
+
+/// Not proven: a parameter shadows the broadcast field.
+class ParamBus {
+  static final StreamController<int> _c = StreamController<int>.broadcast();
+
+  static Stream<int> streamOf(StreamController<int> _c) => _c.stream;
+}
+
+/// Not proven: a loop variable shadows the broadcast local.
+Stream<int> loopStream(List<StreamController<int>> all) {
+  final StreamController<int> c = StreamController<int>.broadcast();
+  for (final StreamController<int> c in all) {
+    return c.stream;
+  }
+  return c.stream;
+}
+
+/// Proven: every write to `_sub` listens to this class's broadcast stream.
+class Holder {
+  final StreamController<int> _c = StreamController<int>.broadcast();
+  late StreamSubscription<int> _sub;
+
+  void start() {
+    _sub = _c.stream.listen((_) {});
+  }
+
+  Future<void> stop() => _sub.cancel();
+}
+
+/// Not proven: another class writes the field from its own single
+/// controller, so `_c` there is not this class's.
+class HijackedHolder {
+  final StreamController<int> _c = StreamController<int>.broadcast();
+  late StreamSubscription<int> _hijackedSub;
+
+  void start() {
+    _hijackedSub = _c.stream.listen((_) {});
+  }
+
+  Future<void> stop() => _hijackedSub.cancel();
+}
+
+class Hijacker {
+  final StreamController<int> _c = StreamController<int>();
+
+  void hijack(HijackedHolder h) {
+    h._hijackedSub = _c.stream.listen((_) {});
+  }
+}
+
+/// Not proven: `this._formal` takes a controller from each caller.
+class FormalBus {
+  FormalBus(this._formal);
+
+  StreamController<int> _formal;
+
+  Stream<int> get stream => _formal.stream;
+
+  void reset() {
+    _formal = StreamController<int>.broadcast();
+  }
+}
+
+/// Not proven: a subclass of a subclass overrides the getter.
+class BaseBus {
+  final StreamController<int> _c = StreamController<int>.broadcast();
+
+  Stream<int> get stream => _c.stream;
+}
+
+class MidBus extends BaseBus {}
+
+class LeafBus extends MidBus {
+  final StreamController<int> _s = StreamController<int>();
+
+  @override
+  Stream<int> get stream => _s.stream;
+}
+
+/// Not proven: a concrete class reaches the interface through an abstract one
+/// that implements it, and brings its own getter.
+class ImplementedBus {
+  final StreamController<int> _c = StreamController<int>.broadcast();
+
+  Stream<int> get stream => _c.stream;
+}
+
+abstract class ImplementingBus implements ImplementedBus {}
+
+class ConcreteImplementingBus extends ImplementingBus {
+  @override
+  StreamController<int> get _c => _single;
+
+  @override
+  Stream<int> get stream => _single.stream;
+}
+
+/// Not proven: the field is typed `Object`, so `.stream` is the extension's.
+final StreamController<int> _single = StreamController<int>();
+
+extension ObjectStream on Object {
+  Stream<int> get stream => _single.stream;
+}
+
+class ObjectTypedBus {
+  final Object _c = StreamController<int>.broadcast();
+
+  Stream<int> get stream => _c.stream;
+}
