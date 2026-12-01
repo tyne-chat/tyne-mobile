@@ -322,6 +322,94 @@
       "hash": "d61523a57a60c97b"
     },
     {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._listener",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
+      "hash": "7e19a94fb7ec58ec"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._attachedRoom",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
+      "hash": "3ea344528427dcda"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._attachedMesh",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
+      "hash": "ecd8f859b2a2cb6f"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._meshListener",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
+      "hash": "20d4c1ff5ffc47be"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._speakingKeys",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
+      "hash": "50cc730b19b56628"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._debounceTimer",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
+      "hash": "9908c8d5cba76c47"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._hasPendingEmit",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
+      "hash": "7f2832c434929509"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/experiments/experiments_provider.dart",
+      "symbol": "Experiments._pollTimer",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_cancelPoll)` follows `ref.watch(currentUserIdProvider)`, which cannot throw: `CurrentUserId.build()` returns null and `set` only assigns a value, so the provider never holds an error.",
+      "hash": "bbe1176ce61686cd"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/badge/app_icon_badge_coordinator.dart",
+      "symbol": "AppIconBadgeCoordinator._pushSub",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `build()` itself cancels `_pushSub` before replacing it and nothing else writes it, so a build that throws before `ref.onDispose` leaves at most a subscription the next build cancels.",
+      "hash": "8343c20525fc298a"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/push/push_notifications_coordinator.dart",
+      "symbol": "PushNotificationsCoordinator._pickerSubscription",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `build()` itself cancels `_pickerSubscription` before replacing it and only `build()` and its `onDispose` write it, so a build that throws before `ref.onDispose` leaves at most a subscription the next build cancels.",
+      "hash": "dcf27d13c2063a68"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/push/push_notifications_coordinator.dart",
+      "symbol": "PushNotificationsCoordinator._bootstrapScheduled",
+      "reason": "Checked in source (tyne-chat/tyne#976 F-008): set to true only just before `ref.onDispose` resets it, with only `SchedulerBinding.instance.addPostFrameCallback` in between; a build that throws earlier leaves it false, as the previous dispose reset it.",
+      "hash": "5d006620a16ff75e"
+    },
+    {
       "linter": "string",
       "rule": "string-lint",
       "file": "lib/features/chat/data/message_repository.dart",

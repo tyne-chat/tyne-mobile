@@ -25,16 +25,15 @@
 // Fork: CLI linter imports analyzer from transitive SDK deps.
 // ignore_for_file: depend_on_referenced_packages
 
-import 'dart:io';
-
 import 'package:analyzer/dart/analysis/results.dart';
-import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/scope.dart';
 import 'package:analyzer/dart/element/type.dart';
+
+import '../production_subtypes.dart';
 
 /// Stream methods whose subscription's `cancel()` is the source's.
 const Set<String> _kTransparentStreamMethods = <String>{
@@ -65,37 +64,20 @@ typedef _Decl = ({AstNode node, _Ctx ctx});
 /// Kind of a `dart:async` StreamController construction.
 enum _ControllerKind { single, broadcast }
 
-/// The parts of a class-like declaration the override scan needs.
-typedef _Shape = ({
-  String name,
-  List<String> extendsOrOn,
-  List<String> interfaces,
-  List<String> mixins,
-  List<ClassMember> members,
-});
-
 class DisposeFutureProver {
-  DisposeFutureProver({required this.repoRoot});
+  DisposeFutureProver({ProductionSubtypes? subtypes})
+    : _subtypes = subtypes ?? ProductionSubtypes.shared;
 
-  /// One prover per run, rooted at the working directory (the app
-  /// repository), so parsed libraries and the override scan are shared.
-  static final DisposeFutureProver shared = DisposeFutureProver(
-    repoRoot: Directory.current.absolute.path,
-  );
+  /// One prover per run, so parsed libraries and the override scan are
+  /// shared.
+  static final DisposeFutureProver shared = DisposeFutureProver();
 
-  /// Absolute path of the app repository; production code lives under
-  /// `lib/`, `dart_sdk/lib/` and `packages/*/lib/`.
-  final String repoRoot;
+  final ProductionSubtypes _subtypes;
 
   final Map<String, ParsedLibraryResult?> _parsedLibraries =
       <String, ParsedLibraryResult?>{};
   final Map<CompilationUnit, LibraryFragment> _fragmentOfUnit =
       Map<CompilationUnit, LibraryFragment>.identity();
-  final Map<String, List<CompilationUnitMember>> _declarationsByName =
-      <String, List<CompilationUnitMember>>{};
-  final Map<String, CompilationUnit> _parsedFiles = <String, CompilationUnit>{};
-  final Map<String, String> _fileText = <String, String>{};
-  List<File>? _productionFiles;
 
   /// The resolved unit of the current [provesSafe] call, and its path.
   CompilationUnit? _current;
@@ -104,15 +86,34 @@ class DisposeFutureProver {
   /// Whether the Future [dropped] produces cannot complete with an error.
   /// [dropped] is the expression the rule reports, from a resolved unit: an
   /// invocation such as `sub.cancel()`, or a tear-off such as `bus.dispose`.
-  bool provesSafe(AstNode dropped) {
-    final AstNode root = dropped.root;
+  bool provesSafe(AstNode dropped) =>
+      _inUnitOf(dropped, () => _futureCannotFail(dropped, _Ctx.resolved, 0));
+
+  /// Whether [call], a resolved `StreamSubscription.cancel()` call, cannot
+  /// throw nor return a failing Future: its receiver only ever holds `null` or
+  /// a subscription to a broadcast controller's stream (directly or through
+  /// the forwarding transforms), whose `cancel()` runs `onCancel` guarded and
+  /// never throws synchronously (`_BufferingStreamSubscription.cancel`,
+  /// `_ForwardingStreamSubscription._onCancel`, broadcast `_recordCancel`).
+  /// Unlike [provesSafe] it does not follow delegating methods or `close()`,
+  /// which can throw synchronously during an `addStream`.
+  bool provesCancelCannotThrow(MethodInvocation call) => _inUnitOf(call, () {
+    final Expression? target = call.realTarget;
+    return call.methodName.name == 'cancel' &&
+        target != null &&
+        _isDartAsyncMember(call.methodName.element, 'StreamSubscription') &&
+        _subscriptionCancelSafe(target, _Ctx.resolved, 1);
+  });
+
+  bool _inUnitOf(AstNode node, bool Function() prove) {
+    final AstNode root = node.root;
     if (root is! CompilationUnit) {
       return false;
     }
     _current = root;
     _currentPath = root.declaredFragment?.source.fullName;
     try {
-      return _futureCannotFail(dropped, _Ctx.resolved, 0);
+      return prove();
     } on Exception {
       // Such as a stale analysis session: leave the finding to review.
       return false;
@@ -511,7 +512,8 @@ class DisposeFutureProver {
       return null;
     }
     // A subclass in the library could override the field with a getter.
-    if (!field.isStatic && _subtypeMayOverride(ownerName, name)) {
+    if (!field.isStatic &&
+        _subtypes.mayOverride(ownerName, name, current: _current)) {
       return null;
     }
     final _Decl? decl = _declaration(field);
@@ -782,13 +784,7 @@ class DisposeFutureProver {
 
   bool _isProduction(Element element) {
     final String? path = element.library?.firstFragment.source.fullName;
-    if (path == null || !path.startsWith(repoRoot)) {
-      return false;
-    }
-    final String rel = path.substring(repoRoot.length);
-    return rel.startsWith('/lib/') ||
-        rel.startsWith('/dart_sdk/lib/') ||
-        RegExp('^/packages/[^/]+/lib/').hasMatch(rel);
+    return path != null && _subtypes.isProductionPath(path);
   }
 
   /// Whether an instance member could dispatch elsewhere at run time.
@@ -803,124 +799,8 @@ class DisposeFutureProver {
     if (owner is! InterfaceElement || className == null || member == null) {
       return true;
     }
-    return _subtypeMayOverride(className, member);
+    return _subtypes.mayOverride(className, member, current: _current);
   }
-
-  /// Whether any production subtype of the class named [className] (matched
-  /// by name, so over-approximated) may override [member]: one that declares
-  /// it, and anything that implements or mixes in a class on the way, since
-  /// such a class can inherit another implementation.
-  bool _subtypeMayOverride(String className, String member) {
-    final Set<String> seen = <String>{className};
-    final List<String> queue = <String>[className];
-    while (queue.isNotEmpty) {
-      final String name = queue.removeLast();
-      for (final CompilationUnitMember decl in _declarationsNaming(name)) {
-        final _Shape? shape = _shape(decl);
-        if (shape == null) {
-          continue;
-        }
-        if (shape.interfaces.contains(name) || shape.mixins.contains(name)) {
-          return true;
-        }
-        if (!shape.extendsOrOn.contains(name)) {
-          continue;
-        }
-        if (shape.mixins.isNotEmpty ||
-            decl is ClassTypeAlias ||
-            shape.members.any((ClassMember m) => _declaresName(m, member))) {
-          return true;
-        }
-        if (seen.add(shape.name)) {
-          queue.add(shape.name);
-        }
-      }
-    }
-    return false;
-  }
-
-  /// Top-level declarations of every production file mentioning [name], and
-  /// of the linted file (which may differ from disk).
-  List<CompilationUnitMember> _declarationsNaming(String name) =>
-      <CompilationUnitMember>[
-        ..._declarationsByName.putIfAbsent(name, () {
-          final RegExp word = RegExp(r'\b' + RegExp.escape(name) + r'\b');
-          return <CompilationUnitMember>[
-            for (final File file in _production())
-              if (word.hasMatch(
-                _fileText.putIfAbsent(file.path, file.readAsStringSync),
-              ))
-                ..._parsedFiles
-                    .putIfAbsent(
-                      file.path,
-                      () => parseString(
-                        content: _fileText[file.path]!,
-                        throwIfDiagnostics: false,
-                      ).unit,
-                    )
-                    .declarations,
-          ];
-        }),
-        ...?_current?.declarations,
-      ];
-
-  _Shape? _shape(CompilationUnitMember decl) {
-    List<String> names(Iterable<NamedType>? types) => <String>[
-      for (final NamedType t in types ?? const <NamedType>[]) t.name.lexeme,
-    ];
-    return switch (decl) {
-      ClassDeclaration() => (
-        name: decl.namePart.typeName.lexeme,
-        extendsOrOn: names(<NamedType>[?decl.extendsClause?.superclass]),
-        interfaces: names(decl.implementsClause?.interfaces),
-        mixins: names(decl.withClause?.mixinTypes),
-        members: decl.body.members,
-      ),
-      MixinDeclaration() => (
-        name: decl.name.lexeme,
-        extendsOrOn: names(decl.onClause?.superclassConstraints),
-        interfaces: names(decl.implementsClause?.interfaces),
-        mixins: const <String>[],
-        members: decl.body.members,
-      ),
-      EnumDeclaration() => (
-        name: decl.namePart.typeName.lexeme,
-        extendsOrOn: const <String>[],
-        interfaces: names(decl.implementsClause?.interfaces),
-        mixins: names(decl.withClause?.mixinTypes),
-        members: decl.body.members,
-      ),
-      ClassTypeAlias() => (
-        name: decl.name.lexeme,
-        extendsOrOn: names(<NamedType>[decl.superclass]),
-        interfaces: names(decl.implementsClause?.interfaces),
-        mixins: names(decl.withClause.mixinTypes),
-        members: const <ClassMember>[],
-      ),
-      _ => null,
-    };
-  }
-
-  bool _declaresName(ClassMember member, String name) => switch (member) {
-    MethodDeclaration() => member.name.lexeme == name,
-    FieldDeclaration() => member.fields.variables.any(
-      (VariableDeclaration v) => v.name.lexeme == name,
-    ),
-    _ => false,
-  };
-
-  List<File> _production() => _productionFiles ??= <File>[
-    for (final String root in <String>['lib', 'dart_sdk/lib', 'packages'])
-      if (Directory('$repoRoot/$root').existsSync())
-        ...Directory('$repoRoot/$root')
-            .listSync(recursive: true)
-            .whereType<File>()
-            .where(
-              (File f) =>
-                  f.path.endsWith('.dart') &&
-                  (root != 'packages' || f.path.contains('/lib/')),
-            ),
-  ];
 
   // ---------------------------------------------------------------------------
   // Small helpers

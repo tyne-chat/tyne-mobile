@@ -6,11 +6,15 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/source/line_info.dart';
 
 import '../ir.dart';
+import '../production_subtypes.dart';
 import '../rules.dart' show kAllSafetyRules;
 import '../source_unit.dart';
+import 'dispose_future_prover.dart';
 import 'safety_roadmap_rules.dart' show runSafetyRoadmapPass;
 
 export '../rules.dart' show kAllSafetyRules;
@@ -151,15 +155,23 @@ Set<String> _collectUnconditionalOnDisposeResets(
   if (enclosingShadows.contains('ref')) {
     return reset;
   }
+  // A reset counts only when nothing before its registration can throw and
+  // end `build()` first (tyne-chat/tyne#976 F-008): the prologue may hold
+  // other `ref.onDispose` registrations and inert statements, nothing else.
   for (final Statement stmt in buildBody.block.statements) {
     if (ir.containsSyncControlExitOrAwait(stmt)) {
       break;
     }
-    if (stmt is! ExpressionStatement) {
+    if (_isInertPrologueStatement(stmt)) {
       continue;
     }
+    if (stmt is! ExpressionStatement) {
+      break;
+    }
     final Expression expr = stmt.expression.unParenthesized;
-    if (expr is MethodInvocation && !expr.isNullAware) {
+    if (expr is MethodInvocation &&
+        !expr.isNullAware &&
+        expr.methodName.name == 'onDispose') {
       final Expression? target = expr.target?.unParenthesized;
       if (target is SimpleIdentifier && target.name == 'ref') {
         _collectOnDisposeInvocationResets(
@@ -169,31 +181,134 @@ Set<String> _collectUnconditionalOnDisposeResets(
           enclosingShadows,
           reset,
         );
+        continue;
       }
     } else if (expr is CascadeExpression && !expr.isNullAware) {
       final Expression target = expr.target.unParenthesized;
       if (target is SimpleIdentifier && target.name == 'ref') {
+        bool onlyRegistrations = true;
         for (final Expression section in expr.cascadeSections) {
-          if (section is MethodInvocation &&
-              section.isCascaded &&
-              section.target == null &&
-              !section.isNullAware) {
-            _collectOnDisposeInvocationResets(
-              section,
-              syncMethodsByName,
-              declaredFields,
-              enclosingShadows,
-              reset,
-            );
-          }
-          if (ir.containsSyncControlExitOrAwait(section)) {
+          if (section is! MethodInvocation ||
+              !section.isCascaded ||
+              section.target != null ||
+              section.isNullAware ||
+              section.methodName.name != 'onDispose' ||
+              ir.containsSyncControlExitOrAwait(section)) {
+            onlyRegistrations = false;
             break;
           }
+          _collectOnDisposeInvocationResets(
+            section,
+            syncMethodsByName,
+            declaredFields,
+            enclosingShadows,
+            reset,
+          );
+        }
+        if (onlyRegistrations) {
+          continue;
         }
       }
     }
+    break;
   }
   return reset;
+}
+
+/// Whether a statement in `build()`'s prologue cannot throw: a declaration of
+/// locals initialized with inert values, a plain write of an inert value to a
+/// local or field without a setter of its own, or `++`/`--` on an `int`
+/// local or field. Writes are judged by their resolved element, so unresolved
+/// code has no inert writes.
+bool _isInertPrologueStatement(Statement parsed) {
+  // The safety visitor walks the parse; elements live on the resolved twin.
+  final Statement stmt = resolvedTwin(parsed) ?? parsed;
+  if (stmt is EmptyStatement) {
+    return true;
+  }
+  if (stmt is VariableDeclarationStatement) {
+    return !stmt.variables.isLate &&
+        stmt.variables.variables.every(
+          (VariableDeclaration v) =>
+              v.initializer == null || _isInertValue(v.initializer!),
+        );
+  }
+  if (stmt is! ExpressionStatement) {
+    return false;
+  }
+  final Expression e = stmt.expression.unParenthesized;
+  if (e is AssignmentExpression) {
+    return e.operator.type == TokenType.EQ &&
+        _isPlainWrite(e.writeElement) &&
+        _isInertValue(e.rightHandSide);
+  }
+  if (e is PrefixExpression || e is PostfixExpression) {
+    final TokenType op = e is PrefixExpression
+        ? e.operator.type
+        : (e as PostfixExpression).operator.type;
+    final CompoundAssignmentExpression c = e as CompoundAssignmentExpression;
+    return (op == TokenType.PLUS_PLUS || op == TokenType.MINUS_MINUS) &&
+        _isPlainWrite(c.writeElement) &&
+        (c.readType?.isDartCoreInt ?? false);
+  }
+  return false;
+}
+
+/// A write that cannot run code: to a local, or through the implicit setter
+/// of a field that is not `late final`.
+bool _isPlainWrite(Element? element) {
+  if (element is LocalVariableElement) {
+    return !element.isLate;
+  }
+  if (element is SetterElement && element.isOriginVariable) {
+    final PropertyInducingElement variable = element.variable;
+    return !(variable.isLate && variable.isFinal);
+  }
+  return false;
+}
+
+/// A value whose evaluation cannot throw: a literal without interpolation, a
+/// function literal, a `const` expression or resolved constant, a resolved
+/// read of a non-`late` local or parameter, or a collection literal of such
+/// values.
+bool _isInertValue(Expression value) {
+  final Expression v = value.unParenthesized;
+  if (v is NullLiteral ||
+      v is FunctionExpression ||
+      v is BooleanLiteral ||
+      v is IntegerLiteral ||
+      v is DoubleLiteral ||
+      v is SimpleStringLiteral) {
+    return true;
+  }
+  if (v is InstanceCreationExpression) {
+    return v.isConst;
+  }
+  if (v is ListLiteral) {
+    return v.isConst ||
+        v.elements.every(
+          (CollectionElement e) => e is Expression && _isInertValue(e),
+        );
+  }
+  if (v is SetOrMapLiteral) {
+    return v.isConst ||
+        v.elements.every(
+          (CollectionElement e) =>
+              (e is Expression && _isInertValue(e)) ||
+              (e is MapLiteralEntry &&
+                  _isInertValue(e.key) &&
+                  _isInertValue(e.value)),
+        );
+  }
+  final Element? element = switch (v) {
+    SimpleIdentifier() => v.element,
+    PrefixedIdentifier() => v.identifier.element,
+    _ => null,
+  };
+  return (element is GetterElement && element.variable.isConst) ||
+      (v is SimpleIdentifier &&
+          ((element is LocalVariableElement && !element.isLate) ||
+              element is FormalParameterElement));
 }
 
 final RegExp _buildScopedCollectionType = RegExp(
@@ -259,13 +374,6 @@ class _ScopedDeclaredNameCollector extends RecursiveAstVisitor<void> {
   }
 }
 
-final Set<String> _safeNullableTeardownMethods = <String>{
-  'cancel',
-  'close',
-  'dispose',
-  'stop',
-};
-
 String? _terminalIdentifierOfTarget(Expression expr) {
   final Expression cur = expr.unParenthesized;
   if (cur is SimpleIdentifier) {
@@ -304,21 +412,54 @@ bool _isInsideExtensionOrMixin(AstNode node) {
   return false;
 }
 
-bool _otherClassCouldReferenceTarget(
-  ClassDeclaration otherClass,
-  String targetClassName,
-) {
-  final RegExp word = RegExp('\\b${RegExp.escape(targetClassName)}\\b');
-  final String? ext = otherClass.extendsClause?.toSource();
-  if (ext != null && word.hasMatch(ext)) {
-    return true;
+/// Whether [other] may inherit [target]'s members, so an unqualified name in
+/// it can mean [target]'s field (tyne-chat/tyne#976 F-010): by resolved
+/// supertypes, all levels. Unresolved, through any chain of this unit's
+/// classes, and whenever a chain leaves the unit (another library's class
+/// can extend [target]).
+bool _mayInheritFrom(ClassDeclaration other, ClassDeclaration target) {
+  final InterfaceElement? targetElement = resolvedTwin(
+    target,
+  )?.declaredFragment?.element;
+  final InterfaceElement? otherElement = resolvedTwin(
+    other,
+  )?.declaredFragment?.element;
+  if (targetElement != null && otherElement != null) {
+    return otherElement.allSupertypes.any(
+      (InterfaceType t) => t.element == targetElement,
+    );
   }
-  final String? mix = otherClass.withClause?.toSource();
-  if (mix != null && word.hasMatch(mix)) {
-    return true;
+  final AstNode root = other.root;
+  final Map<String, ClassDeclaration> unitClasses = <String, ClassDeclaration>{
+    if (root is CompilationUnit)
+      for (final ClassDeclaration d
+          in root.declarations.whereType<ClassDeclaration>())
+        d.namePart.typeName.lexeme: d,
+  };
+  final String targetName = target.namePart.typeName.lexeme;
+  final Set<String> seen = <String>{};
+  bool reaches(ClassDeclaration from) {
+    for (final NamedType t in <NamedType>[
+      ?from.extendsClause?.superclass,
+      ...?from.withClause?.mixinTypes,
+      ...?from.implementsClause?.interfaces,
+    ]) {
+      final String name = t.name.lexeme;
+      if (name == targetName) {
+        return true;
+      }
+      final ClassDeclaration? next = unitClasses[name];
+      if (next == null) {
+        return true;
+      }
+      if (seen.add(name) && reaches(next)) {
+        return true;
+      }
+    }
+    return false;
   }
-  final String? impl = otherClass.implementsClause?.toSource();
-  return impl != null && word.hasMatch(impl);
+
+  return reaches(other);
 }
 
 class _UnitFieldWriteInspector extends RecursiveAstVisitor<void> {
@@ -347,7 +488,7 @@ class _UnitFieldWriteInspector extends RecursiveAstVisitor<void> {
     if (identical(enc, classNode)) {
       return false;
     }
-    return !_otherClassCouldReferenceTarget(enc, className);
+    return !_mayInheritFrom(enc, classNode);
   }
 
   @override
@@ -458,15 +599,23 @@ class _UnitFieldWriteInspector extends RecursiveAstVisitor<void> {
   }
 }
 
+/// `_field?.cancel()` that cannot throw before the reset after it runs: the
+/// field only ever holds a subscription to a broadcast-derived SDK stream
+/// (tyne-chat/tyne#976 F-009, F-028). Other teardown calls (`close()`,
+/// `dispose()`, `stop()`, or `cancel()` on anything else) can throw first.
 bool _isDirectNullAwareFieldTeardown(MethodInvocation call, String fieldName) {
   if (!call.isNullAware ||
       call.isCascaded ||
       call.argumentList.arguments.isNotEmpty ||
-      !_safeNullableTeardownMethods.contains(call.methodName.name)) {
+      call.methodName.name != 'cancel') {
     return false;
   }
   final Expression? target = call.target?.unParenthesized;
-  return target != null && DartFileIR.fieldTargetName(target) == fieldName;
+  final MethodInvocation? resolved = resolvedTwin(call);
+  return target != null &&
+      DartFileIR.fieldTargetName(target) == fieldName &&
+      resolved != null &&
+      DisposeFutureProver.shared.provesCancelCannotThrow(resolved);
 }
 
 bool _isSafePreResetOnDisposeExpr(
@@ -674,6 +823,7 @@ bool _isSyncBuildBlockWrite(
 bool _onDisposeInvocationResetsField(
   MethodInvocation call,
   ClassIR classIR,
+  Map<String, MethodDeclaration> followable,
   String fieldName,
   Set<String> buildShadows, {
   required bool isBool,
@@ -709,7 +859,9 @@ bool _onDisposeInvocationResetsField(
     if (!isExplicitThis && buildShadows.contains(helperName)) {
       return false;
     }
-    final MethodDeclaration? helper = classIR.methodsByName[helperName];
+    // A helper a subclass could override is not followed
+    // (tyne-chat/tyne#976 F-025).
+    final MethodDeclaration? helper = followable[helperName];
     if (helper == null ||
         helper.isStatic ||
         helper.body is! BlockFunctionBody ||
@@ -735,6 +887,7 @@ bool _onDisposeInvocationResetsField(
 bool _statementIsBuildScopedOnDisposeReset(
   Statement stmt,
   ClassIR classIR,
+  Map<String, MethodDeclaration> followable,
   String fieldName,
   Set<String> buildShadows, {
   required bool isBool,
@@ -749,6 +902,7 @@ bool _statementIsBuildScopedOnDisposeReset(
       return _onDisposeInvocationResetsField(
         expr,
         classIR,
+        followable,
         fieldName,
         buildShadows,
         isBool: isBool,
@@ -767,6 +921,7 @@ bool _statementIsBuildScopedOnDisposeReset(
           _onDisposeInvocationResetsField(
             firstSection,
             classIR,
+            followable,
             fieldName,
             buildShadows,
             isBool: isBool,
@@ -796,6 +951,7 @@ bool _isBuildScopedOnDisposeField(
   DartFileIR ir,
   MethodDeclaration buildMethod,
   ClassIR classIR,
+  Map<String, MethodDeclaration> followable,
   VariableDeclaration field,
   String fieldName,
   String? typeSrc,
@@ -892,6 +1048,7 @@ bool _isBuildScopedOnDisposeField(
       _statementIsBuildScopedOnDisposeReset(
         block.statements[i],
         classIR,
+        followable,
         fieldName,
         buildShadows,
         isBool: isBool,
@@ -1544,20 +1701,36 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
     if (buildMethod == null) {
       return;
     }
-    final Set<String> resetInBuild =
-        definitelyResetFieldsInBody(
-          buildMethod.body,
-          classIR.methodsByName,
-          null,
-          classIR.mutableFieldNames,
-        )..addAll(
-          _collectUnconditionalOnDisposeResets(
-            ir,
+    // A production subclass could replace `build()` or a helper it calls, so
+    // neither is credited then (tyne-chat/tyne#976 F-025).
+    bool overridable(String member) => ProductionSubtypes.shared.mayOverride(
+      classIR.name,
+      member,
+      current: ir.sourceUnit.unit,
+    );
+    final bool buildOverridable = overridable('build');
+    final Map<String, MethodDeclaration> followable = buildOverridable
+        ? const <String, MethodDeclaration>{}
+        : <String, MethodDeclaration>{
+            for (final MapEntry<String, MethodDeclaration> e
+                in classIR.methodsByName.entries)
+              if (!overridable(e.key)) e.key: e.value,
+          };
+    final Set<String> resetInBuild = buildOverridable
+        ? <String>{}
+        : (definitelyResetFieldsInBody(
             buildMethod.body,
-            classIR.methodsByName,
+            followable,
+            null,
             classIR.mutableFieldNames,
-          ),
-        );
+          )..addAll(
+            _collectUnconditionalOnDisposeResets(
+              ir,
+              buildMethod.body,
+              followable,
+              classIR.mutableFieldNames,
+            ),
+          ));
 
     final List<({VariableDeclaration field, String? typeSrc})> unreset = classIR
         .mutableFields
@@ -1593,15 +1766,17 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
       if (_isPureMonotonicIntCounter(field, typeSrc, usage) ||
           _isTryFinallyScopedMutex(ir, field, fieldName, typeSrc, usage) ||
           _isSequentialFutureQueue(field, fieldName, typeSrc, usage) ||
-          _isBuildScopedOnDisposeField(
-            ir,
-            buildMethod,
-            classIR,
-            field,
-            fieldName,
-            typeSrc,
-            usage,
-          ) ||
+          (!buildOverridable &&
+              _isBuildScopedOnDisposeField(
+                ir,
+                buildMethod,
+                classIR,
+                followable,
+                field,
+                fieldName,
+                typeSrc,
+                usage,
+              )) ||
           _isWhenCompleteWorkerField(
             ir,
             field,

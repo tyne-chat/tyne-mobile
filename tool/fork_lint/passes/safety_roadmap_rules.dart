@@ -92,6 +92,13 @@ bool safetyNeedsSemanticResolution(String source, Set<String> safetyRules) {
       source.contains('Future.wait')) {
     return true;
   }
+  // `keepalive-reset` judges onDispose prologues, teardown calls and
+  // subclasses by their elements (tyne-chat/tyne#976).
+  if (safetyRules.contains('keepalive-reset') &&
+      source.contains('keepAlive: true') &&
+      source.contains('onDispose')) {
+    return true;
+  }
   if (safetyRules.contains('sdk-shallow-tojson-roundtrip') &&
       source.contains('toJson') &&
       source.contains('fromJson')) {
