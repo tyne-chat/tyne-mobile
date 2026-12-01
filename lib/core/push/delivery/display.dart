@@ -1,5 +1,8 @@
 import 'package:fluxer_app/core/build/push_provider_kind.dart';
 
+// Fork imports.
+import 'package:fluxer_app/core/push/delivery/fork_own_relay.dart';
+
 enum FluxerRelayDeliveryStatus { inUse, off, notUsed }
 
 bool _pushBuildUsesFluxerRelay(PushProviderKind kind) {
@@ -12,6 +15,10 @@ FluxerRelayDeliveryStatus resolveFluxerRelayDeliveryStatus({
   required bool isOfficialInstance,
   required bool relayConsentGranted,
 }) {
+  // Fork: Tyne's iOS builds use their own relay (tyne-chat/tyne#1027).
+  if (forkSkipsFluxerPushRelay(kind)) {
+    return FluxerRelayDeliveryStatus.notUsed;
+  }
   if (!_pushBuildUsesFluxerRelay(kind)) {
     return FluxerRelayDeliveryStatus.notUsed;
   }
