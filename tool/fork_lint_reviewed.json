@@ -6,280 +6,320 @@
       "file": "lib/features/chat/presentation/widgets/composer/voice_message_recording_controller.dart",
       "enclosing": "VoiceMessageRecordingController._stopUpstream",
       "target": "_ref",
-      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream _stopUpstream passes _ref to sendPreparedVoiceMessage, which resolves to VoiceMessageRecordingController.sendPreparedVoiceMessage and uses pre-captured _forkStopContainer."
+      "reason": "Checked in source (tyne-chat/tyne#955): untouched upstream _stopUpstream passes _ref to sendPreparedVoiceMessage, which resolves to VoiceMessageRecordingController.sendPreparedVoiceMessage and uses pre-captured _forkStopContainer.",
+      "hash": "ed601f27c1db3770"
     },
     {
       "linter": "async-ref",
       "file": "lib/features/chat/presentation/widgets/messages/message_item.dart",
       "enclosing": "_MessageItemState._toggleTranslationOriginal",
       "target": "ref",
-      "reason": "Checked in source (tyne-chat/tyne#943, tyne-chat/tyne#946, tyne-chat/tyne#950): unreachable upstream fallback bypassed by cross-file `forkToggleTranslationOriginal` early return at the top of `_toggleTranslationOriginal`."
+      "reason": "Checked in source (tyne-chat/tyne#943, tyne-chat/tyne#946, tyne-chat/tyne#950): unreachable upstream fallback bypassed by cross-file `forkToggleTranslationOriginal` early return at the top of `_toggleTranslationOriginal`.",
+      "hash": "fbf27c07db3901d7"
     },
     {
       "linter": "safety",
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/channel/search/channel_search_field.dart",
       "enclosing": "_ChannelSearchFieldState.build",
-      "reason": "Checked in source (tyne-chat/tyne#946): leaf `LayoutBuilder` capping horizontal token-chip scroll width in the search input; never wraps `MessageList` or mutates state in builder."
+      "reason": "Checked in source (tyne-chat/tyne#946): leaf `LayoutBuilder` capping horizontal token-chip scroll width in the search input; never wraps `MessageList` or mutates state in builder.",
+      "hash": "58bde815be7e42dc"
     },
     {
       "linter": "safety",
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/messages/message_list_skeleton.dart",
       "enclosing": "MessageListSkeleton.build",
-      "reason": "Checked in source (tyne-chat/tyne#946): pure leaf sizing `LayoutBuilder` rendering placeholder skeleton before `MessageList` mounts; never wraps `MessageList` or mutates state."
+      "reason": "Checked in source (tyne-chat/tyne#946): pure leaf sizing `LayoutBuilder` rendering placeholder skeleton before `MessageList` mounts; never wraps `MessageList` or mutates state.",
+      "hash": "255aff045948fa78"
     },
     {
       "linter": "safety",
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/messages/message_list_skeleton.dart",
       "enclosing": "_MessageListSkeletonGroup.build",
-      "reason": "Checked in source (tyne-chat/tyne#946): leaf skeleton row `LayoutBuilder` sizing placeholder bars; never wraps `MessageList` or mutates state."
+      "reason": "Checked in source (tyne-chat/tyne#946): leaf skeleton row `LayoutBuilder` sizing placeholder bars; never wraps `MessageList` or mutates state.",
+      "hash": "ec8199d22805ccf4"
     },
     {
       "linter": "safety",
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/messages/unread_dividers.dart",
       "enclosing": "UnreadDateSeparator.build",
-      "reason": "Checked in source (tyne-chat/tyne#946): leaf date-divider `LayoutBuilder` inside `MessageListScrollViewBuildScope` constraining date pill width; never wraps `MessageList` or mutates state."
+      "reason": "Checked in source (tyne-chat/tyne#946): leaf date-divider `LayoutBuilder` inside `MessageListScrollViewBuildScope` constraining date pill width; never wraps `MessageList` or mutates state.",
+      "hash": "bc0d36a3868a4c75"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/settings/providers/preferences/time_format_providers.dart",
       "symbol": "TimeFormatPreference._optimisticOverride",
-      "reason": "Checked in source (tyne-chat/tyne#946): intentional in-flight optimistic preference preserved when `build()` rebuilds from `userSettingsStatusProvider` and cleared on completion/error."
+      "reason": "Checked in source (tyne-chat/tyne#946): intentional in-flight optimistic preference preserved when `build()` rebuilds from `userSettingsStatusProvider` and cleared on completion/error.",
+      "hash": "c55e2df423e55f0e"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/settings/providers/preferences/time_format_providers.dart",
       "symbol": "RegionalFormatPreference._override",
-      "reason": "Checked in source (tyne-chat/tyne#946): intentional in-flight optimistic override value preserved across `build()` while `RegionalFormatPreference._hasOverride` is active until `setRegionalFormat` finishes."
+      "reason": "Checked in source (tyne-chat/tyne#946): intentional in-flight optimistic override value preserved across `build()` while `RegionalFormatPreference._hasOverride` is active until `setRegionalFormat` finishes.",
+      "hash": "c915c35e96e24551"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/settings/providers/preferences/time_format_providers.dart",
       "symbol": "TimestampFormatPreference._optimisticOverride",
-      "reason": "Checked in source (tyne-chat/tyne#946): intentional in-flight optimistic preference preserved across `build()` and cleared in `setTimestampFormat`'s `finally` block."
+      "reason": "Checked in source (tyne-chat/tyne#946): intentional in-flight optimistic preference preserved across `build()` and cleared in `setTimestampFormat`'s `finally` block.",
+      "hash": "e7b28fa00c5df0df"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
       "symbol": "ChatReadViewport._channelId",
-      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions."
+      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
+      "hash": "3fa71433dd6010b5"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
       "symbol": "ChatReadViewport._visibleChannelId",
-      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions."
+      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
+      "hash": "b0a8421aa8984b41"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
       "symbol": "ChatReadViewport._nearLoadedTail",
-      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions."
+      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
+      "hash": "115431cd25129962"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
       "symbol": "ChatReadViewport._distanceFromBottom",
-      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions."
+      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
+      "hash": "b3de919a7c19d6af"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
       "symbol": "ChatReadViewport._sampledTailId",
-      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions."
+      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
+      "hash": "2ba6f364cc584356"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
       "symbol": "ChatReadViewport._followsLiveTail",
-      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions."
+      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
+      "hash": "54318177a455f553"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
       "symbol": "ChatReadViewport._pendingViewportUpdates",
-      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions."
+      "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
+      "hash": "1fe33969abcc83a2"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/guilds/providers/guild_drag_provider.dart",
       "symbol": "GuildDrag._verticalBoundsTop",
-      "reason": "Checked in source (tyne-chat/tyne#946): live rail vertical bounds maintained by mounted GuildRailDragAutoScroll widget lifecycle (`updateVerticalBounds` / `clearVerticalBounds`)."
+      "reason": "Checked in source (tyne-chat/tyne#946): live rail vertical bounds maintained by mounted GuildRailDragAutoScroll widget lifecycle (`updateVerticalBounds` / `clearVerticalBounds`).",
+      "hash": "8865ee3a7f339ffb"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/guilds/providers/guild_drag_provider.dart",
       "symbol": "GuildDrag._verticalBoundsBottom",
-      "reason": "Checked in source (tyne-chat/tyne#946): live rail vertical bounds maintained by mounted GuildRailDragAutoScroll widget lifecycle (`updateVerticalBounds` / `clearVerticalBounds`)."
+      "reason": "Checked in source (tyne-chat/tyne#946): live rail vertical bounds maintained by mounted GuildRailDragAutoScroll widget lifecycle (`updateVerticalBounds` / `clearVerticalBounds`).",
+      "hash": "f6828df38da8a72d"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/input/providers/global_shortcuts_provider.dart",
       "symbol": "GlobalShortcuts._hook",
-      "reason": "Checked in source (tyne-chat/tyne#946): native MacInputHook handle is torn down asynchronously via `_stopHook()` chained on `_queue` so an active native hook is never orphaned mid-teardown."
+      "reason": "Checked in source (tyne-chat/tyne#946): native MacInputHook handle is torn down asynchronously via `_stopHook()` chained on `_queue` so an active native hook is never orphaned mid-teardown.",
+      "hash": "af41e20c487297f7"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/core/deep_links/deep_link_handler.dart",
       "symbol": "DeepLinkHandler._pendingDeepLink",
-      "reason": "Checked in source (tyne-chat/tyne#955): pending deep link intentionally retained when keepAlive `build()` returns so cold-start navigation runs once home is ready."
+      "reason": "Checked in source (tyne-chat/tyne#955): pending deep link intentionally retained when keepAlive `build()` returns so cold-start navigation runs once home is ready.",
+      "hash": "7f9f8a08f43965d5"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._foregroundResyncGeneration",
-      "reason": "Checked in source (tyne-chat/tyne#955): monotonic foreground-resync epoch counter compared with `<` against `_lastReconciledForegroundGenerationByChannel` in `_messagesNeedResync`."
+      "reason": "Checked in source (tyne-chat/tyne#955): monotonic foreground-resync epoch counter compared with `<` against `_lastReconciledForegroundGenerationByChannel` in `_messagesNeedResync`.",
+      "hash": "5f4019703196a72e"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._connectivityGapGeneration",
-      "reason": "Checked in source (tyne-chat/tyne#955): monotonic connectivity-gap epoch counter compared with `<` against `_lastReconciledConnectivityGapGenerationByChannel` in `_messagesNeedResync`."
+      "reason": "Checked in source (tyne-chat/tyne#955): monotonic connectivity-gap epoch counter compared with `<` against `_lastReconciledConnectivityGapGenerationByChannel` in `_messagesNeedResync`.",
+      "hash": "45e29b6aea9b7182"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/guilds/providers/organized_guild_list_provider.dart",
       "symbol": "OrganizedGuildList._serverFoldersAtLocalOrder",
-      "reason": "Checked in source (tyne-chat/tyne#955): persists optimistic reorder snapshot across same-user rebuilds (`_forkReconcileOptimisticNavbarItems`), cleared when `_serverFoldersAtLocalOrder != jsonEncode(folders)` or when `currentUserIdProvider` changes (`_forkLastUserId` reset in `build()`)."
+      "reason": "Checked in source (tyne-chat/tyne#955): persists optimistic reorder snapshot across same-user rebuilds (`_forkReconcileOptimisticNavbarItems`), cleared when `_serverFoldersAtLocalOrder != jsonEncode(folders)` or when `currentUserIdProvider` changes (`_forkLastUserId` reset in `build()`).",
+      "hash": "7441269c92fb7435"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._emittedSpeakingKeys",
-      "reason": "Checked in source (tyne-chat/tyne#955): reset behind early return when left call and intentionally preserved while in-room so audio ducking state does not flicker across rebuilds."
+      "reason": "Checked in source (tyne-chat/tyne#955): reset behind early return when left call and intentionally preserved while in-room so audio ducking state does not flicker across rebuilds.",
+      "hash": "65f3aed2c9f98391"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._emittedRecentlySpokeKeys",
-      "reason": "Checked in source (tyne-chat/tyne#955): reset behind early return when left call and intentionally preserved while in-room across rebuilds."
+      "reason": "Checked in source (tyne-chat/tyne#955): reset behind early return when left call and intentionally preserved while in-room across rebuilds.",
+      "hash": "310d44f804e4dd91"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_activity_gate_provider.dart",
       "symbol": "VoiceActivityGateController._track",
-      "reason": "Checked in source (tyne-chat/tyne#955): active mic capture track is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and torn down via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`."
+      "reason": "Checked in source (tyne-chat/tyne#955): active mic capture track is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and torn down via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`.",
+      "hash": "c94dbc29ef84e39b"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_activity_gate_provider.dart",
       "symbol": "VoiceActivityGateController._visualizer",
-      "reason": "Checked in source (tyne-chat/tyne#955): audio visualizer handle is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and stopped via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`."
+      "reason": "Checked in source (tyne-chat/tyne#955): audio visualizer handle is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and stopped via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`.",
+      "hash": "2f06515d662da7f8"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_activity_gate_provider.dart",
       "symbol": "VoiceActivityGateController._listener",
-      "reason": "Checked in source (tyne-chat/tyne#955): visualizer event listener is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and disposed via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`."
+      "reason": "Checked in source (tyne-chat/tyne#955): visualizer event listener is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and disposed via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`.",
+      "hash": "cad0be85a18d86f5"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_activity_gate_provider.dart",
       "symbol": "VoiceActivityGateController._hangover",
-      "reason": "Checked in source (tyne-chat/tyne#955): voice activity hangover timer is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and cancelled via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`."
+      "reason": "Checked in source (tyne-chat/tyne#955): voice activity hangover timer is intentionally preserved across `vadThreshold` rebuilds (`restart == false`) and cancelled via `_stop()` when restarting/leaving or on microtask-fenced `ref.onDispose`.",
+      "hash": "60d0d2aed6281945"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_session_provider.dart",
       "symbol": "VoiceSession._connectGeneration",
-      "reason": "Checked in source (tyne-chat/tyne#955): connect-attempt generation fence incremented on `join()`/`leave()`/`_forkResetOnBuild()`, decremented if sending the join opcode fails (`voice_session_provider.dart:874`), and compared by equality against captured `attempt`/`generation` across rebuilds."
+      "reason": "Checked in source (tyne-chat/tyne#955): connect-attempt generation fence incremented on `join()`/`leave()`/`_forkResetOnBuild()`, decremented if sending the join opcode fails (`voice_session_provider.dart:874`), and compared by equality against captured `attempt`/`generation` across rebuilds.",
+      "hash": "34e2b2d468bed9c3"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_session_provider.dart",
       "symbol": "VoiceSession._liveKitTeardownTail",
-      "reason": "Checked in source (tyne-chat/tyne#955): in-flight LiveKit room teardown future serialized across leave/rejoin and rebuilds so overlapping joins wait for room cleanup."
+      "reason": "Checked in source (tyne-chat/tyne#955): in-flight LiveKit room teardown future serialized across leave/rejoin and rebuilds so overlapping joins wait for room cleanup.",
+      "hash": "aad4ecfc72521fb3"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_call_overlay_provider.dart",
       "symbol": "VoiceCallOverlay._phoneExitHosts",
-      "reason": "Checked in source (tyne-chat/tyne#946): ref-count of currently mounted VoiceCallPhoneSurface hosts maintained by registerPhoneExitHost/unregisterPhoneExitHost."
+      "reason": "Checked in source (tyne-chat/tyne#946): ref-count of currently mounted VoiceCallPhoneSurface hosts maintained by registerPhoneExitHost/unregisterPhoneExitHost.",
+      "hash": "9185faa0d4f029f8"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/core/desktop/downloads/desktop_downloads_provider.dart",
       "symbol": "DesktopDownloads._nextId",
-      "reason": "Checked in source (tyne-chat/tyne#955): monotonic download entry ID counter (`_nextId++`); resetting in `build()` could collide with active download IDs."
+      "reason": "Checked in source (tyne-chat/tyne#955): monotonic download entry ID counter (`_nextId++`); resetting in `build()` could collide with active download IDs.",
+      "hash": "0694ee3781d62105"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
       "symbol": "CloudUploadController._nextAttachmentId",
-      "reason": "Checked in source (tyne-chat/tyne#955): monotonic pending-attachment ID counter scoped per `(accountUserId, channelId)` family notifier instance."
+      "reason": "Checked in source (tyne-chat/tyne#955): monotonic pending-attachment ID counter scoped per `(accountUserId, channelId)` family notifier instance.",
+      "hash": "ff8eb3df712ab0bb"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/ui/toast/toast_provider.dart",
       "symbol": "Toast._nextId",
-      "reason": "Checked in source (tyne-chat/tyne#955): monotonic ephemeral toast key ID counter (`_nextId++`); resetting in `build()` would reuse keys across live toasts."
+      "reason": "Checked in source (tyne-chat/tyne#955): monotonic ephemeral toast key ID counter (`_nextId++`); resetting in `build()` would reuse keys across live toasts.",
+      "hash": "0694ee3781d62105"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/dm/providers/unread_dm_provider.dart",
       "symbol": "UnreadDmChannels._reconcileGeneration",
-      "reason": "Checked in source (tyne-chat/tyne#955): reconciliation generation fence incremented at top of `build()` and on disposal while `_drainingGeneration` is reset to `null` in `build()`."
+      "reason": "Checked in source (tyne-chat/tyne#955): reconciliation generation fence incremented at top of `build()` and on disposal while `_drainingGeneration` is reset to `null` in `build()`.",
+      "hash": "c6cc9fa5b49bdc1d"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._windowGeneration",
-      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_resetAccountLocalState()` from `build()` and compared by equality against `_TailProbe.windowGeneration` to discard stale tail probes."
+      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_resetAccountLocalState()` from `build()` and compared by equality against `_TailProbe.windowGeneration` to discard stale tail probes.",
+      "hash": "6d9f9e5ab33db467"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._ingressOrdinal",
-      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()` while `_realtimeQueue.clear()` runs; monotonic sequence tag on `_RealtimeWrite`."
+      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()` while `_realtimeQueue.clear()` runs; monotonic sequence tag on `_RealtimeWrite`.",
+      "hash": "5f9f002110bca3d9"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._windowSwapToken",
-      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()` while `_armedSwap` and `_swapCommits` are cleared; monotonic swap-commit token."
+      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()` while `_armedSwap` and `_swapCommits` are cleared; monotonic swap-commit token.",
+      "hash": "73d72a4c155e917f"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._pageFetchOrdinal",
-      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()`; monotonic ordering ordinal across page fetches."
+      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()`; monotonic ordering ordinal across page fetches.",
+      "hash": "d61523a57a60c97b"
     },
     {
       "linter": "string",
@@ -287,7 +327,11 @@
       "file": "lib/features/chat/data/message_repository.dart",
       "target": "userFacingErrorMessage()",
       "count": 2,
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream repository fallback strings passed without BuildContext/FluxerLocalizations (`l10n_fork` is strictly for fork-only strings)."
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream repository fallback strings passed without BuildContext/FluxerLocalizations (`l10n_fork` is strictly for fork-only strings).",
+      "hash": [
+        "24c067ceb0cfdebd",
+        "77763db0994033d7"
+      ]
     },
     {
       "linter": "string",
@@ -295,7 +339,8 @@
       "file": "lib/features/chat/presentation/widgets/attachments/attachment_image.dart",
       "target": "Text()",
       "code": "'GIF'",
-      "reason": "Checked in source (tyne-chat/tyne#946): standard uppercase media format acronym badge (`GIF`)."
+      "reason": "Checked in source (tyne-chat/tyne#946): standard uppercase media format acronym badge (`GIF`).",
+      "hash": "435d5e1224b90a59"
     },
     {
       "linter": "string",
@@ -303,7 +348,8 @@
       "file": "lib/features/chat/presentation/widgets/media/alt_text_badge.dart",
       "target": "Text()",
       "code": "'ALT'",
-      "reason": "Checked in source (tyne-chat/tyne#946): compact visual ALT badge acronym inside ExcludeSemantics (FluxerAltTextTooltip supplies the actual alt text)."
+      "reason": "Checked in source (tyne-chat/tyne#946): compact visual ALT badge acronym inside ExcludeSemantics (FluxerAltTextTooltip supplies the actual alt text).",
+      "hash": "86103c549bee3da0"
     },
     {
       "linter": "string",
@@ -311,7 +357,14 @@
       "file": "lib/features/chat/providers/channel/channel_details_providers.dart",
       "target": "argument errorMessage",
       "count": 5,
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage strings without BuildContext/FluxerLocalizations."
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage strings without BuildContext/FluxerLocalizations.",
+      "hash": [
+        "43c1b6d9316896a0",
+        "9aedb67c01e6dbd9",
+        "c17c8b73217c0333",
+        "f204a6e5b19bc775",
+        "f633abe40ded13aa"
+      ]
     },
     {
       "linter": "string",
@@ -319,7 +372,8 @@
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "target": "argument errorMessage",
       "code": "'Failed to sync messages'",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream ChatViewModel error state string asserted directly by upstream test `chat_view_model_unread_test.dart`."
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream ChatViewModel error state string asserted directly by upstream test `chat_view_model_unread_test.dart`.",
+      "hash": "49035d7424b684c7"
     },
     {
       "linter": "string",
@@ -327,7 +381,8 @@
       "file": "lib/features/chat/providers/messages/message_reactors_provider.dart",
       "target": "argument errorMessage",
       "code": "'Failed to load reactions'",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage without BuildContext/FluxerLocalizations."
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage without BuildContext/FluxerLocalizations.",
+      "hash": "47314c0a9815150e"
     },
     {
       "linter": "string",
@@ -335,7 +390,8 @@
       "file": "lib/features/favorites/presentation/widgets/favorites_channel_list.dart",
       "target": "Text()",
       "code": "'DM'",
-      "reason": "Checked in source (tyne-chat/tyne#946): compact 24px icon badge abbreviation (`DM`) in upstream favorites channel avatar fallback."
+      "reason": "Checked in source (tyne-chat/tyne#946): compact 24px icon badge abbreviation (`DM`) in upstream favorites channel avatar fallback.",
+      "hash": "40c319f57c4bae35"
     },
     {
       "linter": "string",
@@ -343,7 +399,8 @@
       "file": "lib/features/settings/presentation/widgets/fluxer_tag_change_sheet.dart",
       "target": "argument hint",
       "code": "'Marty_McFly'",
-      "reason": "Checked in source (tyne-chat/tyne#946): example proper-noun username handle placeholder (`Marty_McFly`)."
+      "reason": "Checked in source (tyne-chat/tyne#946): example proper-noun username handle placeholder (`Marty_McFly`).",
+      "hash": "02140672feeae86b"
     },
     {
       "linter": "string",
@@ -351,7 +408,8 @@
       "file": "lib/features/settings/presentation/widgets/guild/roles/guild_role_icon_field.dart",
       "target": "variable _formatsLabel",
       "code": "'PNG, JPEG, WebP, AVIF'",
-      "reason": "Checked in source (tyne-chat/tyne#946): standard image file format acronym list (`PNG, JPEG, WebP, AVIF`)."
+      "reason": "Checked in source (tyne-chat/tyne#946): standard image file format acronym list (`PNG, JPEG, WebP, AVIF`).",
+      "hash": "e3ee0d5b911b4121"
     },
     {
       "linter": "string",
@@ -359,7 +417,8 @@
       "file": "lib/features/settings/presentation/widgets/native_markdown_tester.dart",
       "target": "*",
       "count": 4,
-      "reason": "Checked in source (tyne-chat/tyne#946, tyne-chat/tyne#950): developer-only native Rust markdown AST debug tester widget, intentionally untranslated."
+      "reason": "Checked in source (tyne-chat/tyne#946, tyne-chat/tyne#950): developer-only native Rust markdown AST debug tester widget, intentionally untranslated.",
+      "hash": "b802f0cef6457b2b"
     },
     {
       "linter": "string",
@@ -367,7 +426,14 @@
       "file": "lib/features/settings/presentation/widgets/theme_colors/theme_colors_preview_content.dart",
       "enclosing": "ThemeColorsPreviewContent",
       "count": 5,
-      "reason": "Checked in source (tyne-chat/tyne#946): static mock community and chat preview fixture strings (`Fluxerverse`, `#general`, `Mateo`, `Erin`)."
+      "reason": "Checked in source (tyne-chat/tyne#946): static mock community and chat preview fixture strings (`Fluxerverse`, `#general`, `Mateo`, `Erin`).",
+      "hash": [
+        "0353987daa2b2e68",
+        "2f74eb717ad4af46",
+        "48cd19356fa4f40d",
+        "97ebce10c288631e",
+        "e96652517794939d"
+      ]
     },
     {
       "linter": "string",
@@ -375,7 +441,14 @@
       "file": "lib/features/settings/presentation/widgets/user_developer_tools.dart",
       "target": "*",
       "count": 34,
-      "reason": "Checked in source (tyne-chat/tyne#946, tyne-chat/tyne#950): developer-only debug tools screen, intentionally untranslated per AGENTS.md."
+      "reason": "Checked in source (tyne-chat/tyne#946, tyne-chat/tyne#950): developer-only debug tools screen, intentionally untranslated per AGENTS.md.",
+      "hash": [
+        "111b5ae3c95a4c9a",
+        "34fe0b563c7e517d",
+        "64adc7f9b820c6b3",
+        "e70dd989d6feac7c",
+        "fa1c002f8643ab32"
+      ]
     },
     {
       "linter": "string",
@@ -383,14 +456,19 @@
       "file": "lib/features/shell/utils/splash_quotes.dart",
       "target": "argument text",
       "count": 39,
-      "reason": "Checked in source (tyne-chat/tyne#946): upstream const loading-screen easter-egg quotes, intentionally untranslated."
+      "reason": "Checked in source (tyne-chat/tyne#946): upstream const loading-screen easter-egg quotes, intentionally untranslated.",
+      "hash": [
+        "260a78bc543e6ef6",
+        "a25335080d8321ee"
+      ]
     },
     {
       "linter": "string",
       "rule": "string-lint",
       "file": "lib/features/ui/color_picker/fluxer_color_picker_field.dart",
       "target": "argument helperText",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream FluxerColorPickerField helper text without a key in upstream `lib/l10n` (`l10n_fork` only holds fork-added strings)."
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream FluxerColorPickerField helper text without a key in upstream `lib/l10n` (`l10n_fork` only holds fork-added strings).",
+      "hash": "136a045776189625"
     },
     {
       "linter": "string",
@@ -398,7 +476,8 @@
       "file": "lib/features/ui/color_picker/fluxer_color_picker_field.dart",
       "target": "Text()",
       "code": "'Invalid color. Try a hex value like #FF5733.'",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream FluxerColorPickerField error text without a key in upstream `lib/l10n` (`l10n_fork` only holds fork-added strings)."
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream FluxerColorPickerField error text without a key in upstream `lib/l10n` (`l10n_fork` only holds fork-added strings).",
+      "hash": "136a045776189625"
     },
     {
       "linter": "string",
@@ -406,14 +485,21 @@
       "file": "lib/features/voice/providers/voice_session_provider.dart",
       "target": "argument errorMessage",
       "count": 5,
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough)."
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough).",
+      "hash": [
+        "07f9a2156114f33b",
+        "408aeb29f3d9d07f",
+        "5c1c3b96a31a9f8a",
+        "71c9b4b1bedb2723"
+      ]
     },
     {
       "linter": "string",
       "rule": "string-lint",
       "file": "lib/shared/widgets/fluxer_render_error_placeholder.dart",
       "target": "variable _kFallbackErrorMessage",
-      "reason": "Checked in source (tyne-chat/tyne#946): last-resort fallback (`l10n?.genericError ?? _kFallbackErrorMessage`) used only when ErrorWidget renders before or outside Localizations."
+      "reason": "Checked in source (tyne-chat/tyne#946): last-resort fallback (`l10n?.genericError ?? _kFallbackErrorMessage`) used only when ErrorWidget renders before or outside Localizations.",
+      "hash": "a99561aa0e063e9e"
     },
     {
       "linter": "safety",
@@ -421,7 +507,8 @@
       "file": "lib/core/audio/chat_attachment/chat_attachment_audio_controller.dart",
       "symbol": "ChatAttachmentAudioController",
       "target": "dispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): released only through detach() -> _discard(), which cancels the timer and every subscription, disposes the player and then calls super.dispose(); nothing calls the inherited dispose()."
+      "reason": "Checked in source (tyne-chat/tyne#990): released only through detach() -> _discard(), which cancels the timer and every subscription, disposes the player and then calls super.dispose(); nothing calls the inherited dispose().",
+      "hash": "f09ea86181d852e6"
     },
     {
       "linter": "safety",
@@ -430,7 +517,8 @@
       "enclosing": "AppIconBadgeCoordinator.build",
       "symbol": "_pushSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
+      "hash": "49deb92a045d8891"
     },
     {
       "linter": "safety",
@@ -439,7 +527,8 @@
       "enclosing": "DeepLinkHandler.build",
       "symbol": "_subscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels app_links' uriLinkStream, a broadcast platform stream; the keepAlive provider is never disposed in the app."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels app_links' uriLinkStream, a broadcast platform stream; the keepAlive provider is never disposed in the app.",
+      "hash": "99bcc02a3c53340d"
     },
     {
       "linter": "safety",
@@ -448,7 +537,8 @@
       "enclosing": "desktopMessageNotificationBinding",
       "symbol": "sub.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
+      "hash": "81c8b733f90164c5"
     },
     {
       "linter": "safety",
@@ -456,7 +546,8 @@
       "file": "lib/core/permissions/channel_effective_permissions.dart",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
+      "hash": "6dfe97ae4e20d49b"
     },
     {
       "linter": "safety",
@@ -465,7 +556,8 @@
       "enclosing": "fluxerSfx",
       "symbol": "sfx.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): FluxerSFX.dispose() awaits two audioplayers dispose() calls unguarded, but the keepAlive provider is never disposed or invalidated in the app, so only tests reach it."
+      "reason": "Checked in source (tyne-chat/tyne#990): FluxerSFX.dispose() awaits two audioplayers dispose() calls unguarded, but the keepAlive provider is never disposed or invalidated in the app, so only tests reach it.",
+      "hash": "86b45c2744f2204b"
     },
     {
       "linter": "safety",
@@ -474,7 +566,8 @@
       "enclosing": "fluxerMessageSfxBinding",
       "symbol": "sub.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
+      "hash": "d61e0594b20902bf"
     },
     {
       "linter": "safety",
@@ -483,7 +576,8 @@
       "enclosing": "gatewayConnection",
       "symbol": "connection.dispose",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail.",
+      "hash": "a7ccc5775c1a79f5"
     },
     {
       "linter": "safety",
@@ -492,7 +586,8 @@
       "enclosing": "channelLastMessageIndex",
       "symbol": "index.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails."
+      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails.",
+      "hash": "2fee5f9d2ff5a302"
     },
     {
       "linter": "safety",
@@ -501,7 +596,8 @@
       "enclosing": "messageWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail.",
+      "hash": "1a151bd12460a447"
     },
     {
       "linter": "safety",
@@ -510,7 +606,8 @@
       "enclosing": "mentionFeedWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail.",
+      "hash": "40291ad647830774"
     },
     {
       "linter": "safety",
@@ -519,7 +616,8 @@
       "enclosing": "reactionWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail.",
+      "hash": "ab822ea27265b1eb"
     },
     {
       "linter": "safety",
@@ -528,7 +626,8 @@
       "enclosing": "gatewayConnectBinding",
       "symbol": "backgroundDropGuard?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail.",
+      "hash": "91b62016c9d539dd"
     },
     {
       "linter": "safety",
@@ -537,7 +636,8 @@
       "enclosing": "gatewayEventListener",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail.",
+      "hash": "bac774cccdd1c8d1"
     },
     {
       "linter": "safety",
@@ -546,7 +646,8 @@
       "enclosing": "gatewayStateListener",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail.",
+      "hash": "fe543995741919d9"
     },
     {
       "linter": "safety",
@@ -555,7 +656,8 @@
       "enclosing": "gatewayReconnectBannerListener",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail.",
+      "hash": "e894ed819c7da79a"
     },
     {
       "linter": "safety",
@@ -564,7 +666,8 @@
       "enclosing": "connectivityListener",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels connectivity_plus' onConnectivityChanged, an EventChannel.receiveBroadcastStream (method_channel_connectivity.dart), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels connectivity_plus' onConnectivityChanged, an EventChannel.receiveBroadcastStream (method_channel_connectivity.dart), whose cancel() cannot fail.",
+      "hash": "aaeeb92b7a37012e"
     },
     {
       "linter": "safety",
@@ -573,7 +676,8 @@
       "enclosing": "applePushNotificationTapBinding",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
+      "hash": "11d0168e2f648507"
     },
     {
       "linter": "safety",
@@ -582,7 +686,8 @@
       "enclosing": "FcmMobileDeviceRegistration.build",
       "symbol": "tokenRefreshSubscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
+      "hash": "7f8de8f531663aa7"
     },
     {
       "linter": "safety",
@@ -591,7 +696,8 @@
       "enclosing": "PushNotificationsCoordinator.build",
       "symbol": "_messageSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
+      "hash": "5efe97eedf6d24e1"
     },
     {
       "linter": "safety",
@@ -600,7 +706,8 @@
       "enclosing": "UnifiedPushMobileDeviceRegistration.build",
       "symbol": "_endpointSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
+      "hash": "88122739983320b6"
     },
     {
       "linter": "safety",
@@ -609,7 +716,8 @@
       "enclosing": "AccountSwitchActions.jumpToNewestOtherAccountMention",
       "symbol": "authRepository.getSession()",
       "target": "Future.wait",
-      "reason": "Checked in source (tyne-chat/tyne#990): one mentions request per other signed-in account, each with that account's own token and rate limit; only a handful of accounts are stored."
+      "reason": "Checked in source (tyne-chat/tyne#990): one mentions request per other signed-in account, each with that account's own token and rate limit; only a handful of accounts are stored.",
+      "hash": "86ee47431e06f118"
     },
     {
       "linter": "safety",
@@ -618,7 +726,8 @@
       "enclosing": "SavedMessagesNotifier.build",
       "symbol": "_realtimeSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
+      "hash": "2c6c67ab07d20f0b"
     },
     {
       "linter": "safety",
@@ -627,7 +736,8 @@
       "enclosing": "ackBatcherGatewayListener",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail.",
+      "hash": "10518fb7302cb1e0"
     },
     {
       "linter": "safety",
@@ -636,7 +746,8 @@
       "enclosing": "ackBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail.",
+      "hash": "e3f0937bb529c1bf"
     },
     {
       "linter": "safety",
@@ -645,7 +756,8 @@
       "enclosing": "ChannelListViewModel.build",
       "symbol": "_subscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
+      "hash": "067c50dddcce2cdf"
     },
     {
       "linter": "safety",
@@ -654,7 +766,8 @@
       "enclosing": "readStateWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): ReadStateWriteBatcher.dispose() can fail only on a real SQLite error in getReadState, which should be reported; the keepAlive provider is never disposed in the app."
+      "reason": "Checked in source (tyne-chat/tyne#990): ReadStateWriteBatcher.dispose() can fail only on a real SQLite error in getReadState, which should be reported; the keepAlive provider is never disposed in the app.",
+      "hash": "a6d005cbea0b6703"
     },
     {
       "linter": "safety",
@@ -663,7 +776,8 @@
       "enclosing": "channelUnread",
       "symbol": "sourcesSub.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
+      "hash": "763d6d98c26223c9"
     },
     {
       "linter": "safety",
@@ -672,7 +786,8 @@
       "enclosing": "_SystemMessageDesktopFrameState._showMenu",
       "symbol": "showMessageContextMenu",
       "target": "showMessageContextMenu",
-      "reason": "TODO(tyne-chat/tyne#1011): the system message's desktop menu acts through the row; route it through ForkMessageActionHost."
+      "reason": "TODO(tyne-chat/tyne#1011): the system message's desktop menu acts through the row; route it through ForkMessageActionHost.",
+      "hash": "9f116efd81bfeda8"
     },
     {
       "linter": "safety",
@@ -681,7 +796,8 @@
       "enclosing": "_FavoriteMediaMasonryGridState",
       "symbol": "_FavoriteMediaMasonryGridState._ownedScrollController",
       "target": "_ownedScrollController",
-      "reason": "Checked in source (tyne-chat/tyne#990): the owned controller exists only while widget.scrollController is null, and a grid keeps the same parent (the emoji sheet's controller, or none in the popout) for its whole life, so dispose() frees it whenever it was made."
+      "reason": "Checked in source (tyne-chat/tyne#990): the owned controller exists only while widget.scrollController is null, and a grid keeps the same parent (the emoji sheet's controller, or none in the popout) for its whole life, so dispose() frees it whenever it was made.",
+      "hash": "fca1280c2be785dd"
     },
     {
       "linter": "safety",
@@ -690,7 +806,8 @@
       "enclosing": "_CategoryGridState",
       "symbol": "_CategoryGridState._ownedScrollController",
       "target": "_ownedScrollController",
-      "reason": "Checked in source (tyne-chat/tyne#990): the owned controller exists only while widget.scrollController is null, and a grid keeps the same parent (the emoji sheet's controller, or none in the popout) for its whole life, so dispose() frees it whenever it was made."
+      "reason": "Checked in source (tyne-chat/tyne#990): the owned controller exists only while widget.scrollController is null, and a grid keeps the same parent (the emoji sheet's controller, or none in the popout) for its whole life, so dispose() frees it whenever it was made.",
+      "hash": "fca1280c2be785dd"
     },
     {
       "linter": "safety",
@@ -699,7 +816,8 @@
       "enclosing": "_VirtualMasonryGridState",
       "symbol": "_VirtualMasonryGridState._ownedScrollController",
       "target": "_ownedScrollController",
-      "reason": "Checked in source (tyne-chat/tyne#990): the owned controller exists only while widget.scrollController is null, and a grid keeps the same parent (the emoji sheet's controller, or none in the popout) for its whole life, so dispose() frees it whenever it was made."
+      "reason": "Checked in source (tyne-chat/tyne#990): the owned controller exists only while widget.scrollController is null, and a grid keeps the same parent (the emoji sheet's controller, or none in the popout) for its whole life, so dispose() frees it whenever it was made.",
+      "hash": "fca1280c2be785dd"
     },
     {
       "linter": "safety",
@@ -708,7 +826,8 @@
       "enclosing": "ChannelPins.build",
       "symbol": "_realtimeSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
+      "hash": "609d65c504410197"
     },
     {
       "linter": "safety",
@@ -717,7 +836,8 @@
       "enclosing": "ChatViewModel.build",
       "symbol": "_eventsSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
+      "hash": "4bded2880c7f81b2"
     },
     {
       "linter": "safety",
@@ -726,7 +846,8 @@
       "enclosing": "messageRealtimeBus",
       "symbol": "bus.dispose",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails."
+      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails.",
+      "hash": "36a8384919e8e8ca"
     },
     {
       "linter": "safety",
@@ -735,7 +856,8 @@
       "enclosing": "DmViewModel.build",
       "symbol": "_dmSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
+      "hash": "c6fb57bd0af98d0b"
     },
     {
       "linter": "safety",
@@ -744,7 +866,8 @@
       "enclosing": "UnreadDmChannels.build",
       "symbol": "_dmSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
+      "hash": "3e878459a5865f5c"
     },
     {
       "linter": "safety",
@@ -753,7 +876,8 @@
       "enclosing": "ForumFirstMessages.build",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
+      "hash": "03727244a38ce718"
     },
     {
       "linter": "safety",
@@ -762,7 +886,8 @@
       "enclosing": "GuildListViewModel.build",
       "symbol": "_subscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
+      "hash": "da574f1f4410d72f"
     },
     {
       "linter": "safety",
@@ -771,7 +896,8 @@
       "enclosing": "GuildReadState.build",
       "symbol": "readStateSub.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
+      "hash": "ff51fbe473c32017"
     },
     {
       "linter": "safety",
@@ -780,7 +906,8 @@
       "enclosing": "GlobalShortcuts.build",
       "symbol": "_stopHook()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail.",
+      "hash": "c468175e7841044c"
     },
     {
       "linter": "safety",
@@ -789,7 +916,8 @@
       "enclosing": "unreadInboxChannelList",
       "symbol": "sub.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a mergeVoidStreams subscription (a broadcast controller) and closes a StreamController; neither can fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a mergeVoidStreams subscription (a broadcast controller) and closes a StreamController; neither can fail.",
+      "hash": "cbed37476978e4de"
     },
     {
       "linter": "safety",
@@ -798,7 +926,8 @@
       "enclosing": "PremiumStoreNotifier.build",
       "symbol": "purchases.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels in_app_purchase's purchaseStream, a StreamController.broadcast() in the platform implementations, whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels in_app_purchase's purchaseStream, a StreamController.broadcast() in the platform implementations, whose cancel() cannot fail.",
+      "hash": "ac1258f8673a06f2"
     },
     {
       "linter": "safety",
@@ -807,7 +936,8 @@
       "enclosing": "PremiumStoreNotifier._restorePass",
       "symbol": "ref.read(fluxerClientProvider).premium.claimAppStoreTransaction()",
       "target": "Future.wait",
-      "reason": "Checked in source (tyne-chat/tyne#990): one claim per purchase the store restored for this app's products, a handful at most."
+      "reason": "Checked in source (tyne-chat/tyne#990): one claim per purchase the store restored for this app's products, a handful at most.",
+      "hash": "2109b62903641c18"
     },
     {
       "linter": "safety",
@@ -816,7 +946,8 @@
       "enclosing": "UserSettingsViewModel._watchUser",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
+      "hash": "3b136284e568ce71"
     },
     {
       "linter": "safety",
@@ -825,7 +956,8 @@
       "enclosing": "UserSettingsViewModel._watchSettings",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
+      "hash": "3abd5e6b1c1755ba"
     },
     {
       "linter": "safety",
@@ -834,7 +966,8 @@
       "enclosing": "VoiceConnectionStatsNotifier.build",
       "symbol": "_listener?.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): LiveKit's EventsListener.dispose() only cancels its own emitter subscriptions (EventsListenable.cancelAll), which cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): LiveKit's EventsListener.dispose() only cancels its own emitter subscriptions (EventsListenable.cancelAll), which cannot fail.",
+      "hash": "2066e2a7f835646b"
     },
     {
       "linter": "safety",
@@ -842,7 +975,8 @@
       "file": "lib/features/voice/services/mesh/voice_mesh_peer.dart",
       "symbol": "VoiceMeshPeer",
       "target": "dispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): torn down by close(), which cancels all four timers and closes the peer connection, the only resources it owns; ChangeNotifier.dispose() would only drop listeners."
+      "reason": "Checked in source (tyne-chat/tyne#990): torn down by close(), which cancels all four timers and closes the peer connection, the only resources it owns; ChangeNotifier.dispose() would only drop listeners.",
+      "hash": "e4bc8fc56605fab5"
     },
     {
       "linter": "safety",
@@ -850,7 +984,8 @@
       "file": "lib/features/voice/services/mesh/voice_mesh_transport.dart",
       "symbol": "VoiceMeshTransport",
       "target": "dispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): torn down by close(), which cancels the report and speaking timers and closes every peer, the mic visualizer and the local tracks; ChangeNotifier.dispose() would only drop listeners."
+      "reason": "Checked in source (tyne-chat/tyne#990): torn down by close(), which cancels the report and speaking timers and closes every peer, the mic visualizer and the local tracks; ChangeNotifier.dispose() would only drop listeners.",
+      "hash": "45218b3335d785ec"
     },
     {
       "linter": "safety",
@@ -859,7 +994,8 @@
       "enclosing": "voiceWakelockCoordinator",
       "symbol": "apply(shouldEnable: false)",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail. Upstream's voice_wakelock_coordinator_test.dart checks that no error reaches the zone."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail. Upstream's voice_wakelock_coordinator_test.dart checks that no error reaches the zone.",
+      "hash": "fd76a48c5d5435a9"
     },
     {
       "linter": "safety",
@@ -868,7 +1004,8 @@
       "enclosing": "FluxerTtsService.build",
       "symbol": "_engine.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail.",
+      "hash": "b650009a8e4d85f0"
     },
     {
       "linter": "safety",
@@ -877,7 +1014,8 @@
       "enclosing": "fluxerTtsBinding",
       "symbol": "sub.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail.",
+      "hash": "0baa9f33220a32c2"
     },
     {
       "linter": "safety",
@@ -886,7 +1024,8 @@
       "enclosing": "entranceSoundPlayer",
       "symbol": "player.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): EntranceSoundPlayer.dispose() awaits audioplayers unguarded, but the keepAlive provider is never disposed or invalidated in the app, so only tests reach it."
+      "reason": "Checked in source (tyne-chat/tyne#990): EntranceSoundPlayer.dispose() awaits audioplayers unguarded, but the keepAlive provider is never disposed or invalidated in the app, so only tests reach it.",
+      "hash": "6f695cddd140822f"
     },
     {
       "linter": "safety",
@@ -895,7 +1034,8 @@
       "enclosing": "VoiceIosNativeRouteSync.build",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a Pigeon/EventChannel broadcast stream or LiveKit's device-change stream; cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a Pigeon/EventChannel broadcast stream or LiveKit's device-change stream; cancel() cannot fail.",
+      "hash": "95883a9387ade81d"
     },
     {
       "linter": "safety",
@@ -904,7 +1044,8 @@
       "enclosing": "VoiceAvailableOutputRoutes.build",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a Pigeon/EventChannel broadcast stream or LiveKit's device-change stream; cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a Pigeon/EventChannel broadcast stream or LiveKit's device-change stream; cancel() cannot fail.",
+      "hash": "7b925dbe654f27c6"
     },
     {
       "linter": "safety",
@@ -913,7 +1054,8 @@
       "enclosing": "VoiceOutputDevices.build",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a Pigeon/EventChannel broadcast stream or LiveKit's device-change stream; cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a Pigeon/EventChannel broadcast stream or LiveKit's device-change stream; cancel() cannot fail.",
+      "hash": "cbf9acb1378cd107"
     },
     {
       "linter": "safety",
@@ -921,7 +1063,8 @@
       "file": "lib/core/badge/app_icon_badge_coordinator.dart",
       "symbol": "AppIconBadgeService.clear()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): clears the badge from the keepAlive coordinator's dispose, which runs only when the whole container goes away, not in the app's lifetime."
+      "reason": "Checked in source (tyne-chat/tyne#990): clears the badge from the keepAlive coordinator's dispose, which runs only when the whole container goes away, not in the app's lifetime.",
+      "hash": "49deb92a045d8891"
     },
     {
       "linter": "safety",
@@ -929,7 +1072,8 @@
       "file": "lib/core/providers/gateway/gateway_provider.dart",
       "symbol": "dispatcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure."
+      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure.",
+      "hash": "bac774cccdd1c8d1"
     },
     {
       "linter": "safety",
@@ -937,7 +1081,8 @@
       "file": "lib/core/push/push_notifications_coordinator.dart",
       "symbol": "_pickerSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels UnifiedPushService.distributorPickerRequests, a StreamController.broadcast(), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels UnifiedPushService.distributorPickerRequests, a StreamController.broadcast(), whose cancel() cannot fail.",
+      "hash": "5efe97eedf6d24e1"
     },
     {
       "linter": "safety",
@@ -945,7 +1090,8 @@
       "file": "lib/core/push/push_notifications_coordinator.dart",
       "symbol": "_hydrationSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels SyncedPreferencesStore.hydrations, a StreamController.broadcast(), whose cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels SyncedPreferencesStore.hydrations, a StreamController.broadcast(), whose cancel() cannot fail.",
+      "hash": "5efe97eedf6d24e1"
     },
     {
       "linter": "safety",
@@ -953,7 +1099,8 @@
       "file": "lib/features/channels/providers/channel_list_view_model.dart",
       "symbol": "_guildSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch (GuildRepository.watchServerById), whose cancel only does synchronous bookkeeping."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch (GuildRepository.watchServerById), whose cancel only does synchronous bookkeeping.",
+      "hash": "067c50dddcce2cdf"
     },
     {
       "linter": "safety",
@@ -961,7 +1108,8 @@
       "file": "lib/features/channels/providers/unread_provider.dart",
       "symbol": "indexSub.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a ChannelLastMessageIndex stream: flushStream is a StreamController.broadcast() and flushesFor's controller only does synchronous map bookkeeping in onCancel, so cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a ChannelLastMessageIndex stream: flushStream is a StreamController.broadcast() and flushesFor's controller only does synchronous map bookkeeping in onCancel, so cancel() cannot fail.",
+      "hash": "763d6d98c26223c9"
     },
     {
       "linter": "safety",
@@ -969,7 +1117,8 @@
       "file": "lib/features/channels/providers/unread_provider.dart",
       "symbol": "controller.close()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails."
+      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails.",
+      "hash": "763d6d98c26223c9"
     },
     {
       "linter": "safety",
@@ -977,7 +1126,8 @@
       "file": "lib/features/dm/providers/dm_view_model.dart",
       "symbol": "_friendSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
+      "hash": "c6fb57bd0af98d0b"
     },
     {
       "linter": "safety",
@@ -985,7 +1135,8 @@
       "file": "lib/features/dm/providers/unread_dm_provider.dart",
       "symbol": "_readStateSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
+      "hash": "3e878459a5865f5c"
     },
     {
       "linter": "safety",
@@ -993,7 +1144,8 @@
       "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
       "symbol": "channelSub.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
+      "hash": "ff51fbe473c32017"
     },
     {
       "linter": "safety",
@@ -1001,7 +1153,8 @@
       "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
       "symbol": "joinedThreadSub.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
+      "hash": "ff51fbe473c32017"
     },
     {
       "linter": "safety",
@@ -1009,7 +1162,8 @@
       "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
       "symbol": "_lastMessageIndexSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a ChannelLastMessageIndex stream: flushStream is a StreamController.broadcast() and flushesFor's controller only does synchronous map bookkeeping in onCancel, so cancel() cannot fail."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a ChannelLastMessageIndex stream: flushStream is a StreamController.broadcast() and flushesFor's controller only does synchronous map bookkeeping in onCancel, so cancel() cannot fail.",
+      "hash": "ff51fbe473c32017"
     },
     {
       "linter": "safety",
@@ -1017,7 +1171,8 @@
       "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
       "symbol": "settingsSub.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
+      "hash": "ff51fbe473c32017"
     },
     {
       "linter": "safety",
@@ -1025,7 +1180,8 @@
       "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
       "symbol": "guildSub.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
+      "hash": "ff51fbe473c32017"
     },
     {
       "linter": "safety",
@@ -1033,7 +1189,8 @@
       "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
       "symbol": "roleSub.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
+      "hash": "ff51fbe473c32017"
     },
     {
       "linter": "safety",
@@ -1041,7 +1198,8 @@
       "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
       "symbol": "memberSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
+      "hash": "ff51fbe473c32017"
     },
     {
       "linter": "safety",
@@ -1049,7 +1207,8 @@
       "file": "lib/features/notifications/providers/notifications_providers.dart",
       "symbol": "controller.close()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails."
+      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails.",
+      "hash": "cbed37476978e4de"
     },
     {
       "linter": "safety",
@@ -1057,7 +1216,8 @@
       "file": "lib/features/voice/services/voice_wakelock_coordinator.dart",
       "symbol": "activity.setActive(active: false)",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): VoiceProcessActivity.setActive catches every error itself (voice_process_activity.dart:16-26)."
+      "reason": "Checked in source (tyne-chat/tyne#990): VoiceProcessActivity.setActive catches every error itself (voice_process_activity.dart:16-26).",
+      "hash": "fd76a48c5d5435a9"
     }
   ]
 }

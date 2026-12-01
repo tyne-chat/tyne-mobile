@@ -35,6 +35,7 @@ const Set<String> _validEntryKeys = <String>{
   'code',
   'count',
   'reason',
+  'hash',
 };
 
 String _classOrTypeName(AstNode node) {
@@ -106,6 +107,7 @@ class ReviewedLintCandidate {
     required this.sourceLine,
     this.symbol,
     this.target,
+    this.contextHash = '',
     this.isForkLine = false,
   });
 
@@ -114,6 +116,9 @@ class ReviewedLintCandidate {
   final String file;
   final String enclosing;
   final String sourceLine;
+
+  /// Hash of the code the finding is reviewed against (`context_hash.dart`).
+  final String contextHash;
   final String? symbol;
   final String? target;
   final bool isForkLine;
@@ -159,6 +164,26 @@ int? _optionalPositiveInt(Map<String, Object?> map, String key, int index) {
   return value;
 }
 
+final RegExp _hashPattern = RegExp(r'^[0-9a-f]{16}$');
+
+/// Optional `hash`: one `context_hash.dart` hash, or a list of them for an
+/// entry that matches in several declarations (tyne-chat/tyne#990).
+List<String>? _optionalHashes(Map<String, Object?> map, int index) {
+  if (!map.containsKey('hash')) {
+    return null;
+  }
+  final Object? value = map['hash'];
+  final List<Object?> list = value is List<Object?> ? value : <Object?>[value];
+  if (list.isEmpty ||
+      !list.every((Object? h) => h is String && _hashPattern.hasMatch(h))) {
+    throw FormatException(
+      'Entry #$index `hash` must be a 16-hex-digit hash or a non-empty list '
+      'of them.',
+    );
+  }
+  return List<String>.unmodifiable(list.cast<String>());
+}
+
 /// One reviewed upstream exception recorded outside upstream source files.
 class ReviewedLintEntry {
   const ReviewedLintEntry({
@@ -171,6 +196,8 @@ class ReviewedLintEntry {
     this.target,
     this.code,
     this.count,
+    this.hashes,
+    this.raw,
   });
 
   factory ReviewedLintEntry.fromJson(Object? raw, int index) {
@@ -206,6 +233,7 @@ class ReviewedLintEntry {
     final String? target = _optionalNonEmptyString(raw, 'target', index);
     final String? code = _optionalNonEmptyString(raw, 'code', index);
     final int? count = _optionalPositiveInt(raw, 'count', index);
+    final List<String>? hashes = _optionalHashes(raw, index);
 
     final Set<String> allowedRules = kRulesByLinter[linter]!;
     if (target == '*' && linter != 'string') {
@@ -253,6 +281,8 @@ class ReviewedLintEntry {
       target: target,
       code: code,
       count: count,
+      hashes: hashes,
+      raw: raw,
     );
   }
 
@@ -266,9 +296,24 @@ class ReviewedLintEntry {
   final int? count;
   final String reason;
 
+  /// Hashes of the code this entry was reviewed against; null when unrecorded.
+  final List<String>? hashes;
+
+  /// The entry as read from the catalogue file, kept to write hashes back.
+  final Map<String, Object?>? raw;
+
   int get expectedCount => count ?? 1;
 
-  bool matches(ReviewedLintCandidate candidate) {
+  bool matches(ReviewedLintCandidate candidate) =>
+      matchesKeys(candidate) && matchesHash(candidate);
+
+  /// Whether the recorded hash, if any, is the hash of the candidate's code.
+  bool matchesHash(ReviewedLintCandidate candidate) =>
+      hashes == null || hashes!.contains(candidate.contextHash);
+
+  /// Whether the candidate is the finding this entry names, whatever its code
+  /// now is.
+  bool matchesKeys(ReviewedLintCandidate candidate) {
     if (candidate.linter != linter || candidate.file != file) {
       return false;
     }
@@ -317,6 +362,9 @@ class ReviewedLintEntry {
     }
     if (count != null) {
       parts.add('count=$count');
+    }
+    if (hashes != null) {
+      parts.add('hash=${hashes!.join(',')}');
     }
     return parts.join(' ');
   }
@@ -378,16 +426,27 @@ class ReviewedLintCatalog {
     if (!file.existsSync()) {
       return ReviewedLintCatalog.empty(sourcePath: path);
     }
+    // The repository's own catalogue must record what each entry was reviewed
+    // against (tyne-chat/tyne#990).
     return ReviewedLintCatalog.fromJsonString(
       file.readAsStringSync(),
       sourcePath: path,
-    );
+    )..requireHashes = path == kDefaultReviewedLintPath;
   }
 
   final List<ReviewedLintEntry> entries;
   final String sourcePath;
   final Map<int, int> _matchCounts = <int, int>{};
   final Map<String, int> _suppressedByLinter = <String, int>{};
+
+  /// Per entry index: hashes of the code of every finding it names.
+  final Map<int, Set<String>> _seenHashes = <int, Set<String>>{};
+
+  /// Per entry index: hashes seen that the entry does not record.
+  final Map<int, Set<String>> _changedHashes = <int, Set<String>>{};
+
+  /// Set for the repository's catalogue: an entry without a hash is stale.
+  bool requireHashes = false;
 
   bool matches(ReviewedLintCandidate candidate) {
     // Reviewed upstream entries must never suppress fork-introduced/modified lines.
@@ -397,12 +456,18 @@ class ReviewedLintCatalog {
     bool suppressed = false;
     for (int i = 0; i < entries.length; i++) {
       final ReviewedLintEntry entry = entries[i];
-      if (entry.matches(candidate)) {
-        final int nextCount = (_matchCounts[i] ?? 0) + 1;
-        _matchCounts[i] = nextCount;
-        if (nextCount <= entry.expectedCount) {
-          suppressed = true;
-        }
+      if (!entry.matchesKeys(candidate)) {
+        continue;
+      }
+      (_seenHashes[i] ??= <String>{}).add(candidate.contextHash);
+      if (!entry.matchesHash(candidate)) {
+        (_changedHashes[i] ??= <String>{}).add(candidate.contextHash);
+        continue;
+      }
+      final int nextCount = (_matchCounts[i] ?? 0) + 1;
+      _matchCounts[i] = nextCount;
+      if (nextCount <= entry.expectedCount) {
+        suppressed = true;
       }
     }
     if (suppressed) {
@@ -422,10 +487,51 @@ class ReviewedLintCatalog {
       )
       .length;
 
+  bool isStale(int index) {
+    final ReviewedLintEntry entry = entries[index];
+    final int matched = _matchCounts[index] ?? 0;
+    return matched != entry.expectedCount ||
+        (requireHashes && entry.hashes == null);
+  }
+
+  /// The catalogue text with, for every entry that named at least one finding,
+  /// the hashes of that finding's code; and how many entries changed.
+  ({String text, int updated}) withUpdatedHashes() {
+    int updated = 0;
+    final List<Map<String, Object?>> out = <Map<String, Object?>>[];
+    for (int i = 0; i < entries.length; i++) {
+      final Map<String, Object?> raw = <String, Object?>{...?entries[i].raw};
+      final Set<String>? seen = _seenHashes[i];
+      if (seen != null && seen.isNotEmpty) {
+        final List<String> sorted = seen.toList()..sort();
+        final Object next = sorted.length == 1 ? sorted.first : sorted;
+        if (jsonEncode(raw['hash']) != jsonEncode(next)) {
+          raw['hash'] = next;
+          updated++;
+        }
+      }
+      out.add(raw);
+    }
+    final String text = const JsonEncoder.withIndent(
+      '  ',
+    ).convert(<String, Object?>{'version': 1, 'entries': out});
+    return (text: '$text\n', updated: updated);
+  }
+
   String formatStaleEntry(int index) {
     final ReviewedLintEntry entry = entries[index];
     final int matched = _matchCounts[index] ?? 0;
     final int expected = entry.expectedCount;
+    final Set<String>? changed = _changedHashes[index];
+    if (changed != null) {
+      return 'Stale reviewed entry (code changed since review: now '
+          '${changed.join(',')}; check the finding again, then run '
+          '--update-reviewed-hashes): ${entry.describe()}';
+    }
+    if (requireHashes && entry.hashes == null) {
+      return 'Stale reviewed entry (no hash; check the finding, then run '
+          '--update-reviewed-hashes): ${entry.describe()}';
+    }
     if (matched == 0) {
       return 'Stale reviewed entry: ${entry.describe()}';
     }
@@ -445,8 +551,7 @@ class ReviewedLintCatalog {
       if (entry.rule != null && rules != null && !rules.contains(entry.rule)) {
         continue;
       }
-      final int matched = _matchCounts[i] ?? 0;
-      if (matched != entry.expectedCount) {
+      if (isStale(i)) {
         stale.add(entry);
       }
     }
@@ -463,8 +568,7 @@ class ReviewedLintCatalog {
       if (entry.rule != null && rules != null && !rules.contains(entry.rule)) {
         continue;
       }
-      final int matched = _matchCounts[i] ?? 0;
-      if (matched != entry.expectedCount) {
+      if (isStale(i)) {
         descriptions.add(formatStaleEntry(i));
       }
     }
@@ -476,6 +580,7 @@ typedef ReviewedCliArgs = ({
   String reviewedPath,
   bool includeReviewed,
   bool checkReviewed,
+  bool updateReviewedHashes,
   List<String> restArgs,
 });
 
@@ -485,6 +590,7 @@ ReviewedCliArgs extractReviewedCliArgs(List<String> args) {
   String reviewedPath = kDefaultReviewedLintPath;
   bool includeReviewed = false;
   bool checkReviewed = false;
+  bool updateReviewedHashes = false;
   final List<String> restArgs = <String>[];
 
   for (int i = 0; i < args.length; i++) {
@@ -493,6 +599,8 @@ ReviewedCliArgs extractReviewedCliArgs(List<String> args) {
       includeReviewed = true;
     } else if (arg == '--check-reviewed') {
       checkReviewed = true;
+    } else if (arg == '--update-reviewed-hashes') {
+      updateReviewedHashes = true;
     } else if (arg == '--reviewed') {
       if (i + 1 >= args.length) {
         stderr.writeln('--reviewed requires a path argument.');
@@ -508,6 +616,7 @@ ReviewedCliArgs extractReviewedCliArgs(List<String> args) {
     reviewedPath: reviewedPath,
     includeReviewed: includeReviewed,
     checkReviewed: checkReviewed,
+    updateReviewedHashes: updateReviewedHashes,
     restArgs: restArgs,
   );
 }
