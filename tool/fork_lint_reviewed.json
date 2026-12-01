@@ -1500,7 +1500,7 @@
       "file": "lib/features/settings/utils/oauth_authorize_url.dart",
       "symbol": "fluxer.dev",
       "count": 2,
-      "reason": "TODO(tyne-chat/tyne#1030): Settings > Applications links Fluxer's API docs.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1030): Settings > Applications shows the docs link only when the instance is not self-hosted (ForkOfficialInstanceOnlyTextLink).",
       "hash": [
         "4e78bc2216de76c0",
         "ad724ade836e355c"
