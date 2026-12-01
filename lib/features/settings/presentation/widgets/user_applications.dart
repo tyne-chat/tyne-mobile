@@ -20,6 +20,10 @@ import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/text_link/official_instance_only_text_link_fork.dart';
+
 class UserApplications extends ConsumerWidget {
   const UserApplications({super.key, this.scrollController});
 
@@ -154,7 +158,7 @@ class _CreateAndDocsRow extends ConsumerWidget {
           )
         else
           createButton,
-        FluxerTextLink(
+        ForkOfficialInstanceOnlyTextLink(
           text: l10n.applicationsDocsLink(kApplicationDocsDomain),
           url: kApplicationDocsUrl,
         ),
