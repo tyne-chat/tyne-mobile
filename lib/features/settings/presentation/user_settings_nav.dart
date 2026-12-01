@@ -52,7 +52,9 @@ bool userSettingsShowHelpNav(WidgetRef ref) {
 }
 
 bool userSettingsShowFluxerAppPrivacyNav(WidgetRef ref) {
-  return !userSettingsShowHelpNav(ref);
+  // Fork: the row opens Tyne's app privacy policy, which applies whatever the
+  // instance (kForkAppPrivacyPolicyUrl, tyne-chat/tyne#1022).
+  return true;
 }
 
 bool userSettingsShowWhatsNewNav(WidgetRef ref) {
@@ -174,8 +176,9 @@ class UserSettingsDesktopNavEntry {
       return SettingsSidebarItem(l10n.premiumPrivacyPolicy, icon: icon);
     }
     if (isFluxerAppPrivacyPolicy) {
+      // Fork: Tyne's app (tyne-chat/tyne#1022).
       return SettingsSidebarItem(
-        l10n.userSettingsNavFluxerAppPrivacyPolicy,
+        l10n.fork.userSettingsNavTyneAppPrivacyPolicy,
         icon: icon,
       );
     }
@@ -212,7 +215,8 @@ class UserSettingsDesktopNavEntry {
       return l10n.premiumPrivacyPolicy;
     }
     if (isFluxerAppPrivacyPolicy) {
-      return l10n.userSettingsNavFluxerAppPrivacyPolicy;
+      // Fork: Tyne's app (tyne-chat/tyne#1022).
+      return l10n.fork.userSettingsNavTyneAppPrivacyPolicy;
     }
     if (isTermsOfService) {
       return l10n.premiumTermsOfService;
@@ -617,7 +621,7 @@ List<FluxerSettingsNavGroup> buildUserSettingsMobileNavGroups({
           ),
         if (onOpenFluxerAppPrivacyPolicy != null)
           FluxerSettingsNavItem(
-            label: l10n.userSettingsNavFluxerAppPrivacyPolicy,
+            label: l10n.fork.userSettingsNavTyneAppPrivacyPolicy,
             icon: PhosphorIconsFill.lockKey,
             onTap: onOpenFluxerAppPrivacyPolicy,
           ),

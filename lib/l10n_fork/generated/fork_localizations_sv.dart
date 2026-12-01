@@ -1458,4 +1458,8 @@ class ForkLocalizationsSv extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'mellanslag efter emoji';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Tyne-appens integritetspolicy';
 }
