@@ -23,13 +23,20 @@ class SignalBarConfigNotifier extends Notifier<SignalBarConfig> {
   /// copy does not count.
   bool _loaded = false;
 
+  /// Bumped by every build and account change: an answer to a request sent
+  /// before is dropped (tyne-chat/tyne#1020).
+  int _generation = 0;
+
   @override
   SignalBarConfig build() {
     _request = null;
     _loaded = false;
+    _generation++;
     ref.listen<String?>(currentUserIdProvider, (String? before, String? now) {
       if (before != now) {
+        _request = null;
         _loaded = false;
+        _generation++;
         state = _snapshotOf(ref, now)?.config ?? SignalBarConfig.empty;
       }
     });
@@ -38,15 +45,40 @@ class SignalBarConfigNotifier extends Notifier<SignalBarConfig> {
   }
 
   Future<void> refresh() {
-    return _request ??= _fetch().whenComplete(() => _request = null);
+    final Future<void>? inFlight = _request;
+    if (inFlight != null) {
+      return inFlight;
+    }
+    late final Future<void> request;
+    // A request for a previous account ends after the new one's has started,
+    // and must not forget that one.
+    request = _fetch().whenComplete(() {
+      if (identical(_request, request)) {
+        _request = null;
+      }
+    });
+    return _request = request;
   }
 
   Future<void> _fetch() async {
+    final int generation = _generation;
+    final String? account = ref.read(currentUserIdProvider);
+    SignalBarConfig? bar;
     try {
-      state = await ref.read(signalBarRepositoryProvider).fetchBar();
-      _loaded = true;
+      bar = await ref.read(signalBarRepositoryProvider).fetchBar();
     } on Exception catch (err) {
       debugPrint('[SignalBar] Failed to load the bar: $err');
+    }
+    // The answer belongs to the account that asked: after disposal, an
+    // account switch or a rebuild it is dropped (tyne-chat/tyne#1020).
+    if (!ref.mounted ||
+        generation != _generation ||
+        ref.read(currentUserIdProvider) != account) {
+      return;
+    }
+    if (bar != null) {
+      state = bar;
+      _loaded = true;
     }
     // As on the web: with a bar, the account's signals everywhere load with
     // it (after READY too), so the profile menu knows them without a strip.
@@ -849,17 +881,23 @@ class MySignalsNotifier extends Notifier<MySignalsState> {
   @visibleForTesting
   DateTime Function() now = DateTime.now;
 
+  /// Bumped by every build and account change: a summary asked for before is
+  /// dropped (tyne-chat/tyne#1020).
+  int _generation = 0;
+
   @override
   MySignalsState build() {
     ref.listen<String?>(currentUserIdProvider, (String? before, String? now) {
       if (before != now) {
         _request = null;
         _failedAt = null;
+        _generation++;
         state = _seed(now);
       }
     });
     _request = null;
     _failedAt = null;
+    _generation++;
     return _seed(ref.read(currentUserIdProvider));
   }
 
@@ -878,21 +916,44 @@ class MySignalsNotifier extends Notifier<MySignalsState> {
 
   /// Loads the summary, sharing a request in flight. A failure is logged.
   Future<void> refresh() {
-    return _request ??= _fetch().whenComplete(() => _request = null);
+    final Future<void>? inFlight = _request;
+    if (inFlight != null) {
+      return inFlight;
+    }
+    late final Future<void> request;
+    // A request for a previous account ends after the new one's has started,
+    // and must not forget that one.
+    request = _fetch().whenComplete(() {
+      if (identical(_request, request)) {
+        _request = null;
+      }
+    });
+    return _request = request;
   }
 
   Future<void> _fetch() async {
+    final int generation = _generation;
+    final String? account = ref.read(currentUserIdProvider);
+    UserSignalsSummary? summary;
     try {
-      final UserSignalsSummary summary = await ref
-          .read(signalBarRepositoryProvider)
-          .fetchMySignals();
-      _failedAt = null;
-      _stale = false;
-      state = MySignalsState(summary: summary, busy: state.busy);
+      summary = await ref.read(signalBarRepositoryProvider).fetchMySignals();
     } on Exception catch (err) {
-      _failedAt = now();
       debugPrint('[SignalBar] Failed to load signals everywhere: $err');
     }
+    // As the bar's: an answer for another account, or after disposal, is
+    // dropped (tyne-chat/tyne#1020).
+    if (!ref.mounted ||
+        generation != _generation ||
+        ref.read(currentUserIdProvider) != account) {
+      return;
+    }
+    if (summary == null) {
+      _failedAt = now();
+      return;
+    }
+    _failedAt = null;
+    _stale = false;
+    state = MySignalsState(summary: summary, busy: state.busy);
   }
 
   /// For a mounting strip: loads the summary once, and after a failure not
