@@ -14,7 +14,9 @@ import 'package:analyzer/source/line_info.dart';
 import '../ir.dart';
 import '../rules.dart' show kAllSafetyRules;
 import 'dispose_future_prover.dart';
+import 'fork_test_sleep_rule.dart';
 import 'safety_pass.dart' show SafetyEmit;
+import 'upstream_branding_rule.dart';
 
 const Set<String> _kMotionDurationGetters = <String>{
   'hover',
@@ -126,6 +128,12 @@ void runSafetyRoadmapPass(
     enabledRules: rules,
   );
   unit.accept(visitor);
+  if (rules.contains('upstream-branding')) {
+    runUpstreamBrandingRule(ir, unit, lineInfo, emit);
+  }
+  if (rules.contains('fork-test-sleep')) {
+    runForkTestSleepRule(ir, unit, lineInfo, emit);
+  }
 }
 
 Expression _unwrapExpr(Expression expr) {

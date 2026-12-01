@@ -1,0 +1,16 @@
+// Fixture corpus for `upstream-branding` (tyne-chat/tyne#1018): every line
+// marked `// reported` names an upstream (Fluxer) host or ID in a literal.
+import 'package:fluxer_app/core/instance/instance_constants.dart';
+
+// Mentions of fluxer.app in comments are not code.
+const String fluxerAppLabel = 'Fluxer';
+const String download = 'https://fluxer.com/download'; // reported
+final String invite = 'https://fluxer.gg/$fluxerAppLabel'; // reported
+const String play = 'https://play.google.com/store/apps/details?id=com.fluxer'; // reported
+const String store = 'https://apps.apple.com/app/id6761338365'; // reported
+const String org = 'https://github.com/fluxerapp/fluxer'; // reported
+const String gift = 'fluxer.gift/abc'; // reported
+const String community = 'https://fluxer.community';
+const String channelId = 'com.fluxer.chat.audio';
+const String tyne = 'https://tyne.chat';
+const Object constants = InstanceConstants;

@@ -1,0 +1,33 @@
+// Fixture corpus for `fork-test-sleep` (tyne-chat/tyne#1019): every line
+// marked `// reported` waits in real time in a fork test.
+import 'dart:io';
+
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 5)); // reported
+
+void main() {
+  test('plain test', () async {
+    await Future<void>.delayed(const Duration(milliseconds: 50)); // reported
+    await Future.delayed(const Duration(seconds: 1)); // reported
+    sleep(const Duration(milliseconds: 10)); // reported
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(const Duration());
+    await Future<void>.delayed(const Duration(milliseconds: 0));
+  });
+
+  test('fake clock', () {
+    fakeAsync((FakeAsync async) {
+      Future<void>.delayed(const Duration(milliseconds: 300));
+      async.elapse(const Duration(milliseconds: 300));
+    });
+  });
+
+  testWidgets('widget test', (WidgetTester tester) async {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)), // reported
+    );
+  });
+}
