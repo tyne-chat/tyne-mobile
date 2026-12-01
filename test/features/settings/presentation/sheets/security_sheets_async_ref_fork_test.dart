@@ -39,6 +39,7 @@ import 'package:fluxer_app/features/settings/presentation/sheets/totp_enable_she
 import 'package:fluxer_app/features/settings/presentation/sheets/username_claim_account_sheet.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/settings/utils/replacement_session.dart';
+import 'package:fluxer_app/features/signal_bar/providers/signal_bar_providers.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -1946,13 +1947,10 @@ void main() {
       expect(await storage.readToken('u1'), 'old-tok-u1');
 
       storage.throwOnStrictRead = false;
-      for (
-        int i = 0;
-        i < 25 && await storage.readToken('u1') != 'pwd-valid';
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-      }
+      await waitUntil(
+        () => storage.tokens['u1'] == 'pwd-valid',
+        'the token save retried once the keystore unlocks',
+      );
       expect(await storage.readToken('u1'), 'pwd-valid');
 
       await storage.saveToken(userId: 'u1', token: 'unrelated-tok');
@@ -2484,11 +2482,18 @@ void main() {
         () => container.read(fluxerAuthTokenProvider) == 'gw-tok-1',
         'queued gateway token rotation to complete after READY',
       );
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await waitUntil(
+        () => storage.tokens['u1'] == 'gw-tok-1',
+        'the rotated gateway token to be saved',
+      );
 
       expect(container.read(currentAuthSessionIdHashProvider), 'ready-hash-2');
       expect(gateway.tokens.last, 'gw-tok-1');
       expect(await storage.readToken('u1'), 'gw-tok-1');
+
+      // READY started a signal bar refresh: let it finish before the container
+      // is disposed (one still running then throws; tyne-chat/tyne#1020).
+      await container.read(signalBarConfigProvider.notifier).refresh();
     },
   );
 
