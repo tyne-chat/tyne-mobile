@@ -43,7 +43,7 @@ bool isTrustedDomain(
     return true;
   }
 
-  for (final pattern in implicitlyTrustedDomains) {
+  for (final pattern in forkBuiltInTrustedDomains(implicitlyTrustedDomains)) {
     if (matchesDomainPattern(hostname, pattern)) {
       return true;
     }
