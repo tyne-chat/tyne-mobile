@@ -1,8 +1,10 @@
 import 'dart:async';
+// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'package:fluxer_app/core/constants/external_urls.dart';
 import 'package:fluxer_app/core/instance/compatibility_messages.dart';
 import 'package:fluxer_app/core/instance/discovery_service.dart';
@@ -17,6 +19,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_dart/export.dart';
+
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/shell/presentation/instance_compatibility_gate_fork.dart';
 
 class InstanceCompatibilityGate extends ConsumerWidget {
   const InstanceCompatibilityGate({required this.child, super.key});
@@ -57,13 +63,9 @@ class _InstanceCompatibilityScreen extends ConsumerWidget {
   }
 
   Future<void> _openAppUpdate(BuildContext context) async {
-    await handleExternalLinkTap(
-      context,
-      Platform.isIOS
-          ? ExternalUrls.fluxerAppStore
-          : ExternalUrls.fluxerDownload,
-      skipWarning: true,
-    );
+    // Fork: Tyne's updater, releases or TestFlight, not Fluxer's download page
+    // or App Store app (tyne-chat/tyne#1026).
+    await forkOpenAppUpdate(context);
   }
 
   @override
