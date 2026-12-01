@@ -163,4 +163,26 @@ class LocalSpamOverridesSyncedField
     return remote.spammerUserIds.isNotEmpty ||
         remote.notSpammerUserIds.isNotEmpty;
   }
+
+  // Fork: a save keeps what other clients wrote in fields this build does not
+  // declare, and sends the phone's own values for the rest (tyne-chat/tyne#341).
+  @override
+  $pb.GeneratedMessage? readWireSubMessage(pb.SyncedPreferences wire) {
+    return wire.hasLocalSpamOverrides() ? wire.localSpamOverrides : null;
+  }
+
+  @override
+  $pb.GeneratedMessage toProtoMessageForPush(
+    LocalSpamOverridesLocalState local, {
+    $pb.GeneratedMessage? wireSubMessage,
+  }) {
+    final own = toProtoMessage(local) as pb.LocalUserSpamOverrides;
+    return (wireSubMessage != null
+          ? (pb.LocalUserSpamOverrides()..mergeFromMessage(wireSubMessage))
+          : pb.LocalUserSpamOverrides())
+      ..spammerUserIds.clear()
+      ..spammerUserIds.addAll(own.spammerUserIds)
+      ..notSpammerUserIds.clear()
+      ..notSpammerUserIds.addAll(own.notSpammerUserIds);
+  }
 }
