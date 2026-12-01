@@ -234,6 +234,7 @@ void main() {
       expect(track.disposed, 1);
 
       // Waiting past the 300ms hangover must not touch the disposed Ref.
+      // safety-lint-ignore[fork-test-sleep]: a check that nothing happens after the production 300ms hangover timer, so it cannot fail falsely; under fakeAsync the LiveKit listener's disposal never completes (not yet understood; tyne-chat/tyne#1019).
       await Future<void>.delayed(const Duration(milliseconds: 350));
       expect(transmitHold.opens.length, opensBeforeDispose);
     },

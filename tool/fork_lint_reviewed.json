@@ -1111,6 +1111,572 @@
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): VoiceProcessActivity.setActive catches every error itself (voice_process_activity.dart:16-26).",
       "hash": "fd76a48c5d5435a9"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/constants/contact_emails.dart",
+      "symbol": "fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): support@fluxer.com is shown only when the instance is not self-hosted (account-limited nagbar, composer barrier, checkout errors).",
+      "hash": "f739fa6fa0b86ddc"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/constants/external_urls.dart",
+      "symbol": "fluxerstatus.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): fetched and linked only when forkInstanceIsFluxerHosted (tyne-chat/tyne#134), or for maintenance polling when not self-hosted.",
+      "hash": "6f674fd0aea6ccda"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/constants/external_urls.dart",
+      "symbol": "fluxer.com",
+      "count": 2,
+      "reason": "TODO(tyne-chat/tyne#1026): line 4 only builds the unused patch-notes URL (tyne-chat/tyne#737); line 6 is the compatibility gate's Update button (#1026).",
+      "hash": [
+        "cb02a6ddfc0e60cd",
+        "e1e865e58470c3cc"
+      ]
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/constants/external_urls.dart",
+      "symbol": "apps.apple.com/app/id6761338365",
+      "reason": "TODO(tyne-chat/tyne#1026): the compatibility gate's Update button opens Fluxer's App Store listing on iOS.",
+      "hash": "783bd51eb5106bbf"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/deep_links/deep_link_path_policy.dart",
+      "symbol": "fluxer.gg",
+      "count": 2,
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer links as another instance's, so they open in the browser before any in-app routing.",
+      "hash": [
+        "555a84791c24a18d",
+        "a614e11dc687bb83"
+      ]
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/deep_links/deep_link_path_policy.dart",
+      "symbol": "fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer links as another instance's, so they open in the browser before any in-app routing.",
+      "hash": "555a84791c24a18d"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/deep_links/deep_link_path_policy.dart",
+      "symbol": "fluxer.app",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer links as another instance's, so they open in the browser before any in-app routing.",
+      "hash": "555a84791c24a18d"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/deep_links/deep_link_path_policy.dart",
+      "symbol": "canary.fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer links as another instance's, so they open in the browser before any in-app routing.",
+      "hash": "555a84791c24a18d"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/desktop/updater/oxygen_updater.dart",
+      "symbol": "pkgs.fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): the Flutter desktop updater, active only in a Velopack-installed build; Tyne's desktop app is the Electron one.",
+      "hash": "b0f71a63a303f9c7"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/instance/instance_config_snapshot.dart",
+      "symbol": "fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer's own .well-known api_public only; endpoints are checked against the instance (_assertEndpointsBelongToInstance).",
+      "hash": "531d5228dd0b790a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/instance/instance_config_snapshot.dart",
+      "symbol": "canary.fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer's own .well-known api_public only; endpoints are checked against the instance (_assertEndpointsBelongToInstance).",
+      "hash": "531d5228dd0b790a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/instance/instance_constants.dart",
+      "symbol": "canary.fluxer.com",
+      "count": 2,
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): canaryApiBaseUrl and canaryInstanceInputUrl are not referenced in lib/ or test/.",
+      "hash": [
+        "b380e6173046af20",
+        "d2ce9f43d82e17c6"
+      ]
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/instance/instance_constants.dart",
+      "symbol": "fluxer.com",
+      "count": 3,
+      "reason": "TODO(tyne-chat/tyne#1022): lines 9-10 are the Terms/Privacy fallback and the Fluxer app privacy row (#1022); line 11 is the help center the rail button and Ctrl+Shift+H open (#1023).",
+      "hash": [
+        "1104ddc1cdc9d760",
+        "99ee16944ce58d9c",
+        "9d9e7f439a61ceea"
+      ]
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/push/web_push/web_push_relay.dart",
+      "symbol": "push.fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): the FCM relay is for FCM builds (Tyne ships UnifiedPush), the APNs relay is replaced by FORK_APNS_RELAY_ORIGIN, and isFluxerPushRelayUrl only detects it.",
+      "hash": "13ae1a93ba818d75"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/push/web_push/web_push_relay.dart",
+      "symbol": "fluxer.com",
+      "reason": "TODO(tyne-chat/tyne#1027): iOS push delivery shows the Fluxer relay as in use.",
+      "hash": "0a0b6dfecae9ccfb"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/utils/channel_jump_link.dart",
+      "symbol": "fluxer.com",
+      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "hash": "a5a07cb868827402"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/utils/channel_jump_link.dart",
+      "symbol": "canary.fluxer.com",
+      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "hash": "a5a07cb868827402"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/utils/channel_jump_link.dart",
+      "symbol": "fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "hash": "a5a07cb868827402"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/utils/channel_jump_link.dart",
+      "symbol": "canary.fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "hash": "a5a07cb868827402"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/utils/channel_jump_link.dart",
+      "symbol": "web.fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "hash": "a5a07cb868827402"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/utils/channel_jump_link.dart",
+      "symbol": "web.canary.fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "hash": "a5a07cb868827402"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/utils/channel_jump_link.dart",
+      "symbol": "web.fluxer.com",
+      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "hash": "a5a07cb868827402"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/core/utils/channel_jump_link.dart",
+      "symbol": "web.canary.fluxer.com",
+      "reason": "TODO(tyne-chat/tyne#1025): Fluxer channel links are treated as this instance's own.",
+      "hash": "a5a07cb868827402"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/auth/data/passkey_relying_party.dart",
+      "symbol": "fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): rp_id=fluxer.com is ignored by Tyne's self-hosted server (requestedPasskeyRpId).",
+      "hash": "938de6f137516084"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/chat/presentation/widgets/attachments/attachment_expiry_footnote.dart",
+      "symbol": "fluxer.com",
+      "reason": "TODO(tyne-chat/tyne#1023): the expiry footnote links Fluxer's help.",
+      "hash": "f1f47edfb553ec23"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/gifts/utils/gift_code_utils.dart",
+      "symbol": "fluxer.app",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): the official gift bases are used only when not self-hosted.",
+      "hash": "87f01d8b1622350a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/gifts/utils/gift_code_utils.dart",
+      "symbol": "canary.fluxer.app",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): the official gift bases are used only when not self-hosted.",
+      "hash": "87f01d8b1622350a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/gifts/utils/gift_code_utils.dart",
+      "symbol": "web.fluxer.app",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): the official gift bases are used only when not self-hosted.",
+      "hash": "87f01d8b1622350a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/gifts/utils/gift_code_utils.dart",
+      "symbol": "web.canary.fluxer.app",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): the official gift bases are used only when not self-hosted.",
+      "hash": "87f01d8b1622350a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/gifts/utils/gift_code_utils.dart",
+      "symbol": "fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): the official gift bases are used only when not self-hosted.",
+      "hash": "87f01d8b1622350a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/gifts/utils/gift_code_utils.dart",
+      "symbol": "canary.fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): the official gift bases are used only when not self-hosted.",
+      "hash": "87f01d8b1622350a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/gifts/utils/gift_code_utils.dart",
+      "symbol": "fluxer.gift",
+      "count": 2,
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): the official gift bases are used only when not self-hosted.",
+      "hash": "87f01d8b1622350a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "symbol": "fluxer.app",
+      "count": 2,
+      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "hash": [
+        "05304839a3b8d09a",
+        "b215d6e5984a8b1e"
+      ]
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "symbol": "canary.fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "hash": "05304839a3b8d09a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "symbol": "web.fluxer.app",
+      "count": 2,
+      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "hash": [
+        "05304839a3b8d09a",
+        "b215d6e5984a8b1e"
+      ]
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "symbol": "web.canary.fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "hash": "05304839a3b8d09a"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "symbol": "fluxer.gg",
+      "count": 3,
+      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "hash": [
+        "05304839a3b8d09a",
+        "b215d6e5984a8b1e"
+      ]
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "symbol": "fluxer.com",
+      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "hash": "b215d6e5984a8b1e"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/settings/presentation/user_settings_nav.dart",
+      "symbol": "fluxer.gg",
+      "reason": "TODO(tyne-chat/tyne#1021): Give feedback and Join Fluxer Labs show on Tyne's instance.",
+      "hash": "a838f63d95c27d33"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/settings/presentation/user_settings_nav.dart",
+      "symbol": "feedback.fluxer.com",
+      "reason": "TODO(tyne-chat/tyne#1021): Give feedback and Join Fluxer Labs show on Tyne's instance.",
+      "hash": "1e3962b7eef4ed45"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_marketing.dart",
+      "symbol": "fluxer.app",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): shown only with premium commerce, which needs Stripe and is off on Tyne's self-hosted instance (production's .env not checked).",
+      "hash": "2f7373232eebacb0"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "symbol": "fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): shown only with premium commerce, which needs Stripe and is off on Tyne's self-hosted instance (production's .env not checked).",
+      "hash": "bc680d009a9ae773"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "symbol": "fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): needs an official, non-self-hosted instance with FCM or iOS.",
+      "hash": "c3fe27348db3d0fd"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/settings/presentation/widgets/user_accessibility_preview.dart",
+      "symbol": "fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1031): the Accessibility preview links fluxer.app.",
+      "hash": "d017c82f94d056e1"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/settings/utils/oauth_authorize_url.dart",
+      "symbol": "fluxer.dev",
+      "count": 2,
+      "reason": "TODO(tyne-chat/tyne#1030): Settings > Applications links Fluxer's API docs.",
+      "hash": [
+        "4e78bc2216de76c0",
+        "ad724ade836e355c"
+      ]
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/shell/utils/splash_quotes.dart",
+      "symbol": "irc.fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): a joke splash quote shown as plain text, not a link.",
+      "hash": "a25335080d8321ee"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/themes/utils/shared_theme_links.dart",
+      "symbol": "fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1029): Fluxer theme links are treated as this instance's themes.",
+      "hash": "ab160a39d8bbb21c"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/themes/utils/shared_theme_links.dart",
+      "symbol": "canary.fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1029): Fluxer theme links are treated as this instance's themes.",
+      "hash": "ab160a39d8bbb21c"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/themes/utils/shared_theme_links.dart",
+      "symbol": "web.fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1029): Fluxer theme links are treated as this instance's themes.",
+      "hash": "ab160a39d8bbb21c"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/themes/utils/shared_theme_links.dart",
+      "symbol": "web.canary.fluxer.app",
+      "reason": "TODO(tyne-chat/tyne#1029): Fluxer theme links are treated as this instance's themes.",
+      "hash": "ab160a39d8bbb21c"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/themes/utils/shared_theme_links.dart",
+      "symbol": "fluxer.com",
+      "reason": "TODO(tyne-chat/tyne#1029): Fluxer theme links are treated as this instance's themes.",
+      "hash": "ab160a39d8bbb21c"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/themes/utils/shared_theme_links.dart",
+      "symbol": "canary.fluxer.com",
+      "reason": "TODO(tyne-chat/tyne#1029): Fluxer theme links are treated as this instance's themes.",
+      "hash": "ab160a39d8bbb21c"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/features/ui/plutonium_upsell/fluxer_plutonium_upsell.dart",
+      "symbol": "fluxer.app",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): shown only with premium commerce, which needs Stripe and is off on Tyne's self-hosted instance (production's .env not checked).",
+      "hash": "3f9016bf10267043"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/external_link_utils.dart",
+      "symbol": "fluxer.com",
+      "count": 2,
+      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "hash": "36794d6f1cfbdd60"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/external_link_utils.dart",
+      "symbol": "fluxer.app",
+      "count": 2,
+      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "hash": "36794d6f1cfbdd60"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/external_link_utils.dart",
+      "symbol": "fluxer.dev",
+      "count": 2,
+      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "hash": "36794d6f1cfbdd60"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/external_link_utils.dart",
+      "symbol": "fluxer.gg",
+      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "hash": "36794d6f1cfbdd60"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/external_link_utils.dart",
+      "symbol": "fluxer.gift",
+      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "hash": "36794d6f1cfbdd60"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/external_link_utils.dart",
+      "symbol": "fluxerusercontent.com",
+      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "hash": "36794d6f1cfbdd60"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/external_link_utils.dart",
+      "symbol": "fluxerstatic.com",
+      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "hash": "36794d6f1cfbdd60"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/external_link_utils.dart",
+      "symbol": "fluxerstatus.com",
+      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "hash": "36794d6f1cfbdd60"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/first_party_site_link.dart",
+      "symbol": "fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): on iOS adds ?view=app to Fluxer links that are already being opened, and recognises Fluxer's site for badge gating.",
+      "hash": "31f3e31d41dde6c6"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/first_party_site_link.dart",
+      "symbol": "canary.fluxer.com",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): on iOS adds ?view=app to Fluxer links that are already being opened, and recognises Fluxer's site for badge gating.",
+      "hash": "31f3e31d41dde6c6"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/first_party_site_link.dart",
+      "symbol": "fluxer.app",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): on iOS adds ?view=app to Fluxer links that are already being opened, and recognises Fluxer's site for badge gating.",
+      "hash": "31f3e31d41dde6c6"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/external_links/first_party_site_link.dart",
+      "symbol": "canary.fluxer.app",
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): on iOS adds ?view=app to Fluxer links that are already being opened, and recognises Fluxer's site for badge gating.",
+      "hash": "31f3e31d41dde6c6"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-branding",
+      "file": "lib/shared/markdown/fluxer_markdown_adapter.dart",
+      "symbol": "fluxer.app",
+      "count": 3,
+      "reason": "TODO(tyne-chat/tyne#1025): the intermediate form of fluxer: links, which follows the channel-jump hosts.",
+      "hash": "b082d3e0a1c0f81b"
     }
   ]
 }
