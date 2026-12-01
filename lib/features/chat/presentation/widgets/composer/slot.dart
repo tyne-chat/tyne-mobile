@@ -1,6 +1,9 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
+
 class ComposerSlot extends StatelessWidget {
   const ComposerSlot({
     super.key,
@@ -15,7 +18,7 @@ class ComposerSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSize(
+    return ForkAnimatedSize(
       duration: context.motion.panel,
       curve: context.motion.curve,
       alignment: alignment,
