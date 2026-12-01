@@ -1576,7 +1576,7 @@
       "file": "lib/shared/external_links/external_link_utils.dart",
       "symbol": "fluxer.com",
       "count": 2,
-      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1028): implicitly trusted only when the instance is not self-hosted (forkBuiltInTrustedDomains).",
       "hash": "36794d6f1cfbdd60"
     },
     {
@@ -1585,7 +1585,7 @@
       "file": "lib/shared/external_links/external_link_utils.dart",
       "symbol": "fluxer.app",
       "count": 2,
-      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1028): implicitly trusted only when the instance is not self-hosted (forkBuiltInTrustedDomains).",
       "hash": "36794d6f1cfbdd60"
     },
     {
@@ -1594,7 +1594,7 @@
       "file": "lib/shared/external_links/external_link_utils.dart",
       "symbol": "fluxer.dev",
       "count": 2,
-      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1028): implicitly trusted only when the instance is not self-hosted (forkBuiltInTrustedDomains).",
       "hash": "36794d6f1cfbdd60"
     },
     {
@@ -1602,7 +1602,7 @@
       "rule": "upstream-branding",
       "file": "lib/shared/external_links/external_link_utils.dart",
       "symbol": "fluxer.gg",
-      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1028): implicitly trusted only when the instance is not self-hosted (forkBuiltInTrustedDomains).",
       "hash": "36794d6f1cfbdd60"
     },
     {
@@ -1610,7 +1610,7 @@
       "rule": "upstream-branding",
       "file": "lib/shared/external_links/external_link_utils.dart",
       "symbol": "fluxer.gift",
-      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1028): implicitly trusted only when the instance is not self-hosted (forkBuiltInTrustedDomains).",
       "hash": "36794d6f1cfbdd60"
     },
     {
@@ -1618,7 +1618,7 @@
       "rule": "upstream-branding",
       "file": "lib/shared/external_links/external_link_utils.dart",
       "symbol": "fluxerusercontent.com",
-      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1028): implicitly trusted only when the instance is not self-hosted (forkBuiltInTrustedDomains).",
       "hash": "36794d6f1cfbdd60"
     },
     {
@@ -1626,7 +1626,7 @@
       "rule": "upstream-branding",
       "file": "lib/shared/external_links/external_link_utils.dart",
       "symbol": "fluxerstatic.com",
-      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1028): implicitly trusted only when the instance is not self-hosted (forkBuiltInTrustedDomains).",
       "hash": "36794d6f1cfbdd60"
     },
     {
@@ -1634,7 +1634,7 @@
       "rule": "upstream-branding",
       "file": "lib/shared/external_links/external_link_utils.dart",
       "symbol": "fluxerstatus.com",
-      "reason": "TODO(tyne-chat/tyne#1028): Fluxer's domains skip the external-link warning.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1028): implicitly trusted only when the instance is not self-hosted (forkBuiltInTrustedDomains).",
       "hash": "36794d6f1cfbdd60"
     },
     {
