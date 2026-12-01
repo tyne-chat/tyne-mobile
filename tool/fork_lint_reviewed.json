@@ -622,38 +622,6 @@
     },
     {
       "linter": "safety",
-      "rule": "synced-field-adapter-wholesale",
-      "file": "lib/core/synced_preferences/fields/favorites_synced_field.dart",
-      "symbol": "FavoritesSyncedField",
-      "target": "SyncedFieldAdapter",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
-    },
-    {
-      "linter": "safety",
-      "rule": "synced-field-adapter-wholesale",
-      "file": "lib/core/synced_preferences/fields/guild_folders_synced_field.dart",
-      "symbol": "GuildFoldersSyncedField",
-      "target": "SyncedFieldAdapter",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
-    },
-    {
-      "linter": "safety",
-      "rule": "synced-field-adapter-wholesale",
-      "file": "lib/core/synced_preferences/fields/local_spam_overrides_synced_field.dart",
-      "symbol": "LocalSpamOverridesSyncedField",
-      "target": "SyncedFieldAdapter",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
-    },
-    {
-      "linter": "safety",
-      "rule": "synced-field-adapter-wholesale",
-      "file": "lib/core/synced_preferences/fields/unread_channels_synced_field.dart",
-      "symbol": "UnreadChannelsSyncedField",
-      "target": "SyncedFieldAdapter",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
-    },
-    {
-      "linter": "safety",
       "rule": "reduced-motion-animated-size",
       "file": "lib/features/auth/presentation/widgets/login_form.dart",
       "enclosing": "_LoginFormState.build",
