@@ -39,7 +39,6 @@ import 'package:fluxer_app/features/settings/presentation/sheets/totp_enable_she
 import 'package:fluxer_app/features/settings/presentation/sheets/username_claim_account_sheet.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/settings/utils/replacement_session.dart';
-import 'package:fluxer_app/features/signal_bar/providers/signal_bar_providers.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -2490,10 +2489,8 @@ void main() {
       expect(container.read(currentAuthSessionIdHashProvider), 'ready-hash-2');
       expect(gateway.tokens.last, 'gw-tok-1');
       expect(await storage.readToken('u1'), 'gw-tok-1');
-
-      // READY started a signal bar refresh: let it finish before the container
-      // is disposed (one still running then throws; tyne-chat/tyne#1020).
-      await container.read(signalBarConfigProvider.notifier).refresh();
+      // READY started a signal bar refresh, which may still be running when
+      // the container is disposed; it then ends quietly (tyne-chat/tyne#1020).
     },
   );
 
