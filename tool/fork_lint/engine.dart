@@ -12,6 +12,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/source/line_info.dart';
 
 import '../fork_lint_reviewed.dart';
+import 'context_hash.dart';
 import 'discovery.dart';
 import 'ir.dart';
 import 'passes/async_ref_pass.dart';
@@ -39,6 +40,7 @@ class MobileLintDiagnostic {
     this.symbol,
     this.target,
     this.sourceLine = '',
+    this.contextHash = '',
     this.isForkLine = false,
   });
 
@@ -54,6 +56,9 @@ class MobileLintDiagnostic {
   final String? symbol;
   final String? target;
   final String sourceLine;
+
+  /// Hash of the code the finding is reviewed against (`context_hash.dart`).
+  final String contextHash;
   final bool isForkLine;
 
   String get diffFingerprint =>
@@ -479,6 +484,7 @@ DartPipelineResult _applyReviewedPostSubtraction({
             symbol: d.symbol,
             target: d.target,
             sourceLine: d.sourceLine,
+            contextHash: d.contextHash,
             isForkLine: d.isForkLine,
           ),
         )) {
@@ -858,6 +864,11 @@ DartPipelineResult _runPassesOnIR({
   final String file = sourceUnit.file;
   final List<MobileLintDiagnostic> diagnostics = <MobileLintDiagnostic>[];
   int seq = 0;
+  final String Function(int line) contextHashAt = createContextHasher(
+    source: sourceUnit.source,
+    unit: sourceUnit.unit,
+    lineInfo: sourceUnit.lineInfo,
+  );
 
   bool emit({
     required String linter,
@@ -889,6 +900,7 @@ DartPipelineResult _runPassesOnIR({
           symbol: symbol,
           target: target,
           sourceLine: sourceUnit.sourceLineAt(line),
+          contextHash: contextHashAt(line),
           isForkLine: sourceUnit.isForkLine(line),
         ),
       );
@@ -910,6 +922,7 @@ DartPipelineResult _runPassesOnIR({
         symbol: symbol,
         target: target,
         sourceLine: sourceUnit.sourceLineAt(line),
+        contextHash: contextHashAt(line),
         isForkLine: sourceUnit.isForkLine(line),
       ),
     );
@@ -1128,7 +1141,9 @@ Future<void> runForkLintCli(
   final List<String> effectiveArgs = reviewedArgs.restArgs;
   final bool explicitAll = all || auditJson;
 
-  if (reviewedArgs.checkReviewed || auditJson) {
+  if (reviewedArgs.checkReviewed ||
+      reviewedArgs.updateReviewedHashes ||
+      auditJson) {
     all = true;
   }
 
@@ -1150,8 +1165,14 @@ Future<void> runForkLintCli(
 
   final ReviewedLintCatalog? catalog = loadReviewedCatalogOrExit(
     reviewedArgs.reviewedPath,
-    includeReviewed: !auditJson && reviewedArgs.includeReviewed,
-    checkReviewed: reviewedArgs.checkReviewed || auditJson,
+    includeReviewed:
+        !auditJson &&
+        !reviewedArgs.updateReviewedHashes &&
+        reviewedArgs.includeReviewed,
+    checkReviewed:
+        reviewedArgs.checkReviewed ||
+        reviewedArgs.updateReviewedHashes ||
+        auditJson,
   );
 
   final List<MobileTargetDescriptor> descriptors =
@@ -1316,6 +1337,19 @@ Future<void> runForkLintCli(
   final List<String> allProblems = <String>[
     for (final MobileLintDiagnostic d in allDiagnostics) d.formatted,
   ];
+
+  // `--update-reviewed-hashes`: after re-checking the findings, record the hash
+  // of the code each entry now names (tyne-chat/tyne#990). Entries that name
+  // nothing keep theirs and stay stale.
+  if (reviewedArgs.updateReviewedHashes && catalog != null) {
+    final ({String text, int updated}) next = catalog.withUpdatedHashes();
+    File(catalog.sourcePath).writeAsStringSync(next.text);
+    stdout.writeln(
+      '${catalog.sourcePath}: recorded hashes for ${next.updated} '
+      'entry/entries.',
+    );
+    exit(0);
+  }
 
   if (auditJson) {
     final ReviewedMultiSummary summary = evaluateReviewedForLinters(
