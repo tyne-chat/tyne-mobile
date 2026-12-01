@@ -379,5 +379,6 @@
     "personaUnblockFailed": "تعذّر إلغاء حظر الشخصية. حاول مرة أخرى.",
     "advancedSettingSpaceAfterEmojiLabel": "إضافة مسافة بعد الرمز التعبيري",
     "advancedSettingSpaceAfterEmojiDescription": "أوقف هذا الخيار لوضع الرموز التعبيرية متلاصقة، للصور المكوّنة من عدة رموز تعبيرية.",
-    "advancedSettingSpaceAfterEmojiKeyword": "تباعد الرموز التعبيرية"
+    "advancedSettingSpaceAfterEmojiKeyword": "تباعد الرموز التعبيرية",
+    "userSettingsNavTyneAppPrivacyPolicy": "سياسة خصوصية تطبيق Tyne"
 }

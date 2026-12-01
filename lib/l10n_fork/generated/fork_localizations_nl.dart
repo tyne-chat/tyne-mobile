@@ -1463,4 +1463,8 @@ class ForkLocalizationsNl extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'emoji-spatiëring';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Privacybeleid van de Tyne-app';
 }
