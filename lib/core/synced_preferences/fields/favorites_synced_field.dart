@@ -120,6 +120,32 @@ class FavoritesSyncedField extends SyncedFieldAdapter<FavoritesLocalState> {
     }
     return !statesEqual(local, remote);
   }
+
+  // Fork: a save keeps what other clients wrote in fields this build does not
+  // declare, and sends the phone's own values for the rest (tyne-chat/tyne#341).
+  @override
+  $pb.GeneratedMessage? readWireSubMessage(pb.SyncedPreferences wire) {
+    return wire.hasFavorites() ? wire.favorites : null;
+  }
+
+  @override
+  $pb.GeneratedMessage toProtoMessageForPush(
+    FavoritesLocalState local, {
+    $pb.GeneratedMessage? wireSubMessage,
+  }) {
+    final own = toProtoMessage(local) as pb.FavoritesState;
+    return (wireSubMessage != null
+          ? (pb.FavoritesState()..mergeFromMessage(wireSubMessage))
+          : pb.FavoritesState())
+      ..channels.clear()
+      ..channels.addAll(own.channels)
+      ..categories.clear()
+      ..categories.addAll(own.categories)
+      ..collapsedCategoryIds.clear()
+      ..collapsedCategoryIds.addAll(own.collapsedCategoryIds)
+      ..hideMutedChannels = own.hideMutedChannels
+      ..muted = own.muted;
+  }
 }
 
 class FavoritesStateHelpers {
