@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Kan de blokkering van de persona niet opheffen. Probeer het opnieuw.",
     "advancedSettingSpaceAfterEmojiLabel": "Spatie toevoegen na emoji",
     "advancedSettingSpaceAfterEmojiDescription": "Zet dit uit om emoji direct naast elkaar te zetten, voor afbeeldingen die uit meerdere emoji bestaan.",
-    "advancedSettingSpaceAfterEmojiKeyword": "emoji-spatiëring"
+    "advancedSettingSpaceAfterEmojiKeyword": "emoji-spatiëring",
+    "userSettingsNavTyneAppPrivacyPolicy": "Privacybeleid van de Tyne-app"
 }

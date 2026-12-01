@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Persoonan eston poistaminen epäonnistui. Yritä uudelleen.",
     "advancedSettingSpaceAfterEmojiLabel": "Lisää välilyönti emojin jälkeen",
     "advancedSettingSpaceAfterEmojiDescription": "Poista käytöstä, jos haluat laittaa emojit kiinni toisiinsa, esimerkiksi useasta emojista koottuja kuvia varten.",
-    "advancedSettingSpaceAfterEmojiKeyword": "välilyönti emojin jälkeen"
+    "advancedSettingSpaceAfterEmojiKeyword": "välilyönti emojin jälkeen",
+    "userSettingsNavTyneAppPrivacyPolicy": "Tyne-sovelluksen tietosuojakäytäntö"
 }
