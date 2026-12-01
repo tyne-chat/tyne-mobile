@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Neizdevās atbloķēt personu. Mēģini vēlreiz.",
     "advancedSettingSpaceAfterEmojiLabel": "Pievienot atstarpi aiz emocijzīmes",
     "advancedSettingSpaceAfterEmojiDescription": "Izslēdziet, lai liktu emocijzīmes cieši vienu pie otras, attēliem, kas veidoti no vairākām emocijzīmēm.",
-    "advancedSettingSpaceAfterEmojiKeyword": "atstarpe aiz emocijzīmes"
+    "advancedSettingSpaceAfterEmojiKeyword": "atstarpe aiz emocijzīmes",
+    "userSettingsNavTyneAppPrivacyPolicy": "Tyne lietotnes privātuma politika"
 }

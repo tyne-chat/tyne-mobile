@@ -1510,4 +1510,7 @@ class ForkLocalizationsAr extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'تباعد الرموز التعبيرية';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy => 'سياسة خصوصية تطبيق Tyne';
 }

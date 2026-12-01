@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Personanın engeli kaldırılamadı. Tekrar dene.",
     "advancedSettingSpaceAfterEmojiLabel": "Emojiden sonra boşluk ekle",
     "advancedSettingSpaceAfterEmojiDescription": "Birden fazla emojiden oluşan resimler için emojileri bitişik koymak istiyorsanız kapatın.",
-    "advancedSettingSpaceAfterEmojiKeyword": "emoji boşluğu"
+    "advancedSettingSpaceAfterEmojiKeyword": "emoji boşluğu",
+    "userSettingsNavTyneAppPrivacyPolicy": "Tyne uygulaması gizlilik politikası"
 }

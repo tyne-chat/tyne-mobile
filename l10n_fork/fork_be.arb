@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Не ўдалося разблакаваць персону. Паспрабуй яшчэ раз.",
     "advancedSettingSpaceAfterEmojiLabel": "Дадаваць прабел пасля эмодзі",
     "advancedSettingSpaceAfterEmojiDescription": "Выключыце, каб ставіць эмодзі ўпрытык адно да аднаго, для малюнкаў з некалькіх эмодзі.",
-    "advancedSettingSpaceAfterEmojiKeyword": "прабел пасля эмодзі"
+    "advancedSettingSpaceAfterEmojiKeyword": "прабел пасля эмодзі",
+    "userSettingsNavTyneAppPrivacyPolicy": "Палітыка прыватнасці праграмы Tyne"
 }

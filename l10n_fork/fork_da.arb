@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Personaens blokering kunne ikke fjernes. Prøv igen.",
     "advancedSettingSpaceAfterEmojiLabel": "Tilføj et mellemrum efter emoji",
     "advancedSettingSpaceAfterEmojiDescription": "Slå fra for at sætte emojis lige op ad hinanden, til billeder lavet af flere emojis.",
-    "advancedSettingSpaceAfterEmojiKeyword": "mellemrum efter emoji"
+    "advancedSettingSpaceAfterEmojiKeyword": "mellemrum efter emoji",
+    "userSettingsNavTyneAppPrivacyPolicy": "Fortrolighedspolitik for Tyne-appen"
 }

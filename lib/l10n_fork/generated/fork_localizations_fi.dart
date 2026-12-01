@@ -1464,4 +1464,8 @@ class ForkLocalizationsFi extends ForkLocalizations {
   @override
   String get advancedSettingSpaceAfterEmojiKeyword =>
       'välilyönti emojin jälkeen';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Tyne-sovelluksen tietosuojakäytäntö';
 }

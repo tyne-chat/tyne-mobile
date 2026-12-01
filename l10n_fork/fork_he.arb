@@ -379,5 +379,6 @@
     "personaUnblockFailed": "לא ניתן היה לבטל את חסימת הפרסונה. אפשר לנסות שוב.",
     "advancedSettingSpaceAfterEmojiLabel": "הוספת רווח אחרי אימוג'י",
     "advancedSettingSpaceAfterEmojiDescription": "כבו כדי להצמיד אימוג'ים זה לזה, לתמונות שמורכבות מכמה אימוג'ים.",
-    "advancedSettingSpaceAfterEmojiKeyword": "ריווח אימוג'י"
+    "advancedSettingSpaceAfterEmojiKeyword": "ריווח אימוג'י",
+    "userSettingsNavTyneAppPrivacyPolicy": "מדיניות הפרטיות של אפליקציית Tyne"
 }

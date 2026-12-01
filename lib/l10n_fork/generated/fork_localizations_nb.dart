@@ -1459,4 +1459,8 @@ class ForkLocalizationsNb extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'mellomrom etter emoji';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Personvernregler for Tyne-appen';
 }

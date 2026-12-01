@@ -1461,4 +1461,8 @@ class ForkLocalizationsBn extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'ইমোজির পরে স্পেস';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Tyne অ্যাপের গোপনীয়তা নীতি';
 }

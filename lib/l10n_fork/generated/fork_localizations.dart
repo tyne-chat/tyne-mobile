@@ -2464,6 +2464,12 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'emoji spacing'**
   String get advancedSettingSpaceAfterEmojiKeyword;
+
+  /// Settings item that opens the privacy policy of the Tyne app itself (tyne-chat/tyne#1022), which applies whichever instance the account is on. It replaces upstream's "Fluxer app privacy policy". Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne app privacy policy'**
+  String get userSettingsNavTyneAppPrivacyPolicy;
 }
 
 class _ForkLocalizationsDelegate

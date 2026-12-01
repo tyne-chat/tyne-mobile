@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Δεν ήταν δυνατή η άρση αποκλεισμού της persona. Δοκίμασε ξανά.",
     "advancedSettingSpaceAfterEmojiLabel": "Προσθήκη κενού μετά από emoji",
     "advancedSettingSpaceAfterEmojiDescription": "Απενεργοποιήστε το για να βάζετε τα emoji το ένα κολλητά στο άλλο, για εικόνες από πολλά emoji.",
-    "advancedSettingSpaceAfterEmojiKeyword": "κενό μετά από emoji"
+    "advancedSettingSpaceAfterEmojiKeyword": "κενό μετά από emoji",
+    "userSettingsNavTyneAppPrivacyPolicy": "Πολιτική απορρήτου της εφαρμογής Tyne"
 }

@@ -1462,4 +1462,8 @@ class ForkLocalizationsSq extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'hapësirë pas emoji-t';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Politika e privatësisë e aplikacionit Tyne';
 }

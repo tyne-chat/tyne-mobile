@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Persona nuk u zhbllokua dot. Provo sërish.",
     "advancedSettingSpaceAfterEmojiLabel": "Shto një hapësirë pas emoji-t",
     "advancedSettingSpaceAfterEmojiDescription": "Çaktivizoje për t’i vendosur emoji-t ngjitur me njëri-tjetrin, për figura të përbëra nga disa emoji.",
-    "advancedSettingSpaceAfterEmojiKeyword": "hapësirë pas emoji-t"
+    "advancedSettingSpaceAfterEmojiKeyword": "hapësirë pas emoji-t",
+    "userSettingsNavTyneAppPrivacyPolicy": "Politika e privatësisë e aplikacionit Tyne"
 }

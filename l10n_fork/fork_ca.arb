@@ -379,5 +379,6 @@
     "personaUnblockFailed": "No s’ha pogut desbloquejar la persona. Torna-ho a provar.",
     "advancedSettingSpaceAfterEmojiLabel": "Afegeix un espai després de l’emoji",
     "advancedSettingSpaceAfterEmojiDescription": "Desactiva-ho per posar els emojis just l’un al costat de l’altre, per a imatges fetes de diversos emojis.",
-    "advancedSettingSpaceAfterEmojiKeyword": "espai després de l’emoji"
+    "advancedSettingSpaceAfterEmojiKeyword": "espai després de l’emoji",
+    "userSettingsNavTyneAppPrivacyPolicy": "Política de privadesa de l’app Tyne"
 }

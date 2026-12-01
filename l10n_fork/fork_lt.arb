@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Nepavyko atblokuoti personos. Bandyk dar kartą.",
     "advancedSettingSpaceAfterEmojiLabel": "Pridėti tarpą po jaustuko",
     "advancedSettingSpaceAfterEmojiDescription": "Išjunkite, kad jaustukus galėtumėte dėti vieną šalia kito, pavyzdžiui, paveikslėliams iš kelių jaustukų.",
-    "advancedSettingSpaceAfterEmojiKeyword": "tarpas po jaustuko"
+    "advancedSettingSpaceAfterEmojiKeyword": "tarpas po jaustuko",
+    "userSettingsNavTyneAppPrivacyPolicy": "Tyne programėlės privatumo politika"
 }

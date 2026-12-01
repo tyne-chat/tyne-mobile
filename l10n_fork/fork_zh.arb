@@ -379,5 +379,6 @@
     "personaUnblockFailed": "无法解除屏蔽该人格。请重试。",
     "advancedSettingSpaceAfterEmojiLabel": "在表情后添加空格",
     "advancedSettingSpaceAfterEmojiDescription": "关闭后可将表情紧挨着放在一起，用于由多个表情组成的图案。",
-    "advancedSettingSpaceAfterEmojiKeyword": "表情间距"
+    "advancedSettingSpaceAfterEmojiKeyword": "表情间距",
+    "userSettingsNavTyneAppPrivacyPolicy": "Tyne 应用隐私政策"
 }

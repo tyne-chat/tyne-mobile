@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Personu sa nepodarilo odblokovať. Skús to znova.",
     "advancedSettingSpaceAfterEmojiLabel": "Pridať medzeru za emoji",
     "advancedSettingSpaceAfterEmojiDescription": "Vypnite, ak chcete dávať emoji tesne vedľa seba, napríklad pre obrázky zložené z viacerých emoji.",
-    "advancedSettingSpaceAfterEmojiKeyword": "medzery za emoji"
+    "advancedSettingSpaceAfterEmojiKeyword": "medzery za emoji",
+    "userSettingsNavTyneAppPrivacyPolicy": "Zásady ochrany osobných údajov aplikácie Tyne"
 }

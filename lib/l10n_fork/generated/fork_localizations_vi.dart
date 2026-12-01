@@ -1441,4 +1441,8 @@ class ForkLocalizationsVi extends ForkLocalizations {
   @override
   String get advancedSettingSpaceAfterEmojiKeyword =>
       'khoảng cách biểu tượng cảm xúc';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Chính sách quyền riêng tư của ứng dụng Tyne';
 }

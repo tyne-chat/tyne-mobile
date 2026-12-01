@@ -1473,6 +1473,10 @@ class ForkLocalizationsEs extends ForkLocalizations {
   @override
   String get advancedSettingSpaceAfterEmojiKeyword =>
       'espacio después de emoji';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Política de privacidad de la app Tyne';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -2943,4 +2947,8 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   @override
   String get advancedSettingSpaceAfterEmojiKeyword =>
       'espacio después de emoji';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Política de privacidad de la app Tyne';
 }

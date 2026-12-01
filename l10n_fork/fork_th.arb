@@ -379,5 +379,6 @@
     "personaUnblockFailed": "เลิกบล็อก Persona ไม่สำเร็จ ลองอีกครั้ง",
     "advancedSettingSpaceAfterEmojiLabel": "เว้นวรรคหลังอีโมจิ",
     "advancedSettingSpaceAfterEmojiDescription": "ปิดเพื่อวางอีโมจิติดกัน สำหรับภาพที่ประกอบจากอีโมจิหลายตัว",
-    "advancedSettingSpaceAfterEmojiKeyword": "ระยะห่างอีโมจิ"
+    "advancedSettingSpaceAfterEmojiKeyword": "ระยะห่างอีโมจิ",
+    "userSettingsNavTyneAppPrivacyPolicy": "นโยบายความเป็นส่วนตัวของแอป Tyne"
 }
