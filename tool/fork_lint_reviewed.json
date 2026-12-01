@@ -1451,7 +1451,7 @@
       "rule": "upstream-branding",
       "file": "lib/features/settings/presentation/user_settings_nav.dart",
       "symbol": "fluxer.gg",
-      "reason": "TODO(tyne-chat/tyne#1021): Give feedback and Join Fluxer Labs show on Tyne's instance.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1021): Join Fluxer Labs shows and Give feedback opens Fluxer's board only on an instance that is not self-hosted (forkInstanceIsFluxerHostedProvider, forkFeedbackUrl).",
       "hash": "a838f63d95c27d33"
     },
     {
@@ -1459,7 +1459,7 @@
       "rule": "upstream-branding",
       "file": "lib/features/settings/presentation/user_settings_nav.dart",
       "symbol": "feedback.fluxer.com",
-      "reason": "TODO(tyne-chat/tyne#1021): Give feedback and Join Fluxer Labs show on Tyne's instance.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1021): Join Fluxer Labs shows and Give feedback opens Fluxer's board only on an instance that is not self-hosted (forkInstanceIsFluxerHostedProvider, forkFeedbackUrl).",
       "hash": "1e3962b7eef4ed45"
     },
     {
