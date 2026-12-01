@@ -32,6 +32,9 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 
+// Fork imports.
+import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
+
 enum _AddGuildModalView { landing, create, join, importUrl, importCreate }
 
 enum _AddGuildPresentation { modal, fullscreen }
@@ -735,7 +738,7 @@ class _AddGuildFlowState extends ConsumerState<_AddGuildFlow> {
               ),
             ),
             ClipRect(
-              child: AnimatedSize(
+              child: ForkAnimatedSize(
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
                     : context.motion.panel,
