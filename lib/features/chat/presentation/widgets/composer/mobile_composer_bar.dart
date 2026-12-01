@@ -7,6 +7,9 @@ import 'package:fluxer_app/features/chat/utils/composer/bottom_input_slot_layout
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+// Fork imports.
+import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
+
 abstract final class MobileComposerLayout {
   const MobileComposerLayout._();
   static const double sideInset = 16;
@@ -110,7 +113,7 @@ class MobileComposerBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          AnimatedSize(
+          ForkAnimatedSize(
             duration: context.motion.panel,
             curve: Curves.easeOutCubic,
             alignment: Alignment.bottomCenter,
