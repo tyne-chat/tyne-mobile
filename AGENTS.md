@@ -182,7 +182,10 @@ the working tree, untracked files included:
   all, infos included;
 - upstream's code is held to upstream's CI (formatted, no errors).
 
-The nightly gate skips no test; never skip or weaken one to get a change through.
+The nightly gate skips no test; never skip or weaken one to get a change through. Fork tests wait
+for the result, never a fixed pause in real time: `waitUntil`/`pumpUntil`
+(`test/fork_support/wait_until.dart`), `pumpEventQueue()` or `fakeAsync`. `fork-test-sleep` rejects
+`Future.delayed` with a duration and `sleep`; it does not see a fixed count of `Duration.zero` turns.
 
 Multi-rule fork inline ignores require rule scope (`// safety-lint-ignore[<rule>]: <reason>`);
 unused or unscoped directives fail. Reviewed upstream `--all` lint exceptions go in
