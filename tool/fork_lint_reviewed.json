@@ -1134,7 +1134,7 @@
       "file": "lib/core/constants/external_urls.dart",
       "symbol": "fluxer.com",
       "count": 2,
-      "reason": "TODO(tyne-chat/tyne#1026): line 4 only builds the unused patch-notes URL (tyne-chat/tyne#737); line 6 is the compatibility gate's Update button (#1026).",
+      "reason": "Reviewed in source (tyne-chat/tyne#1026): line 4 only builds the unused patch-notes URL (tyne-chat/tyne#737); fluxerDownload (line 6) is unused since the compatibility gate opens Tyne's updater or releases (forkOpenAppUpdate).",
       "hash": [
         "cb02a6ddfc0e60cd",
         "e1e865e58470c3cc"
@@ -1145,7 +1145,7 @@
       "rule": "upstream-branding",
       "file": "lib/core/constants/external_urls.dart",
       "symbol": "apps.apple.com/app/id6761338365",
-      "reason": "TODO(tyne-chat/tyne#1026): the compatibility gate's Update button opens Fluxer's App Store listing on iOS.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1026): fluxerAppStore is unused since the compatibility gate opens Tyne's TestFlight on iOS (forkOpenAppUpdate).",
       "hash": "783bd51eb5106bbf"
     },
     {
