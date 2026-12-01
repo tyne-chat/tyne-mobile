@@ -187,6 +187,8 @@ The nightly gate skips no test; never skip or weaken one to get a change through
 Multi-rule fork inline ignores require rule scope (`// safety-lint-ignore[<rule>]: <reason>`);
 unused or unscoped directives fail. Reviewed upstream `--all` lint exceptions go in
 `tool/fork_lint_reviewed.json` (`--check-reviewed`, `--include-reviewed`, optional `count`; never
-suppresses fork lines), never as `*-ignore` comments inside untouched upstream files. Changes under
+suppresses fork lines; each records a `hash` of the code reviewed, so a change resurfaces it:
+re-check, then `--update-reviewed-hashes`), never as `*-ignore` comments inside untouched upstream
+files. Changes under
 `tool/fork_lint*` or `tool/fork_*_lint.dart` must also pass `dart run tool/fork_lint.dart --all
 --check-reviewed` and their unit tests under `test/tool/` and `test/l10n_fork/`.
