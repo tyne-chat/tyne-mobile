@@ -1,0 +1,83 @@
+// Fixture corpus for the `unhandled-async-ondispose` Future prover
+// (tyne-chat/tyne#990): every `// proven` line is skipped and every
+// `// reported` line still reported.
+import 'dart:async';
+
+import 'package:fluxer_app/__fork_lint_virtual__/prover_dep/dep.dart';
+
+class Ref {
+  void onDispose(void Function() cb) {}
+}
+
+class LocalBus {
+  final StreamController<int> _c = StreamController<int>.broadcast();
+  StreamController<int> _resettable = StreamController<int>.broadcast();
+
+  Stream<int> get stream => _c.stream;
+
+  Stream<int> get resettableStream => _resettable.stream;
+
+  void reset() {
+    _resettable = StreamController<int>();
+  }
+
+  Future<void> dispose() => _c.close();
+}
+
+void bindLocal(Ref ref, LocalBus bus, List<StreamSubscription<int>> others) {
+  final StreamSubscription<int> ok = bus.stream
+      .where((int e) => e > 0)
+      .listen((_) {});
+  ref.onDispose(ok.cancel); // proven
+  ref.onDispose(bus.dispose); // proven
+  final StreamSubscription<int> reset = bus.resettableStream.listen((_) {});
+  ref.onDispose(reset.cancel); // reported
+  for (final StreamSubscription<int> ok in others) {
+    ref.onDispose(ok.cancel); // reported
+  }
+  StreamSubscription<int>? maybe = bus.stream.listen((_) {});
+  maybe ??= others.first;
+  ref.onDispose(() => unawaited(maybe?.cancel())); // reported
+  final StreamSubscription<int> cast = bus.stream.cast<int>().listen((_) {});
+  ref.onDispose(cast.cancel); // reported
+  final StreamController<int> single = StreamController<int>();
+  ref.onDispose(single.close); // proven
+  final StreamSubscription<int> fromSingle = single.stream.listen((_) {});
+  ref.onDispose(fromSingle.cancel); // reported
+}
+
+void bindDep(
+  Ref ref,
+  SafeBus safe,
+  SingleBus single,
+  Holder holder,
+  HijackedHolder hijacked,
+  FormalBus formal,
+  BaseBus base,
+  ImplementedBus implemented,
+  ObjectTypedBus objectTyped,
+) {
+  final StreamSubscription<int> a = safe.stream.listen((_) {});
+  ref.onDispose(a.cancel); // proven
+  ref.onDispose(safe.dispose); // proven
+  ref.onDispose(holder.stop); // proven
+  final StreamSubscription<int> b = single.stream.listen((_) {});
+  ref.onDispose(b.cancel); // reported
+  final StreamSubscription<int> c = ParamBus.streamOf(
+    StreamController<int>(),
+  ).listen((_) {});
+  ref.onDispose(c.cancel); // reported
+  final StreamSubscription<int> d = loopStream(
+    <StreamController<int>>[],
+  ).listen((_) {});
+  ref.onDispose(d.cancel); // reported
+  ref.onDispose(hijacked.stop); // reported
+  final StreamSubscription<int> e = formal.stream.listen((_) {});
+  ref.onDispose(e.cancel); // reported
+  final StreamSubscription<int> f = base.stream.listen((_) {});
+  ref.onDispose(f.cancel); // reported
+  final StreamSubscription<int> g = implemented.stream.listen((_) {});
+  ref.onDispose(g.cancel); // reported
+  final StreamSubscription<int> h = objectTyped.stream.listen((_) {});
+  ref.onDispose(h.cancel); // reported
+}
