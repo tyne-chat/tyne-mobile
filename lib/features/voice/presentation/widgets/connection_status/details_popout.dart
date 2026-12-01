@@ -12,6 +12,9 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
+// Fork imports.
+import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
+
 class VoiceConnectionDetailsPopout extends ConsumerStatefulWidget {
   const VoiceConnectionDetailsPopout({required this.onClose, super.key});
 
@@ -515,7 +518,7 @@ class _DesktopAdvancedAccordion extends StatelessWidget {
               },
             ),
             ClipRect(
-              child: AnimatedSize(
+              child: ForkAnimatedSize(
                 duration: duration,
                 curve: Curves.easeOut,
                 alignment: Alignment.topCenter,

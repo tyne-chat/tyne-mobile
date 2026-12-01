@@ -64,8 +64,8 @@ class _PanelState extends State<Panel> {
           rules: const <String>{'reduced-motion-animated-size'},
         ),
         <String>[
-          'lib/example.dart:7:9: [reduced-motion-animated-size] `AnimatedSize(duration: context.motion.panel)` evaluates to `Duration.zero` under Reduced Motion and mutates `RenderAnimatedSize` during `performLayout` (bypass `AnimatedSize` when `disableAnimations` is true; tyne-chat/tyne#944)',
-          'lib/example.dart:11:9: [reduced-motion-animated-size] `AnimatedSize(duration: flag ? context.motion.normal : Duration.zero)` evaluates to `Duration.zero` under Reduced Motion and mutates `RenderAnimatedSize` during `performLayout` (bypass `AnimatedSize` when `disableAnimations` is true; tyne-chat/tyne#944)',
+          'lib/example.dart:7:9: [reduced-motion-animated-size] `AnimatedSize(duration: context.motion.panel)` evaluates to `Duration.zero` under Reduced Motion and mutates `RenderAnimatedSize` during `performLayout` (use `ForkAnimatedSize` from `lib/shared/widgets/`, or bypass `AnimatedSize` when `disableAnimations` is true; tyne-chat/tyne#944)',
+          'lib/example.dart:11:9: [reduced-motion-animated-size] `AnimatedSize(duration: flag ? context.motion.normal : Duration.zero)` evaluates to `Duration.zero` under Reduced Motion and mutates `RenderAnimatedSize` during `performLayout` (use `ForkAnimatedSize` from `lib/shared/widgets/`, or bypass `AnimatedSize` when `disableAnimations` is true; tyne-chat/tyne#944)',
         ],
       );
     },
@@ -495,7 +495,7 @@ const int _forkGoodTag = 255;
       <String>[
         'lib/example.dart:9:10: [notifier-rebuild-mounted] `ref.mounted` after `await` in watched Notifier `build()` stays true across rebuilds without a dominating epoch check or cancellation token (tyne-chat/tyne#909, #912)',
         'lib/example.dart:33:31: [state-and-notifier-dispose] owned `TextEditingController` field `_leakedController` on `_FixtureLeakyState` is not unconditionally disposed/cancelled in `dispose()`',
-        'lib/example.dart:44:12: [reduced-motion-animated-size] `AnimatedSize(duration: context.motion.panel)` evaluates to `Duration.zero` under Reduced Motion and mutates `RenderAnimatedSize` during `performLayout` (bypass `AnimatedSize` when `disableAnimations` is true; tyne-chat/tyne#944)',
+        'lib/example.dart:44:12: [reduced-motion-animated-size] `AnimatedSize(duration: context.motion.panel)` evaluates to `Duration.zero` under Reduced Motion and mutates `RenderAnimatedSize` during `performLayout` (use `ForkAnimatedSize` from `lib/shared/widgets/`, or bypass `AnimatedSize` when `disableAnimations` is true; tyne-chat/tyne#944)',
         'lib/example.dart:51:7: [state-and-notifier-dispose] `ChangeNotifier` subclass `FixtureLeakyChangeNotifier` owns disposable resources / custom teardown without overriding `dispose()` and calling `super.dispose()`',
       ],
     );

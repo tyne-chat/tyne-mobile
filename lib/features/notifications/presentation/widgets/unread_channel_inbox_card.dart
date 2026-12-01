@@ -24,6 +24,9 @@ import 'package:fluxer_app/features/notifications/presentation/widgets/unread_in
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
+
 class UnreadChannelInboxCard extends ConsumerStatefulWidget {
   const UnreadChannelInboxCard({
     required this.row,
@@ -165,7 +168,7 @@ class _UnreadChannelInboxCardState
                 ),
               ],
             ),
-            AnimatedSize(
+            ForkAnimatedSize(
               duration: _animateSize ? context.motion.normal : Duration.zero,
               curve: context.motion.curve,
               alignment: Alignment.topCenter,

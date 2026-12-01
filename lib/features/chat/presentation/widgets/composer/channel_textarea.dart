@@ -149,6 +149,7 @@ import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/settings/providers/quick_switcher_button_preferences_provider.dart';
 import 'package:fluxer_app/features/signal_bar/presentation/signal_bar_strip.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
 
 const double _kComposerDisabledOpacity = 0.6;
 
@@ -181,7 +182,7 @@ Widget _composerSlot({
   required AlignmentGeometry alignment,
   required Widget child,
 }) {
-  return AnimatedSize(
+  return ForkAnimatedSize(
     duration: context.motion.panel,
     curve: context.motion.curve,
     alignment: alignment,
