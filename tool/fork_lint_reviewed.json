@@ -577,15 +577,6 @@
     },
     {
       "linter": "safety",
-      "rule": "notifier-rebuild-mounted",
-      "file": "lib/core/providers/instance/well_known_provider.dart",
-      "enclosing": "WellKnown.build",
-      "symbol": "_applyIfMounted",
-      "target": "build",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
-    },
-    {
-      "linter": "safety",
       "rule": "unhandled-async-ondispose",
       "file": "lib/core/push/apns/apple_push_notification_tap_binding.dart",
       "enclosing": "applePushNotificationTapBinding",
