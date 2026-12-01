@@ -27,6 +27,7 @@ import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+import '../../../fork_support/wait_until.dart';
 import '../../../helpers/open_test_database.dart';
 import 'composer_mention_controller_test.dart' hide main;
 
@@ -367,7 +368,10 @@ void main() {
       await tester.pump();
       chipGate.complete();
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        () => waitUntil(
+          () => chipDb.returned > 0,
+          'the blocked role lookup to return',
+        ),
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
@@ -405,11 +409,12 @@ class _OwnedMentionHostState extends ConsumerState<_OwnedMentionHost> {
 }
 
 class _BlockingRoleDao extends Fake implements RoleDao {
-  _BlockingRoleDao(this._inner, this._gate, this._entered);
+  _BlockingRoleDao(this._inner, this._gate, this._entered, this._onReturn);
 
   final RoleDao _inner;
   final Completer<void> _gate;
   final Completer<void>? _entered;
+  final void Function() _onReturn;
 
   @override
   Future<Role?> getRoleById(String id) async {
@@ -417,7 +422,9 @@ class _BlockingRoleDao extends Fake implements RoleDao {
       _entered.complete();
     }
     await _gate.future;
-    return await _inner.getRoleById(id);
+    final Role? role = await _inner.getRoleById(id);
+    _onReturn();
+    return role;
   }
 }
 
@@ -428,6 +435,10 @@ class _BlockingRoleDatabase extends Fake implements FluxerDatabase {
   final Completer<void> _gate;
   final Completer<void>? entered;
 
+  /// How many blocked lookups have returned.
+  int returned = 0;
+
   @override
-  RoleDao get roleDao => _BlockingRoleDao(_inner.roleDao, _gate, entered);
+  RoleDao get roleDao =>
+      _BlockingRoleDao(_inner.roleDao, _gate, entered, () => returned++);
 }
