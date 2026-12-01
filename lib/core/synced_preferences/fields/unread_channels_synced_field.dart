@@ -119,4 +119,24 @@ class UnreadChannelsSyncedField
     final remoteIds = remote.collapsedChannelIds.toSet();
     return remoteIds.difference(localIds).isNotEmpty;
   }
+
+  // Fork: a save keeps what other clients wrote in fields this build does not
+  // declare, and sends the phone's own values for the rest (tyne-chat/tyne#341).
+  @override
+  $pb.GeneratedMessage? readWireSubMessage(pb.SyncedPreferences wire) {
+    return wire.hasUnreadChannels() ? wire.unreadChannels : null;
+  }
+
+  @override
+  $pb.GeneratedMessage toProtoMessageForPush(
+    UnreadChannelsLocalState local, {
+    $pb.GeneratedMessage? wireSubMessage,
+  }) {
+    final own = toProtoMessage(local) as pb.UnreadChannelsState;
+    return (wireSubMessage != null
+          ? (pb.UnreadChannelsState()..mergeFromMessage(wireSubMessage))
+          : pb.UnreadChannelsState())
+      ..collapsedChannelIds.clear()
+      ..collapsedChannelIds.addAll(own.collapsedChannelIds);
+  }
 }
