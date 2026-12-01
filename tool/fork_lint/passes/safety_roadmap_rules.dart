@@ -1030,7 +1030,14 @@ class _DirectNetworkInLoopInspector extends RecursiveAstVisitor<void> {
     // Do not descend into unrelated nested closures.
   }
 
-  static bool isNetworkTargetMethod(Expression target, String method) {
+  /// [returnsFuture] is the resolved call's verdict: `true` when its static
+  /// type is a `Future`, `null` when unresolved (then only the verb list
+  /// counts).
+  static bool isNetworkTargetMethod(
+    Expression target,
+    String method, {
+    bool? returnsFuture,
+  }) {
     final String targetSrc = target.toSource();
     final String? targetType = target.staticType?.element?.name;
 
@@ -1052,13 +1059,26 @@ class _DirectNetworkInLoopInspector extends RecursiveAstVisitor<void> {
         (targetType != null && targetType.endsWith('Api'))) {
       return true;
     }
+    // A resolved Future-returning repository call counts whatever its name
+    // (tyne-chat/tyne#994: `deactivate`, a bare `delete`); the verb list stays
+    // the fallback for unresolved code.
     if ((targetSrc.endsWith('Repository') ||
             targetSrc.contains('RepositoryProvider)') ||
             (targetType != null && targetType.endsWith('Repository'))) &&
-        _kRepoNetworkVerb.hasMatch(method)) {
+        ((returnsFuture ?? false) || _kRepoNetworkVerb.hasMatch(method))) {
       return true;
     }
     return false;
+  }
+
+  /// Whether a resolved call or tear-off returns a `Future`; `null` when its
+  /// type is unknown.
+  static bool? resolvedReturnsFuture(DartType? type) {
+    if (type == null || type is InvalidType || type is DynamicType) {
+      return null;
+    }
+    final DartType ret = type is FunctionType ? type.returnType : type;
+    return ret.isDartAsyncFuture || ret.isDartAsyncFutureOr;
   }
 
   bool _isNetworkCall(MethodInvocation node) {
@@ -1066,7 +1086,11 @@ class _DirectNetworkInLoopInspector extends RecursiveAstVisitor<void> {
     if (target == null) {
       return false;
     }
-    return isNetworkTargetMethod(target, node.methodName.name);
+    return isNetworkTargetMethod(
+      target,
+      node.methodName.name,
+      returnsFuture: resolvedReturnsFuture(node.staticType),
+    );
   }
 
   void inspectCallableName(String name) {
@@ -3370,6 +3394,9 @@ class _RoadmapSafetyVisitor extends RecursiveAstVisitor<void> {
       if (_DirectNetworkInLoopInspector.isNetworkTargetMethod(
         loopBody.prefix,
         loopBody.identifier.name,
+        returnsFuture: _DirectNetworkInLoopInspector.resolvedReturnsFuture(
+          loopBody.staticType,
+        ),
       )) {
         inspector.firstNetworkTearOffDesc =
             '${loopBody.prefix.toSource()}.${loopBody.identifier.name}()';
@@ -3381,6 +3408,9 @@ class _RoadmapSafetyVisitor extends RecursiveAstVisitor<void> {
           _DirectNetworkInLoopInspector.isNetworkTargetMethod(
             loopBody.target!,
             loopBody.propertyName.name,
+            returnsFuture: _DirectNetworkInLoopInspector.resolvedReturnsFuture(
+              loopBody.staticType,
+            ),
           )) {
         inspector.firstNetworkTearOffDesc =
             '${loopBody.target!.toSource()}.${loopBody.propertyName.name}()';
@@ -3475,6 +3505,9 @@ class _RoadmapSafetyVisitor extends RecursiveAstVisitor<void> {
     final Expression cb = posArgs.first.unParenthesized;
     bool returnsFuture = false;
     AstNode reportTarget = cb;
+    // Every dropped Future in a block callback is reported, not only the first
+    // (tyne-chat/tyne#990).
+    List<AstNode> reportTargets = <AstNode>[];
     if (cb is FunctionExpression) {
       if (cb.body.isAsynchronous) {
         returnsFuture = true;
@@ -3511,9 +3544,9 @@ class _RoadmapSafetyVisitor extends RecursiveAstVisitor<void> {
             inspectDiscardedFutureExpr,
           );
           b.block.accept(finder);
-          if (finder.firstBad != null) {
+          if (finder.bad.isNotEmpty) {
             returnsFuture = true;
-            reportTarget = finder.firstBad!;
+            reportTargets = finder.bad;
           }
         }
       }
@@ -3544,19 +3577,21 @@ class _RoadmapSafetyVisitor extends RecursiveAstVisitor<void> {
         }
       }
     }
-    if (returnsFuture) {
-      final String desc = identical(reportTarget, cb)
-          ? cb.toSource()
-          : reportTarget.toSource();
+    if (!returnsFuture) {
+      return;
+    }
+    for (final AstNode target
+        in reportTargets.isEmpty ? <AstNode>[reportTarget] : reportTargets) {
+      final String desc = target.toSource();
       _report(
-        reportTarget,
+        target,
         'unhandled-async-ondispose',
-        identical(reportTarget, cb)
+        identical(target, cb)
             ? '`ref.onDispose($desc)` drops the returned `Future`, leaving '
                   'async close/teardown errors unhandled in the disposing zone (wrap with `unawaited(...catchError(...))`; tyne-chat/tyne#823)'
             : '`ref.onDispose(...)` calls `$desc` which drops the returned `Future`, leaving '
                   'async close/teardown errors unhandled in the disposing zone (wrap with `unawaited(...catchError(...))`; tyne-chat/tyne#823)',
-        symbol: reportTarget.toSource(),
+        symbol: desc,
         target: 'ref.onDispose',
       );
     }
@@ -4540,7 +4575,9 @@ class _DiscardedFutureFinder extends RecursiveAstVisitor<void> {
   _DiscardedFutureFinder(this.inspectExpr);
 
   final Expression? Function(Expression) inspectExpr;
-  Expression? firstBad;
+
+  /// Every statement-level dropped Future, in source order.
+  final List<Expression> bad = <Expression>[];
 
   @override
   void visitFunctionExpression(FunctionExpression node) {}
@@ -4550,25 +4587,25 @@ class _DiscardedFutureFinder extends RecursiveAstVisitor<void> {
 
   @override
   void visitExpressionStatement(ExpressionStatement node) {
-    if (firstBad != null) {
-      return;
-    }
     final Expression u = node.expression.unParenthesized;
+    bool found = false;
     if (u is CascadeExpression) {
       for (final Expression sec in u.cascadeSections) {
-        final Expression? bad = inspectExpr(sec);
-        if (bad != null) {
-          firstBad = bad;
-          return;
+        final Expression? dropped = inspectExpr(sec);
+        if (dropped != null) {
+          bad.add(dropped);
+          found = true;
         }
       }
     }
-    final Expression? bad = inspectExpr(node.expression);
-    if (bad != null) {
-      firstBad = bad;
-      return;
+    final Expression? dropped = inspectExpr(node.expression);
+    if (dropped != null) {
+      bad.add(dropped);
+      found = true;
     }
-    super.visitExpressionStatement(node);
+    if (!found) {
+      super.visitExpressionStatement(node);
+    }
   }
 }
 
