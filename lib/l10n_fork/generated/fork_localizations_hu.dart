@@ -1467,4 +1467,8 @@ class ForkLocalizationsHu extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'szóköz hangulatjel után';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'A Tyne alkalmazás adatvédelmi irányelvei';
 }

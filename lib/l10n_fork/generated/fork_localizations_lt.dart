@@ -1492,4 +1492,8 @@ class ForkLocalizationsLt extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'tarpas po jaustuko';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Tyne programėlės privatumo politika';
 }

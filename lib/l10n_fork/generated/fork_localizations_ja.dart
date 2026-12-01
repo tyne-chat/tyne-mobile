@@ -1411,4 +1411,7 @@ class ForkLocalizationsJa extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => '絵文字の間隔';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy => 'Tyneアプリのプライバシーポリシー';
 }
