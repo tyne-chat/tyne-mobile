@@ -211,7 +211,10 @@ its media service from any engine (tyne-chat/tyne#210).
   hides them, and the system bars with them; the tap is `ForkMediaViewerPageGestures`', beside the
   double tap.
 - **Instance defaults:** Tyne's instance as the default, upstream's hosts treated as ordinary instances,
-  the server-list buttons.
+  the server-list buttons. Fluxer's own pages (help center, feedback board, Labs) only on an instance
+  that is not self-hosted (`core/providers/instance/fork_fluxer_hosted_provider.dart`), and Fluxer's
+  terms and privacy policy as a fallback only once the instance's `.well-known` says so
+  (tyne-chat/tyne#1021-#1023).
 - **Updater** (`core/updater`), **inline timestamps** (picker sheet, composer chips, message pills),
   **quick switcher** additions (persistent recents, notes, threads, the floating button), and the
   fork's translation catalogues (`l10n_fork/`, used as `l10n.fork.<key>`).
