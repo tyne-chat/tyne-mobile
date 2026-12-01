@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Personu nije bilo moguće odblokirati. Pokušaj ponovno.",
     "advancedSettingSpaceAfterEmojiLabel": "Dodaj razmak nakon emotikona",
     "advancedSettingSpaceAfterEmojiDescription": "Isključite kako biste emotikone stavljali jedan uz drugi, za slike sastavljene od više emotikona.",
-    "advancedSettingSpaceAfterEmojiKeyword": "razmak nakon emotikona"
+    "advancedSettingSpaceAfterEmojiKeyword": "razmak nakon emotikona",
+    "userSettingsNavTyneAppPrivacyPolicy": "Pravila privatnosti aplikacije Tyne"
 }

@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Nie udało się odblokować persony. Spróbuj ponownie.",
     "advancedSettingSpaceAfterEmojiLabel": "Dodawaj spację po emoji",
     "advancedSettingSpaceAfterEmojiDescription": "Wyłącz, aby stawiać emoji tuż obok siebie, np. w obrazkach złożonych z kilku emoji.",
-    "advancedSettingSpaceAfterEmojiKeyword": "odstęp po emoji"
+    "advancedSettingSpaceAfterEmojiKeyword": "odstęp po emoji",
+    "userSettingsNavTyneAppPrivacyPolicy": "Polityka prywatności aplikacji Tyne"
 }
