@@ -1446,6 +1446,9 @@ class ForkLocalizationsEn extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'emoji spacing';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy => 'Tyne app privacy policy';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2890,6 +2893,9 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'emoji spacing';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy => 'Tyne app privacy policy';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4334,4 +4340,7 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'emoji spacing';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy => 'Tyne app privacy policy';
 }

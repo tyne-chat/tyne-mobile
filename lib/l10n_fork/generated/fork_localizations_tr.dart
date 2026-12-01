@@ -1450,4 +1450,8 @@ class ForkLocalizationsTr extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'emoji boşluğu';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Tyne uygulaması gizlilik politikası';
 }
