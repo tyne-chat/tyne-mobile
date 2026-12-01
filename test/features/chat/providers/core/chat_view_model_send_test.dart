@@ -309,8 +309,10 @@ void main() {
   test(
     'own send covers the optimistic row with pending auto-ack in the same state',
     () async {
+      // Fork: the server id must be newer than the clock-based nonce; a fixed
+      // date passed at 2026-12-01 12:00 UTC (tyne-chat/tyne#1043).
       final String serverMessageId = _snowflakeForUtc(
-        DateTime.utc(2026, 12, 1, 12),
+        DateTime.now().toUtc().add(const Duration(days: 365)),
       );
       final _SendAdapter adapter = _SendAdapter(
         serverMessageId: serverMessageId,
