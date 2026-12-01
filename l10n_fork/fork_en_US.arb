@@ -379,5 +379,6 @@
     "personaUnblockFailed": "Couldn't unblock the persona. Try again.",
     "advancedSettingSpaceAfterEmojiLabel": "Add a space after emoji",
     "advancedSettingSpaceAfterEmojiDescription": "Turn off to put emoji right next to each other, for pictures made of several emoji.",
-    "advancedSettingSpaceAfterEmojiKeyword": "emoji spacing"
+    "advancedSettingSpaceAfterEmojiKeyword": "emoji spacing",
+    "userSettingsNavTyneAppPrivacyPolicy": "Tyne app privacy policy"
 }
