@@ -417,20 +417,11 @@
     },
     {
       "linter": "safety",
-      "rule": "gateway-parse-skips-and-isolate",
-      "file": "dart_sdk/lib/gateway_client/gateway_types.dart",
-      "enclosing": "_voiceStateMember",
-      "symbol": "catch",
-      "target": "ForkGatewayParseSkips.report",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
-    },
-    {
-      "linter": "safety",
       "rule": "state-and-notifier-dispose",
       "file": "lib/core/audio/chat_attachment/chat_attachment_audio_controller.dart",
       "symbol": "ChatAttachmentAudioController",
       "target": "dispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): released only through detach() -> _discard(), which cancels the timer and every subscription, disposes the player and then calls super.dispose(); nothing calls the inherited dispose()."
     },
     {
       "linter": "safety",
@@ -618,7 +609,7 @@
       "enclosing": "AccountSwitchActions.jumpToNewestOtherAccountMention",
       "symbol": "authRepository.getSession()",
       "target": "Future.wait",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): one mentions request per other signed-in account, each with that account's own token and rate limit; only a handful of accounts are stored."
     },
     {
       "linter": "safety",
@@ -681,7 +672,7 @@
       "enclosing": "_SystemMessageDesktopFrameState._showMenu",
       "symbol": "showMessageContextMenu",
       "target": "showMessageContextMenu",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "TODO(tyne-chat/tyne#1011): the system message's desktop menu acts through the row; route it through ForkMessageActionHost."
     },
     {
       "linter": "safety",
@@ -690,7 +681,7 @@
       "enclosing": "_FavoriteMediaMasonryGridState",
       "symbol": "_FavoriteMediaMasonryGridState._ownedScrollController",
       "target": "_ownedScrollController",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): the owned controller exists only while widget.scrollController is null, and a grid keeps the same parent (the emoji sheet's controller, or none in the popout) for its whole life, so dispose() frees it whenever it was made."
     },
     {
       "linter": "safety",
@@ -699,7 +690,7 @@
       "enclosing": "_CategoryGridState",
       "symbol": "_CategoryGridState._ownedScrollController",
       "target": "_ownedScrollController",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): the owned controller exists only while widget.scrollController is null, and a grid keeps the same parent (the emoji sheet's controller, or none in the popout) for its whole life, so dispose() frees it whenever it was made."
     },
     {
       "linter": "safety",
@@ -708,7 +699,7 @@
       "enclosing": "_VirtualMasonryGridState",
       "symbol": "_VirtualMasonryGridState._ownedScrollController",
       "target": "_ownedScrollController",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): the owned controller exists only while widget.scrollController is null, and a grid keeps the same parent (the emoji sheet's controller, or none in the popout) for its whole life, so dispose() frees it whenever it was made."
     },
     {
       "linter": "safety",
@@ -816,7 +807,7 @@
       "enclosing": "PremiumStoreNotifier._restorePass",
       "symbol": "ref.read(fluxerClientProvider).premium.claimAppStoreTransaction()",
       "target": "Future.wait",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): one claim per purchase the store restored for this app's products, a handful at most."
     },
     {
       "linter": "safety",
@@ -851,7 +842,7 @@
       "file": "lib/features/voice/services/mesh/voice_mesh_peer.dart",
       "symbol": "VoiceMeshPeer",
       "target": "dispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): torn down by close(), which cancels all four timers and closes the peer connection, the only resources it owns; ChangeNotifier.dispose() would only drop listeners."
     },
     {
       "linter": "safety",
@@ -859,7 +850,7 @@
       "file": "lib/features/voice/services/mesh/voice_mesh_transport.dart",
       "symbol": "VoiceMeshTransport",
       "target": "dispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): torn down by close(), which cancels the report and speaking timers and closes every peer, the mic visualizer and the local tracks; ChangeNotifier.dispose() would only drop listeners."
     },
     {
       "linter": "safety",
