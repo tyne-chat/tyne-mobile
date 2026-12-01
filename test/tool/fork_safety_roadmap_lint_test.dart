@@ -691,6 +691,25 @@ void reg(Ref ref, AppDatabase db) {
         2,
       );
 
+      // tyne-chat/tyne#990: every dropped Future in one callback is reported, not
+      // only the first (gateway_provider.dart's dispatcher.dispose() hid behind
+      // the subscription cancel before it). Unresolved here, so the receiver
+      // names match the rule's fallback.
+      expect(
+        _lint(
+          '''
+void bind(Ref ref, StreamSubscription<int> sub, MessageBus bus) {
+  ref.onDispose(() {
+    sub.cancel();
+    unawaited(bus.dispose());
+  });
+}
+''',
+          rules: const <String>{'unhandled-async-ondispose'},
+        ).map((String line) => line.split(': [').first).toList(),
+        <String>['lib/example.dart:3:5', 'lib/example.dart:4:15'],
+      );
+
       // F-024: decode_binary switch arm tag outside 240..255 on fork line flagged.
       expect(
         _lint(
@@ -799,6 +818,37 @@ class Refresher {
           local: 'var _maxRefreshes = 3; _maxRefreshes = dio.hashCode;',
         ),
         1,
+      );
+
+      // tyne-chat/tyne#994: with types resolved, any Future-returning call on a
+      // repository counts as a request, whatever its name (deactivate, a bare
+      // delete); a Stream-returning one does not.
+      Future<List<String>> repositoryFindings(String call) async =>
+          (await lintDartFileWithPipeline(
+            'lib/fork_lint_repository_verb_probe.dart',
+            '''
+class SignalBarRepository {
+  Future<void> deactivate(String id) async {}
+  Future<void> delete(String id) async {}
+  Stream<int> watchCount(String id) => const Stream<int>.empty();
+}
+
+Future<void> withdrawAll(SignalBarRepository repository, List<String> ids) async {
+  await Future.wait(ids.map((String id) => $call));
+}
+''',
+            null,
+            linters: const <String>['safety'],
+            safetyRules: const <String>{'unbounded-parallel-io'},
+          )).problems;
+      expect(
+        await repositoryFindings('repository.deactivate(id)'),
+        hasLength(1),
+      );
+      expect(await repositoryFindings('repository.delete(id)'), hasLength(1));
+      expect(
+        await repositoryFindings('repository.watchCount(id).first'),
+        isEmpty,
       );
 
       // F-006 / F-032 / F-038: deletion-only SDK catch edit and deletion-only dead proto edit fire.
