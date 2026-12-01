@@ -1314,6 +1314,8 @@ class Round7TryEdgeNotifier extends _$Round7TryEdgeNotifier {
   test(
     'handles inferred const declarations (F-215), pattern RHS arm bindings (F-216), type-parameter bounds (F-177), and shadowed onDispose tear-offs (F-179)',
     () {
+      // The onDispose registrations come first: only an inert prologue may
+      // precede a credited reset (tyne-chat/tyne#976 F-008).
       expect(
         _lint(
           r'''
@@ -1359,17 +1361,17 @@ class InferredAndPatternNotifier extends _$InferredAndPatternNotifier {
 
   @override
   int build(int sel, [dynamic bad = 'x']) {
+    final void Function() _shadowedTearOff = () {};
+    ref.onDispose(_shadowedTearOff);
+    ref.onDispose(this._explicitThisTearOff);
+    ref.onDispose(() {
+      _okSwitchArm = sel - sel;
+    });
     final (okBound, _) = switch (sel) {
       final _okSwitchArm when sel == 0 => (1, 2),
       _ => (3, 4),
     };
     final _shadowedArm = okBound;
-    ref.onDispose(() {
-      _okSwitchArm = _shadowedArm - _shadowedArm;
-    });
-    final void Function() _shadowedTearOff = () {};
-    ref.onDispose(_shadowedTearOff);
-    ref.onDispose(this._explicitThisTearOff);
     try {
       final xs = const <int>[1];
       _okInferred = 0;
@@ -1654,6 +1656,11 @@ class ShadowedRefTopOfBuildNotifier extends _$ShadowedRefTopOfBuildNotifier {
           rules: const <String>{'keepalive-reset'},
         ),
         <String>[
+          // A `?.cancel()` before the reset counts only when the prover shows
+          // it cannot throw, which needs resolved types (tyne-chat/tyne#976
+          // F-009; keepalive_reset_soundness.dart.fixture).
+          'lib/example.dart:5:28: [keepalive-reset] mutable field `_sub` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeSafeNotifier` is not reset in `build()`',
+          'lib/example.dart:7:28: [keepalive-reset] mutable field `_tearOffSub` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeSafeNotifier` is not reset in `build()`',
           'lib/example.dart:57:28: [keepalive-reset] mutable field `_outsideBuild` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
           'lib/example.dart:58:28: [keepalive-reset] mutable field `_missingNullReset` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
           'lib/example.dart:59:28: [keepalive-reset] mutable field `_asyncOnDispose` on `@Riverpod(keepAlive: true)` notifier `BuildScopedDisposeUnsafeNotifier` is not reset in `build()`',
