@@ -1494,4 +1494,8 @@ class ForkLocalizationsBe extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'прабел пасля эмодзі';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Палітыка прыватнасці праграмы Tyne';
 }
