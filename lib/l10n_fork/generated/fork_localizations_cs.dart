@@ -1490,4 +1490,8 @@ class ForkLocalizationsCs extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'mezery za emoji';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Zásady ochrany osobních údajů aplikace Tyne';
 }
