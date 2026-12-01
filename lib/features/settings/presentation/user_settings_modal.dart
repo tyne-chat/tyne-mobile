@@ -79,6 +79,7 @@ import 'package:fluxer_app/core/push/fork_push_sign_out_cleanup.dart';
 import 'package:fluxer_app/core/updater/app_update_provider.dart';
 import 'package:fluxer_app/core/updater/app_update_service.dart';
 import 'package:fluxer_app/core/updater/fork_whats_new_url.dart';
+import 'package:fluxer_app/features/settings/presentation/user_settings_nav_fork.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_persona_settings.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
@@ -694,7 +695,8 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
   }
 
   Future<void> _openFeedback() async {
-    await handleExternalLinkTap(context, kFluxerFeedbackUrl);
+    // Fork: Tyne's issues unless Fluxer hosts it (tyne-chat/tyne#1021).
+    await handleExternalLinkTap(context, forkFeedbackUrl(ref));
   }
 
   Future<void> _openHelp() async {
@@ -1067,7 +1069,8 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
   }
 
   Future<void> _openFeedback() async {
-    await handleExternalLinkTap(context, kFluxerFeedbackUrl);
+    // Fork: Tyne's issues unless Fluxer hosts it (tyne-chat/tyne#1021).
+    await handleExternalLinkTap(context, forkFeedbackUrl(ref));
   }
 
   Future<void> _openHelp() async {

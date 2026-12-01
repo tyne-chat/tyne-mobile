@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
+// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/platform/alternate_app_icon_settings.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/premium/external_purchase_links_provider.dart';
+// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_nav_group.dart';
@@ -23,18 +25,22 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/providers/instance/fork_fluxer_hosted_provider.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
 const String kFluxerLabsInviteUrl = 'https://fluxer.gg/fluxer-labs';
 const String kFluxerFeedbackUrl = 'https://feedback.fluxer.com';
 
 bool userSettingsIsMainFluxerInstance(WidgetRef ref) {
-  return ref.watch(fluxerBaseUrlProvider) ==
-      InstanceConstants.defaultApiBaseUrl;
+  // Fork: Fluxer's own instance is one that says Fluxer hosts it, not this
+  // build's default instance, which is Tyne's (tyne-chat/tyne#1021).
+  return ref.watch(forkInstanceIsFluxerHostedProvider);
 }
 
 bool userSettingsShowGiveFeedbackNav(WidgetRef ref) {
-  return userSettingsIsMainFluxerInstance(ref);
+  // Fork: on every instance; it opens Tyne's issues unless Fluxer hosts the
+  // instance (forkFeedbackUrl, tyne-chat/tyne#1021).
+  return true;
 }
 
 bool userSettingsShowHelpNav(WidgetRef ref) {
