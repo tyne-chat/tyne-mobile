@@ -694,7 +694,8 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
       return;
     }
     if (entry.isFluxerAppPrivacyPolicy) {
-      unawaited(_openLegalUrl(InstanceConstants.defaultPrivacyUrl));
+      // Fork: Tyne's app privacy policy (tyne-chat/tyne#1022).
+      unawaited(_openLegalUrl(kForkAppPrivacyPolicyUrl));
       return;
     }
     if (entry.isTermsOfService) {
@@ -1028,9 +1029,7 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
                   : () => unawaited(_openLegalUrl(privacyUrl)),
               onOpenFluxerAppPrivacyPolicy:
                   userSettingsShowFluxerAppPrivacyNav(ref)
-                  ? () => unawaited(
-                      _openLegalUrl(InstanceConstants.defaultPrivacyUrl),
-                    )
+                  ? () => unawaited(_openLegalUrl(kForkAppPrivacyPolicyUrl))
                   : null,
               onOpenTerms: termsUrl == null
                   ? null
