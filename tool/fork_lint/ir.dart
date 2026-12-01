@@ -3979,6 +3979,52 @@ class _UnitPrePass extends RecursiveAstVisitor<void> {
   }
 }
 
+/// Resolved units by the parsed unit of the same source, for passes that walk
+/// the parse (tyne-chat/tyne#976).
+final Expando<CompilationUnit> _resolvedByParsed = Expando<CompilationUnit>(
+  'resolvedByParsed',
+);
+
+/// [node]'s counterpart in its file's resolved unit: the node of the same type
+/// over the same range, or [node] itself when it is already resolved; null
+/// when the file was not resolved.
+T? resolvedTwin<T extends AstNode>(T node) {
+  final AstNode root = node.root;
+  if (root is! CompilationUnit) {
+    return null;
+  }
+  if (root.declaredFragment != null) {
+    return node;
+  }
+  final CompilationUnit? resolved = _resolvedByParsed[root];
+  if (resolved == null) {
+    return null;
+  }
+  final _TwinFinder<T> finder = _TwinFinder<T>(node.offset, node.end);
+  resolved.accept(finder);
+  return finder.found;
+}
+
+class _TwinFinder<T extends AstNode> extends GeneralizingAstVisitor<void> {
+  _TwinFinder(this.offset, this.end);
+
+  final int offset;
+  final int end;
+  T? found;
+
+  @override
+  void visitNode(AstNode node) {
+    if (found != null || node.end < offset || node.offset > end) {
+      return;
+    }
+    if (node is T && node.offset == offset && node.end == end) {
+      found = node;
+      return;
+    }
+    super.visitNode(node);
+  }
+}
+
 /// Shared Stage 3 IR built once per parsed [DartSourceUnit].
 class DartFileIR {
   DartFileIR._(
@@ -4006,6 +4052,10 @@ class DartFileIR {
     }
     final _UnitPrePass pre = _UnitPrePass();
     ast.accept(pre);
+    final CompilationUnit? parsed = sourceUnit.unit;
+    if (resolvedUnit != null && parsed != null) {
+      _resolvedByParsed[parsed] = resolvedUnit;
+    }
     return DartFileIR._(
       pre.privateCallables,
       sourceUnit: sourceUnit,
