@@ -6,6 +6,11 @@ import 'package:fluxer_app/core/push/relay_consent/relay_consent_prompt_provider
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/build/app_build_config.dart';
+import 'package:fluxer_app/core/push/delivery/fork_own_relay.dart';
+
 part 'relay_consent_provider.g.dart';
 
 const String _kPushRelayConsentGrantedKey = 'push_relay_consent_granted';
@@ -13,6 +18,10 @@ const String _kPushRelayConsentDeclinedUsersKey =
     'push_relay_consent_declined_users';
 
 bool pushRelayConsentIsAvailable() {
+  // Fork: no Fluxer relay to consent to (tyne-chat/tyne#1027).
+  if (forkSkipsFluxerPushRelay(AppBuildConfig.pushProvider)) {
+    return false;
+  }
   if (!PushProviderGuard.isApple && !PushProviderGuard.isFirebaseMessaging) {
     return false;
   }
