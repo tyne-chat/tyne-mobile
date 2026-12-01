@@ -11,10 +11,10 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/forum/data/forum_repository.dart';
-import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/features/forum/providers/forum_first_messages_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 
+import '../../fork_support/wait_until.dart';
 import '../../helpers/open_test_database.dart';
 
 class _RecordingForumRepository implements ForumRepository {
@@ -83,8 +83,9 @@ void main() {
       container
           .read(forumFirstMessagesProvider(uid).notifier)
           .request(guildId: 'g1', forumId: 'f1', postIds: const <String>['p1']);
-      await Future<void>.delayed(
-        forumPostDataDebounce + const Duration(milliseconds: 30),
+      await waitUntil(
+        () => container.read(forumFirstMessagesProvider(uid))['p1'] != null,
+        'p1 to load after the debounce',
       );
       expect(container.read(forumFirstMessagesProvider(uid))['p1'], isNotNull);
       expect(repository.requestedBatches, <List<String>>[
@@ -102,8 +103,9 @@ void main() {
       container
           .read(forumFirstMessagesProvider(uid).notifier)
           .request(guildId: 'g1', forumId: 'f1', postIds: const <String>['p1']);
-      await Future<void>.delayed(
-        forumPostDataDebounce + const Duration(milliseconds: 30),
+      await waitUntil(
+        () => container.read(forumFirstMessagesProvider(uid))['p1'] != null,
+        'p1 to load again after the rebuild',
       );
 
       expect(repository.requestedBatches, <List<String>>[
@@ -143,8 +145,10 @@ void main() {
       container
           .read(forumFirstMessagesProvider(uid).notifier)
           .request(guildId: 'g1', forumId: 'f1', postIds: const <String>['p2']);
-      await Future<void>.delayed(
-        forumPostDataDebounce + const Duration(milliseconds: 30),
+      // A stale p1 timer would have been armed first and fired before p2's.
+      await waitUntil(
+        () => container.read(forumFirstMessagesProvider(uid))['p2'] != null,
+        'p2 to load after the debounce',
       );
 
       expect(repository.requestedBatches, <List<String>>[

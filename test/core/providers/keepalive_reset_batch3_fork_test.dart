@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -189,7 +190,9 @@ void main() {
             .map((QuickSwitcherTextChannelResult r) => r.title),
         contains('secret-alpha'),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 10));
+      // Let open()'s background candidate warm-up (fakes and an in-memory
+      // database) finish before the rebuild.
+      await pumpEventQueue();
 
       // Simulate switching accounts/workspaces with empty channel repository
       // before rebuilding QuickSwitcher.
@@ -266,18 +269,35 @@ void main() {
         expect(container.read(typingIndicatorsProvider(uid)), isEmpty);
       });
 
-      final ProviderSubscription<VoiceTransmitHoldState> holdSub = container
-          .listen(voiceTransmitHoldProvider, (_, _) {}, fireImmediately: true);
-      addTearDown(holdSub.close);
-      container.read(voiceTransmitHoldProvider.notifier)
-        ..pressPushToTalk()
-        ..releasePushToTalk();
-      container
-        ..invalidate(voiceTransmitHoldProvider)
-        ..read(voiceTransmitHoldProvider);
-      expect(container.read(voiceTransmitHoldProvider).pushToTalkHeld, isFalse);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(container.read(voiceTransmitHoldProvider).pushToTalkHeld, isFalse);
+      // On a fake clock: the release timer started before the rebuild must not
+      // release a hold pressed after it.
+      fakeAsync((FakeAsync async) {
+        final ProviderContainer hold = ProviderContainer(
+          overrides: <Override>[
+            keybindPreferencesProvider.overrideWith(
+              _FixedKeybindPreferences.new,
+            ),
+          ],
+        );
+        final ProviderSubscription<VoiceTransmitHoldState> holdSub = hold
+            .listen(
+              voiceTransmitHoldProvider,
+              (_, _) {},
+              fireImmediately: true,
+            );
+        hold.read(voiceTransmitHoldProvider.notifier)
+          ..pressPushToTalk()
+          ..releasePushToTalk();
+        hold
+          ..invalidate(voiceTransmitHoldProvider)
+          ..read(voiceTransmitHoldProvider);
+        expect(hold.read(voiceTransmitHoldProvider).pushToTalkHeld, isFalse);
+        hold.read(voiceTransmitHoldProvider.notifier).pressPushToTalk();
+        async.elapse(const Duration(milliseconds: 80));
+        expect(hold.read(voiceTransmitHoldProvider).pushToTalkHeld, isTrue);
+        holdSub.close();
+        hold.dispose();
+      });
     },
   );
 }

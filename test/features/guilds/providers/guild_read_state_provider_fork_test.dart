@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_read_state_provider.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 
+import '../../../fork_support/wait_until.dart';
 import '../../../helpers/open_test_database.dart';
 
 String _recentSnowflake({Duration ago = const Duration(minutes: 30)}) {
@@ -124,16 +125,13 @@ void main() {
       ]);
 
       // Allow all in-flight and queued seeds to finish.
-      for (int i = 0; i < 40; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+      await waitUntil(() {
         final Map<String, GuildReadStateEntry> current = container.read(
           guildReadStateProvider,
         );
-        if ((current['guild-b']?.hasUnread ?? false) &&
-            !current.containsKey('guild-a')) {
-          break;
-        }
-      }
+        return (current['guild-b']?.hasUnread ?? false) &&
+            !current.containsKey('guild-a');
+      }, "user-b's seed to replace user-a's");
 
       final Map<String, GuildReadStateEntry> finalState = container.read(
         guildReadStateProvider,

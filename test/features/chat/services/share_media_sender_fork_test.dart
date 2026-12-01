@@ -39,6 +39,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/advanced_pref
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
+import '../../../fork_support/wait_until.dart';
 import '../../../helpers/instance_runtime_config_override.dart';
 import '../../../helpers/open_test_database.dart';
 
@@ -121,16 +122,8 @@ class _GatedXFile extends XFile {
       Stream<Uint8List>.value(bytes);
 }
 
-Future<void> _pumpUntil(WidgetTester tester, bool Function() isDone) async {
-  for (int i = 0; i < 200 && !isDone(); i++) {
-    await tester.pump(const Duration(milliseconds: 10));
-    final Duration realWait = i < 10
-        ? Duration.zero
-        : const Duration(milliseconds: 25);
-    await tester.runAsync(() => Future<void>.delayed(realWait));
-  }
-  expect(isDone(), isTrue);
-}
+Future<void> _pumpUntil(WidgetTester tester, bool Function() isDone) =>
+    pumpUntil(tester, isDone, 'the share to finish');
 
 class _MutableCurrentUserId extends CurrentUserId {
   void clear() {
