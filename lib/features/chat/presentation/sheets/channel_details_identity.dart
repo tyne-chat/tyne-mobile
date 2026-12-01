@@ -105,7 +105,7 @@ class _TopicCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: AnimatedSize(
+          child: ForkAnimatedSize(
             duration: context.motion.fast,
             curve: context.motion.curve,
             alignment: Alignment.topCenter,

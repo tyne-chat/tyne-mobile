@@ -16,6 +16,9 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
+// Fork imports.
+import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
+
 class ChannelAttachmentArea extends ConsumerWidget {
   const ChannelAttachmentArea({
     required this.channelId,
@@ -42,7 +45,7 @@ class ChannelAttachmentArea extends ConsumerWidget {
       return body;
     }
     return ClipRect(
-      child: AnimatedSize(
+      child: ForkAnimatedSize(
         duration: context.motion.panel,
         curve: Curves.easeOutCubic,
         alignment: Alignment.bottomCenter,
