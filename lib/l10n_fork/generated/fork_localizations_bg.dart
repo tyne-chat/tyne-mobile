@@ -1474,4 +1474,8 @@ class ForkLocalizationsBg extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'интервал след емоджи';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Политика за поверителност на приложението Tyne';
 }

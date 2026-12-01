@@ -1470,4 +1470,8 @@ class ForkLocalizationsDe extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'Emoji-Abstand';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'Datenschutzerklärung der Tyne-App';
 }
