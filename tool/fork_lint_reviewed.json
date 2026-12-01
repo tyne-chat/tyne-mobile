@@ -1489,14 +1489,6 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/settings/presentation/widgets/user_accessibility_preview.dart",
-      "symbol": "fluxer.app",
-      "reason": "TODO(tyne-chat/tyne#1031): the Accessibility preview links fluxer.app.",
-      "hash": "d017c82f94d056e1"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-branding",
       "file": "lib/features/settings/utils/oauth_authorize_url.dart",
       "symbol": "fluxer.dev",
       "count": 2,
