@@ -27,7 +27,19 @@ const Set<String> kAllSafetyRules = <String>{
   'synced-field-adapter-wholesale',
   'message-row-modal-host',
   'persona-and-markdown-hygiene',
+  'upstream-branding',
+  'fork-test-sleep',
 };
+
+/// Fork-owned test files (`*_fork_test.dart`, `fork_*_test.dart` under
+/// `test/`): linted for `fork-test-sleep` only (tyne-chat/tyne#1019).
+bool isForkTestFile(String file) {
+  if (!file.startsWith('test/') || !file.endsWith('_test.dart')) {
+    return false;
+  }
+  final String name = file.substring(file.lastIndexOf('/') + 1);
+  return name.endsWith('_fork_test.dart') || name.startsWith('fork_');
+}
 
 const Map<String, Set<String>> kRulesByLinter = <String, Set<String>>{
   'string': kAllStringRules,
