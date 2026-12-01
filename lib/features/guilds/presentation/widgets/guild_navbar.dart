@@ -143,6 +143,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/providers/instance/fork_fluxer_hosted_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
 
@@ -554,7 +555,7 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
       showExplore: showExplore,
       isStaff: isStaff,
       hideDirectMessages: hideDirectMessages,
-      serverListButtons: serverListButtons,
+      serverListButtons: forkServerListButtons(ref, serverListButtons),
       showHelp: !ref.watch(
         syncedExtrasPreferencesProvider.select(
           (SyncedExtrasState state) => state.hideHelpButton,
