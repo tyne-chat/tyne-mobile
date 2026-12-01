@@ -1392,7 +1392,7 @@
       "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
       "symbol": "fluxer.app",
       "count": 2,
-      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
       "hash": [
         "05304839a3b8d09a",
         "b215d6e5984a8b1e"
@@ -1403,7 +1403,7 @@
       "rule": "upstream-branding",
       "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
       "symbol": "canary.fluxer.app",
-      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
       "hash": "05304839a3b8d09a"
     },
     {
@@ -1412,7 +1412,7 @@
       "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
       "symbol": "web.fluxer.app",
       "count": 2,
-      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
       "hash": [
         "05304839a3b8d09a",
         "b215d6e5984a8b1e"
@@ -1423,7 +1423,7 @@
       "rule": "upstream-branding",
       "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
       "symbol": "web.canary.fluxer.app",
-      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
       "hash": "05304839a3b8d09a"
     },
     {
@@ -1432,7 +1432,7 @@
       "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
       "symbol": "fluxer.gg",
       "count": 3,
-      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
       "hash": [
         "05304839a3b8d09a",
         "b215d6e5984a8b1e"
@@ -1443,7 +1443,7 @@
       "rule": "upstream-branding",
       "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
       "symbol": "fluxer.com",
-      "reason": "TODO(tyne-chat/tyne#1024): lines 8-13 are always merged into parseInviteCode (#1024); lines 17-20 are used only when not self-hosted.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
       "hash": "b215d6e5984a8b1e"
     },
     {
