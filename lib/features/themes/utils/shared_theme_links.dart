@@ -20,7 +20,7 @@ RegExp sharedThemeLinkRegExpFor(String webAppBaseUrl) {
   final Set<String> bases = <String>{
     for (final String base in <String>[
       '$webAppBaseUrl/theme',
-      ...kOfficialThemeUrlBases,
+      ...forkOfficialThemeUrlBases(),
     ])
       ?normalizeGiftUrlBase(base),
   };
@@ -63,3 +63,11 @@ List<String> findSharedThemeIds(String content, {String? webAppBaseUrl}) {
   }
   return result;
 }
+
+// Fork: Fluxer's theme links are this instance's themes only on Fluxer's instance, as with gift and
+// invite links (tyne-chat/tyne#1029). On a self-hosted one such as Tyne's, a link to a theme on
+// Fluxer is an ordinary link, with no theme card. The web app does the same (`ThemeUtils.ts`).
+
+/// Fluxer's theme link bases, unless the instance is self-hosted.
+List<String> forkOfficialThemeUrlBases() =>
+    InstanceEndpoints.selfHosted ? const <String>[] : kOfficialThemeUrlBases;
