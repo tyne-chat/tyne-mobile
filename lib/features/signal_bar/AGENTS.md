@@ -57,6 +57,11 @@ use them and parses every shape by hand.
 - The three providers are not `autoDispose` and do not watch the account; each listens to
   `currentUserIdProvider` and, on a change, starts again from the new account's copy. READY drops
   nothing (`invalidate()` and `refresh()` in `onReady`), and nothing calls `ref.invalidate` on them.
+- **An answer that comes back too late is dropped:** the bar and the summary note, when they ask,
+  the account and a `_generation` that every build and account change bumps (a channel's load notes
+  `_account` and `_session`). An answer after disposal, an account change or a rebuild writes
+  nothing, and an account change forgets the shared request, so the new account asks for its own
+  (tyne-chat/tyne#1020).
 - **The device's copy** (`data/signal_bar_snapshot.dart`): per account under
   `signal_bar_snapshot_v1_<user>` in SharedPreferences, not synced: the bar, the enabled flag and
   entries of the 50 channels loaded last (`snapshotChats`), and the summary. `main.dart` loads the
