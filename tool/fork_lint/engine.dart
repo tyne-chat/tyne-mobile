@@ -752,6 +752,7 @@ Future<DartPipelineResult> _lintVersionAsync({
       file.startsWith('packages/fluxer_markdown_native/');
   final bool needsAnalyzer =
       !isAuxRepoTarget &&
+      !isForkTestFile(file) &&
       ((active.contains('async-ref') && sourceUnit.hasAwait) ||
           (active.contains('safety') &&
               safetyNeedsSemanticResolution(source, safetyRules)));
@@ -932,31 +933,39 @@ DartPipelineResult _runPassesOnIR({
   final bool isAuxSafetyOnlyTarget =
       file.startsWith('dart_sdk/') ||
       file.startsWith('packages/fluxer_markdown_native/');
+  // Fork test files run only `fork-test-sleep` (tyne-chat/tyne#1019).
+  final bool forkTest = isForkTestFile(file);
+  final Set<String> linters = forkTest
+      ? active.intersection(const <String>{'safety'})
+      : active;
+  final Set<String> ranSafetyRules = forkTest
+      ? safetyRules.intersection(const <String>{'fork-test-sleep'})
+      : safetyRules;
 
-  if (active.contains('string') && !isAuxSafetyOnlyTarget) {
+  if (linters.contains('string') && !isAuxSafetyOnlyTarget) {
     runStringPass(ir, emit);
   }
-  if (active.contains('async-ref') &&
+  if (linters.contains('async-ref') &&
       asyncRefRules.contains('async-ref') &&
       !isAuxSafetyOnlyTarget) {
     runAsyncRefPass(ir, emit);
   }
-  if (active.contains('safety')) {
-    runSafetyPass(ir, emit, rules: safetyRules);
+  if (linters.contains('safety')) {
+    runSafetyPass(ir, emit, rules: ranSafetyRules);
   }
 
   if (checkDirectives) {
     final Map<String, Set<String>> ranRulesByLinter = <String, Set<String>>{
-      if (active.contains('string')) 'string': kAllStringRules,
-      if (active.contains('async-ref')) 'async-ref': asyncRefRules,
-      if (active.contains('safety')) 'safety': safetyRules,
+      if (linters.contains('string')) 'string': kAllStringRules,
+      if (linters.contains('async-ref')) 'async-ref': asyncRefRules,
+      if (linters.contains('safety')) 'safety': ranSafetyRules,
     };
     final List<DirectiveProblem> dirProblems = sourceUnit.directives
         .collectDirectiveProblems(
           isLineEnabled: directiveEnabledLines != null
               ? directiveEnabledLines.contains
               : sourceUnit.isLineEnabled,
-          activeLinters: active,
+          activeLinters: linters,
           ranRulesByLinter: ranRulesByLinter,
           explicitRules: explicitRules,
         );
@@ -981,7 +990,7 @@ DartPipelineResult _runPassesOnIR({
 
   final Map<String, List<String>> byLinter = <String, List<String>>{
     for (final String l in kAllMobileLinters)
-      if (active.contains(l)) l: <String>[],
+      if (linters.contains(l)) l: <String>[],
   };
   for (final MobileLintDiagnostic d in diagnostics) {
     byLinter[d.linter]?.add(d.formatted);
