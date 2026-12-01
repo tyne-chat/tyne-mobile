@@ -1459,4 +1459,8 @@ class ForkLocalizationsHe extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => 'ריווח אימוג\'י';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy =>
+      'מדיניות הפרטיות של אפליקציית Tyne';
 }
