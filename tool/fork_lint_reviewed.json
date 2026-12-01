@@ -1246,7 +1246,7 @@
       "rule": "upstream-branding",
       "file": "lib/core/push/web_push/web_push_relay.dart",
       "symbol": "fluxer.com",
-      "reason": "TODO(tyne-chat/tyne#1027): iOS push delivery shows the Fluxer relay as in use.",
+      "reason": "Reviewed in source (tyne-chat/tyne#1027): the relay notice's link, shown only while Fluxer's relay is in use; Tyne's iOS builds report it as not used (forkSkipsFluxerPushRelay).",
       "hash": "0a0b6dfecae9ccfb"
     },
     {
