@@ -430,7 +430,7 @@
       "enclosing": "AppIconBadgeCoordinator.build",
       "symbol": "_pushSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -439,7 +439,7 @@
       "enclosing": "DeepLinkHandler.build",
       "symbol": "_subscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels app_links' uriLinkStream, a broadcast platform stream; the keepAlive provider is never disposed in the app."
     },
     {
       "linter": "safety",
@@ -448,7 +448,7 @@
       "enclosing": "desktopMessageNotificationBinding",
       "symbol": "sub.cancel",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -456,7 +456,7 @@
       "file": "lib/core/permissions/channel_effective_permissions.dart",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
     },
     {
       "linter": "safety",
@@ -465,7 +465,7 @@
       "enclosing": "fluxerSfx",
       "symbol": "sfx.dispose()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): FluxerSFX.dispose() awaits two audioplayers dispose() calls unguarded, but the keepAlive provider is never disposed or invalidated in the app, so only tests reach it."
     },
     {
       "linter": "safety",
@@ -474,7 +474,7 @@
       "enclosing": "fluxerMessageSfxBinding",
       "symbol": "sub.cancel",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -483,7 +483,7 @@
       "enclosing": "gatewayConnection",
       "symbol": "connection.dispose",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail."
     },
     {
       "linter": "safety",
@@ -492,7 +492,7 @@
       "enclosing": "channelLastMessageIndex",
       "symbol": "index.dispose()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails."
     },
     {
       "linter": "safety",
@@ -501,7 +501,7 @@
       "enclosing": "messageWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
     },
     {
       "linter": "safety",
@@ -510,7 +510,7 @@
       "enclosing": "mentionFeedWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
     },
     {
       "linter": "safety",
@@ -519,7 +519,7 @@
       "enclosing": "reactionWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
     },
     {
       "linter": "safety",
@@ -528,7 +528,7 @@
       "enclosing": "gatewayConnectBinding",
       "symbol": "backgroundDropGuard?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -537,7 +537,7 @@
       "enclosing": "gatewayEventListener",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -546,7 +546,7 @@
       "enclosing": "gatewayStateListener",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -555,7 +555,7 @@
       "enclosing": "gatewayReconnectBannerListener",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -564,7 +564,7 @@
       "enclosing": "connectivityListener",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels connectivity_plus' onConnectivityChanged, an EventChannel.receiveBroadcastStream (method_channel_connectivity.dart), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -573,7 +573,7 @@
       "enclosing": "applePushNotificationTapBinding",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -582,7 +582,7 @@
       "enclosing": "FcmMobileDeviceRegistration.build",
       "symbol": "tokenRefreshSubscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -591,7 +591,7 @@
       "enclosing": "PushNotificationsCoordinator.build",
       "symbol": "_messageSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -600,7 +600,7 @@
       "enclosing": "UnifiedPushMobileDeviceRegistration.build",
       "symbol": "_endpointSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -618,7 +618,7 @@
       "enclosing": "SavedMessagesNotifier.build",
       "symbol": "_realtimeSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -627,7 +627,7 @@
       "enclosing": "ackBatcherGatewayListener",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to GatewayConnection's stateChanges/events, broadcast controllers whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -636,7 +636,7 @@
       "enclosing": "ackBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
     },
     {
       "linter": "safety",
@@ -645,7 +645,7 @@
       "enclosing": "ChannelListViewModel.build",
       "symbol": "_subscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
     },
     {
       "linter": "safety",
@@ -654,7 +654,7 @@
       "enclosing": "readStateWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): ReadStateWriteBatcher.dispose() can fail only on a real SQLite error in getReadState, which should be reported; the keepAlive provider is never disposed in the app."
     },
     {
       "linter": "safety",
@@ -663,7 +663,7 @@
       "enclosing": "channelUnread",
       "symbol": "sourcesSub.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
     },
     {
       "linter": "safety",
@@ -708,7 +708,7 @@
       "enclosing": "ChannelPins.build",
       "symbol": "_realtimeSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -717,7 +717,7 @@
       "enclosing": "ChatViewModel.build",
       "symbol": "_eventsSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -726,7 +726,7 @@
       "enclosing": "messageRealtimeBus",
       "symbol": "bus.dispose",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): closes a StreamController, whose close() future never fails."
     },
     {
       "linter": "safety",
@@ -735,7 +735,7 @@
       "enclosing": "DmViewModel.build",
       "symbol": "_dmSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
     },
     {
       "linter": "safety",
@@ -744,7 +744,7 @@
       "enclosing": "UnreadDmChannels.build",
       "symbol": "_dmSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
     },
     {
       "linter": "safety",
@@ -753,7 +753,7 @@
       "enclosing": "ForumFirstMessages.build",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -762,7 +762,7 @@
       "enclosing": "GuildListViewModel.build",
       "symbol": "_subscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
     },
     {
       "linter": "safety",
@@ -771,7 +771,7 @@
       "enclosing": "GuildReadState.build",
       "symbol": "readStateSub.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
     },
     {
       "linter": "safety",
@@ -780,7 +780,7 @@
       "enclosing": "GlobalShortcuts.build",
       "symbol": "_stopHook()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
     },
     {
       "linter": "safety",
@@ -789,7 +789,7 @@
       "enclosing": "unreadInboxChannelList",
       "symbol": "sub.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a mergeVoidStreams subscription (a broadcast controller) and closes a StreamController; neither can fail."
     },
     {
       "linter": "safety",
@@ -798,7 +798,7 @@
       "enclosing": "PremiumStoreNotifier.build",
       "symbol": "purchases.cancel()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels in_app_purchase's purchaseStream, a StreamController.broadcast() in the platform implementations, whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -816,7 +816,7 @@
       "enclosing": "UserSettingsViewModel._watchUser",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
     },
     {
       "linter": "safety",
@@ -825,7 +825,7 @@
       "enclosing": "UserSettingsViewModel._watchSettings",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller."
     },
     {
       "linter": "safety",
@@ -834,7 +834,7 @@
       "enclosing": "VoiceConnectionStatsNotifier.build",
       "symbol": "_listener?.dispose()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): LiveKit's EventsListener.dispose() only cancels its own emitter subscriptions (EventsListenable.cancelAll), which cannot fail."
     },
     {
       "linter": "safety",
@@ -859,7 +859,7 @@
       "enclosing": "voiceWakelockCoordinator",
       "symbol": "apply(shouldEnable: false)",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail. Upstream's voice_wakelock_coordinator_test.dart checks that no error reaches the zone."
     },
     {
       "linter": "safety",
@@ -868,7 +868,7 @@
       "enclosing": "FluxerTtsService.build",
       "symbol": "_engine.dispose()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail."
     },
     {
       "linter": "safety",
@@ -877,7 +877,7 @@
       "enclosing": "fluxerTtsBinding",
       "symbol": "sub.cancel",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to MessageRealtimeBus, a StreamController.broadcast(), whose cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -886,7 +886,7 @@
       "enclosing": "entranceSoundPlayer",
       "symbol": "player.dispose()",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): EntranceSoundPlayer.dispose() awaits audioplayers unguarded, but the keepAlive provider is never disposed or invalidated in the app, so only tests reach it."
     },
     {
       "linter": "safety",
@@ -895,7 +895,7 @@
       "enclosing": "VoiceIosNativeRouteSync.build",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a Pigeon/EventChannel broadcast stream or LiveKit's device-change stream; cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -904,7 +904,7 @@
       "enclosing": "VoiceAvailableOutputRoutes.build",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a Pigeon/EventChannel broadcast stream or LiveKit's device-change stream; cancel() cannot fail."
     },
     {
       "linter": "safety",
@@ -913,7 +913,7 @@
       "enclosing": "VoiceOutputDevices.build",
       "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "TODO(tyne-chat/tyne#990): triage/fix pre-existing upstream finding uncovered by #983 linter rollout."
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a Pigeon/EventChannel broadcast stream or LiveKit's device-change stream; cancel() cannot fail."
     }
   ]
 }
