@@ -36,6 +36,7 @@ import 'package:fluxer_app/features/shell/providers/service_status/service_statu
 import 'package:fluxer_dart/export.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../fork_support/wait_until.dart';
 import '../../helpers/open_test_database.dart';
 
 class _ControllableUserPreferencesDao extends Fake
@@ -473,14 +474,17 @@ void main() {
 
           // Kick off initial refresh (hangs on request #1 -> _refreshInFlight = true).
           container.read(serviceStatusMaintenanceReadProvider);
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await waitUntil(() => httpClient.calls == 1, 'status request #1');
           expect(httpClient.calls, 1);
 
           // Invalidate while request #1 is in flight and re-read -> request #2 must run now.
           container
             ..invalidate(serviceStatusMaintenanceReadProvider)
             ..read(serviceStatusMaintenanceReadProvider);
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await waitUntil(
+            () => container.read(serviceStatusMaintenanceReadProvider) != null,
+            'status request #2 to set the maintenance',
+          );
 
           final ServiceStatusMaintenance? current = container.read(
             serviceStatusMaintenanceReadProvider,
@@ -494,7 +498,8 @@ void main() {
               utf8.encode(jsonEncode(const <String, Object?>{})),
             ),
           );
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+          // The stale response is in memory: let its handling run to the end.
+          await pumpEventQueue();
           expect(
             container.read(serviceStatusMaintenanceReadProvider)?.id,
             'maint-2',
