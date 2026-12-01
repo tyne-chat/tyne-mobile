@@ -1409,4 +1409,7 @@ class ForkLocalizationsKo extends ForkLocalizations {
 
   @override
   String get advancedSettingSpaceAfterEmojiKeyword => '이모지 간격';
+
+  @override
+  String get userSettingsNavTyneAppPrivacyPolicy => 'Tyne 앱 개인정보처리방침';
 }
