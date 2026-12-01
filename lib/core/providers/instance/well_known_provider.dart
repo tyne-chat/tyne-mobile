@@ -18,6 +18,11 @@ part 'well_known_provider.g.dart';
 class WellKnown extends _$WellKnown {
   @override
   Future<WellKnownFluxerResponse> build() async {
+    // Fork: a rebuild (a switch to another instance) supersedes this build's
+    // fetch. The notifier outlives it and `ref` is the element's current one,
+    // so `ref.mounted` stays true here (tyne-chat/tyne#912).
+    bool buildDisposed = false;
+    ref.onDispose(() => buildDisposed = true);
     final InstanceConfigSnapshot snapshot = ref.watch(activeInstanceProvider);
     final WellKnownFluxerResponse? cached = snapshot.wellKnown;
     if (cached != null) {
@@ -29,6 +34,10 @@ class WellKnown extends _$WellKnown {
     final WellKnownFluxerResponse response = await _fetch(
       ref.watch(fluxerDioProvider),
     );
+    // Fork: tyne-chat/tyne#912.
+    if (buildDisposed) {
+      return response;
+    }
     if (!_applyIfMounted(response)) {
       return response;
     }
