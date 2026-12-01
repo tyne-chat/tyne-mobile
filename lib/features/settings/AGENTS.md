@@ -170,6 +170,12 @@ empty state, with no error or retry (tyne-chat/tyne#350). Every card is built (a
   edits in upstream's most-changed file here.
 - **Push clean-up:** both `_logout` methods await `forkPushSignOutCleanupProvider` before upstream's
   invalidations, which reset the user id it reads.
+- **Fluxer's rows** (`user_settings_nav.dart`, `user_settings_nav_fork.dart`): upstream takes the
+  default instance, Tyne's here, for Fluxer's main instance. `userSettingsIsMainFluxerInstance` asks
+  whether the instance is not self-hosted (`forkInstanceIsFluxerHostedProvider`), which keeps "Join
+  Fluxer Labs" to Fluxer's instance; "Give feedback" shows everywhere and opens Tyne's issues on a
+  self-hosted instance (`forkFeedbackUrl`, tyne-chat/tyne#1021). The hand-overs are two gate bodies
+  in the nav, and the feedback URL in each layout of `user_settings_modal.dart`.
 - **Quick-switcher button & "Add a space after emoji":** the quick-switcher button is a `Notifier<bool>`
   over the SharedPreferences key `show_quick_switcher_button`, loaded in `main.dart`; its switch is first
   in the "Chat" section of `user_advanced_settings.dart`. The composer reads it; the sidebars'
