@@ -62,7 +62,7 @@ class _FakeCacheManager implements BaseCacheManager {
   final List<String> getFileStreamCalls = <String>[];
   int _seq = 0;
 
-  void seed(String key, Uint8List bytes, {DateTime? validTill}) {
+  File seed(String key, Uint8List bytes, {DateTime? validTill}) {
     final File f = File('${_rootDir.path}/entry_${_seq++}.png')
       ..writeAsBytesSync(bytes);
     _entries[key] = FileInfo(
@@ -71,6 +71,7 @@ class _FakeCacheManager implements BaseCacheManager {
       validTill ?? DateTime.now().add(const Duration(hours: 1)),
       key,
     );
+    return f;
   }
 
   @override
@@ -186,17 +187,23 @@ Future<void> _immediateCancelFuture() => (Completer<void>()..complete()).future;
 
 /// Pumps interleaved real-async and fake-async widget turns until [condition]
 /// holds (needed for real `dart:io` + `dart:ui` image codec multi-hop awaits
-/// inside `testWidgets`).
+/// inside `testWidgets`), failing with [what] after 10 s of real time.
+///
+/// Each turn lets the real event loop run (file reads and decodes complete
+/// there), then pumps a frame and the fake clock's timers that are already
+/// due (Dio's request path runs on zero-delay timers) without moving it.
 Future<void> _pumpUntil(
   WidgetTester tester,
-  bool Function() condition, {
-  int maxTurns = 30,
-}) async {
-  for (int i = 0; i < maxTurns && !condition(); i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 15)),
-    );
-    await tester.pump();
+  bool Function() condition,
+  String what,
+) async {
+  final Stopwatch waited = Stopwatch()..start();
+  while (!condition()) {
+    if (waited.elapsed > const Duration(seconds: 10)) {
+      fail('Timed out waiting for $what');
+    }
+    await tester.runAsync(pumpEventQueue);
+    await tester.pump(Duration.zero);
   }
 }
 
@@ -785,14 +792,20 @@ void main() {
         await _pumpUntil(
           tester,
           () => find.byType(Image).evaluate().isNotEmpty,
+          'the cached preview to mount',
         );
         await tester.pump();
-        for (int i = 0; i < 12; i++) {
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 15)),
-          );
-          await tester.pump();
-        }
+        // onCacheStateResolved(true) switches the full-res layer to keeping the
+        // thumbnail on error (forkMaxRetries set, no error placeholder).
+        await _pumpUntil(
+          tester,
+          () =>
+              tester
+                  .widget<ChatNetworkImage>(find.byType(ChatNetworkImage))
+                  .forkMaxRetries !=
+              null,
+          'the decoded preview to be reported as cached',
+        );
         // Pump past RetryingNetworkImage's 1s + 2s + 4s + 8s = 15s retry delays
         // (forkMaxRetries: kMediaLoadRetryDelays.length == 4).
         for (int i = 0; i < 18; i++) {
@@ -818,7 +831,10 @@ void main() {
             'https://media.tyne.test/attachments/1/2/corrupt.png?format=webp&width=320';
         const String corruptFullUrl =
             'https://media.tyne.test/attachments/1/2/corrupt.png';
-        cache.seed(corruptThumbUrl, Uint8List.fromList(<int>[0, 1, 2, 3, 4]));
+        final File corruptFile = cache.seed(
+          corruptThumbUrl,
+          Uint8List.fromList(<int>[0, 1, 2, 3, 4]),
+        );
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
@@ -846,12 +862,25 @@ void main() {
             ),
           ),
         );
-        for (int i = 0; i < 12; i++) {
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 15)),
-          );
-          await tester.pump();
-        }
+        // Wait until decoding the corrupt preview has failed (dart:io read and
+        // dart:ui decode), watched on the image-cache entry that the preview's
+        // FileImage shares, so a corrupt preview wrongly reported as usable
+        // would show in the checks below.
+        bool corruptPreviewFailed = false;
+        final ImageStream corruptPreview = FileImage(
+          corruptFile,
+        ).resolve(ImageConfiguration.empty);
+        final ImageStreamListener corruptListener = ImageStreamListener(
+          (ImageInfo image, bool _) => image.dispose(),
+          onError: (Object _, StackTrace? _) => corruptPreviewFailed = true,
+        );
+        corruptPreview.addListener(corruptListener);
+        await _pumpUntil(
+          tester,
+          () => corruptPreviewFailed,
+          'the corrupt preview to fail to decode',
+        );
+        corruptPreview.removeListener(corruptListener);
         for (int i = 0; i < 18; i++) {
           await tester.pump(const Duration(seconds: 1));
         }
@@ -880,7 +909,11 @@ void main() {
             ),
           ),
         );
-        await _pumpUntil(tester, () => staleResolved != null);
+        await _pumpUntil(
+          tester,
+          () => staleResolved != null,
+          'the stale preview to resolve',
+        );
         expect(staleResolved, isTrue);
         expect(find.byType(Image), findsOneWidget);
         expect(staleCache.getFileStreamCalls, isEmpty);
@@ -960,7 +993,11 @@ void main() {
             ),
           ),
         );
-        await _pumpUntil(tester, () => SeenMediaUrls.contains(fullUrl));
+        await _pumpUntil(
+          tester,
+          () => SeenMediaUrls.contains(fullUrl),
+          'the full-res image to load',
+        );
         final AnimatedOpacity firstFade = tester.widget<AnimatedOpacity>(
           find.byType(AnimatedOpacity),
         );
@@ -1222,7 +1259,11 @@ void main() {
             ],
           ),
         );
-        await _pumpUntil(tester, () => page1Started.isCompleted);
+        await _pumpUntil(
+          tester,
+          () => page1Started.isCompleted,
+          'the page 1 preload to start',
+        );
         await tester.pump(const Duration(milliseconds: 10));
         expect(page1Started.isCompleted, isTrue);
         expect(page1Cancelled, isFalse);
@@ -1230,6 +1271,9 @@ void main() {
         // Swipe PageView left from page 0 to page 1.
         await tester.drag(find.byType(PageView), const Offset(-320, 0));
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        // The snap animation is still short of page 1 (0.996) after one 500 ms
+        // frame; this frame settles it, so page 1 becomes the page and promotes.
         await tester.pump(const Duration(milliseconds: 500));
 
         // Page 1's speculative transfer MUST still be alive (promoted, NOT cancelled)!
@@ -1242,7 +1286,11 @@ void main() {
         page1Stream.add(_kTinyPng);
         unawaited(page1Stream.close());
         await tester.pump(const Duration(milliseconds: 20));
-        await _pumpUntil(tester, () => SeenMediaUrls.contains(items[1].url));
+        await _pumpUntil(
+          tester,
+          () => SeenMediaUrls.contains(items[1].url),
+          'page 1 to load from the promoted transfer',
+        );
         expect(
           adapter.requests.where((r) => r.uri.toString() == items[1].url),
           hasLength(1),
@@ -1376,12 +1424,11 @@ void main() {
 
         // Page 0 is not in the cache, so every foreground attempt fails with a
         // network error and keeps retrying (1 s, 2 s, 4 s, 8 s, then 16 s).
+        // The fake cache fails without I/O, so these failures, the retry
+        // timers and any preload request all run on the fake clock.
         await tester.pumpWidget(shell(setup.items, setup.preloader));
         for (int i = 0; i < 20; i++) {
           await tester.pump(const Duration(seconds: 1));
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 5)),
-          );
         }
         expect(
           setup.cache.getFileStreamCalls
@@ -1394,14 +1441,19 @@ void main() {
         // The connection recovers: the next retry loads page 0, and only then
         // does the preloader fetch its neighbour, once.
         setup.cache.seed(setup.items[0].url, _kTinyPng);
-        for (int i = 0; i < 20 && setup.adapter.requests.isEmpty; i++) {
+        int page0Attempts() => setup.cache.getFileStreamCalls
+            .where((String url) => url == setup.items[0].url)
+            .length;
+        final int failedAttempts = page0Attempts();
+        for (int i = 0; i < 20 && page0Attempts() == failedAttempts; i++) {
           await tester.pump(const Duration(seconds: 1));
-          await _pumpUntil(
-            tester,
-            () => setup.adapter.requests.isNotEmpty,
-            maxTurns: 3,
-          );
         }
+        // Loading page 0 is a real dart:io read and dart:ui decode.
+        await _pumpUntil(
+          tester,
+          () => setup.adapter.requests.isNotEmpty,
+          'the neighbour preload once page 0 loads',
+        );
         expect(
           setup.adapter.requests.map((RequestOptions r) => r.uri.toString()),
           <String>[setup.items[1].url],
@@ -1423,19 +1475,17 @@ void main() {
       await _pumpUntil(
         tester,
         () => find.byType(MediaLoadErrorPlaceholder).evaluate().isNotEmpty,
-        maxTurns: 100,
+        'the undecodable page to show its error',
       );
       // The page shows its error (and so does its strip thumbnail).
       expect(find.byType(MediaLoadErrorPlaceholder), findsWidgets);
-      // Dio's request path needs fake time to advance, not only microtasks.
-      for (int i = 0; i < 20 && setup.adapter.requests.isEmpty; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-        await _pumpUntil(
-          tester,
-          () => setup.adapter.requests.isNotEmpty,
-          maxTurns: 3,
-        );
-      }
+      // Dio's request path needs the fake clock's due timers to run, not only
+      // microtasks: _pumpUntil pumps them.
+      await _pumpUntil(
+        tester,
+        () => setup.adapter.requests.isNotEmpty,
+        'the neighbour preload',
+      );
       expect(
         setup.adapter.requests.map((RequestOptions r) => r.uri.toString()),
         <String>[setup.items[1].url],
@@ -1753,7 +1803,11 @@ void main() {
             ),
           ),
         );
-        await _pumpUntil(tester, () => SeenMediaUrls.contains(fullUrl));
+        await _pumpUntil(
+          tester,
+          () => SeenMediaUrls.contains(fullUrl),
+          'the full-res image to load',
+        );
         await tester.pump();
 
         // Even though AnimatedOpacity never transitioned (1.0 -> 1.0), the
@@ -2120,7 +2174,11 @@ void main() {
             ],
           ),
         );
-        await _pumpUntil(tester, () => page1Started.isCompleted);
+        await _pumpUntil(
+          tester,
+          () => page1Started.isCompleted,
+          'the page 1 preload to start',
+        );
         await tester.pump(const Duration(milliseconds: 10));
         expect(page1Started.isCompleted, isTrue);
         expect(page1Cancelled, isFalse);
@@ -2343,7 +2401,11 @@ void main() {
             ],
           ),
         );
-        await _pumpUntil(tester, () => n1Started.isCompleted);
+        await _pumpUntil(
+          tester,
+          () => n1Started.isCompleted,
+          'the neighbour 1 preload to start',
+        );
         await tester.pump(const Duration(milliseconds: 10));
         expect(n1Started.isCompleted, isTrue);
 
@@ -2355,7 +2417,11 @@ void main() {
         // Finish neighbor 1 -> remaining neighbors (items[2], items[3]) MUST continue loading!
         n1Stream.add(_kTinyPng);
         unawaited(n1Stream.close());
-        await _pumpUntil(tester, () => n2Requested.isCompleted);
+        await _pumpUntil(
+          tester,
+          () => n2Requested.isCompleted,
+          'the neighbour 2 preload request',
+        );
         for (int i = 0; i < 6; i++) {
           await tester.pump(const Duration(milliseconds: 20));
         }
