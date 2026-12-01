@@ -35,16 +35,18 @@ import 'package:go_router/go_router.dart';
 // ignore: directives_ordering
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/fluxer_timestamp_pill.dart';
 
+// Fork: a fluxer: link is converted to a link on the instance's own host, not on fluxer.app, which
+// is a channel-link host only on Fluxer's instance (tyne-chat/tyne#1025).
 String _fluxerAppLinkToHttps(String href) {
   if (href.startsWith('fluxer://')) {
     final Uri uri = Uri.parse(href);
-    return 'https://fluxer.app${uri.path}';
+    return '${_forkAppLinkOrigin()}${uri.path}';
   }
   if (href.startsWith('fluxer:/')) {
-    return 'https://fluxer.app/${href.substring('fluxer:/'.length)}';
+    return '${_forkAppLinkOrigin()}/${href.substring('fluxer:/'.length)}';
   }
   if (href.startsWith('fluxer:')) {
-    return 'https://fluxer.app/${href.substring('fluxer:'.length)}';
+    return '${_forkAppLinkOrigin()}/${href.substring('fluxer:'.length)}';
   }
   return href;
 }
@@ -374,3 +376,9 @@ UserSettingsDeepLinkTarget? _parseSettingsDeepLinkHref(String href) {
   }
   return parseUserSettingsDeepLink(fluxerPath);
 }
+
+// Fork: the origin `_fluxerAppLinkToHttps` gives fluxer: links, the instance web app's host, which
+// `parseChannelJumpLink` and `parseAppPageLink` always accept (tyne-chat/tyne#1025). The result
+// is only parsed, never opened.
+String _forkAppLinkOrigin() =>
+    'https://${channelJumpHostFromBaseUrl(_instanceWebAppBase()) ?? ''}';
