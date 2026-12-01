@@ -121,33 +121,12 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="${deepLinkScheme}" android:host="settings" android:pathPrefix="/user" />
             </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/channels" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/invite" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/gift" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/users" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/settings/user" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/reset" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/notifications" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/you" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/channels" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/invite" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/gift" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/users" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/settings/user" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/reset" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/notifications" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/you" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="fluxer.gg" />
-            </intent-filter>
+            <!-- Fork: no https app links (tyne-chat/tyne#1039). Upstream's two autoVerify filters
+                 here named Fluxer's hosts (web.fluxer.app, web.canary.fluxer.app, fluxer.gg), whose
+                 assetlinks.json lists only Fluxer's apps, so Tyne offered itself for Fluxer's links
+                 in the chooser below Android 12 and listed them among its supported links. Tyne
+                 claims no instance's https links; its own links use the deepLinkScheme filters
+                 above. test/build/upstream_link_domains_fork_test.dart checks it. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
