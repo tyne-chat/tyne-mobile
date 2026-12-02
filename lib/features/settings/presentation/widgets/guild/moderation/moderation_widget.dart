@@ -12,6 +12,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+
 const int _contentWarningTextMaxLength = 200;
 
 const Color _verificationLowColor = Color(0xFF22C55E);
@@ -112,7 +116,7 @@ class _GuildModerationWidgetState extends ConsumerState<GuildModerationWidget> {
         padding: settingsScrollPadding(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
+          children: _forkVisibleSections(ref, <Widget>[
             FluxerSettingsSection(
               title: l10n.guildSettingsModerationVerificationTitle,
               description: l10n.guildSettingsModerationVerificationDescription,
@@ -154,17 +158,10 @@ class _GuildModerationWidgetState extends ConsumerState<GuildModerationWidget> {
               ],
             ),
             FluxerSettingsSection(
+              key: _forkContentFilterSectionKey,
               title: l10n.guildSettingsModerationContentFilterTitle,
               description: l10n.guildSettingsModerationContentFilterDescription,
               children: <Widget>[
-                if (isDiscoverable)
-                  Text(
-                    l10n.guildSettingsModerationContentFilterDiscoveryNote,
-                    style: context.textStyles.bodySmall.copyWith(
-                      color: context.colors.textSecondary,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
                 FluxerRadioGroup<int>(
                   value: _explicitContentFilter,
                   items: _contentFilterOptions
@@ -178,9 +175,6 @@ class _GuildModerationWidgetState extends ConsumerState<GuildModerationWidget> {
                       )
                       .toList(),
                   onChanged: (int value) {
-                    if (isDiscoverable && value != 2) {
-                      return;
-                    }
                     setState(() => _explicitContentFilter = value);
                   },
                 ),
@@ -226,7 +220,7 @@ class _GuildModerationWidgetState extends ConsumerState<GuildModerationWidget> {
                   ),
                 ],
               ),
-          ],
+          ]),
         ),
       ),
     );
@@ -380,3 +374,27 @@ String _filterAllLabel(FluxerLocalizations l10n) =>
     l10n.guildSettingsContentFilterAll;
 String _filterAllDescription(FluxerLocalizations l10n) =>
     l10n.guildSettingsContentFilterAllDescription;
+
+// Fork: content filtering (tyne-chat/tyne#1049). A community listed in Explore
+// chooses its own filter: upstream keeps it on "Filter everyone", ignores other
+// choices and shows a note saying it can't change while the community is
+// listed. And the section is hidden where the instance runs no classifier,
+// since without one nothing is ever flagged and the filter does nothing.
+
+const Key _forkContentFilterSectionKey = ValueKey<Symbol>(
+  #guildModerationContentFilter,
+);
+
+List<Widget> _forkVisibleSections(WidgetRef ref, List<Widget> sections) {
+  final bool nsfwClassifierEnabled = ref.watch(
+    instanceRuntimeConfigProvider.select(
+      (InstanceRuntimeConfig config) => config.nsfwClassifierEnabled,
+    ),
+  );
+  if (nsfwClassifierEnabled) {
+    return sections;
+  }
+  return sections
+      .where((Widget section) => section.key != _forkContentFilterSectionKey)
+      .toList();
+}
