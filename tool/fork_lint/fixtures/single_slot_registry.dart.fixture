@@ -1,0 +1,163 @@
+// Fixture for `single-slot-registry` (tyne-chat/tyne#1047, #1048): lines
+// ending in `// reported` are reported.
+
+class Host {}
+
+typedef Handler = void Function();
+
+// The #1047 shape: a later registrant overwrites the slot, and when it leaves
+// it clears the slot the earlier one still needs.
+class VoiceTargetCoordinator {
+  Host? _target;
+
+  void register(Host target) {
+    _target = target; // reported
+  }
+
+  void unregister(Host target) {
+    if (_target == target) {
+      _target = null;
+    }
+  }
+}
+
+class IdenticalBridge {
+  Host? _host;
+
+  void attach(Host host) {
+    _host = host; // reported
+  }
+
+  void detach(Host host) {
+    if (identical(host, _host)) {
+      _host = null;
+    }
+  }
+}
+
+class EarlyReturnBridge {
+  Handler? _listener;
+
+  void attach(Handler listener) {
+    this._listener = listener; // reported
+  }
+
+  void detach(Handler listener) {
+    if (_listener != listener) {
+      return;
+    }
+    _listener = null;
+  }
+}
+
+class ActiveSheetNotifier {
+  Host? state;
+
+  void show(Host sheet) => state = sheet; // reported
+
+  void hide(Host sheet) {
+    if (state == sheet) state = null;
+  }
+}
+
+mixin FocusRegistry {
+  Handler? _focus;
+
+  void registerFocus({required Handler focus}) {
+    _focus = focus; // reported
+  }
+
+  void unregisterFocus({required Handler focus}) {
+    if (!identical(_focus, focus)) return;
+    _focus = null;
+  }
+}
+
+Host? _activeHost;
+
+void registerActiveHost(Host host) {
+  _activeHost = host; // reported
+}
+
+void unregisterActiveHost(Host host) {
+  if (_activeHost == host) {
+    _activeHost = null;
+  }
+}
+
+// Not reported: a value, not a registrant.
+class TabOutline {
+  String? _expandedTab;
+
+  void setActiveTab(String tab) {
+    _expandedTab = tab;
+  }
+
+  void collapse(String tab) {
+    if (_expandedTab == tab) {
+      _expandedTab = null;
+    }
+  }
+}
+
+// Not reported: cleared whatever it holds (reset, not a registry check).
+class ResetBridge {
+  Host? _host;
+
+  void attach(Host host) {
+    _host = host;
+  }
+
+  void detach(Host host) {
+    _host = null;
+  }
+}
+
+// Not reported: every registrant is kept (the fix).
+class ListRegistry {
+  final List<Host> _hosts = <Host>[];
+
+  Host? get current => _hosts.isEmpty ? null : _hosts.last;
+
+  void register(Host host) => _hosts.add(host);
+
+  void unregister(Host host) => _hosts.remove(host);
+}
+
+// Not reported: leaving hands back to another registrant instead of null.
+class HandBackRegistry {
+  Host? _current;
+  Host? _previous;
+
+  void register(Host host) {
+    _previous = _current;
+    _current = host;
+  }
+
+  void unregister(Host host) {
+    if (_current == host) {
+      _current = _previous;
+    }
+  }
+}
+
+// Not reported: the write runs later, in a closure; and a local of the same
+// name is not the slot.
+class DeferredAndLocal {
+  Host? _host;
+
+  void attach(Host host) {
+    Future<void>(() {
+      _host = host;
+    });
+    Host? _other;
+    _other = host;
+    print(_other);
+  }
+
+  void detach(Host host) {
+    if (_host == host) {
+      _host = null;
+    }
+  }
+}
