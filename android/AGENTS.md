@@ -139,6 +139,7 @@ reply path for iOS sends the same).
 | Keyboard inset fix | in `ForkMainActivity.kt`: `onWindowFocusChanged`, `insetResync`, `scheduleInsetResync`, `resyncFlutterInsets`, two companion constants, `onDestroy` |
 | Push library | `embedded-fcm-distributor` for every flavour, its keep rule last in `app/proguard-rules.pro`, and the google-services plugin applied whenever `app/google-services.json` exists (upstream: `fcm` tasks only) |
 | No https app links (tyne-chat/tyne#1039) | upstream's two `autoVerify` filters for Fluxer's hosts removed from the main manifest, with a `<!-- Fork: … -->` comment in their place. `stable` and `beta` lose them too; neither is shipped |
+| Tyne Test without Play's billing permission (tyne-chat/tyne#462) | fork-owned `app/src/forkPlayTest/AndroidManifest.xml` (not a source set) removes `com.android.vending.BILLING`, added to the variants' manifests only in the `tynePlayTest` block of `app/build.gradle.kts`. Builds without the billing module have no Play Billing Library, and Play refuses a bundle that asks for the permission anyway ("Play Billing Library version AIDL") |
 | SDK level | `compileSdk = 37` in place of Flutter's value, with null-safe `taskInfo` in `InAppBrowserTasks` and `SsoAuthSessionTasks`; nothing records why |
 
 Upstream changes the main manifest, `MainActivity.kt` and `app/build.gradle.kts` most, so rebase
