@@ -29,6 +29,7 @@ const Set<String> kAllSafetyRules = <String>{
   'persona-and-markdown-hygiene',
   'upstream-branding',
   'fork-test-sleep',
+  'single-slot-registry',
 };
 
 /// Fork-owned test files (`*_fork_test.dart`, `fork_*_test.dart` under
