@@ -63,6 +63,42 @@ def rewrite(relative: str, *changes: tuple[str, str] | tuple[str, str, str]) -> 
     print(f"Updated {relative}")
 
 
+# The permission prompts iOS shows name the app (tyne-chat/tyne#1066).
+USAGE_DESCRIPTION_KEYS = (
+    "NSCameraUsageDescription",
+    "NSFaceIDUsageDescription",
+    "NSLocalNetworkUsageDescription",
+    "NSMicrophoneUsageDescription",
+    "NSMotionUsageDescription",
+    "NSPhotoLibraryAddUsageDescription",
+    "NSPhotoLibraryUsageDescription",
+)
+
+
+def rebrand_usage_descriptions() -> None:
+    """Says Tyne instead of Fluxer in the permission prompts, in English and every translation.
+
+    English is in Info.plist; the translations are in InfoPlist.xcstrings, which holds only
+    these prompts, so every "Fluxer" in it is one of them.
+    """
+    plist_path = ROOT / "ios" / "Runner" / "Info.plist"
+    plist = plist_path.read_text()
+    for key in USAGE_DESCRIPTION_KEYS:
+        match = re.search(rf"(<key>{key}</key>\s*<string>)([^<]*)(</string>)", plist)
+        if match is None:
+            raise IdentityError(f"ios/Runner/Info.plist: upstream's {key} is gone")
+        plist = plist[: match.start(2)] + match.group(2).replace("Fluxer", "Tyne") + plist[match.end(2) :]
+    plist_path.write_text(plist)
+    print("Updated the permission prompts in ios/Runner/Info.plist")
+
+    strings_path = ROOT / "ios" / "Runner" / "InfoPlist.xcstrings"
+    strings = strings_path.read_text()
+    if "Fluxer" not in strings and "Tyne" not in strings:
+        raise IdentityError("ios/Runner/InfoPlist.xcstrings: upstream's prompts are gone")
+    strings_path.write_text(strings.replace("Fluxer", "Tyne"))
+    print("Updated the permission prompts in ios/Runner/InfoPlist.xcstrings")
+
+
 def plist_string_array(key: str, values: list[str]) -> tuple[str, str, str]:
     """Replaces the whole <array> of strings under `key` in a plist file."""
     items = "".join(f"\n\t\t<string>{value}</string>" for value in values)
@@ -126,6 +162,7 @@ def apply(team_id: str) -> None:
             f"<key>RTCAppGroupIdentifier</key>\n\t<string>{APP_GROUP}</string>",
         ),
     )
+    rebrand_usage_descriptions()
     # Upstream's 217163f84 (2026-11) moved the app group from ios/Runner/Assistant/AssistantDefaults.swift.
     rewrite("ios/Shared/PushNotificationPayload.swift", (f'"{UPSTREAM_APP_GROUP}"', f'"{APP_GROUP}"'))
     rewrite("ios/BroadcastExtension/SampleHandler.swift", (f'"{UPSTREAM_APP_GROUP}"', f'"{APP_GROUP}"'))
