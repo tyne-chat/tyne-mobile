@@ -302,6 +302,11 @@ if (project.hasProperty("tynePlayTest")) {
         manifestPlaceholders["appLabel"] = "Tyne Test"
         manifestPlaceholders["measureApiKey"] = ""
     }
+    // Fork: Play refuses a bundle that asks for the billing permission without the Play Billing
+    // Library, which builds without the billing module leave out; Tyne Test drops the permission.
+    androidComponents.onVariants { variant ->
+        variant.sources.manifests.addStaticManifestFile("src/forkPlayTest/AndroidManifest.xml")
+    }
 }
 if (project.hasProperty("tyneDev")) {
     android.productFlavors.getByName("canary") {
