@@ -35,8 +35,21 @@ class AppUpdateService {
   // ignore: do_not_use_environment -- compile-time build config
   static const String _kGitHubRepo = String.fromEnvironment(
     'FORK_UPDATE_REPO',
-    defaultValue: 'tyne-chat/tyne-mobile',
+    defaultValue: _kTyneReleasesRepo,
   );
+  static const String _kTyneReleasesRepo = 'tyne-chat/tyne-mobile';
+
+  // Tyne's releases are this app. Tyne Test updates through Google Play and
+  // Tyne Dev through the phone broker, and an APK of chat.tyne.app would only
+  // be refused there as "for a different app" (tyne-chat/tyne#1075). A test
+  // build pointed at another repository is offered its releases as before.
+  static const String _kTyneReleasesPackage = 'chat.tyne.app';
+
+  /// Whether the releases this build follows are for the app [packageName].
+  @visibleForTesting
+  static bool followsReleasesFor(String packageName) =>
+      _kGitHubRepo != _kTyneReleasesRepo ||
+      packageName == _kTyneReleasesPackage;
   static const String _kLatestReleaseUrl =
       'https://api.github.com/repos/$_kGitHubRepo/releases/latest';
 
@@ -66,6 +79,9 @@ class AppUpdateService {
 
     try {
       final PackageInfo packageInfo = await PackageInfo.fromPlatform();
+      if (!followsReleasesFor(packageInfo.packageName)) {
+        return null;
+      }
       final Response<dynamic> response = await _dio.get<dynamic>(
         _kLatestReleaseUrl,
         options: Options(
