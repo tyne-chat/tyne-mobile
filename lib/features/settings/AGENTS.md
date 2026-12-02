@@ -207,6 +207,11 @@ empty state, with no error or retry (tyne-chat/tyne#350). Every card is built (a
   (`domain/guild/expressions/guild_emoji_list_order.dart`) and `guildEmojiListOrderProvider`; three small
   hand-offs in `guild_emoji_settings_widget.dart`. The row keeps its neighbours' gutter. A choice made before the
   saved ones are read keeps the other saved one.
+- **Community content filtering** (tyne-chat/tyne#1049, `guild_moderation_widget.dart`): a community listed
+  in Explore chooses its own filter (upstream locks "Filter everyone" and shows a note), and the section is
+  hidden when the instance runs no NSFW classifier (`InstanceRuntimeConfig.nsfwClassifierEnabled`, from
+  discovery's `features.nsfw_classifier_enabled`). The hand-overs are a key on the section and
+  `_forkVisibleSections(ref, ...)` around the page's list, so upstream's lines keep their indentation.
 
 ## Other traps
 

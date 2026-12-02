@@ -1,7 +1,9 @@
 // Fork: the instance's server list buttons (`community.server_list_buttons` in
 // /.well-known/fluxer), which the fork adds to the runtime config so the server
-// list hides the buttons the instance turns off. Kept out of upstream's
-// instance_runtime_config_test.dart so that file stays as upstream has it.
+// list hides the buttons the instance turns off, and whether it runs an NSFW
+// classifier (`features.nsfw_classifier_enabled`, tyne-chat/tyne#1049). Kept
+// out of upstream's instance_runtime_config_test.dart so that file stays as
+// upstream has it.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -12,10 +14,12 @@ import 'package:fluxer_dart/export.dart';
 import '../../helpers/well_known_fixture.dart';
 
 /// upstream's well-known fixture, with [community] merged into its
-/// `community` block and [branding] into `app_public.branding`.
+/// `community` block, [branding] into `app_public.branding` and [features]
+/// into `features`.
 WellKnownFluxerResponse _wellKnown({
   Map<String, Object?> community = const <String, Object?>{},
   Map<String, Object?> branding = const <String, Object?>{},
+  Map<String, Object?> features = const <String, Object?>{},
 }) {
   final Map<String, dynamic> json =
       jsonDecode(
@@ -28,6 +32,7 @@ WellKnownFluxerResponse _wellKnown({
           )
           as Map<String, dynamic>;
   (json['community'] as Map<String, dynamic>).addAll(community);
+  (json['features'] as Map<String, dynamic>).addAll(features);
   ((json['app_public'] as Map<String, dynamic>)['branding']
           as Map<String, dynamic>)
       .addAll(branding);
@@ -35,6 +40,27 @@ WellKnownFluxerResponse _wellKnown({
 }
 
 void main() {
+  group('NSFW classifier from the instance', () {
+    test('counts as running when the instance says nothing about it', () {
+      expect(
+        InstanceRuntimeConfig.fromWellKnown(_wellKnown()).nsfwClassifierEnabled,
+        isTrue,
+      );
+      expect(InstanceRuntimeConfig.defaults.nsfwClassifierEnabled, isTrue);
+    });
+
+    test('is off when the instance says it runs none', () {
+      final InstanceRuntimeConfig config = InstanceRuntimeConfig.fromWellKnown(
+        _wellKnown(
+          features: <String, Object?>{'nsfw_classifier_enabled': false},
+        ),
+      );
+
+      expect(config.nsfwClassifierEnabled, isFalse);
+      expect(config, isNot(InstanceRuntimeConfig.fromWellKnown(_wellKnown())));
+    });
+  });
+
   group('server list buttons from the instance', () {
     test('show every button when the instance says nothing about them', () {
       final InstanceRuntimeConfig config = InstanceRuntimeConfig.fromWellKnown(
