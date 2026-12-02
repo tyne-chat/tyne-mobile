@@ -131,6 +131,11 @@ Enforced statically by `tool/fork_lint.dart` (`safety` and `async-ref` passes, p
   returns, and other value reads count as non-fence reads; known gap: external-receiver helpers
   and assignments inside loops): reset fields unconditionally at the top of `build()` before any
   early return, or clear in top-of-`build()` `ref.onDispose()` / listeners.
+- **Registries keep every registrant** (`single-slot-registry`): a coordinator that widgets register
+  with from `initState` must not hold one registrant in a single slot that `unregister` clears; when
+  two overlap (a page fading out, a sheet over a page) the one still shown is lost
+  (tyne-chat/tyne#1047, #1048). Known gap: a slot set from a `String`, number or `bool` is not
+  checked.
 
 ## Fragile areas
 
