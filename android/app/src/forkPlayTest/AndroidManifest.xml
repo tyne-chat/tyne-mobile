@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork: merged into Tyne Test builds only (`tynePlayTest` in app/build.gradle.kts, tyne-chat/tyne#462).
+     Not a source set: nothing else reads this folder. Upstream's main manifest asks for Play's billing
+     permission, but builds without the billing module (tool/configure_build.dart, `oss`) have no Play
+     Billing Library, and Google Play refuses such a bundle as "Play Billing Library version AIDL".
+     Tyne sells nothing, so Tyne Test drops the permission. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
+</manifest>
