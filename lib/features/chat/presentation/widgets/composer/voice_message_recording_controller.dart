@@ -802,27 +802,46 @@ class ActiveVoiceRecordingTarget {
   const ActiveVoiceRecordingTarget({
     required this.controller,
     required this.startLockedRecording,
+    this.isOnScreen,
   });
 
   final VoiceMessageRecordingController controller;
   final Future<void> Function() startLockedRecording;
+
+  /// Whether the composer is the one the user sees: its route is the current
+  /// one. Null counts as on screen.
+  final bool Function()? isOnScreen;
 }
 
+// Fork: every mounted composer column re-keys its composer when the global
+// channel changes, so a server switch creates a composer for the new channel
+// in the page fading in and in the page fading out, and the last one built
+// registers last. A single slot then pointed at the outgoing page's composer,
+// and its dispose cleared the slot: the voice button in the attachment panel
+// found no target and did nothing until the next channel change
+// (tyne-chat/tyne#1047). The coordinator keeps every registered composer and
+// hands out the newest one on screen.
 class ActiveVoiceRecordingCoordinator {
-  ActiveVoiceRecordingTarget? _target;
+  final List<ActiveVoiceRecordingTarget> _targets =
+      <ActiveVoiceRecordingTarget>[];
 
-  ActiveVoiceRecordingTarget? get target => _target;
+  ActiveVoiceRecordingTarget? get target {
+    for (final ActiveVoiceRecordingTarget target in _targets.reversed) {
+      if (target.isOnScreen?.call() ?? true) {
+        return target;
+      }
+    }
+    return _targets.isEmpty ? null : _targets.last;
+  }
 
-  // Fork: register pairs with unregister below, which a setter could not mirror.
-  // ignore: use_setters_to_change_properties
   void register(ActiveVoiceRecordingTarget target) {
-    _target = target;
+    _targets
+      ..remove(target)
+      ..add(target);
   }
 
   void unregister(ActiveVoiceRecordingTarget target) {
-    if (_target == target) {
-      _target = null;
-    }
+    _targets.remove(target);
   }
 }
 
