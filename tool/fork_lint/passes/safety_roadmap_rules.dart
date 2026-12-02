@@ -16,6 +16,7 @@ import '../rules.dart' show kAllSafetyRules;
 import 'dispose_future_prover.dart';
 import 'fork_test_sleep_rule.dart';
 import 'safety_pass.dart' show SafetyEmit;
+import 'single_slot_registry_rule.dart';
 import 'upstream_branding_rule.dart';
 
 const Set<String> _kMotionDurationGetters = <String>{
@@ -133,6 +134,9 @@ void runSafetyRoadmapPass(
   }
   if (rules.contains('fork-test-sleep')) {
     runForkTestSleepRule(ir, unit, lineInfo, emit);
+  }
+  if (rules.contains('single-slot-registry')) {
+    runSingleSlotRegistryRule(ir, unit, lineInfo, emit);
   }
 }
 
