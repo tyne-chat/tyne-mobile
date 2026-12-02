@@ -21,6 +21,7 @@ class InstanceRuntimeConfig {
     required this.adminRegistrationUrlsEnabled,
     required this.collectDateOfBirth,
     this.premiumEnabled = false,
+    this.nsfwClassifierEnabled = true,
     this.serverListButtons = InstanceServerListButtons.defaults,
     this.usernameSignIn = false,
     this.uniqueUsernames = false,
@@ -40,6 +41,9 @@ class InstanceRuntimeConfig {
     this.connectionProviders = const <InstanceConnectionProviderSchema>[],
   });
 
+  /// Whether uploads are checked for explicit content; without it a
+  /// community's content filter does nothing (tyne-chat/tyne#1049).
+  final bool nsfwClassifierEnabled;
   final InstanceServerListButtons serverListButtons;
   final String productName;
   final String premiumProductName;
@@ -107,6 +111,7 @@ class InstanceRuntimeConfig {
     final bool usernameSignIn =
         response.features.accountIdentity == AccountIdentityModeSchema.username;
     return InstanceRuntimeConfig(
+      nsfwClassifierEnabled: response.features.nsfwClassifierEnabled ?? true,
       serverListButtons: InstanceServerListButtons.fromJson(
         response.community.serverListButtons?.toJson(),
       ),
@@ -216,6 +221,7 @@ class InstanceRuntimeConfig {
   @override
   bool operator ==(Object other) {
     return other is InstanceRuntimeConfig &&
+        other.nsfwClassifierEnabled == nsfwClassifierEnabled &&
         other.serverListButtons == serverListButtons &&
         other.productName == productName &&
         other.premiumProductName == premiumProductName &&
@@ -252,6 +258,7 @@ class InstanceRuntimeConfig {
 
   @override
   int get hashCode => Object.hashAll(<Object?>[
+    nsfwClassifierEnabled,
     serverListButtons,
     productName,
     premiumProductName,
