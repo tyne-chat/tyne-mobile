@@ -206,6 +206,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     _activeVoiceTarget = ActiveVoiceRecordingTarget(
       controller: _ctx.voiceRecording,
       startLockedRecording: _ctx.forkStartLockedVoiceRecording,
+      isOnScreen: _ctx.forkIsVoiceTargetOnScreen,
     );
     _activeVoiceCoordinator = ref.read(activeVoiceRecordingCoordinatorProvider);
     _activeVoiceCoordinator.register(_activeVoiceTarget);
