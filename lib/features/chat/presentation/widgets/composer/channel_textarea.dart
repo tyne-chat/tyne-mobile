@@ -495,6 +495,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     _activeVoiceTarget = ActiveVoiceRecordingTarget(
       controller: _voiceRecording,
       startLockedRecording: _startLockedVoiceRecording,
+      isOnScreen: _isVoiceTargetOnScreen,
     );
     _activeVoiceCoordinator = ref.read(activeVoiceRecordingCoordinatorProvider);
     _activeVoiceCoordinator.register(_activeVoiceTarget);
@@ -837,6 +838,16 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     _activeVoiceCoordinator.unregister(_activeVoiceTarget);
     _voiceRecording.dispose();
     super.dispose();
+  }
+
+  // Fork: whether this composer is the one on screen, for the attachment
+  // panel's voice button: a page fading out or kept underneath is not
+  // (tyne-chat/tyne#1047).
+  bool _isVoiceTargetOnScreen() {
+    if (!mounted) {
+      return false;
+    }
+    return ModalRoute.isCurrentOf(context) ?? true;
   }
 
   Future<void> _startLockedVoiceRecording() async {
