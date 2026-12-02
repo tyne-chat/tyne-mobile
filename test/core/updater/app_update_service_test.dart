@@ -54,9 +54,11 @@ void main() {
           return null;
         });
 
+    // Tyne's releases are for chat.tyne.app, the only app they are offered to
+    // (tyne-chat/tyne#1075).
     PackageInfo.setMockInitialValues(
-      appName: 'Fluxer',
-      packageName: 'com.fluxer.app',
+      appName: 'Tyne',
+      packageName: 'chat.tyne.app',
       version: '1.0.0',
       buildNumber: '10',
       buildSignature: '',
@@ -441,6 +443,64 @@ void main() {
         expect(result.publishedAt, DateTime.utc(2026, 9, 20, 12));
       },
     );
+  });
+
+  // Tyne Test updates through Google Play and Tyne Dev through the phone
+  // broker. Tyne's releases are chat.tyne.app, which either would refuse to
+  // install over itself (tyne-chat/tyne#1075).
+  group('AppUpdateService in Tyne Test and Tyne Dev', () {
+    for (final String packageName in <String>[
+      'chat.tyne.app.test',
+      'chat.tyne.app.dev',
+    ]) {
+      test(
+        '$packageName is offered no release and asks GitHub nothing',
+        () async {
+          AppUpdateService.platformOverride = true;
+          PackageInfo.setMockInitialValues(
+            appName: 'Tyne',
+            packageName: packageName,
+            version: '1.0.0',
+            buildNumber: '10',
+            buildSignature: '',
+          );
+          var requests = 0;
+          final dio = Dio()
+            ..httpClientAdapter = _MockDioAdapter((options) {
+              requests++;
+              return ResponseBody.fromString(
+                jsonEncode({
+                  'tag_name': 'v2.0.0',
+                  'assets': [
+                    {
+                      'name': 'tyne-v2.0.0.apk',
+                      'browser_download_url': _releaseUrl,
+                      'size': 1000,
+                      'digest': 'sha256:${'ab' * 32}',
+                    },
+                  ],
+                }),
+                200,
+                headers: {
+                  Headers.contentTypeHeader: [Headers.jsonContentType],
+                },
+              );
+            });
+
+          expect(await AppUpdateService(dio: dio).checkForUpdate(), isNull);
+          expect(requests, 0);
+        },
+      );
+    }
+
+    test("only chat.tyne.app follows Tyne's releases", () {
+      expect(AppUpdateService.followsReleasesFor('chat.tyne.app'), isTrue);
+      expect(
+        AppUpdateService.followsReleasesFor('chat.tyne.app.test'),
+        isFalse,
+      );
+      expect(AppUpdateService.followsReleasesFor('chat.tyne.app.dev'), isFalse);
+    });
   });
 
   group('AppUpdateService unverifiable releases', () {
