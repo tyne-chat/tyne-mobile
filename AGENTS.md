@@ -109,6 +109,9 @@ plus `dart run tool/fork_string_lint.dart` (annotate intentional non-UI literals
 `// i18n-ignore: <reason>` and manually review strings passed across files). Never edit
 `lib/l10n/*.arb` or `lib/l10n/generated/` (`l10n_fork/README.md`).
 
+The user guide in `tyne-chat/tyne` (`docs/user-guide/`) describes this app too: a change to a label,
+menu or behaviour a page describes needs that page updated, in a `tyne` commit alongside.
+
 ## Flutter and Riverpod rules
 
 Enforced statically by `tool/fork_lint.dart` (`safety` and `async-ref` passes, plus legacy
