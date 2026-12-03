@@ -57,13 +57,18 @@ void _emojiTest(
 /// One emoji image as the image cache holds it: a completer, a keep-alive
 /// handle (the cache's), and a recorder that is listening or not.
 class _Emoji {
-  _Emoji(this.clock, {FakeSyncedEmojiCodec? codec, Stream<ui.Codec>? codecs})
-    : codec = codec ?? FakeSyncedEmojiCodec(_wingsMs) {
+  _Emoji(
+    this.clock, {
+    FakeSyncedEmojiCodec? codec,
+    Stream<ui.Codec>? codecs,
+    bool loopsForever = false,
+  }) : codec = codec ?? FakeSyncedEmojiCodec(_wingsMs) {
     completer = ForkSyncedEmojiCompleter(
       codecs: codecs ?? Stream<ui.Codec>.value(this.codec),
       scale: 1,
       clock: clock,
       onLoadFailed: () => loadFailures += 1,
+      loopsForever: loopsForever,
     );
     handle = completer.keepAlive();
     _live.add(this);
@@ -377,6 +382,31 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(once.frame, 3);
     expect(once.recorder.shown, <int>[0, 1, 2, 3]);
+  });
+
+  // tyne-chat/tyne#1089: in the emoji picker a GIF without a loop marker played
+  // once, long before anyone looked, and then showed its last frame for good.
+  _emojiTest('an animation that plays once loops when told to, in step with '
+      'the others of its length', (WidgetTester tester) async {
+    final ForkSyncedEmojiClock clock = ForkSyncedEmojiClock();
+    final _Emoji looping = _Emoji(clock)..show();
+    final _Emoji once = _Emoji(
+      clock,
+      codec: FakeSyncedEmojiCodec(_wingsMs, repetitionCount: 0),
+      loopsForever: true,
+    )..show();
+    await tester.pump();
+    await settle(tester);
+
+    final Set<int> seen = <int>{};
+    for (int step = 0; step < 60; step += 1) {
+      await tester.pump(const Duration(milliseconds: 7));
+      expect(once.frame, looping.frame, reason: 'step $step');
+      seen.add(once.frame!);
+    }
+    // 420 ms is more than two loops: it went round, not to its last frame.
+    expect(seen, <int>{0, 1, 2, 3});
+    expect(clock.shownCount(_wingsLoop), 2);
   });
 
   _emojiTest('a still image is shown once', (WidgetTester tester) async {
