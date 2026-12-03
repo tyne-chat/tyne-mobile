@@ -8,6 +8,11 @@
 // at every frame shows the frame its loop length's clock gives for that
 // frame's timestamp, decoding forward to reach it. Emoji drawn in the same
 // frame read the same timestamp, so equal loops cannot drift.
+//
+// Frame 1 is shown as soon as it is decoded, before the loop is known, so an
+// image is not blank while the rest of its frames decode (tyne-chat/tyne#1088:
+// up to 0.7 s for a screen of emoji on a phone). It stays until the clock's
+// frame is ready.
 
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -52,6 +57,8 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
   ui.FrameInfo? _ready;
   int _readyIndex = -1;
   int? _shownIndex;
+  // Frame 1 was shown before the loop was known, and no other frame since.
+  bool _firstFrameShownEarly = false;
   // The origin of an animation that does not loop forever: its first frame.
   Duration? _ownOrigin;
 
@@ -161,6 +168,7 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
     _updateShown();
     _nextDecodeIndex = 0;
     _shownIndex = null;
+    _firstFrameShownEarly = false;
     _ownOrigin = null;
     _decoding = true;
     unawaited(_prepare(codec));
@@ -177,7 +185,7 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
   bool _isCurrent(ui.Codec codec) => !_isDisposed && identical(_codec, codec);
 
   // Decodes one full loop to learn the durations; the codec wraps back to
-  // frame 0, which is kept ready.
+  // frame 0, which is kept ready. Frame 0 is shown as soon as it is decoded.
   Future<void> _prepare(ui.Codec codec) async {
     ui.FrameInfo? first;
     try {
@@ -204,6 +212,12 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
         durations.add(frame.duration);
         if (index == 0) {
           first = frame;
+          _firstFrameShownEarly = true;
+          setImage(ImageInfo(image: frame.image.clone(), scale: _scale));
+          // Listeners are told synchronously; one may have disposed this.
+          if (!_isCurrent(codec)) {
+            return;
+          }
         } else {
           frame.image.dispose();
         }
@@ -283,7 +297,11 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
     _ready = null;
     _shownIndex = _readyIndex;
     _readyIndex = -1;
-    setImage(ImageInfo(image: frame.image.clone(), scale: _scale));
+    final bool alreadyShown = _firstFrameShownEarly && _shownIndex == 0;
+    _firstFrameShownEarly = false;
+    if (!alreadyShown) {
+      setImage(ImageInfo(image: frame.image.clone(), scale: _scale));
+    }
     frame.image.dispose();
   }
 
