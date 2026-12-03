@@ -30,6 +30,7 @@ const Set<String> kAllSafetyRules = <String>{
   'upstream-branding',
   'fork-test-sleep',
   'single-slot-registry',
+  'real-time-stopwatch',
 };
 
 /// Fork-owned test files (`*_fork_test.dart`, `fork_*_test.dart` under
