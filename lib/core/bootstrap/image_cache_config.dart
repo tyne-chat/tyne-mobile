@@ -11,6 +11,7 @@ import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/media/fork_image_cache_manager.dart';
 import 'package:fluxer_app/features/chat/utils/media/fork_rendered_thumbnail_registry.dart';
 
 const int kDesktopImageCacheMaxBytes = 100 << 20;
@@ -62,6 +63,13 @@ void configureFluxerImageCache({int? totalMemoryBytes}) {
     ..maximumSizeBytes = budget.bytes
     ..maximumSize = budget.entries;
   CachedNetworkImageProvider.defaultCacheManager = DefaultCacheManager(
+    stalePeriod: kNetworkImageDiskCacheStalePeriod,
+    maxNrOfCacheObjects: kNetworkImageDiskCacheMaxObjects,
+  );
+  // Fork: the same cache manager, downloading through the fork's HTTP client,
+  // which keeps a few requests per host in flight (tyne-chat/tyne#1090). The
+  // one above is replaced before its first use and opens nothing.
+  CachedNetworkImageProvider.defaultCacheManager = createForkImageCacheManager(
     stalePeriod: kNetworkImageDiskCacheStalePeriod,
     maxNrOfCacheObjects: kNetworkImageDiskCacheMaxObjects,
   );
