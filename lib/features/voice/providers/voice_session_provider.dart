@@ -5146,6 +5146,9 @@ class VoiceSession extends _$VoiceSession {
     _meshConversionTimer = null;
     _voiceMovePreviousChannelId = null;
     _lastChannelBitrate = null;
+    _voiceServerRoom = null;
+    _queuedJoinAttemptGeneration = -1;
+    _queuedJoinRetries = 0;
     _intentionalLiveKitTeardown = false;
     _lastLoggedE2eeChannelStatus = null;
     _clearE2eeSyncCache();
