@@ -94,7 +94,20 @@ jobs:
           ref: tyne
           fetch-depth: 0
           persist-credentials: false
-          submodules: recursive
+
+      # The submodules, here rather than through the checkout above (tyne-chat/tyne#1087). Its
+      # submodule step clones `fluxer` (shallow = true in .gitmodules) at the branch tip, depth 1,
+      # but the commit this branch pins is never that tip, because the monorepo's nightly has
+      # rewritten `tyne` by then; git then fetched the pinned commit with its whole history: 1.8 GB
+      # and about 100 s, where depth 1 is 186 MB and 30 s. `dart_sdk` stays a full clone: the fork
+      # lints diff it against the SDK commit upstream pins. Both repositories are public, so no
+      # credentials are needed, and neither has submodules of its own.
+      - name: Check out the submodules
+        run: |
+          git submodule sync
+          git -c protocol.version=2 submodule update --init dart_sdk
+          git -c protocol.version=2 submodule update --init --depth 1 fluxer
+          git submodule status
 
       - name: Checkout shared rebase tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -146,6 +159,7 @@ jobs:
           java-version: 17
 
       - name: Set up Flutter
+        id: flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
@@ -181,6 +195,23 @@ jobs:
           key: kotlin-tests-${{ runner.os }}-${{ hashFiles('android/build.gradle.kts', 'android/app/build.gradle.kts', 'android/settings.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             kotlin-tests-${{ runner.os }}-
+
+      # What the packages' native build hooks built (webcrypto's BoringSSL, velopack's and the
+      # markdown parser's Rust, sqlite, zstd), kept from night to night: the first `dart run`
+      # of a run built them all, about 140 s (tyne-chat/tyne#1087). Restoring an older entry is
+      # safe: Dart reruns a hook whenever an input it declared changed, and the markdown parser's
+      # hook declares every file of the parser's sources, so the parser is rebuilt (by cargo,
+      # incrementally) whenever the `fluxer` pointer brings new sources. Saved by "Save the
+      # build hooks' output" at the end of this job, like the Gradle cache, and only this job
+      # uses it.
+      - name: Restore the build hooks' output
+        id: hooks-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: build-hooks-${{ runner.os }}-flutter-${{ steps.flutter.outputs.VERSION }}-${{ hashFiles('pubspec.lock', 'hook/build.dart', 'packages/*/hook/build.dart') }}
+          restore-keys: |
+            build-hooks-${{ runner.os }}-flutter-${{ steps.flutter.outputs.VERSION }}-
 
       # The pipeline runs as one step per phase, so this page shows which phase is
       # running, how long each took, and whether the repair agent was needed (its
@@ -325,6 +356,15 @@ jobs:
             ~/.gradle/wrapper/dists
             ~/.m2/repository/org/robolectric
           key: ${{ steps.kotlin-cache.outputs.cache-primary-key }}
+
+      # The same rules as the Gradle cache: a new key only, not after a cancellation. A hook
+      # that failed recorded no output, so Dart runs it again on the next night.
+      - name: Save the build hooks' output
+        if: ${{ !cancelled() && steps.hooks-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: ${{ steps.hooks-cache.outputs.cache-primary-key }}
 
   # Pushes the rebased branch and the backup tag, opens the escalation and absorbed-commit issues
   # and starts the next repository's rebase: everything that needs WORKFLOW_TOKEN. It runs no code
