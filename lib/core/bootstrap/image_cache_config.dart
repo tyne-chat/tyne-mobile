@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/media/fork_image_cache_manager.dart';
 import 'package:fluxer_app/features/chat/utils/media/fork_rendered_thumbnail_registry.dart';
 
 const int kDesktopImageCacheMaxBytes = 100 << 20;
@@ -72,6 +73,13 @@ void configureFluxerImageCache({int? totalMemoryBytes}) {
     cacheDirectoryProvider: Platform.isLinux
         ? getApplicationCacheDirectory
         : null,
+  );
+  // Fork: the same cache manager, downloading through the fork's HTTP client,
+  // which keeps a few requests per host in flight (tyne-chat/tyne#1090). The
+  // one above is replaced before its first use and opens nothing.
+  CachedNetworkImageProvider.defaultCacheManager = createForkImageCacheManager(
+    stalePeriod: kNetworkImageDiskCacheStalePeriod,
+    maxNrOfCacheObjects: kNetworkImageDiskCacheMaxObjects,
   );
   FluxerAnimatedEmojiImage.onFirstFailure = (String url, Object error) {
     talker.warning('[Emoji] animated load failed for $url: $error');
