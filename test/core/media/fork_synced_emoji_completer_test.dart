@@ -150,7 +150,11 @@ void main() {
     final _Emoji right = _Emoji(clock)..show();
     await tester.pump();
     await settle(tester);
-    expect(right.recorder.shown.first, isNot(0));
+    // Frame 1 while its loop decodes, then the clock's frame: never frame 1
+    // again as if the loop started with it.
+    expect(right.recorder.shown, hasLength(2));
+    expect(right.recorder.shown.first, 0);
+    expect(right.recorder.shown.last, isNot(0));
 
     for (int step = 0; step < 40; step += 1) {
       await tester.pump(const Duration(milliseconds: 7));
@@ -313,6 +317,44 @@ void main() {
       expect(clock.originOf(_wingsLoop), _lastFrame);
     },
   );
+
+  // tyne-chat/tyne#1088: nothing was shown until the whole loop was decoded,
+  // up to 0.7 s for a screen of emoji on a phone.
+  _emojiTest('frame 1 is shown as soon as it is decoded, before the loop is '
+      'known', (WidgetTester tester) async {
+    final ForkSyncedEmojiClock clock = ForkSyncedEmojiClock();
+    final FakeSyncedEmojiCodec codec = FakeSyncedEmojiCodec(_wingsMs)
+      ..gate = Completer<void>()
+      ..gateAfterDecodes = 1;
+    final _Emoji emoji = _Emoji(clock, codec: codec)..show();
+
+    await tester.pump();
+    await settle(tester);
+    expect(codec.decodes, 1);
+    expect(emoji.recorder.shown, <int>[0]);
+    expect(clock.originOf(_wingsLoop), isNull, reason: 'the loop is not known');
+
+    codec.gate!.complete();
+    await tester.pump();
+    await settle(tester);
+    expect(clock.originOf(_wingsLoop), _lastFrame);
+    expect(emoji.recorder.shown, <int>[0], reason: 'not shown a second time');
+
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(emoji.recorder.shown, <int>[0, 1]);
+  });
+
+  _emojiTest('frame 1 shown early is kept for an image nobody shows yet', (
+    WidgetTester tester,
+  ) async {
+    final ForkSyncedEmojiClock clock = ForkSyncedEmojiClock();
+    final _Emoji emoji = _Emoji(clock);
+    await tester.pump();
+    await settle(tester);
+
+    emoji.show();
+    expect(emoji.recorder.shown, <int>[0], reason: 'told synchronously');
+  });
 
   _emojiTest('an animation that plays once starts on its own and stays on its '
       'last frame', (WidgetTester tester) async {
