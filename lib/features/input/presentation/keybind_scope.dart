@@ -37,6 +37,10 @@ import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provi
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:clock/clock.dart';
+
 class KeybindScope extends ConsumerStatefulWidget {
   const KeybindScope({required this.child, super.key});
 
@@ -56,7 +60,9 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   late final GlobalShortcuts _globalShortcuts;
   late final KeybindHandlerRegistry _handlerRegistry;
   bool _handlersRegistered = false;
-  final Stopwatch _clock = Stopwatch()..start();
+  // Fork: package:clock's stopwatch, real time in the app and the fake clock in
+  // widget tests, which a plain Stopwatch ignores (tyne-chat/tyne#1077).
+  final Stopwatch _clock = clock.stopwatch()..start();
   Duration? _windowFocusedAt;
 
   static const Duration _kRefocusPointerThreshold = Duration(milliseconds: 100);
