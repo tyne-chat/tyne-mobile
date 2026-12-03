@@ -182,8 +182,12 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(CachedNetworkImage), findsOneWidget);
-    expect(imageUrl(tester), contains('animated=true'));
+    // Fork: the still is in the tree as well, as the placeholder of the
+    // animated image (tyne-chat/tyne#1088); the outer image is the animated one.
+    final CachedNetworkImage outer = tester.widget<CachedNetworkImage>(
+      find.byType(CachedNetworkImage).first,
+    );
+    expect(outer.imageUrl, contains('animated=true'));
   });
 
   testWidgets(
