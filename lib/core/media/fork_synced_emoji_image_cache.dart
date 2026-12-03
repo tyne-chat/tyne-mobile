@@ -18,6 +18,13 @@
 // only to read the frame's timestamp, and one when the frame is due. This one
 // decodes ahead and wakes when the frame is due, so a 50-frames-a-second
 // banner costs 50 app frames a second rather than 100.
+//
+// The emoji picker's own rendition loops for ever, also when the file says to
+// play once (tyne-chat/tyne#1089): a GIF without a loop marker otherwise plays
+// through once, the first time it is shown, and then rests on its last frame
+// wherever it appears, which can be an empty one. A picker shows what an emoji
+// does. Messages, reactions and the composer ask for other sizes and still
+// play such a file once.
 
 import 'dart:ui' as ui;
 
@@ -26,6 +33,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:fluxer_app/core/media/fork_synced_emoji_clock.dart';
 import 'package:fluxer_app/core/media/fork_synced_emoji_completer.dart';
+import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_rendering_policy.dart';
 
 /// Decodes the bytes of an image file into a codec.
 typedef ForkSyncedEmojiDecoder = Future<ui.Codec> Function(Uint8List bytes);
@@ -43,6 +51,12 @@ bool isForkSyncedEmojiUrl(String url) {
       segments[segments.length - 2] == 'emojis' &&
       uri.queryParameters['animated'] == 'true';
 }
+
+/// Whether [url] is the animated emoji rendition the emoji picker asks for: the
+/// one size no other surface uses (`kCustomEmojiPickerFetchSize`).
+bool isForkEmojiPickerRendition(String url) =>
+    isForkSyncedEmojiUrl(url) &&
+    Uri.parse(url).queryParameters['size'] == '$kCustomEmojiPickerFetchSize';
 
 /// Whether the cache loads [provider] with the shared clocks. Images decoded at
 /// a reduced size, or not meant to animate, keep upstream's loading.
@@ -103,7 +117,11 @@ class ForkSyncedEmojiImageCache extends ImageCache {
       if (isForkSyncedEmojiProvider(key)) {
         return super.putIfAbsent(
           key,
-          () => _load(key, _clock),
+          () => _load(
+            key,
+            _clock,
+            loopsForever: isForkEmojiPickerRendition(key.url),
+          ),
           onError: onError,
         );
       }
@@ -120,8 +138,9 @@ class ForkSyncedEmojiImageCache extends ImageCache {
 
   ImageStreamCompleter _load(
     CachedNetworkImageProvider key,
-    ForkSyncedEmojiClock clock,
-  ) {
+    ForkSyncedEmojiClock clock, {
+    bool loopsForever = false,
+  }) {
     final ForkSyncedEmojiCompleter completer = ForkSyncedEmojiCompleter(
       codecs: _loadCodecs(key),
       scale: key.scale,
@@ -133,6 +152,7 @@ class ForkSyncedEmojiImageCache extends ImageCache {
       // As upstream's provider does: a failed load is not kept, so the image
       // can load again the next time a widget asks for it.
       onLoadFailed: () => evict(key),
+      loopsForever: loopsForever,
     );
     final void Function(Object)? errorListener = key.errorListener;
     if (errorListener != null) {

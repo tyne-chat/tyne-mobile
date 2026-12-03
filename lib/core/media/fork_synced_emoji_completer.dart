@@ -31,6 +31,7 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
     ForkSyncedEmojiClock? clock,
     this._informationCollector,
     this._onLoadFailed,
+    this._loopsForever = false,
   }) : _clock = clock ?? ForkSyncedEmojiClock.instance {
     _subscription = codecs.listen(
       _handleCodec,
@@ -44,6 +45,8 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
   final ForkSyncedEmojiClock _clock;
   final InformationCollector? _informationCollector;
   final VoidCallback? _onLoadFailed;
+  // Loop also an animation whose file says to play once (tyne-chat/tyne#1089).
+  final bool _loopsForever;
   StreamSubscription<ui.Codec>? _subscription;
 
   ui.Codec? _codec;
@@ -225,7 +228,7 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
       _timeline = ForkSyncedEmojiTimeline(
         durations,
         minimumFrameDuration: _minimumFrameDuration,
-        repetitionCount: codec.repetitionCount,
+        repetitionCount: _loopsForever ? -1 : codec.repetitionCount,
       );
       _ready = first;
       _readyIndex = 0;
