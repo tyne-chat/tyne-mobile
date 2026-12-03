@@ -596,7 +596,7 @@ class Reaction {
       }
     }
     final bool rootReacted =
-        sdk.meRoot ?? ((sdk.me ?? false) && myPersonaReactions.isEmpty);
+        sdk.meRoot ?? (sdk.me && myPersonaReactions.isEmpty);
 
     return Reaction(
       emoji: sdk.emoji.name,
