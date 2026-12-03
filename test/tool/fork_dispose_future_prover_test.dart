@@ -3,13 +3,17 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/fork_lint/engine.dart';
+import '../../tool/fork_lint/production_subtypes.dart';
 
 // Fork: the `unhandled-async-ondispose` Future prover (tyne-chat/tyne#990)
 // skips a dropped Future only when dart:async guarantees it cannot fail and it
 // can see every value of every name on the way. The dependency fixture is
 // and the linted case are written under lib/ for the run and linted as files
 // on disk, as the sweep lints them: the prover reads the dependency
-// unresolved, as it reads production code in other libraries.
+// unresolved, as it reads production code in other libraries. Its folder is
+// scanned for subtypes in this process only: other tests' processes skip
+// lib/__fork_lint_virtual__/, so they cannot race with its cleanup
+// (tyne-chat/tyne#1085).
 
 const String _depDir = 'lib/__fork_lint_virtual__/prover_dep';
 
@@ -35,6 +39,7 @@ Set<int> _markedLines(String source, String mark) => <int>{
 
 void main() {
   setUpAll(() {
+    ProductionSubtypes.shared.scannedVirtualDirs.add(_depDir);
     Directory(_depDir).createSync(recursive: true);
     File('$_depDir/dep.dart').writeAsStringSync(
       File(
@@ -50,7 +55,12 @@ void main() {
     }
     final Directory parent = dir.parent;
     if (parent.existsSync() && parent.listSync().isEmpty) {
-      parent.deleteSync();
+      try {
+        parent.deleteSync();
+      } on FileSystemException {
+        // Another lint test put its fixture there meanwhile; it removes the
+        // folder itself (tyne-chat/tyne#1085).
+      }
     }
   });
 
