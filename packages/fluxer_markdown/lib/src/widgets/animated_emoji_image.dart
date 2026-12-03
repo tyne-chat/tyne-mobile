@@ -103,7 +103,11 @@ class _FluxerAnimatedEmojiImageState extends State<FluxerAnimatedEmojiImage> {
   @override
   Widget build(BuildContext context) {
     final Widget? placeholder = widget.placeholder;
+    // Fork: the placeholder also shows while a cached file's frames decode.
+    // The package drops it when the file is on disk, which left a cached
+    // animated emoji blank until its first frame (tyne-chat/tyne#1088).
     return CachedNetworkImage(
+      disablePlaceholderOnCacheHit: false,
       key: ValueKey<int>(_attempt),
       imageUrl: widget.url,
       cacheKey: widget.cacheKey,
