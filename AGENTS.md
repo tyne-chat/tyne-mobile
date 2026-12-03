@@ -136,6 +136,11 @@ Enforced statically by `tool/fork_lint.dart` (`safety` and `async-ref` passes, p
   two overlap (a page fading out, a sheet over a page) the one still shown is lost
   (tyne-chat/tyne#1047, #1048). Known gap: a slot set from a `String`, number or `bool` is not
   checked.
+- **Time that decides behaviour runs on package:clock** (`real-time-stopwatch`): in `lib/`, a
+  `Stopwatch()` whose elapsed time reaches a comparison or condition, or is returned or stored
+  where other code can compare it, becomes `clock.stopwatch()`, which a widget test's fake
+  clock steers (tyne-chat/tyne#1077). Known gaps: a time passed to a call, `DateTime.now()`, and
+  a private field read through another instance.
 
 ## Fragile areas
 

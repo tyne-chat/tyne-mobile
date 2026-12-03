@@ -1,0 +1,204 @@
+// Fixture for `real-time-stopwatch` (tyne-chat/tyne#1077), linted as a lib/
+// file. Lines ending in `// reported` must be reported, no others.
+import 'package:clock/clock.dart';
+
+const Duration kSettle = Duration(milliseconds: 100);
+
+// The bug of #1077, reduced: a field stopwatch whose elapsed time picks
+// between following a new height at once and animating to it.
+class SpacerState {
+  final Stopwatch _sinceChange = Stopwatch()..start();
+  double _to = 0;
+
+  void didUpdate(double next) {
+    final bool settled = _sinceChange.elapsed >= kSettle; // reported
+    _sinceChange.reset();
+    _to = settled ? next : _to;
+  }
+}
+
+// The value travels through a field and a local before it is compared, as in
+// keybind_scope.dart.
+class Refocus {
+  final Stopwatch _clock = Stopwatch()..start();
+  Duration? _focusedAt;
+
+  void resumed() {
+    _focusedAt = _clock.elapsed;
+  }
+
+  bool withinWindow() {
+    final Duration? focusedAt = _focusedAt;
+    return focusedAt != null &&
+        _clock.elapsed - focusedAt <= kSettle; // reported
+  }
+}
+
+// Near misses: try/catch, a loop, a closure, an alias of the stopwatch, a
+// `this.` read, compareTo, a switch on the time, a derived int.
+class NearMisses {
+  final Stopwatch _sw = Stopwatch();
+
+  void inTry() {
+    try {
+      if (_sw.elapsedMilliseconds > 50) { // reported
+        return;
+      }
+    } catch (_) {}
+  }
+
+  void inLoop() {
+    final Stopwatch local = Stopwatch()..start();
+    while (local.elapsed < kSettle) {} // reported
+  }
+
+  void Function() inClosure() {
+    final Stopwatch local = Stopwatch()..start();
+    return () {
+      if (local.elapsedMicroseconds ~/ 1000 >= 3) {} // reported
+    };
+  }
+
+  void viaAlias() {
+    final Stopwatch alias = _sw;
+    final int ms = alias.elapsed.inMilliseconds;
+    final int doubled = ms * 2;
+    if (doubled == 40) {} // reported
+  }
+
+  bool viaThis() => this._sw.elapsed.compareTo(kSettle) > 0; // reported
+
+  String viaSwitch() => switch (_sw.elapsedTicks) { // reported
+    0 => 'none',
+    _ => 'some',
+  };
+}
+
+// Leaves: where other code can compare the time, it reports; a time passed
+// to a call is a static limit, not reported (it was mostly telemetry).
+class Leaves {
+  final Stopwatch _sw = Stopwatch()..start();
+  Duration lastSeen = Duration.zero;
+
+  Duration get elapsed => _sw.elapsed; // reported
+
+  void handOff(void Function(Duration) sink) {
+    sink(_sw.elapsed); // a call: not followed
+  }
+
+  List<Duration> collect() => <Duration>[_sw.elapsed]; // reported
+
+  void publish() {
+    lastSeen = _sw.elapsed; // reported
+  }
+
+  Stopwatch share() => _sw; // reported
+
+  void giveAway(void Function(Stopwatch) take) => take(_sw); // reported
+}
+
+Stopwatch Function() makeStopwatch = Stopwatch.new; // reported
+
+final Stopwatch publicStopwatch = Stopwatch()..start(); // reported
+
+// Not reported: measured, logged, null-checked, discarded or on package:clock.
+class Measured {
+  final Stopwatch _timer = Stopwatch()..start();
+  final Stopwatch _testable = clock.stopwatch()..start();
+  Duration? _last;
+
+  void log(Talker talker, int runs) {
+    print('took ${_timer.elapsedMilliseconds} ms');
+    debugPrint(_timer.elapsed.toString());
+    talker
+      ..info('total ${_timer.elapsed.inMilliseconds}ms')
+      ..debug(_timer.elapsedMilliseconds.toString());
+    final int micros = (_timer..stop()).elapsedMicroseconds;
+    final String perRun = '${micros ~/ runs} µs/run';
+    final Duration wrapped = Duration(microseconds: micros);
+    print('$perRun ${wrapped.inMilliseconds}');
+    _timer
+      ..reset()
+      ..start();
+  }
+
+  void nullCheck() {
+    _last = _timer.elapsed;
+    if (_last == null) {
+      return;
+    }
+    print('$_last');
+  }
+
+  void running() {
+    if (_timer.isRunning) {
+      _timer.stop();
+    }
+    _timer.elapsed;
+  }
+
+  bool testable() => _testable.elapsed > kSettle;
+}
+
+// A field with the same name in another class is a different variable.
+class OtherClock {
+  final DateTime _clock = DateTime(2026);
+
+  bool late(DateTime now) => now.difference(_clock) > kSettle;
+}
+
+// A local that shadows the stopwatch field is not the stopwatch.
+class Shadowed {
+  final Stopwatch _sw = Stopwatch()..start();
+
+  bool check(Duration _sw) => _sw > kSettle;
+
+  void log() => print('${_sw.elapsed}');
+}
+
+// More shapes: a constructor initializer, a late field, a `when` guard, a
+// compound assignment, null-aware and `!` reads, a private top-level
+// stopwatch, a getter on the time, and a delay computed from it.
+class MoreShapes {
+  MoreShapes() : _init = Stopwatch()..start();
+
+  final Stopwatch _init;
+  late final Stopwatch _late;
+  Stopwatch? _maybe;
+
+  void start() {
+    _late = Stopwatch()..start();
+    _maybe = Stopwatch()..start();
+  }
+
+  bool initialized() => _init.elapsed > kSettle; // reported
+  bool late() => _late.elapsed > kSettle; // reported
+  String guard(int x) => switch (x) {
+    _ when _init.elapsed > kSettle => 'late', // reported
+    _ => 'early',
+  };
+
+  bool total() {
+    Duration sum = Duration.zero;
+    sum += _late.elapsed;
+    return sum > kSettle; // reported
+  }
+
+  bool nullAware() => (_maybe?.elapsed ?? Duration.zero) > kSettle; // reported
+  bool bang() => _maybe!.elapsed > kSettle; // reported
+
+  void negative() {
+    final Duration remaining = kSettle - _init.elapsed;
+    if (remaining.isNegative) {} // reported
+    Future<void>.delayed(remaining); // a call: not followed
+  }
+
+  // Static limits, not reported: a private field read through another
+  // instance, and a time compared as text.
+  bool viaOther(MoreShapes other) => other._init.elapsed > kSettle;
+  bool asText() => '${_init.elapsed}' == '0:00:00';
+}
+
+final Stopwatch _privateTop = Stopwatch()..start();
+
+bool privateTop() => _privateTop.elapsed > kSettle; // reported

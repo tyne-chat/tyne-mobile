@@ -1684,6 +1684,16 @@
       "symbol": "_openSubmenu",
       "reason": "Reviewed in source (tyne-chat/tyne#1047): one submenu at a time by design: didOpenSubmenu closes the previous one before taking its place, so a later didCloseSubmenu of the previous one changes nothing.",
       "hash": "494f50300cf283ef"
+    },
+    {
+      "linter": "safety",
+      "rule": "real-time-stopwatch",
+      "file": "lib/core/observability/startup_timeline.dart",
+      "enclosing": "StartupTimeline.elapsed",
+      "symbol": "_stopwatch",
+      "target": "leaves",
+      "reason": "Reviewed in source (tyne-chat/tyne#1077): public getter with no caller in lib/ (checked 2026-12-03); it exposes the startup duration for measurement only.",
+      "hash": "b88e346b0e44c8c7"
     }
   ]
 }
