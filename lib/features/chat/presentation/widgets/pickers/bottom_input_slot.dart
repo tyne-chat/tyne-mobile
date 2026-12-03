@@ -13,6 +13,10 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/expandable_sheet_gestures.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:clock/clock.dart';
+
 class BottomInputSpacer extends ConsumerWidget {
   const BottomInputSpacer({super.key});
 
@@ -153,7 +157,9 @@ class _KeyboardResizeSpacerState extends State<KeyboardResizeSpacer>
   late double _from = widget.height;
   late double _to = widget.height;
   Curve _curve = kKeyboardResizeCurve;
-  final Stopwatch _sinceChange = Stopwatch()..start();
+  // Fork: package:clock's stopwatch, real time in the app and the fake clock in
+  // widget tests, which a plain Stopwatch ignores (tyne-chat/tyne#1077).
+  final Stopwatch _sinceChange = clock.stopwatch()..start();
 
   double get _current =>
       _from + (_to - _from) * _curve.transform(_controller.value);
