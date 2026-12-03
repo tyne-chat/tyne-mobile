@@ -16,6 +16,7 @@ import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/media/fork_synced_emoji_clock.dart';
 import 'package:fluxer_app/core/media/fork_synced_emoji_completer.dart';
 import 'package:fluxer_app/core/media/fork_synced_emoji_image_cache.dart';
+import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_rendering_policy.dart';
 import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
 import 'package:fluxer_app/features/ui/input/emoji_inline_token.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -303,6 +304,83 @@ void main() {
       expect(still, isNot(isA<ForkSyncedEmojiCompleter>()));
       expect(upstreamLoads, 1);
       await tester.pump();
+    });
+
+    test("the emoji picker's rendition is its own size, animated", () {
+      expect(
+        isForkEmojiPickerRendition(
+          _animatedUrl(_wingsL, kCustomEmojiPickerFetchSize),
+        ),
+        isTrue,
+      );
+      for (final int size in <int>[96, 128, 240]) {
+        expect(
+          isForkEmojiPickerRendition(_animatedUrl(_wingsL, size)),
+          isFalse,
+        );
+      }
+      expect(
+        isForkEmojiPickerRendition(
+          FluxerMediaUrl.customEmoji(
+            id: _wingsL,
+            size: kCustomEmojiPickerFetchSize,
+          ),
+        ),
+        isFalse,
+      );
+    });
+
+    // tyne-chat/tyne#1089: a GIF without a loop marker played once and then
+    // showed its last frame for good, in the picker too.
+    testWidgets('an emoji whose file plays once loops in the picker and plays '
+        'once elsewhere', (WidgetTester tester) async {
+      CachedNetworkImageProvider.defaultCacheManager = _FakeCacheManager();
+      final ForkSyncedEmojiImageCache cache = ForkSyncedEmojiImageCache(
+        clock: ForkSyncedEmojiClock(),
+        decode: (Uint8List bytes) async => FakeSyncedEmojiCodec(const <int>[
+          30,
+          20,
+          70,
+          40,
+        ], repetitionCount: 0),
+      );
+      addTearDown(() {
+        cache
+          ..clear()
+          ..clearLiveImages();
+      });
+      ImageStreamCompleter upstream() => throw StateError('not for emoji');
+
+      final ImageStreamCompleter inPicker = cache.putIfAbsent(
+        CachedNetworkImageProvider(
+          _animatedUrl(_wingsL, kCustomEmojiPickerFetchSize),
+        ),
+        upstream,
+      )!;
+      final ImageStreamCompleter inMessage = cache.putIfAbsent(
+        CachedNetworkImageProvider(_animatedUrl(_wingsL, 96)),
+        upstream,
+      )!;
+      final SyncedEmojiFrameRecorder pickerFrames = SyncedEmojiFrameRecorder();
+      final SyncedEmojiFrameRecorder messageFrames = SyncedEmojiFrameRecorder();
+      inPicker.addListener(pickerFrames.listener);
+      inMessage.addListener(messageFrames.listener);
+      await tester.pump();
+      await tester.pump();
+
+      // 420 ms: more than two loops of 160 ms.
+      for (int step = 0; step < 60; step += 1) {
+        await tester.pump(const Duration(milliseconds: 7));
+      }
+      expect(messageFrames.shown, <int>[0, 1, 2, 3]);
+      expect(
+        pickerFrames.shown.where((int frame) => frame == 0).length,
+        greaterThan(1),
+        reason: 'it came round to frame 1 again',
+      );
+
+      inPicker.removeListener(pickerFrames.listener);
+      inMessage.removeListener(messageFrames.listener);
     });
   });
 
