@@ -1,6 +1,10 @@
 import 'package:fluxer_app/features/chat/domain/pagination_pump_policy.dart';
 import 'package:fluxer_app/features/chat/providers/core/message_pagination_coordinator.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:clock/clock.dart';
+
 double messageListLoadEnterMargin(double viewportHeight) =>
     (viewportHeight * 0.9).clamp(480.0, 900.0);
 
@@ -38,7 +42,9 @@ class MessageListDemandSource {
        _elapsed = elapsed ?? _monotonicClock();
 
   static Duration Function() _monotonicClock() {
-    final Stopwatch stopwatch = Stopwatch()..start();
+    // Fork: package:clock's stopwatch, real time in the app and the fake clock
+    // in widget tests, which a plain Stopwatch ignores (tyne-chat/tyne#1077).
+    final Stopwatch stopwatch = clock.stopwatch()..start();
     return () => stopwatch.elapsed;
   }
 
