@@ -848,7 +848,16 @@ void main() {
         bars.add(keyboard.safeBarHeight());
       }
       expect(gaps.first, _kIme);
-      expect(gaps.skip(1), everyElement(_kRestGap));
+      // Fork: the spacer's settle time now runs on the test clock, so a close
+      // after the keyboard rested animates down, as on phones, rather than
+      // dropping in one frame (Chiara's choice, tyne-chat/tyne#1077).
+      expectMonotonic(gaps, rising: false);
+      expect(
+        gaps.where((double g) => g < _kIme && g > _kRestGap),
+        isNotEmpty,
+        reason: 'animated fall: $gaps',
+      );
+      expect(gaps.last, _kRestGap);
       expectNoBarReturn(bars);
     });
   });
