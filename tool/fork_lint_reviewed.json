@@ -576,9 +576,9 @@
       "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough).",
       "hash": [
         "07f9a2156114f33b",
+        "1ecfbb2053606e80",
         "408aeb29f3d9d07f",
-        "5c1c3b96a31a9f8a",
-        "71c9b4b1bedb2723"
+        "763c00943372f6f7"
       ]
     },
     {
@@ -645,7 +645,7 @@
       "symbol": "connection.dispose",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail.",
-      "hash": "a7ccc5775c1a79f5"
+      "hash": "ab18090cbd62abb2"
     },
     {
       "linter": "safety",
@@ -725,7 +725,7 @@
       "symbol": "_messageSubscription?.cancel()",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
-      "hash": "5efe97eedf6d24e1"
+      "hash": "9b42fe9cdf05f3b5"
     },
     {
       "linter": "safety",
@@ -1011,7 +1011,7 @@
       "symbol": "dispatcher.dispose()",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure.",
-      "hash": "bac774cccdd1c8d1"
+      "hash": "0c557cb5257417d2"
     },
     {
       "linter": "safety",
@@ -1694,6 +1694,23 @@
       "target": "leaves",
       "reason": "Reviewed in source (tyne-chat/tyne#1077): public getter with no caller in lib/ (checked 2026-12-03); it exposes the startup duration for measurement only.",
       "hash": "b88e346b0e44c8c7"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_audience_provider.dart",
+      "symbol": "StageAudience._subscription",
+      "reason": "Checked in source after the 2026-12-03 rebase (upstream d7ce561f19): build() watches nothing and nothing invalidates stageAudienceProvider, so build() runs once per account (the family key) and _subscription cannot outlive a rebuild; subscribe/unsubscribe/resend and the channel and guild deletes keep it in step.",
+      "hash": "608bdbf97ede34fb"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/gifts/presentation/widgets/chat_send_bar.dart",
+      "enclosing": "_GiftChatSendBarState._deliver",
+      "target": "ref",
+      "count": 2,
+      "reason": "TODO(tyne-chat/tyne#1084): upstream's gift bar reads ref after awaiting runGiftUpdate without a mounted check, so a bar that closes meanwhile loses the gift message; the fix (a container captured before the await, with a widget test) removes this entry.",
+      "hash": "d8520ae130601c64"
     }
   ]
 }
