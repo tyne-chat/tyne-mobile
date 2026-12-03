@@ -31,7 +31,8 @@ class FakeSyncedEmojiFrame implements ui.FrameInfo {
 }
 
 /// A codec that decodes forward and wraps after the last frame, like the
-/// engine's. A [gate] holds every decode until it completes.
+/// engine's. A [gate] holds every decode until it completes, once
+/// [gateAfterDecodes] frames have been decoded.
 class FakeSyncedEmojiCodec implements ui.Codec {
   FakeSyncedEmojiCodec(this.durationsMs, {this.repetitionCount = -1});
 
@@ -44,6 +45,7 @@ class FakeSyncedEmojiCodec implements ui.Codec {
   int decodes = 0;
   bool disposed = false;
   Completer<void>? gate;
+  int gateAfterDecodes = 0;
 
   @override
   int get frameCount => durationsMs.length;
@@ -51,7 +53,7 @@ class FakeSyncedEmojiCodec implements ui.Codec {
   @override
   Future<ui.FrameInfo> getNextFrame() async {
     final Completer<void>? held = gate;
-    if (held != null) {
+    if (held != null && decodes >= gateAfterDecodes) {
       await held.future;
     }
     final int index = _next;
