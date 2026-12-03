@@ -19,7 +19,12 @@ void main() {
     }
     final Directory parent = dir.parent;
     if (parent.existsSync() && parent.listSync().isEmpty) {
-      parent.deleteSync();
+      try {
+        parent.deleteSync();
+      } on FileSystemException {
+        // Another lint test put its fixture there meanwhile; it removes the
+        // folder itself (tyne-chat/tyne#1085).
+      }
     }
   });
 
