@@ -9,6 +9,10 @@ import 'package:fluxer_app/features/ui/settings/fluxer_settings_configure_row.da
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class AppLockSettingsRow extends ConsumerStatefulWidget {
   const AppLockSettingsRow({super.key});
 
@@ -23,7 +27,7 @@ class _AppLockSettingsRowState extends ConsumerState<AppLockSettingsRow> {
 
   String _enabledDescription(FluxerLocalizations l10n, AppLockTimeout timeout) {
     if (timeout == AppLockTimeout.immediately) {
-      return l10n.appLockRowDescriptionEnabledImmediately;
+      return l10n.fork.appLockRowDescriptionEnabledImmediatelyTyne;
     }
     return l10n.appLockRowDescriptionEnabled(
       appLockTimeoutLabel(l10n, timeout).toLowerCase(),
@@ -56,8 +60,10 @@ class _AppLockSettingsRowState extends ConsumerState<AppLockSettingsRow> {
             return FluxerSettingsConfigureRow(
               title: l10n.appLockSettingTitle,
               description: biometricLabel == null
-                  ? l10n.appLockRowDescription
-                  : l10n.appLockRowDescriptionWithBiometric(biometricLabel),
+                  ? l10n.fork.appLockRowDescriptionTyne
+                  : l10n.fork.appLockRowDescriptionWithBiometricTyne(
+                      biometricLabel,
+                    ),
               configureLabel: l10n.appLockConfigure,
               onConfigure: () => showAppLockSheet(context),
             );

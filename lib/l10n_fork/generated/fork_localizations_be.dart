@@ -1501,4 +1501,87 @@ class ForkLocalizationsBe extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Палітыка прыватнасці праграмы Tyne';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Вы не ў сетцы. Tyne падключыцца зноў, калі з’явіцца сетка.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'Змесціва 18+ на iPhone і iPad выключана. Каб праглядаць тут суполкі і каналы з адзнакай 18+, адкрыйце Tyne у вэб-версіі або на камп’ютары, перайдзіце ў раздзел «Прыватнасць» у наладах і ўключыце «Дазволіць змесціва 18+ на iPhone і iPad».';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Каб выбраць тут «Паказаць», адкрыйце Tyne у вэб-версіі або на камп’ютары, перайдзіце ў раздзел «Прыватнасць» у наладах і ўключыце «Дазволіць змесціва 18+ на iPhone і iPad».';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Падобна, вы выкарыстоўваеце $processor. Калі накласці на гэта яшчэ і апрацоўку Tyne, можа ўзнікнуць пампаванне гучнасці або скажэнні. Прамы ўвод перадае ваш гук без змен.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Дастаўка ў фоне абмежаваная. Дазвольце Tyne працаваць у фоне, каб апавяшчэнні прыходзілі своечасова';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Справаздачы ўтрымліваюць журналы збояў, памылкі, даныя пра прадукцыйнасць, час выканання сеткавых запытаў, а таксама экраны і націсканні, якія папярэднічалі праблеме, і звязаны з выпадковым ID гэтага ўсталявання. Яны ніколі не ўтрымліваюць змесціва паведамленняў і трапляюць толькі ва ўласную сістэму адсочвання памылак Tyne. Выключыць гэта можна ў любы час.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Гэты экзэмпляр састарэў для гэтай праграмы. Папрасіце адміністратара $domain абнавіць яго.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return 'На $domain працуе навейшая версія сервера, чым падтрымлівае гэта праграма. Абнавіце праграму і паспрабуйце яшчэ раз.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain не выкарыстоўвае абароненае злучэнне (https). Па http Tyne падключаецца толькі да экзэмпляраў у вашай лакальнай сетцы.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'Спачатку адкрыйце Tyne і ўвайдзіце.';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne не ўдалося гэта знайсці.';
+
+  @override
+  String get assistantFailedTyne => 'Tyne не ўдалося гэта выканаць.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Tyne адкрываецца.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne будзе пытацца ваш PIN-код, калі праграма прабудзе ў фоне выбраны вамі час. Блакіроўка дзейнічае для ўсіх уліковых запісаў на гэтай прыладзе.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Tyne будзе адкрывацца без PIN-кода.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Разблакіраваць Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Разблакіраваць Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne =>
+      'Патрабаваць PIN-код для адкрыцця Tyne';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Уключана. Блакіруецца адразу, як толькі вы выходзіце з Tyne.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Патрабаваць PIN-код або $method для адкрыцця Tyne';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Да гэтай трыбуны пакуль нельга далучыцца праз гэтае злучэнне. Перазапусціце Tyne і паспрабуйце яшчэ раз.';
 }
