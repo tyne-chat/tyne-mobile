@@ -1481,4 +1481,87 @@ class ForkLocalizationsEl extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Πολιτική απορρήτου της εφαρμογής Tyne';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Είστε εκτός σύνδεσης. Το Tyne θα συνδεθεί ξανά μόλις επανέλθει η σύνδεσή σας.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'Το περιεχόμενο 18+ είναι απενεργοποιημένο σε iPhone και iPad. Για να βλέπετε εδώ κοινότητες και κανάλια με σήμανση 18+, ανοίξτε το Tyne στο web ή στην εφαρμογή για υπολογιστές, μεταβείτε στο «Απόρρητο» στις ρυθμίσεις σας και ενεργοποιήστε το «Να επιτρέπεται περιεχόμενο 18+ σε iPhone και iPad».';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Για να επιλέξετε «Εμφάνιση» εδώ, ανοίξτε το Tyne στο web ή στην εφαρμογή για υπολογιστές, μεταβείτε στο «Απόρρητο» στις ρυθμίσεις σας και ενεργοποιήστε το «Να επιτρέπεται περιεχόμενο 18+ σε iPhone και iPad».';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Φαίνεται ότι χρησιμοποιείτε $processor. Η προσθήκη της επεξεργασίας του Tyne από πάνω μπορεί να προκαλέσει διακυμάνσεις έντασης ή παραμόρφωση. Η απευθείας είσοδος περνά τον ήχο σας χωρίς καμία αλλαγή.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Η παράδοση στο παρασκήνιο είναι περιορισμένη. Επιτρέψτε στο Tyne να εκτελείται στο παρασκήνιο, ώστε οι ειδοποιήσεις να φτάνουν έγκαιρα';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Οι αναφορές περιλαμβάνουν αρχεία καταγραφής σφαλμάτων, σφάλματα, δεδομένα απόδοσης, χρόνους αιτημάτων δικτύου και τις οθόνες και τα πατήματα που οδήγησαν σε ένα πρόβλημα, συνδεδεμένα με ένα τυχαίο αναγνωριστικό για αυτήν την εγκατάσταση. Δεν περιλαμβάνουν ποτέ περιεχόμενο μηνυμάτων και αποστέλλονται μόνο στο δικό μας σύστημα παρακολούθησης σφαλμάτων του Tyne. Μπορείτε να το απενεργοποιήσετε ανά πάσα στιγμή.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Αυτή η παρουσία είναι παλιά για αυτήν την εφαρμογή. Ζητήστε από όποιον διαχειρίζεται το $domain να την ενημερώσει.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return 'Το $domain εκτελεί νεότερη έκδοση διακομιστή από αυτήν που υποστηρίζει αυτή η εφαρμογή. Ενημερώστε την εφαρμογή και δοκιμάστε ξανά.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return 'Το $domain δεν χρησιμοποιεί ασφαλή σύνδεση (https). Το Tyne συνδέεται μέσω http μόνο σε παρουσίες στο τοπικό σας δίκτυο.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'Ανοίξτε πρώτα το Tyne και συνδεθείτε.';
+
+  @override
+  String get assistantNotFoundTyne => 'Το Tyne δεν μπόρεσε να το βρει.';
+
+  @override
+  String get assistantFailedTyne => 'Το Tyne δεν μπόρεσε να το ολοκληρώσει.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Ανοίγω το Tyne.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Το Tyne ζητά το PIN σας αφού μείνει στο παρασκήνιο για το διάστημα που επιλέγετε. Το κλείδωμα εφαρμογής ισχύει για όλους τους λογαριασμούς σε αυτήν τη συσκευή.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Το Tyne θα ανοίγει χωρίς να ζητά το PIN σας.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Ξεκλείδωμα του Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Ξεκλείδωμα του Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne =>
+      'Να απαιτείται PIN για το άνοιγμα του Tyne';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Ενεργό. Κλειδώνει μόλις βγείτε από το Tyne.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Να απαιτείται PIN ή $method για το άνοιγμα του Tyne';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Δεν μπορείτε ακόμη να συμμετάσχετε σε αυτήν τη σκηνή από αυτήν τη σύνδεση. Επανεκκινήστε το Tyne και δοκιμάστε ξανά.';
 }
