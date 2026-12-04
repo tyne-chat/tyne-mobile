@@ -169,6 +169,38 @@ void main() {
     });
   });
 
+  // tyne-chat/tyne#1091: a screen's animations are asked for just after its
+  // stills and, being newer, held every place while the stills waited.
+  test('stills go before animated images, whatever was asked for last', () {
+    fakeAsync((FakeAsync async) {
+      for (int i = 0; i < 6; i += 1) {
+        get('first$i');
+      }
+      get('still1');
+      get('still2');
+      async.elapse(const Duration(milliseconds: 300));
+      get('moving1?animated=true');
+      get('moving2?animated=true');
+      async.elapse(const Duration(milliseconds: 300));
+      get('still3');
+      async.flushMicrotasks();
+      expect(client.waiting, 5);
+
+      for (int i = 0; i < 5; i += 1) {
+        server.calls[i].answer();
+        async.flushMicrotasks();
+      }
+      expect(server.names.sublist(6), <String>[
+        'still3',
+        'still1',
+        'still2',
+        'moving1',
+        'moving2',
+      ]);
+      expect(client.waiting, 0);
+    });
+  });
+
   test('a place is given back when the body ends in an error, is cancelled, '
       'or is never read', () {
     fakeAsync((FakeAsync async) {
