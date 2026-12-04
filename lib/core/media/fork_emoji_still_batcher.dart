@@ -19,8 +19,14 @@
 // who misses a still that is on its way, by either path, waits for it instead
 // of asking again.
 //
+// The animated renditions of emoji go the same way, in requests of their own
+// with fewer emoji each (tyne-chat/tyne#1097): a screen of the picker turns
+// its animations on together.
+//
 // Requests: one per moment's worth of missing stills, in place of one per
-// still. A server without the route is asked once per run of the app.
+// still, and one per [kForkEmojiAnimatedBatchMaxIds] missing animated
+// renditions. A server without the route, or whose route refuses animated
+// renditions, is asked once per run of the app.
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -36,14 +42,20 @@ const Duration kForkEmojiBatchWindow = Duration(milliseconds: 16);
 /// The emoji one batch request names; the media proxy takes 256.
 const int kForkEmojiBatchMaxIds = 200;
 
+/// The same for animated renditions (tyne-chat/tyne#1097): each is tens of
+/// times a still's size, and a screen of them in two or three answers shows
+/// the first ones sooner than in one.
+const int kForkEmojiAnimatedBatchMaxIds = 24;
+
 /// The last path segment of the batch route, next to the emoji's own files.
 const String kForkEmojiBatchSegment = 'fork_batch';
 
 const List<int> _kMagic = <int>[0x54, 0x59, 0x45, 0x42, 0x01]; // "TYEB", 1
 const int _kStatusOk = 0;
 
-/// The id of the emoji whose still [url] asks for, if a batch can fetch it:
-/// `.../emojis/<id>.<ext>` with a size and without `animated=true`.
+/// The id of the emoji whose still or animated rendition [url] asks for, if a
+/// batch can fetch it: `.../emojis/<id>.<ext>` with a size, and with
+/// `animated=true` or no word about it.
 String? forkBatchableEmojiId(Uri url) {
   final List<String> segments = url.pathSegments;
   if (segments.length < 2 || segments[segments.length - 2] != 'emojis') {
@@ -51,7 +63,7 @@ String? forkBatchableEmojiId(Uri url) {
   }
   final Map<String, String> query = url.queryParameters;
   if (!query.containsKey('size') ||
-      query.containsKey('animated') ||
+      (query.containsKey('animated') && !isForkAnimatedImageUrl(url)) ||
       query.containsKey('original') ||
       query.containsKey('ids')) {
     return null;
@@ -152,6 +164,8 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
   // The servers (scheme, host and port) that answered that they have no such
   // route, for this run of the app.
   final Set<String> _withoutRoute = <String>{};
+  // The servers whose route refused animated renditions, likewise.
+  final Set<String> _withoutAnimated = <String>{};
   // The stills a request is fetching now, by cache key: the file, or null if
   // the request did not bring it.
   final Map<String, Completer<FileInfo?>> _arriving =
@@ -167,7 +181,7 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
   void onMiss(CacheMissData data, CacheMissHandler handler) {
     final Uri? url = Uri.tryParse(data.url);
     final String? id = url == null ? null : forkBatchableEmojiId(url);
-    if (url == null || id == null || _withoutRoute.contains(url.origin)) {
+    if (url == null || id == null || !_hasRouteFor(url)) {
       handler.next(data);
       return;
     }
@@ -210,7 +224,7 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
           _collected.contains(still.key)) {
         continue;
       }
-      if (_withoutRoute.contains(url.origin)) {
+      if (!_hasRouteFor(url)) {
         _settle(mine);
         return ForkEmojiAheadOutcome.noRoute;
       }
@@ -222,15 +236,9 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
     try {
       for (final MapEntry<Uri, List<_Ahead>> group in groups.entries) {
         final List<_Ahead> wanted = group.value;
-        for (
-          int from = 0;
-          from < wanted.length;
-          from += kForkEmojiBatchMaxIds
-        ) {
-          final List<_Ahead> part = wanted
-              .skip(from)
-              .take(kForkEmojiBatchMaxIds)
-              .toList();
+        final int most = _mostIds(group.key);
+        for (int from = 0; from < wanted.length; from += most) {
+          final List<_Ahead> part = wanted.skip(from).take(most).toList();
           final Map<String, Uint8List>? answer = await _request(
             group.key,
             <String>{for (final _Ahead entry in part) entry.id}.toList(),
@@ -238,9 +246,9 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
             ahead: true,
           );
           if (answer == null) {
-            return _withoutRoute.contains(group.key.origin)
-                ? ForkEmojiAheadOutcome.noRoute
-                : ForkEmojiAheadOutcome.failed;
+            return _hasRouteFor(group.key)
+                ? ForkEmojiAheadOutcome.failed
+                : ForkEmojiAheadOutcome.noRoute;
           }
           for (final _Ahead entry in part) {
             final Uint8List? bytes = answer[entry.id];
@@ -259,6 +267,16 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
     }
     return ForkEmojiAheadOutcome.answered;
   }
+
+  static int _mostIds(Uri batch) => isForkAnimatedImageUrl(batch)
+      ? kForkEmojiAnimatedBatchMaxIds
+      : kForkEmojiBatchMaxIds;
+
+  // Whether the server of [url] is still thought to have the batch route for
+  // what [url] asks for.
+  bool _hasRouteFor(Uri url) =>
+      !_withoutRoute.contains(url.origin) &&
+      !(isForkAnimatedImageUrl(url) && _withoutAnimated.contains(url.origin));
 
   static Uri _batchUrl(Uri still) => still.replace(
     pathSegments: List<String>.of(still.pathSegments)
@@ -297,11 +315,9 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
     final List<String> ids = <String>{
       for (final _Miss miss in lacking) miss.id,
     }.toList();
-    for (int from = 0; from < ids.length; from += kForkEmojiBatchMaxIds) {
-      final Set<String> part = ids
-          .skip(from)
-          .take(kForkEmojiBatchMaxIds)
-          .toSet();
+    final int most = _mostIds(batch);
+    for (int from = 0; from < ids.length; from += most) {
+      final Set<String> part = ids.skip(from).take(most).toSet();
       unawaited(
         _fetch(
           batch,
@@ -387,12 +403,22 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
       }
       if (response.statusCode == 404 || response.statusCode == 405) {
         _withoutRoute.add(batch.origin);
+      } else if (response.statusCode == 400 && isForkAnimatedImageUrl(batch)) {
+        // A server from before tyne-chat/tyne#1097: its route is for stills.
+        _withoutAnimated.add(batch.origin);
       }
     } on Object {
       return null;
     }
     return null;
   }
+
+  static bool _isGif(Uint8List bytes) =>
+      bytes.length > 3 &&
+      bytes[0] == 0x47 &&
+      bytes[1] == 0x49 &&
+      bytes[2] == 0x46 &&
+      bytes[3] == 0x38;
 
   Future<FileInfo?> _file(String url, String key, Uint8List still) async {
     try {
@@ -403,7 +429,8 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
           still,
           key: key,
           maxAge: _lifetime,
-          fileExtension: 'webp',
+          // An animated rendition of a GIF is a GIF; everything else is WebP.
+          fileExtension: _isGif(still) ? 'gif' : 'webp',
         ),
         FileSource.Online,
         validTill,
