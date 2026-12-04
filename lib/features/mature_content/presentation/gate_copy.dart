@@ -2,6 +2,9 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
+// Fork imports.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class MatureContentGateCopy {
   const MatureContentGateCopy({
     required this.title,
@@ -32,7 +35,7 @@ MatureContentGateCopy resolveMatureContentGateCopy({
   if (reason == MatureContentGateReason.appLocked) {
     return MatureContentGateCopy(
       title: _matureTitle(l10n, context.scope),
-      body: l10n.matureContentAppLockedBody,
+      body: l10n.fork.matureContentAppLockedBodyTyne,
       primaryButtonLabel: null,
       canProceed: false,
     );
