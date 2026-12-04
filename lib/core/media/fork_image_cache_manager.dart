@@ -21,6 +21,7 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 // ignore: implementation_imports
 import 'package:cached_network_image_ce/src/cache/default_cache_manager.dart'
     as io_cache;
+import 'package:fluxer_app/core/media/fork_emoji_still_batcher.dart';
 import 'package:fluxer_app/core/media/fork_image_http_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -90,6 +91,10 @@ BaseCacheManager createForkImageCacheManager({
     cleanupStrategy: const LruCleanupStrategy(),
   );
   final ForkUnkeptAnswers unkeptSmall = ForkUnkeptAnswers(unkeptAnswerLifetime);
+  final ForkEmojiStillBatcher batcher = ForkEmojiStillBatcher(
+    client: sharedClient,
+    lifetime: kForkKeptImagesStalePeriod,
+  );
   final BaseCacheManager kept = io_cache.DefaultCacheManager(
     stalePeriod: kForkKeptImagesStalePeriod,
     maxNrOfCacheObjects: keptImagesMaxObjects,
@@ -102,10 +107,14 @@ BaseCacheManager createForkImageCacheManager({
       // A small image downloaded before it had a pool of its own is used
       // from where it is.
       _UseTheOtherPool(other),
+      // The stills of emoji it has nowhere are asked for many at a time
+      // (tyne-chat/tyne#1093).
+      batcher,
       unkeptSmall.storing,
     ],
     cleanupStrategy: const LruCleanupStrategy(),
   );
+  batcher.cache = kept;
   return ForkPooledImageCacheManager(kept: kept, other: other);
 }
 
