@@ -42,6 +42,7 @@ import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_app/features/chat/data/persona_emoji_usage_store.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/favorite_emoji_order.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_preload.dart';
 import 'package:fluxer_app/features/emoji/domain/emoji_pins.dart';
 import 'package:fluxer_app/features/emoji/providers/emoji_pins_provider.dart';
 import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
@@ -1063,6 +1064,9 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     final colors = context.colors;
     final data = _watchPickerData();
     _schedulePrefetch(data);
+    // Fork: the stills of everything the picker lists, ahead of scrolling
+    // (tyne-chat/tyne#1095).
+    forkPreloadEmojiPickerStills(this, data.guildEmojisByGuild);
 
     if (widget.isMobile) {
       return Column(
