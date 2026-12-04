@@ -115,17 +115,25 @@ BaseCacheManager createForkImageCacheManager({
     cleanupStrategy: const LruCleanupStrategy(),
   );
   batcher.cache = kept;
-  return ForkPooledImageCacheManager(kept: kept, other: other);
+  return ForkPooledImageCacheManager(kept: kept, other: other, stills: batcher);
 }
 
 /// Two cache managers behind one: [kept] for the small images
 /// ([isForkKeptImageUrl]), [other] for everything else.
 class ForkPooledImageCacheManager extends BaseCacheManager
     with ImageCacheManager {
-  ForkPooledImageCacheManager({required this.kept, required this.other});
+  ForkPooledImageCacheManager({
+    required this.kept,
+    required this.other,
+    this.stills,
+  });
 
   final BaseCacheManager kept;
   final BaseCacheManager other;
+
+  /// The hook of [kept] that fetches emoji stills many at a time, for
+  /// fetching them ahead of their use (tyne-chat/tyne#1095).
+  final ForkEmojiStillBatcher? stills;
 
   BaseCacheManager _poolFor(String url) =>
       isForkKeptImageUrl(url) ? kept : other;
