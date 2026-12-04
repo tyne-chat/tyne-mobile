@@ -1,6 +1,7 @@
 // Fork: the image cache asks for the stills of many emoji in one request
-// (tyne-chat/tyne#1093).
+// (tyne-chat/tyne#1093), also ahead of their use (tyne-chat/tyne#1095).
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -8,7 +9,10 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_batcher.dart';
 import 'package:fluxer_app/core/media/fork_image_cache_manager.dart';
+import 'package:fluxer_app/core/media/fork_image_http_client.dart';
 import 'package:http/http.dart' as http;
+
+import '../../fork_support/wait_until.dart';
 
 /// An answer of the batch route: each id with its still, or null if left out.
 Uint8List _batch(Map<String, List<int>?> stills) {
@@ -39,8 +43,15 @@ List<int> _still(String id) => <int>[
 /// A media proxy with the batch route, or without it.
 class _Proxy extends http.BaseClient {
   bool hasBatchRoute = true;
+  bool fails = false;
   final Set<String> leftOut = <String>{};
   final List<Uri> requests = <Uri>[];
+
+  /// The batch requests sent as ones nobody waits for.
+  final List<Uri> ahead = <Uri>[];
+
+  /// While set, no request is answered.
+  Completer<void>? gate;
 
   List<Uri> get batches => <Uri>[
     for (final Uri url in requests)
@@ -57,6 +68,13 @@ class _Proxy extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final Uri url = request.url;
     requests.add(url);
+    if (request is ForkImageRequestAhead) {
+      ahead.add(url);
+    }
+    await gate?.future;
+    if (fails) {
+      throw http.ClientException('Connection failed', url);
+    }
     http.StreamedResponse answer(int status, List<int> body) =>
         http.StreamedResponse(
           Stream<List<int>>.value(body),
@@ -79,6 +97,20 @@ class _Proxy extends http.BaseClient {
       }),
     );
   }
+}
+
+/// What the hook answers for one miss, heard as the cache manager hears it.
+class _Heard {
+  FileInfo? resolved;
+  bool passedOn = false;
+
+  // The package makes these handlers itself; a test that stands in for the
+  // cache manager has to.
+  // ignore: invalid_use_of_internal_member
+  late final CacheMissHandler handler = CacheMissHandler.create(
+    (CacheMissData _) => passedOn = true,
+    (FileInfo info) => resolved = info,
+  );
 }
 
 String _url(String id) =>
@@ -124,6 +156,12 @@ void main() {
     late Directory folder;
     late _Proxy proxy;
     late BaseCacheManager manager;
+
+    ForkEmojiStillBatcher batcher() =>
+        (manager as ForkPooledImageCacheManager).stills!;
+
+    ForkEmojiStillAhead ahead(String id) =>
+        (url: _url(id), key: 'emoji_${id}_s_48');
 
     Future<FileInfo> load(String id) async =>
         await manager
@@ -222,6 +260,146 @@ void main() {
       expect(animated.source, FileSource.Online);
       expect(proxy.batches, isEmpty);
       expect(proxy.requests, hasLength(1));
+    });
+    test('stills fetched ahead are one request, sent as one nobody waits '
+        'for, and are then in the cache', () async {
+      expect(
+        await batcher().fetchAhead(<ForkEmojiStillAhead>[
+          ahead('11'),
+          ahead('22'),
+          // Not an image a batch can fetch.
+          (
+            url: 'https://media.example/media/avatars/1/33.webp?size=48',
+            key: 'avatar_1_48',
+          ),
+        ]),
+        ForkEmojiAheadOutcome.answered,
+      );
+      expect(proxy.requests, hasLength(1));
+      expect(proxy.ahead.single.queryParameters['ids'], '11,22');
+
+      final FileInfo loaded = await load('22');
+      expect(loaded.source, FileSource.Cache);
+      expect(await loaded.file.readAsBytes(), _still('22'));
+      expect(loaded.file.path, contains('/$kForkKeptImagesFolder/'));
+      expect(proxy.requests, hasLength(1));
+    });
+
+    test('a still an answer leaves out is not asked for on its own when it '
+        'was fetched ahead', () async {
+      proxy.leftOut.add('22');
+      expect(
+        await batcher().fetchAhead(<ForkEmojiStillAhead>[
+          ahead('11'),
+          ahead('22'),
+        ]),
+        ForkEmojiAheadOutcome.answered,
+      );
+      expect(proxy.requests, hasLength(1));
+      expect(await manager.getFileFromCache('emoji_11_s_48'), isNotNull);
+      expect(await manager.getFileFromCache('emoji_22_s_48'), isNull);
+    });
+
+    test('a caller who misses a still that is being fetched ahead waits for '
+        'it and asks for nothing', () async {
+      proxy.gate = Completer<void>();
+      final Future<ForkEmojiAheadOutcome> fetched = batcher().fetchAhead(
+        <ForkEmojiStillAhead>[ahead('11'), ahead('22')],
+      );
+      final Future<FileInfo> shown = load('11');
+      await waitUntil(() => batcher().sharing == 1, 'the caller to wait');
+      expect(proxy.requests, hasLength(1));
+
+      proxy.gate!.complete();
+      expect(await (await shown).file.readAsBytes(), _still('11'));
+      expect(await fetched, ForkEmojiAheadOutcome.answered);
+      expect(proxy.requests, hasLength(1), reason: 'one request for both');
+    });
+
+    test('a caller who waited for a still the answer left out asks for it '
+        'on its own', () async {
+      proxy
+        ..leftOut.add('11')
+        ..gate = Completer<void>();
+      final Future<ForkEmojiAheadOutcome> fetched = batcher().fetchAhead(
+        <ForkEmojiStillAhead>[ahead('11'), ahead('22')],
+      );
+      final Future<FileInfo> shown = load('11');
+      await waitUntil(() => batcher().sharing == 1, 'the caller to wait');
+      proxy.gate!.complete();
+
+      expect(await (await shown).file.readAsBytes(), _still('11'));
+      await fetched;
+      expect(proxy.batches, hasLength(1));
+      expect(proxy.singles, <String>['11.webp']);
+    });
+
+    test('fetching ahead passes over a still a caller already asked '
+        'for', () async {
+      proxy.gate = Completer<void>();
+      final Future<FileInfo> shown = load('11');
+      await waitUntil(() => proxy.batches.isNotEmpty, "the caller's request");
+      expect(proxy.batches.single.queryParameters['ids'], '11');
+      final Future<ForkEmojiAheadOutcome> fetched = batcher().fetchAhead(
+        <ForkEmojiStillAhead>[ahead('11'), ahead('22')],
+      );
+      await waitUntil(() => proxy.ahead.isNotEmpty, 'the request ahead');
+      proxy.gate!.complete();
+      await shown;
+      await fetched;
+
+      expect(proxy.batches, hasLength(2));
+      expect(proxy.ahead.single.queryParameters['ids'], '22');
+      expect(proxy.singles, isEmpty);
+    });
+
+    test("a still filed between the cache's look for it and the request "
+        'for it is used, not fetched again', () async {
+      // The caller's miss is held until the still has come by another way.
+      final ForkEmojiStillBatcher hook = batcher();
+      final CacheMissData miss = CacheMissData(
+        url: _url('11'),
+        key: 'emoji_11_s_48',
+      );
+      final _Heard heard = _Heard();
+      await hook.fetchAhead(<ForkEmojiStillAhead>[ahead('11')]);
+      hook.onMiss(miss, heard.handler);
+      await waitUntil(() => heard.resolved != null, 'the still');
+
+      expect(await heard.resolved!.file.readAsBytes(), _still('11'));
+      expect(heard.passedOn, isFalse);
+      expect(proxy.requests, hasLength(1));
+    });
+
+    test('fetching ahead from a server without the route is one request, '
+        'and none after it', () async {
+      proxy.hasBatchRoute = false;
+      final List<ForkEmojiStillAhead> stills = <ForkEmojiStillAhead>[
+        ahead('11'),
+        ahead('22'),
+      ];
+      expect(await batcher().fetchAhead(stills), ForkEmojiAheadOutcome.noRoute);
+      expect(await batcher().fetchAhead(stills), ForkEmojiAheadOutcome.noRoute);
+      expect(proxy.requests, hasLength(1));
+    });
+
+    test('a request ahead that fails is one request; its stills can be asked '
+        'for again', () async {
+      proxy.fails = true;
+      final List<ForkEmojiStillAhead> stills = <ForkEmojiStillAhead>[
+        ahead('11'),
+        ahead('22'),
+      ];
+      expect(await batcher().fetchAhead(stills), ForkEmojiAheadOutcome.failed);
+      expect(proxy.requests, hasLength(1));
+
+      proxy.fails = false;
+      expect(
+        await batcher().fetchAhead(stills),
+        ForkEmojiAheadOutcome.answered,
+      );
+      expect((await load('11')).source, FileSource.Cache);
+      expect(proxy.requests, hasLength(2));
     });
   });
 }

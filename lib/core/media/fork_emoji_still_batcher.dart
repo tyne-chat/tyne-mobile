@@ -13,6 +13,12 @@
 // every still when the server has no such route (another instance, an older
 // server), goes on to a request of its own, as before.
 //
+// It also fetches stills ahead of their use (`fetchAhead`,
+// tyne-chat/tyne#1095): the same request, for stills nobody is waiting for.
+// A still such a request leaves out is not asked for on its own, and a caller
+// who misses a still that is on its way, by either path, waits for it instead
+// of asking again.
+//
 // Requests: one per moment's worth of missing stills, in place of one per
 // still. A server without the route is asked once per run of the app.
 
@@ -20,6 +26,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:fluxer_app/core/media/fork_image_http_client.dart';
 import 'package:http/http.dart' as http;
 
 /// How long misses are collected before they are asked for together: about a
@@ -105,6 +112,24 @@ class _Miss {
   final CacheMissHandler handler;
 }
 
+/// A still to fetch ahead of its use: the url and the cache key a request of
+/// its own would have.
+typedef ForkEmojiStillAhead = ({String url, String key});
+
+typedef _Ahead = ({String id, ForkEmojiStillAhead still});
+
+/// What became of the stills given to [ForkEmojiStillBatcher.fetchAhead].
+enum ForkEmojiAheadOutcome {
+  /// The server answered; the stills it sent are filed.
+  answered,
+
+  /// The request failed. Another time may do better.
+  failed,
+
+  /// The server has no batch route: there is nothing to fetch ahead with.
+  noRoute,
+}
+
 /// The cache manager's hook: see the top of this file.
 class ForkEmojiStillBatcher extends CacheInterceptor {
   ForkEmojiStillBatcher({
@@ -127,6 +152,16 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
   // The servers (scheme, host and port) that answered that they have no such
   // route, for this run of the app.
   final Set<String> _withoutRoute = <String>{};
+  // The stills a request is fetching now, by cache key: the file, or null if
+  // the request did not bring it.
+  final Map<String, Completer<FileInfo?>> _arriving =
+      <String, Completer<FileInfo?>>{};
+
+  /// The callers waiting for a still that a request under way is fetching.
+  int sharing = 0;
+
+  // The keys of the misses collected and not yet asked for.
+  final Set<String> _collected = <String>{};
 
   @override
   void onMiss(CacheMissData data, CacheMissHandler handler) {
@@ -136,41 +171,205 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
       handler.next(data);
       return;
     }
-    final List<String> segments = List<String>.of(url.pathSegments)
-      ..removeLast()
-      ..add(kForkEmojiBatchSegment);
-    final Uri batch = url.replace(pathSegments: segments);
-    (_waiting[batch] ??= <_Miss>[]).add(_Miss(id, data, handler));
+    final Future<FileInfo?>? arriving = _arriving[data.key]?.future;
+    if (arriving != null) {
+      sharing += 1;
+      unawaited(
+        arriving.then((FileInfo? info) {
+          sharing -= 1;
+          if (info == null) {
+            handler.next(data);
+          } else {
+            handler.resolve(info);
+          }
+        }),
+      );
+      return;
+    }
+    (_waiting[_batchUrl(url)] ??= <_Miss>[]).add(_Miss(id, data, handler));
+    _collected.add(data.key);
     _timer ??= Timer(_window, _send);
   }
+
+  /// Fetches [stills] into the cache in one request per
+  /// [kForkEmojiBatchMaxIds], for a caller who has checked that the cache
+  /// lacks them. Stills that are not batchable, or already asked for, are
+  /// passed over. Nothing is asked for one by one, whatever the answer.
+  Future<ForkEmojiAheadOutcome> fetchAhead(
+    List<ForkEmojiStillAhead> stills,
+  ) async {
+    final Map<Uri, List<_Ahead>> groups = <Uri, List<_Ahead>>{};
+    final Map<String, Completer<FileInfo?>> mine =
+        <String, Completer<FileInfo?>>{};
+    for (final ForkEmojiStillAhead still in stills) {
+      final Uri? url = Uri.tryParse(still.url);
+      final String? id = url == null ? null : forkBatchableEmojiId(url);
+      if (url == null ||
+          id == null ||
+          _arriving.containsKey(still.key) ||
+          _collected.contains(still.key)) {
+        continue;
+      }
+      if (_withoutRoute.contains(url.origin)) {
+        _settle(mine);
+        return ForkEmojiAheadOutcome.noRoute;
+      }
+      (groups[_batchUrl(url)] ??= <_Ahead>[]).add((id: id, still: still));
+      final Completer<FileInfo?> arriving = Completer<FileInfo?>();
+      mine[still.key] = arriving;
+      _arriving[still.key] = arriving;
+    }
+    try {
+      for (final MapEntry<Uri, List<_Ahead>> group in groups.entries) {
+        final List<_Ahead> wanted = group.value;
+        for (
+          int from = 0;
+          from < wanted.length;
+          from += kForkEmojiBatchMaxIds
+        ) {
+          final List<_Ahead> part = wanted
+              .skip(from)
+              .take(kForkEmojiBatchMaxIds)
+              .toList();
+          final Map<String, Uint8List>? answer = await _request(
+            group.key,
+            <String>{for (final _Ahead entry in part) entry.id}.toList(),
+            // A request nobody waits for lets the others go first.
+            ahead: true,
+          );
+          if (answer == null) {
+            return _withoutRoute.contains(group.key.origin)
+                ? ForkEmojiAheadOutcome.noRoute
+                : ForkEmojiAheadOutcome.failed;
+          }
+          for (final _Ahead entry in part) {
+            final Uint8List? bytes = answer[entry.id];
+            final Completer<FileInfo?> arriving = mine[entry.still.key]!;
+            if (bytes != null && !arriving.isCompleted) {
+              arriving.complete(
+                await _file(entry.still.url, entry.still.key, bytes),
+              );
+              _arriving.remove(entry.still.key);
+            }
+          }
+        }
+      }
+    } finally {
+      _settle(mine);
+    }
+    return ForkEmojiAheadOutcome.answered;
+  }
+
+  static Uri _batchUrl(Uri still) => still.replace(
+    pathSegments: List<String>.of(still.pathSegments)
+      ..removeLast()
+      ..add(kForkEmojiBatchSegment),
+  );
 
   void _send() {
     _timer = null;
     final Map<Uri, List<_Miss>> waiting = Map<Uri, List<_Miss>>.of(_waiting);
     _waiting.clear();
-    waiting.forEach((Uri batch, List<_Miss> misses) {
-      // Two callers may miss the same still in the same moment.
-      final List<String> ids = <String>{
-        for (final _Miss miss in misses) miss.id,
-      }.toList();
-      for (int from = 0; from < ids.length; from += kForkEmojiBatchMaxIds) {
-        final Set<String> part = ids
-            .skip(from)
-            .take(kForkEmojiBatchMaxIds)
-            .toSet();
-        unawaited(
-          _fetch(
-            batch,
-            part.toList(),
-            misses.where((_Miss miss) => part.contains(miss.id)).toList(),
-          ),
-        );
+    waiting.forEach(
+      (Uri batch, List<_Miss> misses) => unawaited(_fetchAll(batch, misses)),
+    );
+  }
+
+  Future<void> _fetchAll(Uri batch, List<_Miss> misses) async {
+    // A still may have been filed between the cache's look for it and now:
+    // it was being fetched ahead, and that request has ended since.
+    final List<_Miss> lacking = <_Miss>[];
+    for (final _Miss miss in misses) {
+      FileInfo? filed;
+      try {
+        filed = await cache.getFileFromCache(miss.data.key);
+      } on Object {
+        filed = null;
+      }
+      if (filed == null) {
+        lacking.add(miss);
+      } else {
+        _collected.remove(miss.data.key);
+        miss.handler.resolve(filed);
+      }
+    }
+    // Two callers may miss the same still in the same moment.
+    final List<String> ids = <String>{
+      for (final _Miss miss in lacking) miss.id,
+    }.toList();
+    for (int from = 0; from < ids.length; from += kForkEmojiBatchMaxIds) {
+      final Set<String> part = ids
+          .skip(from)
+          .take(kForkEmojiBatchMaxIds)
+          .toSet();
+      unawaited(
+        _fetch(
+          batch,
+          part.toList(),
+          lacking.where((_Miss miss) => part.contains(miss.id)).toList(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _fetch(Uri batch, List<String> ids, List<_Miss> misses) async {
+    // A key is filed once, also when two callers missed it, and a caller who
+    // misses it from now on waits for this request.
+    final Map<String, Completer<FileInfo?>> mine =
+        <String, Completer<FileInfo?>>{};
+    for (final _Miss miss in misses) {
+      _collected.remove(miss.data.key);
+      if (!mine.containsKey(miss.data.key)) {
+        final Completer<FileInfo?> arriving = Completer<FileInfo?>();
+        mine[miss.data.key] = arriving;
+        _arriving[miss.data.key] = arriving;
+      }
+    }
+    try {
+      final Map<String, Uint8List> stills =
+          await _request(batch, ids) ?? const <String, Uint8List>{};
+      for (final _Miss miss in misses) {
+        final Completer<FileInfo?> arriving = mine[miss.data.key]!;
+        if (!arriving.isCompleted) {
+          final Uint8List? still = stills[miss.id];
+          arriving.complete(
+            still == null
+                ? null
+                : await _file(miss.data.url, miss.data.key, still),
+          );
+          _arriving.remove(miss.data.key);
+        }
+        final FileInfo? info = await arriving.future;
+        if (info == null) {
+          // On to a request of its own, which reports the error if any.
+          miss.handler.next(miss.data);
+        } else {
+          miss.handler.resolve(info);
+        }
+      }
+    } finally {
+      _settle(mine);
+    }
+  }
+
+  // Whatever [mine] still holds did not come.
+  void _settle(Map<String, Completer<FileInfo?>> mine) {
+    mine.forEach((String key, Completer<FileInfo?> arriving) {
+      if (!arriving.isCompleted) {
+        arriving.complete(null);
+        _arriving.remove(key);
       }
     });
   }
 
-  Future<void> _fetch(Uri batch, List<String> ids, List<_Miss> misses) async {
-    Map<String, Uint8List> stills = const <String, Uint8List>{};
+  /// The stills the batch route sends for [ids], or null if it sent none: the
+  /// request failed, or the server has no such route (it is then in
+  /// [_withoutRoute]).
+  Future<Map<String, Uint8List>?> _request(
+    Uri batch,
+    List<String> ids, {
+    bool ahead = false,
+  }) async {
     try {
       final Uri url = batch.replace(
         queryParameters: <String, String>{
@@ -179,52 +378,36 @@ class ForkEmojiStillBatcher extends CacheInterceptor {
         },
       );
       final http.Response response = await http.Response.fromStream(
-        await _client().send(http.Request('GET', url)),
+        await _client().send(
+          ahead ? ForkImageRequestAhead('GET', url) : http.Request('GET', url),
+        ),
       );
       if (response.statusCode == 200) {
-        stills =
-            parseForkEmojiBatch(response.bodyBytes) ??
-            const <String, Uint8List>{};
-      } else if (response.statusCode == 404 || response.statusCode == 405) {
+        return parseForkEmojiBatch(response.bodyBytes);
+      }
+      if (response.statusCode == 404 || response.statusCode == 405) {
         _withoutRoute.add(batch.origin);
       }
     } on Object {
-      // Each still goes on to a request of its own, which reports the error.
+      return null;
     }
-    final Map<String, Future<FileInfo?>> filed = <String, Future<FileInfo?>>{};
-    for (final _Miss miss in misses) {
-      final Uint8List? still = stills[miss.id];
-      if (still == null) {
-        miss.handler.next(miss.data);
-        continue;
-      }
-      // A key is filed once, also when two callers missed it.
-      final FileInfo? info = await (filed[miss.data.key] ??= _file(
-        miss,
-        still,
-      ));
-      if (info == null) {
-        miss.handler.next(miss.data);
-      } else {
-        miss.handler.resolve(info);
-      }
-    }
+    return null;
   }
 
-  Future<FileInfo?> _file(_Miss miss, Uint8List still) async {
+  Future<FileInfo?> _file(String url, String key, Uint8List still) async {
     try {
       final DateTime validTill = DateTime.now().add(_lifetime);
       return FileInfo(
         await cache.putFile(
-          miss.data.url,
+          url,
           still,
-          key: miss.data.key,
+          key: key,
           maxAge: _lifetime,
           fileExtension: 'webp',
         ),
         FileSource.Online,
         validTill,
-        miss.data.url,
+        url,
       );
     } on Object {
       return null;
