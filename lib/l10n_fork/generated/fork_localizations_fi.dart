@@ -1468,4 +1468,87 @@ class ForkLocalizationsFi extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Tyne-sovelluksen tietosuojakäytäntö';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Olet offline-tilassa. Tyne yhdistää uudelleen, kun olet taas verkossa.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      '18+-sisältö on pois päältä iPhonessa ja iPadissa. Jos haluat nähdä 18+-merkittyjä yhteisöjä ja kanavia täällä, avaa Tyne verkossa tai työpöytäsovelluksessa, siirry asetuksissa kohtaan ”Tietosuoja” ja ota käyttöön ”Salli 18+-sisältö iPhonessa ja iPadissa”.';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Jos haluat valita täällä ”Näytä”, avaa Tyne verkossa tai työpöytäsovelluksessa, siirry asetuksissa kohtaan ”Tietosuoja” ja ota käyttöön ”Salli 18+-sisältö iPhonessa ja iPadissa”.';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Näyttää siltä, että käytät ohjelmaa $processor. Jos lisäät Tyne-sovelluksen äänenkäsittelyn sen päälle, ääni voi pumpata tai vääristyä. Suora syöte välittää äänesi muokkaamattomana.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Taustatoimitus on rajoitettu. Salli Tyne-sovelluksen toimia taustalla, jotta ilmoitukset saapuvat ajallaan';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Raportit sisältävät kaatumislokeja, virheitä, suorituskykytietoja, verkkopyyntöjen ajoituksia sekä näkymät ja napautukset, jotka johtivat ongelmaan, ja ne yhdistetään tämän asennuksen satunnaiseen tunnukseen. Ne eivät koskaan sisällä viestien sisältöä, ja ne menevät vain Tyne-sovelluksen omaan virheenseurantaan. Voit poistaa tämän käytöstä milloin tahansa.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Tämä instanssi on liian vanha tälle sovellukselle. Pyydä instanssin $domain ylläpitäjää päivittämään se.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain käyttää uudempaa palvelinversiota kuin tämä sovellus tukee. Päivitä sovellus ja yritä sitten uudelleen.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain ei käytä suojattua yhteyttä (https). Tyne muodostaa http-yhteyden vain lähiverkkosi instansseihin.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'Avaa Tyne ja kirjaudu ensin sisään.';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne ei löytänyt sitä.';
+
+  @override
+  String get assistantFailedTyne => 'Tyne ei voinut suorittaa sitä.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Avataan Tyne.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne kysyy PIN-koodiasi, kun se on ollut taustalla valitsemasi ajan. Sovelluslukitus koskee kaikkia tämän laitteen tilejä.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Tyne avautuu kysymättä PIN-koodiasi.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Avaa Tyne-sovelluksen lukitus';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Avaa Tyne-sovelluksen lukitus';
+
+  @override
+  String get appLockRowDescriptionTyne =>
+      'Vaadi PIN-koodi Tyne-sovelluksen avaamiseen';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Päällä. Lukittuu heti, kun poistut Tynestä.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Vaadi PIN-koodi tai $method Tyne-sovelluksen avaamiseen';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Tälle lavalle ei voi vielä liittyä tämän yhteyden kautta. Käynnistä Tyne uudelleen ja yritä sitten uudestaan.';
 }

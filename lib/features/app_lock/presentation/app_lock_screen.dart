@@ -22,6 +22,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class AppLockScreen extends ConsumerStatefulWidget {
   const AppLockScreen({super.key});
 
@@ -119,7 +123,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     try {
       final AppLockBiometricResult result = await ref
           .read(appLockControllerProvider.notifier)
-          .unlockWithBiometric(reason: l10n.appLockBiometricReason);
+          .unlockWithBiometric(reason: l10n.fork.appLockBiometricReasonTyne);
       if (mounted && result == AppLockBiometricResult.failed) {
         setState(() => _biometricFailed = true);
       }
@@ -225,7 +229,10 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
               ),
               SizedBox(height: layout.s8),
               Center(
-                child: Text(l10n.appLockUnlockTitle, style: textStyles.heading),
+                child: Text(
+                  l10n.fork.appLockUnlockTitleTyne,
+                  style: textStyles.heading,
+                ),
               ),
               SizedBox(height: layout.s2),
               Center(
