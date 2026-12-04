@@ -18,6 +18,7 @@ import 'fork_test_sleep_rule.dart';
 import 'real_time_stopwatch_rule.dart';
 import 'safety_pass.dart' show SafetyEmit;
 import 'single_slot_registry_rule.dart';
+import 'upstream_brand_string_rule.dart';
 import 'upstream_branding_rule.dart';
 
 const Set<String> _kMotionDurationGetters = <String>{
@@ -132,6 +133,9 @@ void runSafetyRoadmapPass(
   unit.accept(visitor);
   if (rules.contains('upstream-branding')) {
     runUpstreamBrandingRule(ir, unit, lineInfo, emit);
+  }
+  if (rules.contains('upstream-brand-string')) {
+    runUpstreamBrandStringRule(ir, unit, lineInfo, emit);
   }
   if (rules.contains('fork-test-sleep')) {
     runForkTestSleepRule(ir, unit, lineInfo, emit);

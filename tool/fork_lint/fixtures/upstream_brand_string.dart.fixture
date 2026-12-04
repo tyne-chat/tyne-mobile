@@ -1,0 +1,53 @@
+// Fixture corpus for `upstream-brand-string` (tyne-chat/tyne#1067), reduced
+// from the call sites before the fix: every line marked `// reported` reads an
+// upstream string whose English text names Fluxer.
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+import 'package:fluxer_app/material_ui.dart';
+
+String offline(FluxerLocalizations l10n, bool offline) {
+  return offline
+      ? l10n.gatewayOfflineToast // reported
+      : l10n.matureChannelTitle;
+}
+
+String biometricReason(BuildContext context) =>
+    FluxerLocalizations.of(context).appLockBiometricReason; // reported
+
+String outdated(FluxerLocalizations l10n, String domain) =>
+    l10n.instanceOutdatedForClient(domain); // reported
+
+String spoken(FluxerLocalizations? l10n) =>
+    l10n?.assistantNotFound ?? ''; // reported
+
+List<String> rows(FluxerLocalizations l10n, List<bool> locked) {
+  final List<String> out = <String>[];
+  for (final bool value in locked) {
+    try {
+      out.add(value ? l10n.appLockRowDescription : ''); // reported
+    } catch (_) {
+      out.add('');
+    }
+  }
+  return out;
+}
+
+final String Function(FluxerLocalizations) opened = (FluxerLocalizations l) =>
+    l.assistantOkOpened; // reported
+
+void cascade(FluxerLocalizations l10n) {
+  l10n..assistantFailed; // reported
+}
+
+// Not reported: the fork's own strings, strings that don't name Fluxer, and the
+// same names when they are not read from an object.
+String fixed(FluxerLocalizations l10n) => l10n.fork.gatewayOfflineToastTyne;
+String unrelated(FluxerLocalizations l10n) => l10n.matureChannelTitle;
+const String keyName = 'gatewayOfflineToast';
+String local() {
+  const String gatewayOfflineToast = 'offline';
+  return gatewayOfflineToast;
+}
+
+void named({required int gatewayOfflineToast}) {}
+void callNamed() => named(gatewayOfflineToast: 1);
