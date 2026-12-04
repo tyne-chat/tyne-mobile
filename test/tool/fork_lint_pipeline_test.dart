@@ -10,6 +10,15 @@ import '../../tool/fork_lint/engine.dart';
 import '../../tool/fork_lint/ir.dart';
 import '../../tool/fork_lint_reviewed.dart';
 
+// Fork: a reset helper the lint cannot follow, so every keep-alive notifier in
+// a source ending with it may rebuild, as these tests assume
+// (tyne-chat/tyne#1101).
+const String _mayRebuild = '''
+
+void resetAnyProvider(Ref ref, ProviderOrFamily provider) =>
+    ref.invalidate(provider);
+''';
+
 void main() {
   test(
     'parses once and dispatches string, async-ref, and safety over shared IR',
@@ -198,7 +207,8 @@ class _SampleState extends ConsumerState<SampleWidget> {
   test(
     'mergeBaseSource subtraction catches new regressions anchored on untouched lines while dropping shifted pre-existing findings',
     () async {
-      const String baseSource = r'''
+      const String baseSource =
+          r'''
 @Riverpod(keepAlive: true)
 class MySyncNotifier extends _$MySyncNotifier {
   bool _preexisting = false;
@@ -210,8 +220,10 @@ class MySyncNotifier extends _$MySyncNotifier {
     return 0;
   }
 }
-''';
-      const String headSource = r'''
+''' +
+          _mayRebuild;
+      const String headSource =
+          r'''
 // Fork comment shifting lines downward.
 
 @Riverpod(keepAlive: true)
@@ -225,7 +237,8 @@ class MySyncNotifier extends _$MySyncNotifier {
     return 0;
   }
 }
-''';
+''' +
+          _mayRebuild;
 
       final DartPipelineResult result = await lintDartFileWithPipeline(
         'lib/sync_notifier.dart',
@@ -714,7 +727,8 @@ class UpstreamDemo {
   test(
     'never lets reviewed post-subtraction borrow another column/symbol baseline budget on an unchanged line (F-127)',
     () async {
-      const String baseSrc = r'''
+      const String baseSrc =
+          r'''
 @Riverpod(keepAlive: true)
 class MultiFieldNotifier extends _$MultiFieldNotifier {
   int _existingA = 0, _regressedB = 0;
@@ -725,8 +739,10 @@ class MultiFieldNotifier extends _$MultiFieldNotifier {
     return 0;
   }
 }
-''';
-      const String headSrc = r'''
+''' +
+          _mayRebuild;
+      const String headSrc =
+          r'''
 @Riverpod(keepAlive: true)
 class MultiFieldNotifier extends _$MultiFieldNotifier {
   int _existingA = 0, _regressedB = 0;
@@ -737,7 +753,8 @@ class MultiFieldNotifier extends _$MultiFieldNotifier {
     return 0;
   }
 }
-''';
+''' +
+          _mayRebuild;
       final ReviewedLintCatalog reviewed = ReviewedLintCatalog.fromJsonString(
         jsonEncode(<String, Object?>{
           'version': 1,
@@ -826,7 +843,8 @@ class MultiFieldNotifier extends _$MultiFieldNotifier {
         git(<String>['config', 'user.email', 'test@tyne.test']);
         git(<String>['config', 'user.name', 'Test']);
 
-        const String baseDemoSrc = r'''
+        const String baseDemoSrc =
+            r'''
 @Riverpod(keepAlive: true)
 class DemoNotifier extends _$DemoNotifier {
   int _existing = 0, _regressed = 0;
@@ -837,7 +855,8 @@ class DemoNotifier extends _$DemoNotifier {
     return 0;
   }
 }
-''';
+''' +
+            _mayRebuild;
         File('${tempDir.path}/lib/demo.dart')
           ..parent.createSync(recursive: true)
           ..writeAsStringSync(baseDemoSrc);
@@ -846,7 +865,8 @@ class DemoNotifier extends _$DemoNotifier {
         git(<String>['branch', '-M', 'upstream_base']);
         git(<String>['checkout', '-b', 'fork_head']);
 
-        File('${tempDir.path}/lib/demo.dart').writeAsStringSync(r'''
+        File('${tempDir.path}/lib/demo.dart').writeAsStringSync(
+          r'''
 @Riverpod(keepAlive: true)
 class DemoNotifier extends _$DemoNotifier {
   int _existing = 0, _regressed = 0;
@@ -857,7 +877,9 @@ class DemoNotifier extends _$DemoNotifier {
     return 0;
   }
 }
-''');
+''' +
+              _mayRebuild,
+        );
         git(<String>['add', 'lib/demo.dart']);
         git(<String>['commit', '-m', 'fork']);
 
