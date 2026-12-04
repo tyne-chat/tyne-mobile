@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/media/fork_emoji_still_batcher.dart';
 import 'package:fluxer_app/core/media/fork_image_cache_manager.dart';
 import 'package:http/http.dart' as http;
 
@@ -19,6 +20,11 @@ class _RecordingClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    // A server without the route for many emoji stills at once
+    // (fork_emoji_still_batcher_test.dart covers one that has it).
+    if (request.url.pathSegments.last == kForkEmojiBatchSegment) {
+      return http.StreamedResponse(const Stream<List<int>>.empty(), 404);
+    }
     urls.add(request.url);
     return http.StreamedResponse(
       Stream<List<int>>.value(<int>[7, 8, 9]),
