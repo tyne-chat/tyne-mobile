@@ -1496,4 +1496,88 @@ class ForkLocalizationsLt extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Tyne programėlės privatumo politika';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Esate neprisijungę prie interneto. Tyne vėl prisijungs, kai ryšys atsiras.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      '18+ turinys iPhone ir iPad įrenginiuose išjungtas. Norėdami čia peržiūrėti 18+ pažymėtas bendruomenes ir kanalus, atidarykite Tyne žiniatinklyje arba kompiuteryje, nustatymuose eikite į „Privatumas“ ir įjunkite „Leisti 18+ turinį iPhone ir iPad įrenginiuose“.';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Norėdami čia pasirinkti „Rodyti“, atidarykite Tyne žiniatinklyje arba kompiuteryje, nustatymuose eikite į „Privatumas“ ir įjunkite „Leisti 18+ turinį iPhone ir iPad įrenginiuose“.';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Panašu, kad naudojate $processor. Papildomas „Tyne“ apdorojimas gali sukelti garso pulsavimą arba iškraipymus. Tiesioginė įvestis perduoda jūsų garsą nepakeistą.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Pristatymas fone apribotas. Leiskite „Tyne“ veikti fone, kad pranešimai ateitų laiku';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Ataskaitose yra gedimų žurnalai, klaidos, našumo duomenys, tinklo užklausų trukmės ir ekranai bei bakstelėjimai, po kurių kilo problema. Jie susiejami su atsitiktiniu šio įdiegimo ID. Ataskaitose niekada nebūna žinučių turinio, ir jos siunčiamos tik į paties Tyne klaidų sekimo sistemą. Tai galite bet kada išjungti.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Šis egzempliorius per senas šiai programėlei. Paprašykite $domain administratoriaus jį atnaujinti.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain naudoja naujesnę serverio versiją, nei palaiko ši programėlė. Atnaujinkite programėlę ir bandykite dar kartą.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain nenaudoja saugaus ryšio (https). Tyne per http jungiasi tik prie instancijų jūsų vietiniame tinkle.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne =>
+      'Pirmiausia atidarykite Tyne ir prisijunkite.';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne to nerado.';
+
+  @override
+  String get assistantFailedTyne => 'Tyne negalėjo to atlikti.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Atidaromas Tyne.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      '„Tyne“ paprašo jūsų PIN kodo, kai programėlė fone išbūna jūsų pasirinktą laiką. Programėlės užraktas taikomas visoms šio įrenginio paskyroms.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Atidarant „Tyne“, PIN kodo nebus prašoma.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Atrakinti „Tyne“';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Atrakinti „Tyne“';
+
+  @override
+  String get appLockRowDescriptionTyne =>
+      'Reikalauti PIN kodo atidarant „Tyne“';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Įjungta. Užrakinama vos išėjus iš „Tyne“.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Reikalauti PIN kodo arba $method atidarant „Tyne“';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Prie šios scenos per šį ryšį kol kas prisijungti negalima. Paleiskite „Tyne“ iš naujo ir bandykite dar kartą.';
 }

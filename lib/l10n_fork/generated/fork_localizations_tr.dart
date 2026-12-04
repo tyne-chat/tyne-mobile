@@ -1457,4 +1457,85 @@ class ForkLocalizationsTr extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Tyne uygulaması gizlilik politikası';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Çevrimdışısınız. Tyne, tekrar çevrimiçi olduğunuzda yeniden bağlanır.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'iPhone ve iPad\'de 18+ içerik kapalı. 18+ olarak işaretlenmiş toplulukları ve kanalları burada görüntülemek için Tyne\'ı web\'de veya masaüstünde açın, ayarlarınızda “Gizlilik” bölümüne gidin ve “iPhone ve iPad\'de 18+ içeriğe izin ver” seçeneğini açın.';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Burada “Göster” seçeneğini seçmek için Tyne\'ı web\'de veya masaüstünde açın, ayarlarınızda “Gizlilik” bölümüne gidin ve “iPhone ve iPad\'de 18+ içeriğe izin ver” seçeneğini açın.';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Görünüşe göre $processor kullanıyorsunuz. Üzerine Tyne\'ın ses işlemesini de eklemek sesin dalgalanmasına veya bozulmasına neden olabilir. Doğrudan giriş, sesini hiç değiştirmeden aktarır.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Arka plan teslimatı kısıtlandı. Bildirimlerin zamanında gelmesi için Tyne uygulamasının arka planda çalışmasına izin ver';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Raporlar; çökme günlüklerini, hataları, performans verilerini, ağ isteği sürelerini ve bir soruna yol açan ekranlarla dokunuşları içerir ve bu kurulum için rastgele bir kimliğe bağlanır. Raporlar hiçbir zaman mesaj içeriği içermez ve yalnızca Tyne\'ın kendi hata izleyicisine gider. Bunu istediğiniz zaman kapatabilirsiniz.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Bu kurulum, bu uygulama için güncel değil. $domain yöneticisinden kurulumu güncellemesini isteyin.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain, bu uygulamanın desteklediğinden daha yeni bir sunucu sürümü çalıştırıyor. Uygulamayı güncelleyip tekrar deneyin.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain güvenli bağlantı (https) kullanmıyor. Tyne, yalnızca yerel ağınızdaki kurulumlara http üzerinden bağlanır.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'Önce Tyne\'ı açın ve oturum açın.';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne bunu bulamadı.';
+
+  @override
+  String get assistantFailedTyne => 'Tyne bunu tamamlayamadı.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Tyne açılıyor.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne, seçtiğiniz süre boyunca arka planda kaldıktan sonra PIN kodunuzu sorar. Uygulama kilidi, bu cihazdaki her hesap için geçerlidir.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne => 'Tyne PIN sormadan açılacak.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Tyne\'ın kilidini aç';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Tyne\'ın kilidini aç';
+
+  @override
+  String get appLockRowDescriptionTyne => 'Tyne\'ı açmak için PIN iste';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Açık. Tyne\'dan çıkar çıkmaz kilitlenir.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Tyne\'ı açmak için PIN veya $method iste';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Bu sahneye bu bağlantı üzerinden henüz katılınamıyor. Tyne\'ı yeniden başlatıp tekrar deneyin.';
 }
