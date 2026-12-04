@@ -1,6 +1,9 @@
 import 'package:fluxer_app/core/instance/discovery_service.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
+// Fork imports.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 String instanceCompatibilityBody(
   InstanceDiscoveryFailureReason reason,
   String domain,
@@ -10,11 +13,11 @@ String instanceCompatibilityBody(
     case InstanceDiscoveryFailureReason.invalidDiscoveryResponse:
       return l10n.instanceInvalidDiscoveryResponse;
     case InstanceDiscoveryFailureReason.instanceOutdated:
-      return l10n.instanceOutdatedForClient(domain);
+      return l10n.fork.instanceOutdatedForClientTyne(domain);
     case InstanceDiscoveryFailureReason.requiresNewerClient:
-      return l10n.instanceRequiresNewerClient(domain);
+      return l10n.fork.instanceRequiresNewerClientTyne(domain);
     case InstanceDiscoveryFailureReason.insecureConnection:
-      return l10n.instanceInsecureConnection(domain);
+      return l10n.fork.instanceInsecureConnectionTyne(domain);
   }
 }
 
