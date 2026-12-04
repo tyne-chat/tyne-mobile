@@ -76,10 +76,13 @@ void main() {
     String host = 'media.example',
     Future<void>? abort,
     bool read = true,
+    bool ahead = false,
   }) {
     final _Outcome outcome = _Outcome();
     final Uri url = Uri.parse('https://$host/$name');
-    final http.BaseRequest request = abort == null
+    final http.BaseRequest request = ahead
+        ? ForkImageRequestAhead('GET', url)
+        : abort == null
         ? http.Request('GET', url)
         : http.AbortableRequest('GET', url, abortTrigger: abort);
     unawaited(
@@ -198,6 +201,36 @@ void main() {
         'moving2',
       ]);
       expect(client.waiting, 0);
+    });
+  });
+
+  // tyne-chat/tyne#1095: what is fetched ahead of its use is on nobody's
+  // screen.
+  test('a request nobody waits for lets the waiting ones go first, and is '
+      'sent again like any other', () {
+    fakeAsync((FakeAsync async) {
+      for (int i = 0; i < 6; i += 1) {
+        get('first$i');
+      }
+      get('still1');
+      async.elapse(const Duration(milliseconds: 300));
+      final _Outcome ahead = get('ahead', ahead: true);
+      async.elapse(const Duration(milliseconds: 300));
+      get('still2');
+      async.flushMicrotasks();
+
+      for (int i = 0; i < 3; i += 1) {
+        server.calls[i].answer();
+        async.flushMicrotasks();
+      }
+      expect(server.names.sublist(6), <String>['still2', 'still1', 'ahead']);
+
+      server.calls.last.answer(status: 503);
+      async.elapse(forkImageRetryDelay(1));
+      expect(server.names.last, 'ahead');
+      server.calls.last.answer();
+      async.flushMicrotasks();
+      expect(ahead.body, <int>[1, 2, 3]);
     });
   });
 
