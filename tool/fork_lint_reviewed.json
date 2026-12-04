@@ -132,22 +132,6 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/guilds/providers/guild_drag_provider.dart",
-      "symbol": "GuildDrag._verticalBoundsTop",
-      "reason": "Checked in source (tyne-chat/tyne#946): live rail vertical bounds maintained by mounted GuildRailDragAutoScroll widget lifecycle (`updateVerticalBounds` / `clearVerticalBounds`).",
-      "hash": "8865ee3a7f339ffb"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/guilds/providers/guild_drag_provider.dart",
-      "symbol": "GuildDrag._verticalBoundsBottom",
-      "reason": "Checked in source (tyne-chat/tyne#946): live rail vertical bounds maintained by mounted GuildRailDragAutoScroll widget lifecycle (`updateVerticalBounds` / `clearVerticalBounds`).",
-      "hash": "f6828df38da8a72d"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
       "file": "lib/features/input/providers/global_shortcuts_provider.dart",
       "symbol": "GlobalShortcuts._hook",
       "reason": "Checked in source (tyne-chat/tyne#946): native MacInputHook handle is torn down asynchronously via `_stopHook()` chained on `_queue` so an active native hook is never orphaned mid-teardown.",
@@ -260,26 +244,10 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/core/desktop/downloads/desktop_downloads_provider.dart",
-      "symbol": "DesktopDownloads._nextId",
-      "reason": "Checked in source (tyne-chat/tyne#955): monotonic download entry ID counter (`_nextId++`); resetting in `build()` could collide with active download IDs.",
-      "hash": "0694ee3781d62105"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
       "symbol": "CloudUploadController._nextAttachmentId",
       "reason": "Checked in source (tyne-chat/tyne#955): monotonic pending-attachment ID counter scoped per `(accountUserId, channelId)` family notifier instance.",
       "hash": "ff8eb3df712ab0bb"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/ui/toast/toast_provider.dart",
-      "symbol": "Toast._nextId",
-      "reason": "Checked in source (tyne-chat/tyne#955): monotonic ephemeral toast key ID counter (`_nextId++`); resetting in `build()` would reuse keys across live toasts.",
-      "hash": "0694ee3781d62105"
     },
     {
       "linter": "safety",
@@ -2033,70 +2001,6 @@
       "symbol": "notificationsPushRelayConsentLabel",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): names Fluxer's own push relay, and is shown only when pushRelayConsentIsAvailable(), which is false in Tyne's builds (Tyne's own APNs relay, UnifiedPush; tyne-chat/tyne#1027).",
       "hash": "64ea38d19aacfdbd"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_audience_provider.dart",
-      "symbol": "StageAudience._joined",
-      "reason": "Checked in source after upstream's 2026-12-03 rework (8a5f8ef6c3), tyne-chat/tyne#1098: build() watches nothing and nothing invalidates or refreshes stageAudienceProvider, so build() runs once per account (the family key) and the field cannot outlive a rebuild; setJoinedStage, reset, resubscribe, setAudienceRanges, the gateway handlers and the channel and guild deletes keep _joined, _ranges and _sent in step.",
-      "hash": "078ce83df65894fc"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_audience_provider.dart",
-      "symbol": "StageAudience._ranges",
-      "reason": "Checked in source after upstream's 2026-12-03 rework (8a5f8ef6c3), tyne-chat/tyne#1098: build() watches nothing and nothing invalidates or refreshes stageAudienceProvider, so build() runs once per account (the family key) and the field cannot outlive a rebuild; setJoinedStage, reset, resubscribe, setAudienceRanges, the gateway handlers and the channel and guild deletes keep _joined, _ranges and _sent in step.",
-      "hash": "417de2b740abaeeb"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_audience_provider.dart",
-      "symbol": "StageAudience._sent",
-      "reason": "Checked in source after upstream's 2026-12-03 rework (8a5f8ef6c3), tyne-chat/tyne#1098: build() watches nothing and nothing invalidates or refreshes stageAudienceProvider, so build() runs once per account (the family key) and the field cannot outlive a rebuild; setJoinedStage, reset, resubscribe, setAudienceRanges, the gateway handlers and the channel and guild deletes keep _joined, _ranges and _sent in step.",
-      "hash": "bff7fc9e44919dc1"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
-      "symbol": "StageSessionEffects._notifications",
-      "reason": "Checked in source (tyne-chat/tyne#1098): build() only listens (ref.listen, no watch) and nothing invalidates or refreshes stageSessionEffectsProvider, so build() runs once and the field cannot outlive a rebuild. _onStageChanged resets the previous account's StageAudience when the account changes, _onRequestsChanged clears the request diff when the stage goes away, _expectedSelfRole expires after 10 s, and _notifications is a lazily created plugin handle.",
-      "hash": "cef3ff5286de9975"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
-      "symbol": "StageSessionEffects._expectedSelfRole",
-      "reason": "Checked in source (tyne-chat/tyne#1098): build() only listens (ref.listen, no watch) and nothing invalidates or refreshes stageSessionEffectsProvider, so build() runs once and the field cannot outlive a rebuild. _onStageChanged resets the previous account's StageAudience when the account changes, _onRequestsChanged clears the request diff when the stage goes away, _expectedSelfRole expires after 10 s, and _notifications is a lazily created plugin handle.",
-      "hash": "2df7ac767a0488c5"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
-      "symbol": "StageSessionEffects._requestsChannelId",
-      "reason": "Checked in source (tyne-chat/tyne#1098): build() only listens (ref.listen, no watch) and nothing invalidates or refreshes stageSessionEffectsProvider, so build() runs once and the field cannot outlive a rebuild. _onStageChanged resets the previous account's StageAudience when the account changes, _onRequestsChanged clears the request diff when the stage goes away, _expectedSelfRole expires after 10 s, and _notifications is a lazily created plugin handle.",
-      "hash": "e150d25c295caa4d"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
-      "symbol": "StageSessionEffects._requestingUserIds",
-      "reason": "Checked in source (tyne-chat/tyne#1098): build() only listens (ref.listen, no watch) and nothing invalidates or refreshes stageSessionEffectsProvider, so build() runs once and the field cannot outlive a rebuild. _onStageChanged resets the previous account's StageAudience when the account changes, _onRequestsChanged clears the request diff when the stage goes away, _expectedSelfRole expires after 10 s, and _notifications is a lazily created plugin handle.",
-      "hash": "bffba3ec803e0545"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
-      "symbol": "StageSessionEffects._audience",
-      "reason": "Checked in source (tyne-chat/tyne#1098): build() only listens (ref.listen, no watch) and nothing invalidates or refreshes stageSessionEffectsProvider, so build() runs once and the field cannot outlive a rebuild. _onStageChanged resets the previous account's StageAudience when the account changes, _onRequestsChanged clears the request diff when the stage goes away, _expectedSelfRole expires after 10 s, and _notifications is a lazily created plugin handle.",
-      "hash": "d8cb97cac0112e34"
     }
   ]
 }
