@@ -1401,6 +1401,85 @@ class ForkLocalizationsZh extends ForkLocalizations {
 
   @override
   String get userSettingsNavTyneAppPrivacyPolicy => 'Tyne 应用隐私政策';
+
+  @override
+  String get gatewayOfflineToastTyne => '你已离线。恢复联网后，Tyne 会自动重新连接。';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      '18+ 内容在 iPhone 和 iPad 上已关闭。如需在这里查看标记为 18+ 的社区和频道，请在网页版或桌面版上打开 Tyne，前往设置中的“隐私”，然后开启“允许在 iPhone 和 iPad 上显示 18+ 内容”。';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      '如需在这里选择“显示”，请在网页版或桌面版上打开 Tyne，前往设置中的“隐私”，然后开启“允许在 iPhone 和 iPad 上显示 18+ 内容”。';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return '看起来你正在使用 $processor。在此基础上再叠加 Tyne 的音频处理可能导致音量忽大忽小或失真。直接输入会原样传递你的音频。';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      '后台投递受限。请允许 Tyne 在后台运行，以便通知按时送达';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      '报告包含崩溃日志、错误、性能数据、网络请求耗时，以及导致问题的界面和点按操作，并关联到此次安装的随机 ID。报告绝不包含消息内容，且只会发送到 Tyne 自己的错误追踪系统。你可以随时关闭此功能。';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return '此实例的版本对本应用来说过旧。请联系 $domain 的运营者进行更新。';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain 运行的服务器版本比本应用支持的版本更新。请更新应用后重试。';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain 未使用安全连接（https）。Tyne 仅通过 http 连接你本地网络中的实例。';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => '请先打开 Tyne 并登录。';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne 找不到该内容。';
+
+  @override
+  String get assistantFailedTyne => 'Tyne 无法完成此操作。';
+
+  @override
+  String get assistantOkOpenedTyne => '正在打开 Tyne。';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne 在后台停留达到你选择的时长后，会要求输入 PIN 码。应用锁对此设备上的所有账号生效。';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne => 'Tyne 打开时将不再要求输入 PIN 码。';
+
+  @override
+  String get appLockUnlockTitleTyne => '解锁 Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => '解锁 Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne => '打开 Tyne 时需要输入 PIN 码';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      '已开启。离开 Tyne 后立即锁定。';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return '打开 Tyne 时需要输入 PIN 码或使用 $method';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne => '暂时无法通过当前连接加入此舞台。请重启 Tyne 后重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2800,4 +2879,84 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
 
   @override
   String get userSettingsNavTyneAppPrivacyPolicy => 'Tyne 應用程式隱私權政策';
+
+  @override
+  String get gatewayOfflineToastTyne => '您目前離線。恢復連線後，Tyne 會自動重新連線。';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      '18+ 內容在 iPhone 和 iPad 上已關閉。如要在這裡查看標示為 18+ 的社群和頻道，請在網頁版或桌面版開啟 Tyne，前往設定中的「隱私」，並開啟「在 iPhone 和 iPad 上允許 18+ 內容」。';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      '如要在這裡選擇「顯示」，請在網頁版或桌面版開啟 Tyne，前往設定中的「隱私」，並開啟「在 iPhone 和 iPad 上允許 18+ 內容」。';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return '看來您正在使用 $processor。在此之上再疊加 Tyne 的處理，可能會導致音量忽大忽小或失真。直接輸入會原封不動地傳送您的音訊。';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      '背景傳送受到限制。請允許 Tyne 在背景執行，讓通知準時送達';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      '報告內容包括當機記錄、錯誤、效能資料、網路請求時間，以及問題發生前的畫面和點按操作，並連結到此次安裝的隨機 ID。報告絕不包含訊息內容，而且只會傳送到 Tyne 自己的錯誤追蹤系統。您可以隨時關閉此功能。';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return '此伺服器的版本對這個應用程式來說太舊了。請聯絡 $domain 的管理者進行更新。';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain 執行的伺服器版本比這個應用程式支援的版本還新。請更新應用程式後再試一次。';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain 未使用安全連線（https）。Tyne 只會透過 http 連線到您區域網路中的伺服器。';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => '請先開啟 Tyne 並登入。';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne 找不到該項目。';
+
+  @override
+  String get assistantFailedTyne => 'Tyne 無法完成該操作。';
+
+  @override
+  String get assistantOkOpenedTyne => '正在開啟 Tyne。';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne 在背景停留達到您選擇的時間後，會要求輸入 PIN。應用程式鎖定會套用到此裝置上的所有帳號。';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne => 'Tyne 開啟時將不再要求輸入 PIN。';
+
+  @override
+  String get appLockUnlockTitleTyne => '解鎖 Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => '解鎖 Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne => '開啟 Tyne 時需要輸入 PIN';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      '已開啟。離開 Tyne 後立即鎖定。';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return '開啟 Tyne 時需要輸入 PIN 或使用 $method';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      '目前無法透過此連線加入這個舞台。請重新啟動 Tyne 後再試一次。';
 }
