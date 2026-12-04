@@ -1706,6 +1706,336 @@
     },
     {
       "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/core/age/declared_age_range_lock.dart",
+      "symbol": "ageRangeUnderMinimumTitle",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "c07f04e8f09d6e85"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/core/age/declared_age_range_lock.dart",
+      "symbol": "ageRangeUnderMinimumBodyGoogle",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "c07f04e8f09d6e85"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/core/age/declared_age_range_lock.dart",
+      "symbol": "ageRangeUnderMinimumBody",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "c07f04e8f09d6e85"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/core/push/relay_consent/push_relay_consent_sheet.dart",
+      "symbol": "pushRelayConsentDescription",
+      "count": 2,
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): names Fluxer's own push relay, and is shown only when pushRelayConsentIsAvailable(), which is false in Tyne's builds (Tyne's own APNs relay, UnifiedPush; tyne-chat/tyne#1027).",
+      "hash": "46868339db708a3d"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/gifts/presentation/sheets/purchase/sheet.dart",
+      "symbol": "premiumClaimAccountToPurchase",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "90d85195e66379c2"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/gifts/presentation/sheets/purchase/sheet.dart",
+      "symbol": "premiumVerifyEmailToPurchase",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "90d85195e66379c2"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/user_settings_nav.dart",
+      "symbol": "userSettingsJoinFluxerLabs",
+      "count": 3,
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): shown only on Fluxer's main instance (userSettingsShowJoinFluxerLabsNav).",
+      "hash": [
+        "2996c0dea2fe0db8",
+        "73df8ea592c94976",
+        "d58f582b1f04b26d"
+      ]
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_bar.dart",
+      "symbol": "storePlutoniumOwnedByOtherAccount",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "3dbb2bf42737db44"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_bar.dart",
+      "symbol": "storePlutoniumAlreadySubscribed",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "3dbb2bf42737db44"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_hero_highlights.dart",
+      "symbol": "storePlutoniumHighlightsLead",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "7e92b3d5e278dcb6"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_marketing.dart",
+      "symbol": "storePlutoniumTagFootnote",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "c1ae8082ee4752ad"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "symbol": "premiumClaimAccountToPurchase",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "7cfc75c382603cd9"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "symbol": "premiumVerifyEmailToPurchase",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "7cfc75c382603cd9"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "symbol": "storePlutoniumAlreadySubscribed",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "7cfc75c382603cd9"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "symbol": "userSettingsNavFluxerPlutonium",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "7cfc75c382603cd9"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "symbol": "storePlutoniumOwnedByOtherAccount",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "92e62615dc25cd80"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "symbol": "storePlutoniumDonatePrompt",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "6e571879e985ce7e"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "symbol": "ageRangeUnlockUnderAdultGoogle",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "87a704bc1ab5a8cf"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "symbol": "ageRangeUnlockUnderAdult",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "87a704bc1ab5a8cf"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "symbol": "sensitiveContentInstallFromPlayHint",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "87a704bc1ab5a8cf"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "symbol": "ageRangeUnlockFailed",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "87a704bc1ab5a8cf"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "symbol": "ageRangeUnlockDateOfBirthRequired",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "87a704bc1ab5a8cf"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "symbol": "ageRangeUnlockBodyGoogle",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "87a704bc1ab5a8cf"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "symbol": "ageRangeUnlockBody",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "87a704bc1ab5a8cf"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/user_app_icon_settings.dart",
+      "symbol": "appIconAndroidChangeDescription",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the app icon picker is hidden in Tyne's builds (isAlternateAppIconSettingsAvailable; _forkHasAlternateAppIcons is false).",
+      "hash": "3d0c74506bc7e0b0"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/user_notifications_push_delivery_details.dart",
+      "symbol": "notificationsPushDeliveryRelayLabel",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the row names Fluxer's push relay itself and shows whether this device uses it, which Tyne's builds don't (tyne-chat/tyne#1027).",
+      "hash": "82824de13b31c2ff"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/user_notifications_settings.dart",
+      "symbol": "notificationsPushRelaySectionDescription",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): names Fluxer's own push relay, and is shown only when pushRelayConsentIsAvailable(), which is false in Tyne's builds (Tyne's own APNs relay, UnifiedPush; tyne-chat/tyne#1027).",
+      "hash": "a858fc3129c39cc9"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/user_notifications_settings.dart",
+      "symbol": "notificationsPushRelayConsentLabel",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): names Fluxer's own push relay, and is shown only when pushRelayConsentIsAvailable(), which is false in Tyne's builds (Tyne's own APNs relay, UnifiedPush; tyne-chat/tyne#1027).",
+      "hash": "a858fc3129c39cc9"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/user_operator_pass_section.dart",
+      "symbol": "operatorPassWallReleaseListDescription",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "543e2a989f272bb2"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/user_operator_pass_section.dart",
+      "symbol": "operatorPassLabsTitle",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "543e2a989f272bb2"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/user_operator_pass_section.dart",
+      "symbol": "operatorPassLabsDescription",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "543e2a989f272bb2"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/user_plutonium_settings.dart",
+      "symbol": "premiumClaimAccountToPurchase",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "39979bc89a571dab"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/user_plutonium_settings.dart",
+      "symbol": "premiumVerifyEmailToPurchase",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "39979bc89a571dab"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/user_plutonium_settings.dart",
+      "symbol": "userSettingsNavFluxerPlutonium",
+      "count": 2,
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": [
+        "39979bc89a571dab",
+        "8604dd58a14f4660"
+      ]
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/services/premium_checkout_service.dart",
+      "symbol": "premiumCompletePaymentBody",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "e650abc12d7e98e5"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/services/premium_checkout_service.dart",
+      "symbol": "premiumExistingSubscriptionBody",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "f60b9b0a8efc9e93"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/services/premium_checkout_service.dart",
+      "symbol": "storePlutoniumAlreadySubscribed",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "f60b9b0a8efc9e93"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/utils/user_settings/user_settings_nav_l10n.dart",
+      "symbol": "userSettingsNavFluxerPlutonium",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
+      "hash": "95961a3455f52f30"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/utils/user_settings/user_settings_search_index.dart",
+      "symbol": "notificationsPushRelayConsentLabel",
+      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section.",
+      "hash": "53f4d3fe0aa6ae90"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/shell/presentation/shell_route_listeners.dart",
+      "symbol": "notificationsPushRelayConsentLabel",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): names Fluxer's own push relay, and is shown only when pushRelayConsentIsAvailable(), which is false in Tyne's builds (Tyne's own APNs relay, UnifiedPush; tyne-chat/tyne#1027).",
+      "hash": "64ea38d19aacfdbd"
+    },
+    {
+      "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/stage_audience_provider.dart",
       "symbol": "StageAudience._joined",
