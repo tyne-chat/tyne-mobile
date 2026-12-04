@@ -14,6 +14,11 @@
 //   now; what the user scrolled past sinks down and loads once the queue is
 //   quiet. Requests made in the same moment (one frame's worth of images) keep
 //   their order.
+// - Still images go before animated ones (tyne-chat/tyne#1091). A still takes
+//   the media proxy a few milliseconds and an animation ten times as long, and
+//   the emoji picker asks for a screen's animations just after its stills:
+//   being newer, they went first and held every place while the stills of the
+//   same screen waited.
 // - Waiting for the first answer and for the next part of a body both have a
 //   time limit.
 // - A request that could not connect, got no answer in time or got a 502, 503
@@ -46,6 +51,11 @@ const int kForkImageMaxAttempts = 3;
 /// group: they keep their order, and a newer group goes before them.
 const Duration kForkImageGroupWindow = Duration(milliseconds: 100);
 
+/// Whether [url] asks for an animated rendition, which the media proxy takes
+/// much longer to make than a still: such requests wait while stills do.
+bool isForkAnimatedImageUrl(Uri url) =>
+    url.queryParameters['animated'] == 'true';
+
 /// The pause before sending a request again, after its [attempt]th failure.
 Duration forkImageRetryDelay(int attempt) =>
     Duration(milliseconds: 500 * attempt);
@@ -69,6 +79,7 @@ class ForkImageHttpClient extends http.BaseClient {
     this.maxAttempts = kForkImageMaxAttempts,
     this.groupWindow = kForkImageGroupWindow,
     this.retryDelay = forkImageRetryDelay,
+    this.waitsForOthers = isForkAnimatedImageUrl,
   });
 
   final http.Client _inner;
@@ -79,13 +90,18 @@ class ForkImageHttpClient extends http.BaseClient {
   final Duration groupWindow;
   final Duration Function(int attempt) retryDelay;
 
+  /// Whether a request for this url lets every other waiting request of its
+  /// host go first.
+  final bool Function(Uri url) waitsForOthers;
+
   final Map<String, _HostQueue> _hosts = <String, _HostQueue>{};
   bool _closed = false;
 
   /// The requests waiting for a place, over all hosts.
   int get waiting => _hosts.values.fold(
     0,
-    (int sum, _HostQueue queue) => sum + queue.waiting.length,
+    (int sum, _HostQueue queue) =>
+        sum + queue.waiting.length + queue.waitingLast.length,
   );
 
   /// The requests in flight, over all hosts.
@@ -140,10 +156,15 @@ class ForkImageHttpClient extends http.BaseClient {
   void close() {
     _closed = true;
     for (final _HostQueue queue in _hosts.values) {
-      for (final _Waiting entry in queue.waiting) {
+      for (final _Waiting entry in <_Waiting>[
+        ...queue.waiting,
+        ...queue.waitingLast,
+      ]) {
         entry.fail(http.ClientException('The client was closed', entry.url));
       }
-      queue.waiting.clear();
+      queue
+        ..waiting.clear()
+        ..waitingLast.clear();
     }
     _inner.close();
   }
@@ -216,11 +237,12 @@ class ForkImageHttpClient extends http.BaseClient {
         ..group += 1;
     }
     final _Waiting entry = _Waiting(url, queue.group, releaser);
-    queue.waiting.add(entry);
+    final List<_Waiting> line =
+        (waitsForOthers(url) ? queue.waitingLast : queue.waiting)..add(entry);
     if (callerAbort != null) {
       unawaited(
         callerAbort.then((_) {
-          if (queue.waiting.remove(entry)) {
+          if (line.remove(entry)) {
             entry.fail(http.RequestAbortedException(url));
           }
         }),
@@ -230,15 +252,21 @@ class ForkImageHttpClient extends http.BaseClient {
   }
 
   void _serve(_HostQueue queue) {
-    while (queue.active < requestsPerHost && queue.waiting.isNotEmpty) {
+    while (queue.active < requestsPerHost) {
+      final List<_Waiting> line = queue.waiting.isNotEmpty
+          ? queue.waiting
+          : queue.waitingLast;
+      if (line.isEmpty) {
+        return;
+      }
       // The newest group, and within it the request that came first: groups
       // are in order of arrival, so the newest is a run at the end.
-      final int newest = queue.waiting.last.group;
-      int index = queue.waiting.length - 1;
-      while (index > 0 && queue.waiting[index - 1].group == newest) {
+      final int newest = line.last.group;
+      int index = line.length - 1;
+      while (index > 0 && line[index - 1].group == newest) {
         index -= 1;
       }
-      final _Waiting entry = queue.waiting.removeAt(index);
+      final _Waiting entry = line.removeAt(index);
       queue.active += 1;
       entry.grant();
     }
@@ -358,6 +386,9 @@ class ForkImageHttpClient extends http.BaseClient {
 class _HostQueue {
   int active = 0;
   final List<_Waiting> waiting = <_Waiting>[];
+
+  /// The requests that let every one in [waiting] go first.
+  final List<_Waiting> waitingLast = <_Waiting>[];
   int group = 0;
   DateTime? groupStart;
 }
