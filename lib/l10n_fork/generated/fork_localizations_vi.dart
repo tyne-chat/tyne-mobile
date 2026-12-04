@@ -1445,4 +1445,86 @@ class ForkLocalizationsVi extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Chính sách quyền riêng tư của ứng dụng Tyne';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Bạn đang ngoại tuyến. Tyne sẽ tự kết nối lại khi bạn có mạng trở lại.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'Nội dung 18+ đang tắt trên iPhone và iPad. Để xem các cộng đồng và kênh được đánh dấu 18+ tại đây, hãy mở Tyne trên web hoặc trên máy tính, vào \"Quyền riêng tư\" trong phần cài đặt và bật \"Cho phép nội dung 18+ trên iPhone và iPad\".';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Để chọn \"Hiển thị\" tại đây, hãy mở Tyne trên web hoặc trên máy tính, vào \"Quyền riêng tư\" trong phần cài đặt và bật \"Cho phép nội dung 18+ trên iPhone và iPad\".';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Có vẻ như bạn đang dùng $processor. Chồng thêm bộ xử lý âm thanh của Tyne lên trên có thể khiến âm lượng lên xuống thất thường hoặc méo tiếng. Đầu vào trực tiếp truyền âm thanh của bạn đi nguyên vẹn.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Việc gửi thông báo khi chạy nền đang bị hạn chế. Hãy cho phép Tyne chạy nền để thông báo đến đúng lúc';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Báo cáo bao gồm nhật ký sự cố, lỗi, dữ liệu hiệu suất, thời gian của các yêu cầu mạng, cùng các màn hình và thao tác chạm dẫn đến sự cố, được liên kết với một ID ngẫu nhiên cho bản cài đặt này. Báo cáo không bao giờ chứa nội dung tin nhắn và chỉ được gửi đến hệ thống theo dõi lỗi riêng của Tyne. Bạn có thể tắt tính năng này bất cứ lúc nào.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Máy chủ này đã lỗi thời so với ứng dụng. Hãy nhờ người quản lý $domain cập nhật máy chủ.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain đang chạy phiên bản máy chủ mới hơn mức ứng dụng này hỗ trợ. Hãy cập nhật ứng dụng rồi thử lại.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain không dùng kết nối bảo mật (https). Tyne chỉ kết nối qua http đến các máy chủ trong mạng cục bộ của bạn.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'Mở Tyne và đăng nhập trước.';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne không thể tìm thấy mục đó.';
+
+  @override
+  String get assistantFailedTyne => 'Tyne không thể hoàn thành tác vụ đó.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Đang mở Tyne.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne sẽ yêu cầu mã PIN sau khi chạy nền trong khoảng thời gian bạn chọn. Khóa ứng dụng áp dụng cho mọi tài khoản trên thiết bị này.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Tyne sẽ mở mà không yêu cầu mã PIN.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Mở khóa Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Mở khóa Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne => 'Yêu cầu mã PIN để mở Tyne';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Bật. Khóa ngay khi bạn rời khỏi Tyne.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Yêu cầu mã PIN hoặc $method để mở Tyne';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Chưa thể tham gia sân khấu này từ kết nối hiện tại. Hãy khởi động lại Tyne rồi thử lại.';
 }
