@@ -15,6 +15,7 @@ import '../production_subtypes.dart';
 import '../rules.dart' show kAllSafetyRules;
 import '../source_unit.dart';
 import 'dispose_future_prover.dart';
+import 'keepalive_build_once.dart';
 import 'safety_roadmap_rules.dart' show runSafetyRoadmapPass;
 
 export '../rules.dart' show kAllSafetyRules;
@@ -1740,6 +1741,16 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
         )
         .toList();
     if (unreset.isEmpty) {
+      return;
+    }
+    // A build() that provably runs once per instance leaves no state from an
+    // earlier build() to reset (tyne-chat/tyne#1101).
+    if (!buildOverridable &&
+        keepAliveBuildRunsOnce(
+          classIR,
+          buildMethod,
+          current: ir.sourceUnit.unit,
+        )) {
       return;
     }
 
