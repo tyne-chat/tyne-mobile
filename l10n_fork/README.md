@@ -21,3 +21,9 @@ To add or change a fork string:
    deliberately not translated with `// i18n-ignore: <reason>`.
 
 Never add fork keys to `lib/l10n/*.arb`.
+
+An upstream string that names Fluxer where Tyne users see it is replaced the same way: a fork key
+named after it with `Tyne` appended (`gatewayOfflineToast` becomes `gatewayOfflineToastTyne`),
+read in place of the upstream one. The `upstream-brand-string` lint (`tool/fork_lint.dart`) reports
+reads of such upstream strings; the ones Tyne users never see are recorded in
+`tool/fork_lint_reviewed.json` (tyne-chat/tyne#1067).
