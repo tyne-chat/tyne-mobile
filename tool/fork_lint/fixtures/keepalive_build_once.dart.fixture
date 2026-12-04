@@ -1,0 +1,230 @@
+// Fixture corpus for `keepalive-reset` on notifiers whose build() runs once per
+// instance (tyne-chat/tyne#1101). Unmarked classes are skipped: their build()
+// cannot throw and nothing rebuilds them; their fields are marked `// skipped`.
+// Every line marked `// reported` is a field the rule still reports, because
+// something may run build() again.
+// keepalive_build_once_dep.dart.fixture holds the invalidations elsewhere in
+// the app.
+
+// Skipped: like StageAudience, build() returns null.
+@Riverpod(keepAlive: true)
+class OnceNull extends _$OnceNull {
+  String? _joined; // skipped
+
+  @override
+  int? build(String accountUserId) => null;
+
+  void join(String id) => _joined = id;
+}
+
+// Skipped: like StageSessionEffects, build() only registers listeners.
+@Riverpod(keepAlive: true)
+class OnceListeners extends _$OnceListeners {
+  int? _seen; // skipped
+
+  @override
+  void build() {
+    ref
+      ..listen<int>(countProvider, (_, int next) => _seen = next, fireImmediately: true)
+      ..listen<int>(familyProvider('a').select((int v) => v), _onOther)
+      ..onDispose(() {});
+  }
+
+  void _onOther(int? previous, int next) => _seen = next;
+}
+
+// Skipped: assignments of a parameter and literals, onDispose, a const result.
+@Riverpod(keepAlive: true)
+class OnceAssigns extends _$OnceAssigns {
+  String? _channelId;
+  int? _pending;
+  String? _started; // skipped
+  final List<int> _cache = <int>[];
+
+  @override
+  List<int> build(String channelId) {
+    _channelId = channelId;
+    _pending = null;
+    this._pending = 0;
+    ref.onDispose(_cache.clear);
+    return const <int>[];
+  }
+
+  void start(String at) {
+    _pending = 1;
+    _started = at;
+  }
+}
+
+// Skipped: a `...Notifier` class whose provider nothing invalidates.
+@Riverpod(keepAlive: true)
+class QuietNotifier extends _$QuietNotifier {
+  String? _last; // skipped
+
+  @override
+  Map<String, int> build() => <String, int>{'taps': 0};
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: invalidated by name elsewhere.
+@Riverpod(keepAlive: true)
+class InvalidatedByName extends _$InvalidatedByName {
+  String? _last; // reported
+
+  @override
+  int build() => 0;
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: one member of the family is refreshed elsewhere.
+@Riverpod(keepAlive: true)
+class RefreshedFamily extends _$RefreshedFamily {
+  String? _last; // reported
+
+  @override
+  int build(String id) => 0;
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: riverpod_generator names this one `renamedProvider`.
+@Riverpod(keepAlive: true)
+class RenamedNotifier extends _$RenamedNotifier {
+  String? _last; // reported
+
+  @override
+  int build() => 0;
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: it can invalidate itself, also through a tear-off.
+@Riverpod(keepAlive: true)
+class SelfInvalidating extends _$SelfInvalidating {
+  String? _last; // reported
+
+  @override
+  int build() => 0;
+
+  void tap(String value) => _last = value;
+
+  VoidCallback get reload => ref.invalidateSelf;
+}
+
+// Reported: build() watches, so it reruns when the value changes.
+@Riverpod(keepAlive: true)
+class Watching extends _$Watching {
+  String? _last; // reported
+
+  @override
+  int build() => ref.watch(countProvider);
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: build() hands ref to a helper, which may watch.
+@Riverpod(keepAlive: true)
+class PassesRef extends _$PassesRef {
+  String? _last; // reported
+
+  @override
+  int build() {
+    ref.listen<int>(countProvider, (_, _) {});
+    return readSeed(ref);
+  }
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: ref.read can throw, and a build() that throws is retried.
+@Riverpod(keepAlive: true)
+class ReadsInBuild extends _$ReadsInBuild {
+  String? _last; // reported
+
+  @override
+  int build() {
+    ref.read(countProvider);
+    return 0;
+  }
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: an async build() can fail and be retried.
+@Riverpod(keepAlive: true)
+class AsyncBuild extends _$AsyncBuild {
+  String? _last; // reported
+
+  @override
+  Future<int> build() async => 0;
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: a compound assignment is not a plain one (`??=` reads first).
+@Riverpod(keepAlive: true)
+class CompoundAssign extends _$CompoundAssign {
+  String? _last; // reported
+
+  @override
+  int build() {
+    _last ??= 'first';
+    return 0;
+  }
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: a call inside a listened provider's arguments runs in build().
+@Riverpod(keepAlive: true)
+class ListenArgCall extends _$ListenArgCall {
+  String? _last; // reported
+
+  @override
+  void build() {
+    ref.listen<int>(familyProvider(currentId()), (_, _) {});
+  }
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: a non-const object is built in build().
+@Riverpod(keepAlive: true)
+class NewObject extends _$NewObject {
+  String? _last; // reported
+
+  @override
+  Object build() => Object();
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: the annotation renames the provider, so invalidations by its
+// generated name prove nothing.
+@Riverpod(keepAlive: true, name: 'customProvider')
+class NamedProvider extends _$NamedProvider {
+  String? _last; // reported
+
+  @override
+  int build() => 0;
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: a subclass replaces build().
+@Riverpod(keepAlive: true)
+class OverriddenBuild extends _$OverriddenBuild {
+  String? _last; // reported
+
+  @override
+  int build() => 0;
+
+  void tap(String value) => _last = value;
+}
+
+class OverridingBuild extends OverriddenBuild {
+  @override
+  int build() => ref.watch(countProvider);
+}
