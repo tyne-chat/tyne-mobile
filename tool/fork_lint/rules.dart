@@ -28,6 +28,7 @@ const Set<String> kAllSafetyRules = <String>{
   'message-row-modal-host',
   'persona-and-markdown-hygiene',
   'upstream-branding',
+  'upstream-brand-string',
   'fork-test-sleep',
   'single-slot-registry',
   'real-time-stopwatch',
