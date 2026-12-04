@@ -15,6 +15,15 @@ List<String> _lint(
   Set<String> rules = kAllSafetyRules,
 }) => lintSafetySource(file, source, lines, rules: rules);
 
+// Fork: a reset helper the lint cannot follow, so every keep-alive notifier in
+// a source ending with it may rebuild, as these tests assume
+// (tyne-chat/tyne#1101).
+const String _mayRebuild = '''
+
+void resetAnyProvider(Ref ref, ProviderOrFamily provider) =>
+    ref.invalidate(provider);
+''';
+
 void main() {
   test('dispose-ref flags ref and context reads inside State.dispose()', () {
     final List<String> problems = _lint('''
@@ -277,7 +286,8 @@ class LeafSkeleton extends StatelessWidget {
         isEmpty,
       );
 
-      const String providerSource = r'''
+      const String providerSource =
+          r'''
 @Riverpod(keepAlive: true)
 class ReviewedNotifier extends _$ReviewedNotifier {
   int _nextId = 0;
@@ -291,7 +301,8 @@ class UnreviewedNotifier extends _$UnreviewedNotifier {
   @override
   int build() => 0;
 }
-''';
+''' +
+          _mayRebuild;
       expect(
         lintSafetySource(
           'lib/features/example_provider.dart',
@@ -530,7 +541,8 @@ class DirectiveNotifier extends _$DirectiveNotifier {
     _multiLine = true;
   }
 }
-''',
+''' +
+              _mayRebuild,
           rules: const <String>{'keepalive-reset'},
         ),
         <String>[
@@ -609,7 +621,8 @@ class CounterLeakNotifier extends _$CounterLeakNotifier {
     }
   }
 }
-''',
+''' +
+              _mayRebuild,
           rules: const <String>{'keepalive-reset'},
         ),
         <String>[
@@ -1027,7 +1040,8 @@ class SwitchGuardNotifier extends _$SwitchGuardNotifier {
     }
   }
 }
-''',
+''' +
+              _mayRebuild,
           rules: const <String>{'keepalive-reset'},
         ),
         <String>[
