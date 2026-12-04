@@ -1477,6 +1477,88 @@ class ForkLocalizationsEs extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Política de privacidad de la app Tyne';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'No tienes conexión. Tyne se volverá a conectar cuando vuelvas a estar en línea.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'El contenido 18+ está desactivado en iPhone y iPad. Para ver aquí comunidades y canales marcados como 18+, abre Tyne en la web o en el escritorio, ve a «Privacidad» en tus ajustes y activa «Permitir contenido 18+ en iPhone y iPad».';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Para elegir «Mostrar» aquí, abre Tyne en la web o en el escritorio, ve a «Privacidad» en tus ajustes y activa «Permitir contenido 18+ en iPhone y iPad».';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Parece que estás usando $processor. Añadir encima el procesamiento de Tyne puede provocar bombeo o distorsión. La entrada directa envía tu audio sin modificar.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Entrega en segundo plano restringida. Permite que Tyne se ejecute en segundo plano para que las notificaciones lleguen a tiempo';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Los informes incluyen registros de fallos, errores, datos de rendimiento, tiempos de las solicitudes de red y las pantallas y toques que llevaron al problema, vinculados a un ID aleatorio de esta instalación. Nunca incluyen el contenido de los mensajes y solo se envían al sistema de seguimiento de errores propio de Tyne. Puedes desactivarlo en cualquier momento.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Esta instancia está desactualizada para esta aplicación. Pide a quien gestione $domain que la actualice.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain usa una versión del servidor más reciente de la que admite esta aplicación. Actualiza la aplicación e inténtalo de nuevo.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain no usa una conexión segura (https). Tyne solo se conecta por http a instancias de tu red local.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'Abre Tyne e inicia sesión primero.';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne no ha podido encontrar eso.';
+
+  @override
+  String get assistantFailedTyne => 'Tyne no ha podido completar eso.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Abriendo Tyne.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne te pide el PIN cuando ha estado en segundo plano durante el tiempo que elijas. El bloqueo de la aplicación se aplica a todas las cuentas de este dispositivo.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Tyne se abrirá sin pedirte el PIN.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Desbloquear Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Desbloquear Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne => 'Pedir un PIN para abrir Tyne';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Activado. Se bloquea en cuanto sales de Tyne.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Pedir un PIN o $method para abrir Tyne';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Todavía no puedes unirte a este escenario desde esta conexión. Reinicia Tyne e inténtalo de nuevo.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -2951,4 +3033,86 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Política de privacidad de la app Tyne';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'No tienes conexión. Tyne se volverá a conectar cuando vuelvas a estar en línea.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'El contenido 18+ está desactivado en iPhone y iPad. Para ver aquí comunidades y canales marcados como 18+, abre Tyne en la web o en el escritorio, ve a “Privacidad” en tu configuración y activa “Permitir contenido 18+ en iPhone y iPad”.';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Para elegir “Mostrar” aquí, abre Tyne en la web o en el escritorio, ve a “Privacidad” en tu configuración y activa “Permitir contenido 18+ en iPhone y iPad”.';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Parece que estás usando $processor. Sumar encima el procesamiento de Tyne puede causar bombeo o distorsión. La entrada directa envía tu audio sin modificar.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Entrega en segundo plano restringida. Permite que Tyne se ejecute en segundo plano para que las notificaciones lleguen a tiempo';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Los reportes incluyen registros de fallos, errores, datos de rendimiento, tiempos de las solicitudes de red y las pantallas y toques que llevaron a un problema, vinculados a un ID aleatorio de esta instalación. Nunca incluyen el contenido de los mensajes y solo se envían al sistema de seguimiento de errores propio de Tyne. Puedes desactivar esto en cualquier momento.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Esta instancia está desactualizada para esta app. Pídele a quien administra $domain que la actualice.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain usa una versión del servidor más reciente de la que admite esta app. Actualiza la app y vuelve a intentarlo.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain no usa una conexión segura (https). Tyne solo se conecta por http a instancias de tu red local.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'Abre Tyne e inicia sesión primero.';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne no pudo encontrar eso.';
+
+  @override
+  String get assistantFailedTyne => 'Tyne no pudo completar la acción.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Abriendo Tyne.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne te pide el PIN después de estar en segundo plano durante el tiempo que elijas. El bloqueo de la app se aplica a todas las cuentas de este dispositivo.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Tyne se abrirá sin pedirte el PIN.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Desbloquear Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Desbloquear Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne => 'Solicitar un PIN para abrir Tyne';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Activado. Se bloquea en cuanto sales de Tyne.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Solicitar un PIN o $method para abrir Tyne';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Todavía no puedes unirte a este escenario desde esta conexión. Reinicia Tyne y vuelve a intentarlo.';
 }

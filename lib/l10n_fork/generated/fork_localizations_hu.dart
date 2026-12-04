@@ -1471,4 +1471,87 @@ class ForkLocalizationsHu extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'A Tyne alkalmazás adatvédelmi irányelvei';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Nincs internetkapcsolat. A Tyne újracsatlakozik, amint újra online leszel.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'A 18+ tartalom ki van kapcsolva iPhone-on és iPaden. Ha itt szeretnéd megtekinteni a 18+ jelölésű közösségeket és csatornákat, nyisd meg a Tyne-t a weben vagy asztali gépen, a beállításaidban lépj az „Adatvédelem” részre, és kapcsold be a „18+ tartalom engedélyezése iPhone-on és iPaden” lehetőséget.';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Ha itt a „Megjelenítés” lehetőséget szeretnéd választani, nyisd meg a Tyne-t a weben vagy asztali gépen, a beállításaidban lépj az „Adatvédelem” részre, és kapcsold be a „18+ tartalom engedélyezése iPhone-on és iPaden” lehetőséget.';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Úgy tűnik, ezt használod: $processor. Ha erre még a Tyne hangfeldolgozása is rákerül, az hangerő-ingadozást vagy torzítást okozhat. A közvetlen bemenet változtatás nélkül továbbítja a hangodat.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'A háttérben történő kézbesítés korlátozva van. Engedélyezd, hogy a Tyne a háttérben fusson, hogy az értesítések időben megérkezzenek';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'A jelentések összeomlási naplókat, hibákat, teljesítményadatokat, hálózati kérések időzítéseit, valamint a problémához vezető képernyőket és koppintásokat tartalmaznak, ehhez a telepítéshez tartozó véletlenszerű azonosítóhoz kapcsolva. Üzenettartalmat soha nem tartalmaznak, és csak a Tyne saját hibakövető rendszerébe kerülnek. Ezt bármikor kikapcsolhatod.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Ez a példány elavult ehhez az alkalmazáshoz. Kérd meg a(z) $domain üzemeltetőjét, hogy frissítse.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return 'A(z) $domain újabb szerververziót futtat, mint amit ez az alkalmazás támogat. Frissítsd az alkalmazást, majd próbáld újra.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return 'A(z) $domain nem használ biztonságos kapcsolatot (https). A Tyne csak a helyi hálózatodon lévő példányokhoz csatlakozik http-n keresztül.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne =>
+      'Először nyisd meg a Tyne-t, és jelentkezz be.';
+
+  @override
+  String get assistantNotFoundTyne => 'A Tyne nem találta.';
+
+  @override
+  String get assistantFailedTyne => 'A Tyne nem tudta befejezni.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Tyne megnyitása.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'A Tyne a PIN-kódodat kéri, ha a választott ideig a háttérben volt. Az alkalmazászár az eszközön lévő összes fiókra érvényes.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'A Tyne PIN-kód kérése nélkül fog megnyílni.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'A Tyne feloldása';
+
+  @override
+  String get appLockBiometricReasonTyne => 'A Tyne feloldása';
+
+  @override
+  String get appLockRowDescriptionTyne => 'PIN-kód kérése a Tyne megnyitásához';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Bekapcsolva. Azonnal zárol, amint kilépsz a Tyne-ból.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'PIN-kód vagy $method kérése a Tyne megnyitásához';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Ehhez a színpadhoz erről a kapcsolatról még nem lehet csatlakozni. Indítsd újra a Tyne-t, majd próbáld meg ismét.';
 }

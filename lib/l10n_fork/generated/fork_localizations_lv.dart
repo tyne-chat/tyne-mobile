@@ -1479,4 +1479,88 @@ class ForkLocalizationsLv extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Tyne lietotnes privātuma politika';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Jūs esat bezsaistē. Tyne atjaunos savienojumu, kad atkal būsiet tiešsaistē.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      '18+ saturs iPhone un iPad ierīcēs ir izslēgts. Lai šeit skatītu kopienas un kanālus, kas atzīmēti kā 18+, atveriet Tyne tīmeklī vai datora lietotnē, iestatījumos atveriet sadaļu „Privātums” un ieslēdziet „Atļaut 18+ saturu iPhone un iPad ierīcēs”.';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Lai šeit izvēlētos „Rādīt”, atveriet Tyne tīmeklī vai datora lietotnē, iestatījumos atveriet sadaļu „Privātums” un ieslēdziet „Atļaut 18+ saturu iPhone un iPad ierīcēs”.';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Izskatās, ka izmantojat $processor. Ja virs tā lietojat arī Tyne apstrādi, skaņa var pulsēt vai kropļoties. Tiešā ievade nodod jūsu skaņu bez izmaiņām.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Piegāde fonā ir ierobežota. Ļaujiet Tyne darboties fonā, lai paziņojumi pienāktu laikus';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Pārskatos ir avāriju žurnāli, kļūdas, veiktspējas dati, tīkla pieprasījumu laiki, kā arī ekrāni un pieskārieni, kas noveda pie problēmas, un tie ir saistīti ar nejaušu šīs instalācijas ID. Tajos nekad nav ziņu satura, un tie tiek sūtīti tikai uz paša Tyne kļūdu izsekošanas sistēmu. To var izslēgt jebkurā laikā.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Šis serveris ir pārāk vecs šai lietotnei. Lūdziet servera $domain uzturētājam to atjaunināt.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain izmanto jaunāku servera versiju, nekā atbalsta šī lietotne. Atjauniniet lietotni un mēģiniet vēlreiz.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return 'Serveris $domain neizmanto drošu savienojumu (https). Tyne izmanto http savienojumu tikai ar serveriem jūsu lokālajā tīklā.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne =>
+      'Vispirms atveriet Tyne un pierakstieties.';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne to neatrada.';
+
+  @override
+  String get assistantFailedTyne => 'Tyne to nevarēja izpildīt.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Tiek atvērta lietotne Tyne.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne prasa jūsu PIN kodu, kad tas izvēlēto laiku ir bijis fonā. Lietotnes bloķēšana attiecas uz visiem šīs ierīces kontiem.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Tyne atvērsies, neprasot jūsu PIN kodu.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Atbloķēt Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Atbloķēt Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne =>
+      'Pieprasīt PIN kodu, lai atvērtu Tyne';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Ieslēgts. Bloķējas, tiklīdz izejat no Tyne.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Pieprasīt PIN kodu vai $method, lai atvērtu Tyne';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Šai skatuvei ar šo savienojumu pagaidām nevar pievienoties. Restartējiet Tyne un mēģiniet vēlreiz.';
 }

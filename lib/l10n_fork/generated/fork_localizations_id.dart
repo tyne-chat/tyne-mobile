@@ -1446,4 +1446,86 @@ class ForkLocalizationsId extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Kebijakan privasi aplikasi Tyne';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Kamu sedang offline. Tyne akan terhubung kembali saat kamu online lagi.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'Konten 18+ nonaktif di iPhone dan iPad. Untuk melihat komunitas dan saluran bertanda 18+ di sini, buka Tyne di web atau desktop, buka \"Privasi\" di pengaturanmu, lalu aktifkan \"Izinkan konten 18+ di iPhone dan iPad\".';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Untuk memilih \"Tampilkan\" di sini, buka Tyne di web atau desktop, buka \"Privasi\" di pengaturanmu, lalu aktifkan \"Izinkan konten 18+ di iPhone dan iPad\".';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Sepertinya kamu menggunakan $processor. Menumpuk pemrosesan Tyne di atasnya dapat menyebabkan pumping atau distorsi. Input langsung meneruskan audiomu tanpa perubahan.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Pengiriman di latar belakang dibatasi. Izinkan Tyne berjalan di latar belakang agar notifikasi tiba tepat waktu';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Laporan mencakup log crash, error, data performa, waktu permintaan jaringan, serta layar dan ketukan yang menyebabkan masalah, yang ditautkan ke ID acak untuk instalasi ini. Laporan tidak pernah menyertakan isi pesan, dan hanya dikirim ke pelacak error milik Tyne sendiri. Kamu bisa menonaktifkan ini kapan saja.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Versi instance ini sudah terlalu lama untuk aplikasi ini. Minta pengelola $domain untuk memperbaruinya.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain menjalankan versi server yang lebih baru daripada yang didukung aplikasi ini. Perbarui aplikasi, lalu coba lagi.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain tidak menggunakan koneksi aman (https). Tyne hanya terhubung melalui http ke instance di jaringan lokalmu.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'Buka Tyne dan masuk terlebih dahulu.';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne tidak dapat menemukan itu.';
+
+  @override
+  String get assistantFailedTyne => 'Tyne tidak dapat menyelesaikan itu.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Membuka Tyne.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne meminta PIN-mu setelah berada di latar belakang selama waktu yang kamu pilih. Kunci aplikasi berlaku untuk semua akun di perangkat ini.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Tyne akan terbuka tanpa meminta PIN-mu.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Buka kunci Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Buka kunci Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne => 'Wajibkan PIN untuk membuka Tyne';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Aktif. Terkunci segera setelah kamu keluar dari Tyne.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Wajibkan PIN atau $method untuk membuka Tyne';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Belum bisa bergabung ke panggung ini dari koneksi ini. Mulai ulang Tyne dan coba lagi.';
 }

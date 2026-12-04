@@ -2470,6 +2470,132 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'Tyne app privacy policy'**
   String get userSettingsNavTyneAppPrivacyPolicy;
+
+  /// Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own. Replaces upstream's gatewayOfflineToast, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Tyne reconnects when you\'re back online.'**
+  String get gatewayOfflineToastTyne;
+
+  /// Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch. Replaces upstream's matureContentAppLockedBody, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'18+ content is off on iPhone and iPad. To view communities and channels marked 18+ here, open Tyne on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".'**
+  String get matureContentAppLockedBodyTyne;
+
+  /// Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels. Replaces upstream's sensitiveContentAppLockedHint, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'To choose \"Show\" here, open Tyne on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".'**
+  String get sensitiveContentAppLockedHintTyne;
+
+  /// Warning when the input device belongs to external audio software. {processor} is a product name such as NVIDIA Broadcast. Replaces upstream's audioAndVideoExternalProcessorWarning, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like you\'re using {processor}. Stacking Tyne\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.'**
+  String audioAndVideoExternalProcessorWarningTyne(String processor);
+
+  /// Accessibility label for the row that opens the system prompt to lift battery restrictions. Replaces upstream's notificationsPushDeliveryBackgroundAllowAccessibility, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Background delivery restricted. Allow Tyne to run in the background so notifications arrive on time'**
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne;
+
+  /// Body copy on the post-crash crash reporting opt-in sheet explaining what is collected. Replaces upstream's observabilityReportingConsentBody, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to Tyne\'s own error tracker. You can turn this off at any time.'**
+  String get observabilityReportingConsentBodyTyne;
+
+  /// Error when the instance api_code_version is below what this client requires. Replaces upstream's instanceOutdatedForClient, which names Fluxer as the server software; the instance may run Tyne or Fluxer, so this names neither (tyne-chat/tyne#1067).
+  ///
+  /// In en, this message translates to:
+  /// **'This instance is out of date for this app. Ask whoever runs {domain} to update it.'**
+  String instanceOutdatedForClientTyne(String domain);
+
+  /// Error when the instance speaks a protocol generation this client does not support. Replaces upstream's instanceRequiresNewerClient, which names Fluxer as the server software; the instance may run Tyne or Fluxer, so this names neither (tyne-chat/tyne#1067).
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} runs a newer server version than this app supports. Update the app, then try again.'**
+  String instanceRequiresNewerClientTyne(String domain);
+
+  /// Error when adding an instance whose address uses http on the public internet. domain is the instance address. Replaces upstream's instanceInsecureConnection, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} doesn\'t use a secure connection (https). Tyne connects over http only to instances on your local network.'**
+  String instanceInsecureConnectionTyne(String domain);
+
+  /// Siri/Shortcuts result when the user is logged out. Replaces upstream's assistantNeedsLogin, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Tyne and sign in first.'**
+  String get assistantNeedsLoginTyne;
+
+  /// Siri/Shortcuts result when a friend, channel, or community cannot be resolved. Replaces upstream's assistantNotFound, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne could not find that.'**
+  String get assistantNotFoundTyne;
+
+  /// Siri/Shortcuts fallback when an assistant command fails. Replaces upstream's assistantFailed, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne could not complete that.'**
+  String get assistantFailedTyne;
+
+  /// Siri/Shortcuts result when the app opens. Replaces upstream's assistantOkOpened, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Tyne.'**
+  String get assistantOkOpenedTyne;
+
+  /// Description in the app lock settings sheet. Replaces upstream's appLockSettingDescription, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.'**
+  String get appLockSettingDescriptionTyne;
+
+  /// Body of the confirmation shown before turning app lock off. Replaces upstream's appLockTurnOffConfirmBody, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne will open without asking for your PIN.'**
+  String get appLockTurnOffConfirmBodyTyne;
+
+  /// Title of the screen that asks for the PIN when the app is locked. Replaces upstream's appLockUnlockTitle, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Tyne'**
+  String get appLockUnlockTitleTyne;
+
+  /// Reason the system shows in the Face ID, Touch ID or fingerprint prompt when unlocking the app. Replaces upstream's appLockBiometricReason, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Tyne'**
+  String get appLockBiometricReasonTyne;
+
+  /// Description of the app lock row in settings while app lock is off. Replaces upstream's appLockRowDescription, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Require a PIN to open Tyne'**
+  String get appLockRowDescriptionTyne;
+
+  /// App lock: settings row description while app lock is on with no delay Replaces upstream's appLockRowDescriptionEnabledImmediately, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'On. Locks as soon as you leave Tyne.'**
+  String get appLockRowDescriptionEnabledImmediatelyTyne;
+
+  /// Description of the app lock row in settings while app lock is off, when the device has biometrics. {method} is Face ID, Touch ID or fingerprint. Replaces upstream's appLockRowDescriptionWithBiometric, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Require a PIN or {method} to open Tyne'**
+  String appLockRowDescriptionWithBiometricTyne(String method);
+
+  /// Error shown when the gateway does not support stage channels yet. Replaces upstream's stageJoinClientUnsupported, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage can\'t be joined from this connection yet. Restart Tyne and try again.'**
+  String get stageJoinClientUnsupportedTyne;
 }
 
 class _ForkLocalizationsDelegate

@@ -1414,4 +1414,84 @@ class ForkLocalizationsJa extends ForkLocalizations {
 
   @override
   String get userSettingsNavTyneAppPrivacyPolicy => 'Tyneアプリのプライバシーポリシー';
+
+  @override
+  String get gatewayOfflineToastTyne => 'オフラインです。オンラインに戻ると Tyne は自動的に再接続します。';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'iPhoneとiPadでは18歳以上向けコンテンツがオフになっています。18歳以上向けに指定されたコミュニティやチャンネルをここで見るには、ウェブまたはデスクトップで Tyne を開き、設定の「プライバシー」で「iPhoneとiPadで18歳以上向けコンテンツを許可」をオンにしてください。';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'ここで「表示」を選ぶには、ウェブまたはデスクトップで Tyne を開き、設定の「プライバシー」で「iPhoneとiPadで18歳以上向けコンテンツを許可」をオンにしてください。';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return '$processor をお使いのようです。その上に Tyne の処理を重ねると、ポンピングや歪みが発生する可能性があります。ダイレクト入力では、オーディオはそのまま通過します。';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'バックグラウンド配信が制限されています。通知が時間どおりに届くよう、Tyne のバックグラウンド実行を許可してください';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'レポートには、クラッシュログ、エラー、パフォーマンスデータ、ネットワークリクエストの所要時間、問題が起きるまでに表示した画面とタップが含まれ、このインストール用のランダムなIDに紐づけられます。メッセージの内容が含まれることはなく、送信先は Tyne 自身のエラートラッカーだけです。この設定はいつでもオフにできます。';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'このインスタンスはこのアプリに対して古いバージョンです。$domain の運営者に更新を依頼してください。';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain は、このアプリが対応しているよりも新しいバージョンのサーバーを使用しています。アプリを更新してから、もう一度お試しください。';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domainは安全な接続（https）を使用していません。Tyne がhttpで接続するのは、ローカルネットワーク上のインスタンスだけです。';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'まず Tyne を開いてサインインしてください。';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne でそれを見つけられませんでした。';
+
+  @override
+  String get assistantFailedTyne => 'Tyne がその操作を完了できませんでした。';
+
+  @override
+  String get assistantOkOpenedTyne => 'Tyne を開いています。';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      '選択した時間バックグラウンドにあると、Tyne は PIN の入力を求めます。アプリロックは、このデバイス上のすべてのアカウントに適用されます。';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne => 'Tyne は PIN を求めずに開くようになります。';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Tyne のロックを解除';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Tyne のロックを解除';
+
+  @override
+  String get appLockRowDescriptionTyne => 'Tyne を開くときに PIN を要求';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'オン。Tyne から離れるとすぐにロックされます。';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Tyne を開くときに PIN または $method を要求';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'この接続からはまだこのステージに参加できません。Tyne を再起動して、もう一度お試しください。';
 }

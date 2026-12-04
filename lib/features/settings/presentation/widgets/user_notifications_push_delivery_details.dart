@@ -18,6 +18,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class UserNotificationsPushDeliveryDetails extends ConsumerWidget {
   const UserNotificationsPushDeliveryDetails({super.key});
 
@@ -125,8 +129,9 @@ class _PushDeliveryRows extends ConsumerWidget {
                   .read(pushDeliveryDetailsProvider.notifier)
                   .requestBackgroundDeliveryExemption(),
             ),
-            semanticLabel:
-                l10n.notificationsPushDeliveryBackgroundAllowAccessibility,
+            semanticLabel: l10n
+                .fork
+                .notificationsPushDeliveryBackgroundAllowAccessibilityTyne,
           ),
         );
       }

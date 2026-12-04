@@ -65,7 +65,7 @@ class _ObservabilityReportingConsentSheetContent extends StatelessWidget {
           _ObservabilityReportingConsentInfoRow(
             icon: PhosphorIconsFill.shieldCheck,
             iconColor: colors.textSecondary,
-            text: l10n.observabilityReportingConsentBody,
+            text: l10n.fork.observabilityReportingConsentBodyTyne,
             style: bodyStyle,
           ),
           SizedBox(height: layout.s3),

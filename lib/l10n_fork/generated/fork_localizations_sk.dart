@@ -1497,4 +1497,87 @@ class ForkLocalizationsSk extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Zásady ochrany osobných údajov aplikácie Tyne';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Ste offline. Tyne sa znova pripojí, keď budete opäť online.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'Obsah 18+ je na iPhone a iPade vypnutý. Ak tu chcete zobraziť komunity a kanály označené ako 18+, otvorte Tyne na webe alebo v počítači, v nastaveniach prejdite do sekcie „Súkromie“ a zapnite „Povoliť obsah 18+ na iPhone a iPade“.';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Ak tu chcete vybrať „Zobraziť“, otvorte Tyne na webe alebo v počítači, v nastaveniach prejdite do sekcie „Súkromie“ a zapnite „Povoliť obsah 18+ na iPhone a iPade“.';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Zdá sa, že používate $processor. Ak naň pridáte aj spracovanie zo strany Tyne, hlasitosť môže kolísať alebo sa zvuk môže skresľovať. Priamy vstup prepustí váš zvuk bez úprav.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Doručovanie na pozadí je obmedzené. Povoľte aplikácii Tyne bežať na pozadí, aby upozornenia prichádzali včas';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Hlásenia obsahujú záznamy o pádoch, chyby, údaje o výkone, časy sieťových požiadaviek a obrazovky a ťuknutia, ktoré viedli k problému, prepojené s náhodným ID tejto inštalácie. Nikdy neobsahujú obsah správ a odosielajú sa iba do vlastného nástroja Tyne na sledovanie chýb. Môžete to kedykoľvek vypnúť.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Táto inštancia je pre túto aplikáciu zastaraná. Požiadajte správcu $domain, aby ju aktualizoval.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return 'Inštancia $domain používa novšiu verziu servera, než akú podporuje táto aplikácia. Aktualizujte aplikáciu a skúste to znova.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain nepoužíva zabezpečené pripojenie (https). Tyne sa cez http pripája len k inštanciám vo vašej lokálnej sieti.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'Najprv otvorte Tyne a prihláste sa.';
+
+  @override
+  String get assistantNotFoundTyne => 'Tyne to nenašiel.';
+
+  @override
+  String get assistantFailedTyne => 'Tyne to nedokázal dokončiť.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Otvára sa Tyne.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Tyne si vypýta váš PIN, keď bol na pozadí vami zvolený čas. Zámok aplikácie platí pre všetky účty v tomto zariadení.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Tyne sa bude otvárať bez vyžiadania PIN-u.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'Odomknúť Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => 'Odomknúť Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne =>
+      'Vyžadovať PIN na otvorenie aplikácie Tyne';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Zapnuté. Uzamkne sa hneď, ako opustíte Tyne.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Vyžadovať PIN alebo $method na otvorenie aplikácie Tyne';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'K tomuto pódiu sa cez toto pripojenie zatiaľ nemôžete pridať. Reštartujte Tyne a skúste to znova.';
 }
