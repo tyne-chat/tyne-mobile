@@ -20,6 +20,7 @@ import 'package:fluxer_dart/gateway.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
 double _reconnectMarkBounce(double t) {
   final double clamped = t.clamp(0.0, 1.0);
@@ -304,7 +305,7 @@ class _GatewayReconnectBannerState
     final bool serverReachable = ref.watch(serverReachableProvider);
     final String domain = ref.watch(activeInstanceDisplayDomainProvider);
     final String reconnectingMessage = deviceOffline
-        ? l10n.gatewayOfflineToast
+        ? l10n.fork.gatewayOfflineToastTyne
         : serverReachable
         ? l10n.gatewayReconnectingToast
         : l10n.gatewayUnreachableToast(domain);

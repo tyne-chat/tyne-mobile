@@ -13,6 +13,10 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 Future<void> showAppLockSheet(BuildContext context) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   return FluxerPageSheet.showScrollable<void>(
@@ -94,7 +98,7 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
       return;
     }
     final AppLockBiometricResult result = await _controller.verifyBiometric(
-      reason: FluxerLocalizations.of(context).appLockBiometricReason,
+      reason: FluxerLocalizations.of(context).fork.appLockBiometricReasonTyne,
     );
     if (result == AppLockBiometricResult.success && mounted) {
       await _controller.setBiometricEnabled(enabled: true);
@@ -110,7 +114,7 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
     final bool? confirmed = await FluxerConfirmSheet.show(
       context,
       title: l10n.appLockTurnOffConfirmTitle,
-      description: l10n.appLockTurnOffConfirmBody,
+      description: l10n.fork.appLockTurnOffConfirmBodyTyne,
       confirmLabel: l10n.appLockTurnOff,
       isDanger: true,
     );
@@ -145,7 +149,7 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    l10n.appLockSettingDescription,
+                    l10n.fork.appLockSettingDescriptionTyne,
                     style: context.textStyles.bodySmall.copyWith(
                       color: context.colors.textPrimaryMuted,
                     ),
