@@ -9,6 +9,10 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class PrivacySensitiveContentSection extends ConsumerWidget {
   const PrivacySensitiveContentSection({super.key});
 
@@ -82,7 +86,7 @@ class PrivacySensitiveContentSection extends ConsumerWidget {
             const PrivacyAgeRangeUnlock(),
             if (sensitive.access == MatureAccess.appLocked)
               Text(
-                l10n.sensitiveContentAppLockedHint,
+                l10n.fork.sensitiveContentAppLockedHintTyne,
                 style: context.textStyles.bodySmall.copyWith(
                   color: context.colors.textSecondary,
                 ),

@@ -17,6 +17,10 @@ import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class VoiceAudioProcessingOptions extends ConsumerWidget {
   const VoiceAudioProcessingOptions({super.key});
 
@@ -258,7 +262,9 @@ class _ExternalProcessorWarning extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           FluxerWarningAlert(
-            message: l10n.audioAndVideoExternalProcessorWarning(processor),
+            message: l10n.fork.audioAndVideoExternalProcessorWarningTyne(
+              processor,
+            ),
           ),
           FluxerTextLink(
             text: l10n.audioAndVideoSwitchToDirectInput,

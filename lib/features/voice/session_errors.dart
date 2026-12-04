@@ -1,6 +1,9 @@
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/constants.dart';
 
+// Fork imports.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 const String kVoiceSessionErrorCameraPermission = 'VOICE_ERR_CAMERA_PERM';
 
 const String kVoiceSessionErrorScreenShareToggle =
@@ -133,7 +136,7 @@ String resolveVoiceSessionErrorMessage(
     case kVoiceSessionErrorStageFull:
       return l10n.stageJoinFull;
     case kVoiceSessionErrorStageClientUnsupported:
-      return l10n.stageJoinClientUnsupported;
+      return l10n.fork.stageJoinClientUnsupportedTyne;
     case kVoiceSessionErrorStageUnavailable:
       return l10n.stageUnavailable;
     default:

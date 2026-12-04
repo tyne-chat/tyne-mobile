@@ -2,16 +2,19 @@ import 'package:fluxer_app/core/assistant/assistant_command.dart';
 import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
+// Fork imports.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 String spokenForAssistantGate({
   required AssistantCommandGateSpoken gate,
   required FluxerLocalizations l10n,
 }) {
   return switch (gate) {
-    AssistantCommandGateSpoken.needsLogin => l10n.assistantNeedsLogin,
+    AssistantCommandGateSpoken.needsLogin => l10n.fork.assistantNeedsLoginTyne,
     AssistantCommandGateSpoken.notInVoice => l10n.assistantNotInVoice,
-    AssistantCommandGateSpoken.notFound => l10n.assistantNotFound,
+    AssistantCommandGateSpoken.notFound => l10n.fork.assistantNotFoundTyne,
     AssistantCommandGateSpoken.dmsDisabled => l10n.assistantDmsDisabled,
-    AssistantCommandGateSpoken.failed => l10n.assistantFailed,
+    AssistantCommandGateSpoken.failed => l10n.fork.assistantFailedTyne,
   };
 }
 
@@ -41,7 +44,7 @@ String spokenForAssistantSuccess({
       text.trim().isEmpty
           ? l10n.assistantOkCustomStatusCleared
           : l10n.assistantOkCustomStatusSet,
-    OpenDmsCommand() => l10n.assistantOkOpened,
+    OpenDmsCommand() => l10n.fork.assistantOkOpenedTyne,
     SendDmCommand() => l10n.assistantOkMessageSent,
   };
 }
