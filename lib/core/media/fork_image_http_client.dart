@@ -56,6 +56,13 @@ const Duration kForkImageGroupWindow = Duration(milliseconds: 100);
 bool isForkAnimatedImageUrl(Uri url) =>
     url.queryParameters['animated'] == 'true';
 
+/// A request for something nobody is waiting for yet (stills fetched ahead of
+/// their use, tyne-chat/tyne#1095): like an animated image, it lets every
+/// other waiting request of its host go first.
+class ForkImageRequestAhead extends http.Request {
+  ForkImageRequestAhead(super.method, super.url);
+}
+
 /// The pause before sending a request again, after its [attempt]th failure.
 Duration forkImageRetryDelay(int attempt) =>
     Duration(milliseconds: 500 * attempt);
@@ -117,7 +124,11 @@ class ForkImageHttpClient extends http.BaseClient {
     final bool repeatable = request is http.Request;
     final int attempts = repeatable ? maxAttempts : 1;
     for (int attempt = 1; ; attempt += 1) {
-      final void Function() release = await _acquire(request.url, callerAbort);
+      final void Function() release = await _acquire(
+        request.url,
+        callerAbort,
+        last: request is ForkImageRequestAhead || waitsForOthers(request.url),
+      );
       final _Attempt current = _Attempt(callerAbort);
       try {
         final http.StreamedResponse response = await _inner
@@ -205,7 +216,11 @@ class ForkImageHttpClient extends http.BaseClient {
 
   /// Completes with the function that gives the place back, once [url]'s host
   /// has a place free.
-  Future<void Function()> _acquire(Uri url, Future<void>? callerAbort) {
+  Future<void Function()> _acquire(
+    Uri url,
+    Future<void>? callerAbort, {
+    required bool last,
+  }) {
     if (_closed) {
       throw http.ClientException('The client was closed', url);
     }
@@ -237,8 +252,8 @@ class ForkImageHttpClient extends http.BaseClient {
         ..group += 1;
     }
     final _Waiting entry = _Waiting(url, queue.group, releaser);
-    final List<_Waiting> line =
-        (waitsForOthers(url) ? queue.waitingLast : queue.waiting)..add(entry);
+    final List<_Waiting> line = (last ? queue.waitingLast : queue.waiting)
+      ..add(entry);
     if (callerAbort != null) {
       unawaited(
         callerAbort.then((_) {
