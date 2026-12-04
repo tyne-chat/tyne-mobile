@@ -43,6 +43,9 @@ List<int> _still(String id) => <int>[
 /// A media proxy with the batch route, or without it.
 class _Proxy extends http.BaseClient {
   bool hasBatchRoute = true;
+
+  /// Whether the batch route answers animated renditions too.
+  bool hasAnimated = true;
   bool fails = false;
   final Set<String> leftOut = <String>{};
   final List<Uri> requests = <Uri>[];
@@ -89,6 +92,9 @@ class _Proxy extends http.BaseClient {
     if (!hasBatchRoute) {
       return answer(404, 'Not Found'.codeUnits);
     }
+    if (!hasAnimated && url.queryParameters['animated'] == 'true') {
+      return answer(400, 'Bad Request'.codeUnits);
+    }
     return answer(
       200,
       _batch(<String, List<int>?>{
@@ -119,8 +125,16 @@ String _url(String id) =>
 void main() {
   test('which images a batch can fetch', () {
     expect(forkBatchableEmojiId(Uri.parse(_url('123'))), '123');
+    expect(
+      forkBatchableEmojiId(
+        Uri.parse(
+          'https://media.example/media/emojis/123.webp?animated=true&size=48',
+        ),
+      ),
+      '123',
+    );
     for (final String url in <String>[
-      'https://media.example/media/emojis/123.webp?animated=true&size=48',
+      'https://media.example/media/emojis/123.webp?animated=false&size=48',
       'https://media.example/media/emojis/123.webp',
       'https://media.example/media/emojis/abc.webp?size=48',
       'https://media.example/media/avatars/1/abc.webp?size=48',
@@ -248,19 +262,81 @@ void main() {
       expect(proxy.requests, hasLength(5));
     });
 
-    test('animated emoji and other images go on their own', () async {
-      final FileInfo animated =
+    // tyne-chat/tyne#1097.
+    group('animated renditions', () {
+      String animatedUrl(String id) =>
+          'https://media.example/media/emojis/$id.webp?animated=true&quality=lossless&size=48';
+
+      Future<FileInfo> loadAnimated(String id) async =>
+          await manager
+                  .getFileStream(animatedUrl(id), key: 'emoji_${id}_a2_48')
+                  .firstWhere((FileResponse response) => response is FileInfo)
+              as FileInfo;
+
+      test('a screen of them is a few requests of their own, apart from the '
+          'stills, each filed under its own key', () async {
+        final List<String> ids = <String>[
+          for (int id = 1; id <= 40; id += 1) '$id',
+        ];
+        final List<FileInfo> loaded = await Future.wait(<Future<FileInfo>>[
+          ...ids.map(loadAnimated),
+          load('7'),
+        ]);
+
+        final List<Uri> animated = <Uri>[
+          for (final Uri url in proxy.batches)
+            if (url.queryParameters['animated'] == 'true') url,
+        ];
+        expect(proxy.requests, hasLength(3), reason: '24 + 16, and the still');
+        expect(
+          animated.map(
+            (Uri url) => url.queryParameters['ids']!.split(',').length,
+          ),
+          unorderedEquals(<int>[kForkEmojiAnimatedBatchMaxIds, 16]),
+        );
+        expect(proxy.singles, isEmpty);
+        expect(await loaded[4].file.readAsBytes(), _still('5'));
+        expect(await manager.getFileFromCache('emoji_5_a2_48'), isNotNull);
+        expect(await manager.getFileFromCache('emoji_7_s_48'), isNotNull);
+        expect((await loadAnimated('5')).source, FileSource.Cache);
+        expect(proxy.requests, hasLength(3));
+      });
+
+      test('a server whose route is for stills only is asked for them once; '
+          'they then come one by one, and stills still in one', () async {
+        proxy.hasAnimated = false;
+        await Future.wait(<Future<FileInfo>>[
+          loadAnimated('11'),
+          loadAnimated('22'),
+        ]);
+        expect(proxy.batches, hasLength(1));
+        expect(proxy.singles, unorderedEquals(<String>['11.webp', '22.webp']));
+
+        await Future.wait(<Future<FileInfo>>[
+          loadAnimated('33'),
+          load('44'),
+          load('55'),
+        ]);
+        expect(proxy.batches, hasLength(2), reason: 'only the stills');
+        expect(proxy.batches.last.queryParameters['ids'], '44,55');
+        expect(proxy.singles, hasLength(3));
+      });
+    });
+
+    test('other images go on their own', () async {
+      final FileInfo avatar =
           await manager
                   .getFileStream(
-                    'https://media.example/media/emojis/11.webp?animated=true&quality=lossless&size=48',
-                    key: 'emoji_11_a2_48',
+                    'https://media.example/media/avatars/1/777.webp?size=48',
+                    key: 'avatar_1_48',
                   )
                   .firstWhere((FileResponse response) => response is FileInfo)
               as FileInfo;
-      expect(animated.source, FileSource.Online);
+      expect(avatar.source, FileSource.Online);
       expect(proxy.batches, isEmpty);
       expect(proxy.requests, hasLength(1));
     });
+
     test('stills fetched ahead are one request, sent as one nobody waits '
         'for, and are then in the cache', () async {
       expect(
