@@ -1,5 +1,15 @@
 // Fork: the image cache manager with the fork's HTTP client, which does not
-// keep an answer the server said not to keep (tyne-chat/tyne#1090).
+// keep an answer the server said not to keep (tyne-chat/tyne#1090), and with a
+// pool of its own for the small images the app shows everywhere
+// (tyne-chat/tyne#1092).
+//
+// Upstream keeps every image in one pool of 5,000 files, whatever their size,
+// and at each start deletes the ones downloaded longest ago until 5,000 are
+// left. The emoji picker of one large server is 4,000 files, so emoji,
+// avatars and server icons were pushed out by attachments and by each other
+// and downloaded again. They now have a pool that holds far more of them, and
+// both pools delete what was used longest ago, not what was downloaded
+// longest ago.
 
 import 'dart:async';
 import 'dart:io';
@@ -13,28 +23,208 @@ import 'package:cached_network_image_ce/src/cache/default_cache_manager.dart'
     as io_cache;
 import 'package:fluxer_app/core/media/fork_image_http_client.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 
 /// How long the copy of an answer that is not kept stays for its reader.
 const Duration kForkUnkeptAnswerLifetime = Duration(minutes: 1);
 
-/// The cache manager upstream configures, downloading through
-/// [createForkImageHttpClient]. Tests give their own client and folder.
+/// How many small images the pool of their own holds.
+const int kForkKeptImagesMaxObjects = 30000;
+
+/// How long a small image is used before it is fetched again.
+const Duration kForkKeptImagesStalePeriod = Duration(days: 365);
+
+/// The largest requested size that still counts as a small image.
+const int kForkKeptImageMaxSize = 256;
+
+/// The folder of the small images' pool, inside the other pool's folder.
+const String kForkKeptImagesFolder = 'fork_kept_images';
+
+/// Whether [url] is a small image the app shows everywhere and keeps in a
+/// pool of its own: an emoji, an avatar or a server icon from the media
+/// proxy, at a size of at most [kForkKeptImageMaxSize].
+bool isForkKeptImageUrl(String url) {
+  final Uri? uri = Uri.tryParse(url);
+  if (uri == null) {
+    return false;
+  }
+  final List<String> segments = uri.pathSegments;
+  if (segments.length < 2 ||
+      !segments
+          .sublist(0, segments.length - 1)
+          .any(const <String>{'emojis', 'avatars', 'icons'}.contains)) {
+    return false;
+  }
+  final String? size = uri.queryParameters['size'];
+  if (size == null) {
+    return true;
+  }
+  final int? pixels = int.tryParse(size);
+  return pixels != null && pixels <= kForkKeptImageMaxSize;
+}
+
+/// The cache manager upstream configures, with upstream's limits for
+/// everything but the small images, downloading through
+/// [createForkImageHttpClient]. Tests give their own client and folders.
 BaseCacheManager createForkImageCacheManager({
   required Duration stalePeriod,
   required int maxNrOfCacheObjects,
   http.Client Function() httpClientFactory = createForkImageHttpClient,
-  io_cache.CacheDirectoryProvider? cacheDirectoryProvider,
+  io_cache.CacheDirectoryProvider cacheDirectoryProvider =
+      getTemporaryDirectory,
   Duration unkeptAnswerLifetime = kForkUnkeptAnswerLifetime,
+  int keptImagesMaxObjects = kForkKeptImagesMaxObjects,
 }) {
+  // One client, so both pools share its places and its queue.
+  http.Client? client;
+  http.Client sharedClient() => client ??= httpClientFactory();
+
   final ForkUnkeptAnswers unkept = ForkUnkeptAnswers(unkeptAnswerLifetime);
-  return io_cache.DefaultCacheManager(
+  final BaseCacheManager other = io_cache.DefaultCacheManager(
     stalePeriod: stalePeriod,
     maxNrOfCacheObjects: maxNrOfCacheObjects,
-    httpClientFactory: httpClientFactory,
+    httpClientFactory: sharedClient,
     cacheDirectoryProvider: cacheDirectoryProvider,
     httpInterceptors: <HttpInterceptor>[unkept.answers],
     cacheInterceptors: <CacheInterceptor>[unkept.storing],
+    cleanupStrategy: const LruCleanupStrategy(),
   );
+  final ForkUnkeptAnswers unkeptSmall = ForkUnkeptAnswers(unkeptAnswerLifetime);
+  final BaseCacheManager kept = io_cache.DefaultCacheManager(
+    stalePeriod: kForkKeptImagesStalePeriod,
+    maxNrOfCacheObjects: keptImagesMaxObjects,
+    httpClientFactory: sharedClient,
+    cacheDirectoryProvider: () async => Directory(
+      '${(await cacheDirectoryProvider()).path}/$kForkKeptImagesFolder',
+    ),
+    httpInterceptors: <HttpInterceptor>[unkeptSmall.answers],
+    cacheInterceptors: <CacheInterceptor>[
+      // A small image downloaded before it had a pool of its own is used
+      // from where it is.
+      _UseTheOtherPool(other),
+      unkeptSmall.storing,
+    ],
+    cleanupStrategy: const LruCleanupStrategy(),
+  );
+  return ForkPooledImageCacheManager(kept: kept, other: other);
+}
+
+/// Two cache managers behind one: [kept] for the small images
+/// ([isForkKeptImageUrl]), [other] for everything else.
+class ForkPooledImageCacheManager extends BaseCacheManager
+    with ImageCacheManager {
+  ForkPooledImageCacheManager({required this.kept, required this.other});
+
+  final BaseCacheManager kept;
+  final BaseCacheManager other;
+
+  BaseCacheManager _poolFor(String url) =>
+      isForkKeptImageUrl(url) ? kept : other;
+
+  @override
+  Stream<FileResponse> getFileStream(
+    String url, {
+    String? key,
+    Map<String, String>? headers,
+    bool withProgress = false,
+  }) => _poolFor(
+    url,
+  ).getFileStream(url, key: key, headers: headers, withProgress: withProgress);
+
+  @override
+  Stream<FileResponse> getImageFile(
+    String url, {
+    String? key,
+    Map<String, String>? headers,
+    bool withProgress = false,
+    int? maxHeight,
+    int? maxWidth,
+  }) {
+    final BaseCacheManager pool = _poolFor(url);
+    if (pool is ImageCacheManager) {
+      return pool.getImageFile(
+        url,
+        key: key,
+        headers: headers,
+        withProgress: withProgress,
+        maxHeight: maxHeight,
+        maxWidth: maxWidth,
+      );
+    }
+    return pool.getFileStream(
+      url,
+      key: key,
+      headers: headers,
+      withProgress: withProgress,
+    );
+  }
+
+  // A key does not say which pool it is in.
+  @override
+  Future<FileInfo?> getFileFromCache(
+    String key, {
+    bool ignoreMemCache = false,
+  }) async =>
+      await kept.getFileFromCache(key, ignoreMemCache: ignoreMemCache) ??
+      await other.getFileFromCache(key, ignoreMemCache: ignoreMemCache);
+
+  @override
+  Future<void> removeFile(String key) async {
+    await kept.removeFile(key);
+    await other.removeFile(key);
+  }
+
+  @override
+  Future<void> emptyCache() async {
+    await kept.emptyCache();
+    await other.emptyCache();
+  }
+
+  @override
+  Future<void> dispose() async {
+    await kept.dispose();
+    await other.dispose();
+  }
+
+  @override
+  // The return type is `package:file`'s `File`, a package the app does not
+  // depend on by name; it is taken from the interface.
+  // ignore: always_declare_return_types
+  putFile(
+    String url,
+    List<int> fileBytes, {
+    String? key,
+    String? eTag,
+    Duration maxAge = const Duration(days: 30),
+    String fileExtension = 'file',
+  }) => _poolFor(url).putFile(
+    url,
+    fileBytes,
+    key: key,
+    eTag: eTag,
+    maxAge: maxAge,
+    fileExtension: fileExtension,
+  );
+}
+
+/// On a miss, looks in [_other] before downloading.
+class _UseTheOtherPool extends CacheInterceptor {
+  const _UseTheOtherPool(this._other);
+
+  final BaseCacheManager _other;
+
+  @override
+  void onMiss(CacheMissData data, CacheMissHandler handler) {
+    unawaited(
+      _other
+          .getFileFromCache(data.key)
+          .then(
+            (FileInfo? found) =>
+                found == null ? handler.next(data) : handler.resolve(found),
+            onError: (Object _) => handler.next(data),
+          ),
+    );
+  }
 }
 
 /// Whether an answer with [headers] to a request for [url] is shown once and
