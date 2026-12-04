@@ -1463,4 +1463,88 @@ class ForkLocalizationsArt extends ForkLocalizations {
 
   @override
   String get userSettingsNavTyneAppPrivacyPolicy => 'lipu len pi ilo Tyne';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'sina lon ala linluwi. sina kama sin lon linluwi la ilo Tyne li linluwi sin.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'ijo pi 18+ li pini lon iPhone en iPad. sina wile lukin e kulupu e tomo toki pi 18+ lon ni la o open e ilo Tyne lon lipu linja anu lon ilo suli, o tawa \"Privacy\" lon nasin sina, o open e \"Allow 18+ content on iPhone and iPad\".';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'sina wile kepeken \"Show\" lon ni la o open e ilo Tyne lon lipu linja anu lon ilo suli, o tawa \"Privacy\" lon nasin sina, o open e \"Allow 18+ content on iPhone and iPad\".';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'ken la sina kepeken $processor. ilo Tyne kin li ante e kalama lon sewi ona la kalama li ken kama nasa anu pakala. nasin \"Direct input\" li pana e kalama sina lon ante ala.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'pana lon monsi li ken lili. o ken e pali pi ilo Tyne lon monsi. ni la sona sin li kama lon tenpo pona';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'sona pakala li jo e lipu pi pini ike, e pakala, e sona pi wawa ilo, e tenpo pi wile linluwi, e lipu e luka sina tawa pakala. nanpa nasa pi ilo ni li lon ona. ona li jo ala e toki sina lon tenpo ale, li tawa ilo pakala pi ilo Tyne taso. sina ken pini e ni lon tenpo ale.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'ma ilo ni li majuna tawa ilo ni. o toki tawa jan lawa pi $domain: ona o sin e ma ilo.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return '$domain li kepeken nasin ilo sin. ilo ni li sona ala e ona. o sin e ilo ni, o lukin sin.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return '$domain li kepeken ala nasin linluwi len (https). ilo Tyne li kepeken http tawa ma ilo lon linluwi poka sina taso.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne =>
+      'o open e ilo Tyne, o kama lon lipu sina.';
+
+  @override
+  String get assistantNotFoundTyne => 'ilo Tyne li ken ala lukin e ni.';
+
+  @override
+  String get assistantFailedTyne => 'ilo Tyne li ken ala pali e ni.';
+
+  @override
+  String get assistantOkOpenedTyne => 'ilo Tyne li open.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'ilo Tyne li lon monsi lon tenpo pi wile sina la ona li wile e nanpa PIN sina. nasin len li lawa e lipu jan ale lon ilo ni.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'ilo Tyne li open la ona li wile ala e nanpa PIN sina.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'o open e ilo Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => 'o open e ilo Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne =>
+      'o wile e nanpa PIN tawa open pi ilo Tyne';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'ni li lon. sina tawa weka tan ilo Tyne la ilo Tyne li len lon tenpo sama.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'o wile e nanpa PIN anu $method tawa open pi ilo Tyne';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'sina ken ala kama lon supa toki ni kepeken linluwi ni lon tenpo ni. o open sin e ilo Tyne, o lukin sin.';
 }
