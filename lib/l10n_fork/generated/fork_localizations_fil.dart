@@ -1479,4 +1479,87 @@ class ForkLocalizationsFil extends ForkLocalizations {
   @override
   String get userSettingsNavTyneAppPrivacyPolicy =>
       'Patakaran sa privacy ng Tyne app';
+
+  @override
+  String get gatewayOfflineToastTyne =>
+      'Offline ka. Kusang kokonekta muli ang Tyne kapag online ka na ulit.';
+
+  @override
+  String get matureContentAppLockedBodyTyne =>
+      'Naka-off ang 18+ na nilalaman sa iPhone at iPad. Para makita rito ang mga komunidad at channel na may markang 18+, buksan ang Tyne sa web o sa desktop, pumunta sa \"Privacy\" sa mga setting mo at i-on ang \"Payagan ang 18+ na nilalaman sa iPhone at iPad\".';
+
+  @override
+  String get sensitiveContentAppLockedHintTyne =>
+      'Para mapili ang \"Show\" dito, buksan ang Tyne sa web o sa desktop, pumunta sa \"Privacy\" sa mga setting mo at i-on ang \"Payagan ang 18+ na nilalaman sa iPhone at iPad\".';
+
+  @override
+  String audioAndVideoExternalProcessorWarningTyne(String processor) {
+    return 'Mukhang gumagamit ka ng $processor. Kapag pinatungan pa ng processing ng Tyne, puwedeng magkaroon ng pumping o distortion. Ipinapasa ng Direct input ang audio mo nang walang binabago.';
+  }
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibilityTyne =>
+      'Limitado ang paghahatid sa background. Payagan ang Tyne na tumakbo sa background para dumating sa oras ang mga notification';
+
+  @override
+  String get observabilityReportingConsentBodyTyne =>
+      'Kasama sa mga ulat ang mga crash log, error, data ng performance, tagal ng mga network request, at ang mga screen at tap na humantong sa problema, na naka-link sa isang random na ID para sa install na ito. Hindi kailanman kasama rito ang nilalaman ng mga mensahe, at sa sariling error tracker lang ng Tyne napupunta ang mga ito. Puwede mo itong i-off anumang oras.';
+
+  @override
+  String instanceOutdatedForClientTyne(String domain) {
+    return 'Luma na ang instance na ito para sa app na ito. Hilingin sa nagpapatakbo ng $domain na i-update ito.';
+  }
+
+  @override
+  String instanceRequiresNewerClientTyne(String domain) {
+    return 'Mas bagong bersyon ng server ang gamit ng $domain kaysa sa kayang suportahan ng app na ito. I-update ang app, tapos subukan ulit.';
+  }
+
+  @override
+  String instanceInsecureConnectionTyne(String domain) {
+    return 'Hindi gumagamit ng secure na koneksyon (https) ang $domain. Sa mga instance lang na nasa local network mo kumokonekta ang Tyne gamit ang http.';
+  }
+
+  @override
+  String get assistantNeedsLoginTyne => 'Buksan muna ang Tyne at mag-sign in.';
+
+  @override
+  String get assistantNotFoundTyne => 'Hindi iyon mahanap ng Tyne.';
+
+  @override
+  String get assistantFailedTyne => 'Hindi iyon matapos ng Tyne.';
+
+  @override
+  String get assistantOkOpenedTyne => 'Binubuksan ang Tyne.';
+
+  @override
+  String get appLockSettingDescriptionTyne =>
+      'Hihingin ng Tyne ang PIN mo kapag nasa background na ito nang kasintagal ng oras na pinili mo. Nalalapat ang app lock sa bawat account sa device na ito.';
+
+  @override
+  String get appLockTurnOffConfirmBodyTyne =>
+      'Magbubukas ang Tyne nang hindi hinihingi ang PIN mo.';
+
+  @override
+  String get appLockUnlockTitleTyne => 'I-unlock ang Tyne';
+
+  @override
+  String get appLockBiometricReasonTyne => 'I-unlock ang Tyne';
+
+  @override
+  String get appLockRowDescriptionTyne =>
+      'Mangailangan ng PIN para mabuksan ang Tyne';
+
+  @override
+  String get appLockRowDescriptionEnabledImmediatelyTyne =>
+      'Naka-on. Agad na nagla-lock kapag umalis ka sa Tyne.';
+
+  @override
+  String appLockRowDescriptionWithBiometricTyne(String method) {
+    return 'Mangailangan ng PIN o $method para mabuksan ang Tyne';
+  }
+
+  @override
+  String get stageJoinClientUnsupportedTyne =>
+      'Hindi pa puwedeng sumali sa stage na ito mula sa koneksyong ito. I-restart ang Tyne at subukan ulit.';
 }
