@@ -1,0 +1,13 @@
+// Fixture: the rest of the app for keepalive_build_once.dart.fixture
+// (tyne-chat/tyne#1101). It invalidates and refreshes some of those providers,
+// and calls `invalidate` / `refresh` on objects that are not Riverpod's.
+
+void resetAll(WidgetRef ref, ProviderContainer container, Cache cache) {
+  ref.invalidate(invalidatedByNameProvider);
+  container.refresh(refreshedFamilyProvider('a').future);
+  ProviderScope.containerOf(context)..invalidate(renamedProvider);
+  // Not Riverpod's: a cache keyed by id, and a list view.
+  cache.invalidate('id');
+  ChannelCache.instance.invalidate(currentId());
+  listView.refresh(items());
+}

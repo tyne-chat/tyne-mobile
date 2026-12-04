@@ -204,3 +204,8 @@ class F025Kept extends _$F025Kept {
 
   void mark() => _flag = true;
 }
+
+// A reset helper the lint cannot follow: every notifier above may rebuild, so
+// the cases keep testing which resets are credited (tyne-chat/tyne#1101).
+void resetAnyProvider(Ref ref, ProviderOrFamily provider) =>
+    ref.invalidate(provider);
