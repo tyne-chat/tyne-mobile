@@ -67,6 +67,24 @@ class QuietNotifier extends _$QuietNotifier {
   void tap(String value) => _last = value;
 }
 
+// Skipped: like CloudUploadController, build() reads a static const, a
+// top-level const and an enum value (tyne-chat/tyne#1119).
+@Riverpod(keepAlive: true)
+class OnceConstReads extends _$OnceConstReads {
+  Mode _mode = Mode.idle;
+  int _count = 0;
+  String? _last; // skipped
+
+  @override
+  Defaults build() {
+    _mode = Mode.idle;
+    _count = kStartCount;
+    return Defaults.empty;
+  }
+
+  void tap(String value) => _last = value;
+}
+
 // Reported: invalidated by name elsewhere.
 @Riverpod(keepAlive: true)
 class InvalidatedByName extends _$InvalidatedByName {
@@ -227,4 +245,40 @@ class OverriddenBuild extends _$OverriddenBuild {
 class OverridingBuild extends OverriddenBuild {
   @override
   int build() => ref.watch(countProvider);
+}
+
+// Reported: a static final runs its initialiser on first read, which can
+// throw.
+@Riverpod(keepAlive: true)
+class StaticFinalRead extends _$StaticFinalRead {
+  String? _last; // reported
+
+  @override
+  Defaults build() => Defaults.shared;
+
+  void tap(String value) => _last = value;
+}
+
+// Reported: a getter runs code.
+@Riverpod(keepAlive: true)
+class GetterRead extends _$GetterRead {
+  String? _last; // reported
+
+  @override
+  Defaults build() => Defaults.computed;
+
+  void tap(String value) => _last = value;
+}
+
+enum Mode { idle, busy }
+
+const int kStartCount = 0;
+
+class Defaults {
+  const Defaults();
+
+  static const Defaults empty = Defaults();
+  static final Defaults shared = Defaults();
+
+  static Defaults get computed => const Defaults();
 }
