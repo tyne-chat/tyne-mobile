@@ -1585,4 +1585,12 @@ class ForkLocalizationsRu extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'К этой трибуне пока нельзя подключиться через это соединение. Перезапустите Tyne и попробуйте ещё раз.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Аккаунт: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Удалить пару тегов';
 }

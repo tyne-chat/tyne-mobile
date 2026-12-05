@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Wymagaj kodu PIN do otwarcia Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Włączone. Blokuje się, gdy tylko opuścisz Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Wymagaj kodu PIN lub {method} do otwarcia Tyne",
-    "stageJoinClientUnsupportedTyne": "Do tej sceny nie można jeszcze dołączyć przez to połączenie. Uruchom ponownie Tyne i spróbuj jeszcze raz."
+    "stageJoinClientUnsupportedTyne": "Do tej sceny nie można jeszcze dołączyć przez to połączenie. Uruchom ponownie Tyne i spróbuj jeszcze raz.",
+    "messageA11yAccount": "Konto: {name}",
+    "personaRemoveTagPair": "Usuń parę tagów"
 }

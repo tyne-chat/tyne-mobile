@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Exiger un code PIN pour ouvrir Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Activé. Se verrouille dès que vous quittez Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Exiger un code PIN ou {method} pour ouvrir Tyne",
-    "stageJoinClientUnsupportedTyne": "Impossible de rejoindre cette conférence depuis cette connexion pour le moment. Redémarrez Tyne et réessayez."
+    "stageJoinClientUnsupportedTyne": "Impossible de rejoindre cette conférence depuis cette connexion pour le moment. Redémarrez Tyne et réessayez.",
+    "messageA11yAccount": "Compte : {name}",
+    "personaRemoveTagPair": "Supprimer la paire de balises"
 }

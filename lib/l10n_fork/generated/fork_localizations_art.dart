@@ -1547,4 +1547,12 @@ class ForkLocalizationsArt extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'sina ken ala kama lon supa toki ni kepeken linluwi ni lon tenpo ni. o open sin e ilo Tyne, o lukin sin.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'lipu jan: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'o weka e nimi lili tu';
 }

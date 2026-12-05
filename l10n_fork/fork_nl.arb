@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Pincode vereisen om Tyne te openen",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Aan. Vergrendelt zodra je Tyne verlaat.",
     "appLockRowDescriptionWithBiometricTyne": "Pincode of {method} vereisen om Tyne te openen",
-    "stageJoinClientUnsupportedTyne": "Je kunt via deze verbinding nog niet deelnemen aan dit podium. Start Tyne opnieuw en probeer het nog eens."
+    "stageJoinClientUnsupportedTyne": "Je kunt via deze verbinding nog niet deelnemen aan dit podium. Start Tyne opnieuw en probeer het nog eens.",
+    "messageA11yAccount": "Account: {name}",
+    "personaRemoveTagPair": "Tagpaar verwijderen"
 }
