@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_rendering_policy.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_preload.dart';
+import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_still_memory.dart';
 
 class _Recorder extends ForkEmojiStillPreloader {
   _Recorder() : super(cache: () => null);
@@ -199,6 +200,8 @@ void main() {
         'and again only after it changes', () {
       fakeAsync((FakeAsync async) {
         final _Recorder recorder = _Recorder();
+        // tyne-chat/tyne#1104: what is on the device is then held decoded.
+        final List<List<String>> heldAtStart = <List<String>>[];
         final StreamController<List<GuildEmojiEntry>> emojis =
             StreamController<List<GuildEmojiEntry>>();
         String? onScreen = '1';
@@ -214,6 +217,11 @@ void main() {
               LimitKeys.featureGlobalExpressions,
             ).overrideWithValue(true),
             forkEmojiStillPreloaderProvider.overrideWithValue(recorder),
+            forkEmojiStillHolderProvider.overrideWithValue(
+              (List<ForkEmojiStillAhead> stills) => heldAtStart.add(<String>[
+                for (final ForkEmojiStillAhead still in stills) still.key,
+              ]),
+            ),
           ],
         );
         addTearDown(container.dispose);
@@ -237,6 +245,7 @@ void main() {
           <String>['23', '22', '11', '12', '21', '31'].map(_key).toList(),
         ]);
         expect(recorder.handedOver, isEmpty, reason: 'only through the note');
+        expect(heldAtStart, recorder.atStart, reason: 'held, in that order');
 
         // Time alone hands nothing over again.
         async.elapse(const Duration(minutes: 10));
@@ -258,6 +267,7 @@ void main() {
         async.elapse(kForkEmojiStartupPreloadDelay);
         expect(recorder.atStart, hasLength(3));
         expect(recorder.atStart.last, contains(_key('13')));
+        expect(heldAtStart, recorder.atStart);
         unawaited(emojis.close());
       });
     });
