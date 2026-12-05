@@ -1,0 +1,103 @@
+// Fixture for `keepalive-reset` on `final` collections (tyne-chat/tyne#1118):
+// every field marked `// reported` is reported, the others are not.
+import 'dart:collection';
+
+@Riverpod(keepAlive: true)
+class AddedNotCleared extends _$AddedNotCleared {
+  final List<String> _queue = <String>[]; // reported
+  final Map<String, int> _counts = <String, int>{}; // reported
+  final Set<String> _seen = <String>{}; // reported
+  final Queue<int> _jobs = Queue<int>(); // reported
+  final _untyped = <String>[]; // reported
+  final Map<String, int> _hits = <String, int>{}; // reported
+
+  @override
+  int build() {
+    ref.watch(accountProvider);
+    return 0;
+  }
+
+  void push(String s) {
+    _queue.add(s);
+    _counts[s] = (_counts[s] ?? 0) + 1;
+    this._seen
+      ..add(s)
+      ..remove('x');
+    _jobs.addLast(1);
+    _untyped.insert(0, s);
+    _hits[s]++;
+  }
+}
+
+@Riverpod(keepAlive: true)
+class ClearedInBuild extends _$ClearedInBuild {
+  final List<String> _queue = <String>[];
+  final Map<String, int> _counts = <String, int>{};
+  final List<String> _clearedByHelper = <String>[];
+
+  @override
+  int build() {
+    _queue.clear();
+    this._counts.clear();
+    _reset();
+    ref.watch(accountProvider);
+    return 0;
+  }
+
+  void _reset() => _clearedByHelper.clear();
+
+  void push(String s) {
+    _queue.add(s);
+    _counts.putIfAbsent(s, () => 0);
+    _clearedByHelper.add(s);
+  }
+}
+
+// Near misses: never changed, only ever cleared, a const collection, a final
+// object that is not a collection, a static, a local of the same shape.
+@Riverpod(keepAlive: true)
+class NearMisses extends _$NearMisses {
+  final List<String> _readOnly = <String>['a'];
+  final List<String> _onlyCleared = <String>[];
+  final List<String> _constant = const <String>[];
+  final Object _gate = Object();
+  static final List<String> _shared = <String>[];
+
+  @override
+  int build() {
+    ref.watch(accountProvider);
+    return _readOnly.length + _constant.length + _gate.hashCode;
+  }
+
+  void use(String s) {
+    _onlyCleared.clear();
+    _shared.add(s);
+    final List<String> local = <String>[];
+    local.add(s);
+  }
+}
+
+// Only notifiers kept alive are checked.
+@riverpod
+class NotKeptAlive extends _$NotKeptAlive {
+  final List<String> _queue = <String>[];
+
+  @override
+  int build() {
+    ref.watch(accountProvider);
+    return 0;
+  }
+
+  void push(String s) => _queue.add(s);
+}
+
+// A build() that runs once leaves nothing to clear (tyne-chat/tyne#1101).
+@Riverpod(keepAlive: true)
+class BuildsOnce extends _$BuildsOnce {
+  final List<String> _queue = <String>[];
+
+  @override
+  int build() => 0;
+
+  void push(String s) => _queue.add(s);
+}

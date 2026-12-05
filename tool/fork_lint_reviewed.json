@@ -1984,6 +1984,190 @@
       "symbol": "notificationsPushRelayConsentLabel",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): names Fluxer's own push relay, and is shown only when pushRelayConsentIsAvailable(), which is false in Tyne's builds (Tyne's own APNs relay, UnifiedPush; tyne-chat/tyne#1027).",
       "hash": "64ea38d19aacfdbd"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/permissions/channel_permission_cache_provider.dart",
+      "symbol": "ChannelPermissionCache._queuedChannelIds",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "65ec91f04a04720c"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/permissions/channel_permission_cache_provider.dart",
+      "symbol": "ChannelPermissionCache._inFlightChannelIds",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "7bc731771270c300"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/push/unified_push/unified_push_mobile_device_registration.dart",
+      "symbol": "UnifiedPushMobileDeviceRegistration._blockedUserIds",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "d24eb1f02a0579e1"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._pendingDraftWrites",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "a635712b44e53924"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._preparingSendKeys",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "a23c848d7fe7040a"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._channelPreloadsInFlight",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "0c44da1c851bcc10"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._scrollAnchorSources",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "73deaa70441253c4"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._outstandingFetchOrdinals",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "f865a114e567954e"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._attachmentOpQueues",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "a9f811cbf34fd0d8"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._confirmedAttachmentRows",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "ef9329686df1d8ed"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._orderedAttachmentSends",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "aff25469008c51b1"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/messages/message_references_provider.dart",
+      "symbol": "MessageReferencesNotifier._inFlightKeys",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "8181802d3f48a2ab"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/messages/message_references_provider.dart",
+      "symbol": "MessageReferencesNotifier._failedAttempts",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "16982eafd5aad877"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/messages/message_references_provider.dart",
+      "symbol": "MessageReferencesNotifier._retryTimers",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "6626fb1949e46d02"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
+      "symbol": "CloudUploadController._progressPatchedAtMs",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "867ee84a3d83af09"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
+      "symbol": "CloudUploadController._sendProgressAtMs",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "4a750dbd97ba48e2"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
+      "symbol": "CloudUploadController._sentSendBodies",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "0dfaf013b48e09e6"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
+      "symbol": "CloudUploadController._stagedPaths",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "b2d753580cdeef3a"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_watch_provider.dart",
+      "symbol": "StageWatches._claims",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "5bba411b4bab0b45"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_watch_provider.dart",
+      "symbol": "StageWatches._sent",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "06dc10738d69b808"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._holdTimers",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "3455db2a29a69da3"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "symbol": "VoiceActiveSpeakers._recentlySpokeKeys",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "2c5cd0f3ec9b8ea4"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/voice_session_provider.dart",
+      "symbol": "VoiceSession._roomsInTeardown",
+      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "hash": "5dc1eb0ed718545b"
     }
   ]
 }
