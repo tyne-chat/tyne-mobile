@@ -244,14 +244,6 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
-      "symbol": "CloudUploadController._nextAttachmentId",
-      "reason": "Checked in source (tyne-chat/tyne#955): monotonic pending-attachment ID counter scoped per `(accountUserId, channelId)` family notifier instance.",
-      "hash": "ff8eb3df712ab0bb"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
       "file": "lib/features/dm/providers/unread_dm_provider.dart",
       "symbol": "UnreadDmChannels._reconcileGeneration",
       "reason": "Checked in source (tyne-chat/tyne#955): reconciliation generation fence incremented at top of `build()` and on disposal while `_drainingGeneration` is reset to `null` in `build()`.",
@@ -2080,38 +2072,6 @@
       "symbol": "MessageReferencesNotifier._retryTimers",
       "reason": "Checked in source (tyne-chat/tyne#1119): cancelled and cleared before every rebuild by ref.onDispose(_cancelRetries), registered in build(); not credited because the registration follows ref.watch in one cascade.",
       "hash": "6626fb1949e46d02"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
-      "symbol": "CloudUploadController._progressPatchedAtMs",
-      "reason": "Checked in source (tyne-chat/tyne#1119): a family keyed by (accountUserId, channelId) whose build() watches nothing and is never invalidated, so build() runs once per instance; its keys are attachment ids, never reused.",
-      "hash": "867ee84a3d83af09"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
-      "symbol": "CloudUploadController._sendProgressAtMs",
-      "reason": "Checked in source (tyne-chat/tyne#1119): a family keyed by (accountUserId, channelId) whose build() watches nothing and is never invalidated, so build() runs once per instance; its keys are per-send nonces.",
-      "hash": "4a750dbd97ba48e2"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
-      "symbol": "CloudUploadController._sentSendBodies",
-      "reason": "Checked in source (tyne-chat/tyne#1119): a family keyed by (accountUserId, channelId) whose build() watches nothing and is never invalidated, so build() runs once per instance; its keys are per-send nonces.",
-      "hash": "0dfaf013b48e09e6"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
-      "symbol": "CloudUploadController._stagedPaths",
-      "reason": "Checked in source (tyne-chat/tyne#1119): a family keyed by (accountUserId, channelId) whose build() watches nothing and is never invalidated, so build() runs once per instance; its onDispose also empties it through _deleteStagedPath.",
-      "hash": "b2d753580cdeef3a"
     },
     {
       "linter": "safety",
