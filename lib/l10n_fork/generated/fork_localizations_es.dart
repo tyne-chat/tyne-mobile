@@ -1559,6 +1559,14 @@ class ForkLocalizationsEs extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Todavía no puedes unirte a este escenario desde esta conexión. Reinicia Tyne e inténtalo de nuevo.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Cuenta: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Quitar par de etiquetas';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3115,4 +3123,12 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Todavía no puedes unirte a este escenario desde esta conexión. Reinicia Tyne y vuelve a intentarlo.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Cuenta: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Quitar par de etiquetas';
 }

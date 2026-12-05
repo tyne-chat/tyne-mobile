@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Zahtevaj kodo PIN za odpiranje aplikacije Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Vklopljeno. Zaklene se takoj, ko zapustite Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Zahtevaj kodo PIN ali {method} za odpiranje aplikacije Tyne",
-    "stageJoinClientUnsupportedTyne": "Temu odru se prek te povezave še ni mogoče pridružiti. Znova zaženite Tyne in poskusite še enkrat."
+    "stageJoinClientUnsupportedTyne": "Temu odru se prek te povezave še ni mogoče pridružiti. Znova zaženite Tyne in poskusite še enkrat.",
+    "messageA11yAccount": "Račun: {name}",
+    "personaRemoveTagPair": "Odstrani par oznak"
 }

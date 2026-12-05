@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "طلب رمز PIN لفتح Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "مفعّل. يُقفل فور مغادرتك Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "طلب رمز PIN أو {method} لفتح Tyne",
-    "stageJoinClientUnsupportedTyne": "لا يمكن الانضمام إلى قناة المسرح هذه من هذا الاتصال بعد. أعد تشغيل Tyne وحاول مرة أخرى."
+    "stageJoinClientUnsupportedTyne": "لا يمكن الانضمام إلى قناة المسرح هذه من هذا الاتصال بعد. أعد تشغيل Tyne وحاول مرة أخرى.",
+    "messageA11yAccount": "الحساب: {name}",
+    "personaRemoveTagPair": "إزالة زوج العلامات"
 }

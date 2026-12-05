@@ -1538,4 +1538,12 @@ class ForkLocalizationsTr extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Bu sahneye bu bağlantı üzerinden henüz katılınamıyor. Tyne\'ı yeniden başlatıp tekrar deneyin.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Hesap: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Etiket çiftini kaldır';
 }

@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Tyne을 열 때 PIN 요구",
     "appLockRowDescriptionEnabledImmediatelyTyne": "켜짐. Tyne에서 나가면 바로 잠깁니다.",
     "appLockRowDescriptionWithBiometricTyne": "Tyne을 열 때 PIN 또는 {method} 요구",
-    "stageJoinClientUnsupportedTyne": "이 연결에서는 아직 이 스테이지에 참여할 수 없습니다. Tyne을 다시 시작한 후 다시 시도하세요."
+    "stageJoinClientUnsupportedTyne": "이 연결에서는 아직 이 스테이지에 참여할 수 없습니다. Tyne을 다시 시작한 후 다시 시도하세요.",
+    "messageA11yAccount": "계정: {name}",
+    "personaRemoveTagPair": "태그 쌍 제거"
 }
