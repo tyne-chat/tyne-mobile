@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Tyne'ı açmak için PIN iste",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Açık. Tyne'dan çıkar çıkmaz kilitlenir.",
     "appLockRowDescriptionWithBiometricTyne": "Tyne'ı açmak için PIN veya {method} iste",
-    "stageJoinClientUnsupportedTyne": "Bu sahneye bu bağlantı üzerinden henüz katılınamıyor. Tyne'ı yeniden başlatıp tekrar deneyin."
+    "stageJoinClientUnsupportedTyne": "Bu sahneye bu bağlantı üzerinden henüz katılınamıyor. Tyne'ı yeniden başlatıp tekrar deneyin.",
+    "messageA11yAccount": "Hesap: {name}",
+    "personaRemoveTagPair": "Etiket çiftini kaldır"
 }

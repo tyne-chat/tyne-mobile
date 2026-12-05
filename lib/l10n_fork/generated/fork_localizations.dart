@@ -2596,6 +2596,18 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'This stage can\'t be joined from this connection yet. Restart Tyne and try again.'**
   String get stageJoinClientUnsupportedTyne;
+
+  /// Screen reader action on a persona's message that opens the profile of the account the persona belongs to (tyne-chat/tyne#1117). {name} is the account's display name. Same wording as the web app's tooltip on the persona badge, "Account: @{username}", without the @.
+  ///
+  /// In en, this message translates to:
+  /// **'Account: {name}'**
+  String messageA11yAccount(String name);
+
+  /// Screen reader name of the button that removes a tag pair in the persona editor (tyne-chat/tyne#1117). Same wording as the web app's.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag pair'**
+  String get personaRemoveTagPair;
 }
 
 class _ForkLocalizationsDelegate

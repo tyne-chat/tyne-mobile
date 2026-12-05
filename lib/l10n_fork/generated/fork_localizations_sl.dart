@@ -1579,4 +1579,12 @@ class ForkLocalizationsSl extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Temu odru se prek te povezave še ni mogoče pridružiti. Znova zaženite Tyne in poskusite še enkrat.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Račun: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Odstrani par oznak';
 }
