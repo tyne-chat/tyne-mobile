@@ -6,7 +6,11 @@ const MethodChannel _kNotificationReplyChannel = MethodChannel(
   'fluxer_app/notification_reply',
 );
 
+// Fork: forkPostedFromMs is this device's clock, in ms since the epoch, just
+// before the notification was posted. The reply action then goes only onto
+// that post or a later one, never a stale copy (tyne-chat/tyne#1124).
 Future<bool> attachAndroidNotificationReply({
+  required int? forkPostedFromMs,
   required int id,
   required String channelId,
   required String messageId,
@@ -26,6 +30,7 @@ Future<bool> attachAndroidNotificationReply({
   try {
     final bool? attached = await _kNotificationReplyChannel
         .invokeMethod<bool>('attachReplyAction', <String, Object?>{
+          'forkPostedFromMs': forkPostedFromMs,
           'id': id,
           'tag': tag,
           'channelId': channelId,
