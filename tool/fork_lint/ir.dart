@@ -3470,6 +3470,18 @@ class ClassIR {
   final List<({VariableDeclaration field, String? typeSrc})> mutableFields;
   final Set<String> mutableFieldNames;
 
+  List<({VariableDeclaration field, String? typeSrc})>?
+  _mutatedFinalCollections;
+
+  /// `final` instance fields that hold a collection (a `List`, `Map`, `Set`,
+  /// `Queue` or one of their variants) the class changes: `add`, `remove`,
+  /// `putIfAbsent`, `[]=`, a cascade of those. The field never points elsewhere
+  /// but what it holds does, so `keepalive-reset` checks it as it checks a
+  /// mutable field, and `clear()` in `build()` resets it (tyne-chat/tyne#1118).
+  List<({VariableDeclaration field, String? typeSrc})>
+  get mutatedFinalCollections =>
+      _mutatedFinalCollections ??= _findMutatedFinalCollections(node);
+
   Map<String, ClassFieldUsage>? _fieldUsages;
 
   Map<String, ClassFieldUsage> get fieldUsages {
@@ -3480,6 +3492,182 @@ class ClassIR {
       _fieldUsages = collector.byField;
     }
     return _fieldUsages!;
+  }
+}
+
+/// Collection types whose contents a `final` field can change (tyne-chat/tyne#1118).
+const Set<String> kMutableCollectionTypes = <String>{
+  'List',
+  'Map',
+  'Set',
+  'Queue',
+  'ListQueue',
+  'DoubleLinkedQueue',
+  'LinkedHashMap',
+  'LinkedHashSet',
+  'HashMap',
+  'HashSet',
+  'SplayTreeMap',
+  'SplayTreeSet',
+};
+
+/// Methods that change a collection's contents. `clear` is left out: it is the
+/// reset, and a collection that is only ever cleared holds nothing to reset.
+const Set<String> _kCollectionMutators = <String>{
+  'add',
+  'addAll',
+  'addEntries',
+  'addFirst',
+  'addLast',
+  'insert',
+  'insertAll',
+  'remove',
+  'removeAt',
+  'removeFirst',
+  'removeLast',
+  'removeRange',
+  'removeWhere',
+  'retainWhere',
+  'putIfAbsent',
+  'update',
+  'updateAll',
+  'fillRange',
+  'setAll',
+  'setRange',
+  'replaceRange',
+  'sort',
+  'shuffle',
+};
+
+/// The collection type a field declares, from its type annotation or, without
+/// one, from a non-`const` collection literal or constructor it starts with.
+String? _collectionTypeOf(FieldDeclaration member, VariableDeclaration v) {
+  final TypeAnnotation? type = member.fields.type;
+  final Expression? start = v.initializer?.unParenthesized;
+  if ((start is TypedLiteral && start.constKeyword != null) ||
+      (start is InstanceCreationExpression && start.isConst)) {
+    return null;
+  }
+  if (type is NamedType) {
+    final String name = type.name.lexeme;
+    return kMutableCollectionTypes.contains(name) ? name : null;
+  }
+  if (type != null) {
+    return null;
+  }
+  final Expression? init = v.initializer?.unParenthesized;
+  if (init is ListLiteral && init.constKeyword == null) {
+    return 'List';
+  }
+  if (init is SetOrMapLiteral && init.constKeyword == null) {
+    return init.isMap ? 'Map' : 'Set';
+  }
+  if (init is InstanceCreationExpression && !init.isConst) {
+    final String name = init.constructorName.type.name.lexeme;
+    return kMutableCollectionTypes.contains(name) ? name : null;
+  }
+  return null;
+}
+
+List<({VariableDeclaration field, String? typeSrc})>
+_findMutatedFinalCollections(ClassDeclaration node) {
+  final Map<String, ({VariableDeclaration field, String? typeSrc})> candidates =
+      <String, ({VariableDeclaration field, String? typeSrc})>{};
+  for (final ClassMember member
+      in node.body.childEntities.whereType<ClassMember>()) {
+    if (member is! FieldDeclaration ||
+        member.isStatic ||
+        !member.fields.isFinal ||
+        member.fields.isConst) {
+      continue;
+    }
+    for (final VariableDeclaration v in member.fields.variables) {
+      if (_collectionTypeOf(member, v) != null) {
+        candidates[v.name.lexeme] = (
+          field: v,
+          typeSrc: member.fields.type?.toSource().replaceAll(
+            RegExp(r'\s+'),
+            '',
+          ),
+        );
+      }
+    }
+  }
+  if (candidates.isEmpty) {
+    return const <({VariableDeclaration field, String? typeSrc})>[];
+  }
+  final _CollectionMutationFinder finder = _CollectionMutationFinder(
+    candidates.keys.toSet(),
+  );
+  node.accept(finder);
+  return <({VariableDeclaration field, String? typeSrc})>[
+    for (final MapEntry<String, ({VariableDeclaration field, String? typeSrc})>
+        entry
+        in candidates.entries)
+      if (finder.mutated.contains(entry.key)) entry.value,
+  ];
+}
+
+/// Finds which of [names] the class changes the contents of.
+class _CollectionMutationFinder extends RecursiveAstVisitor<void> {
+  _CollectionMutationFinder(this.names);
+
+  final Set<String> names;
+  final Set<String> mutated = <String>{};
+
+  void _markIndexTarget(Expression? expr) {
+    final Expression? e = expr?.unParenthesized;
+    if (e is IndexExpression) {
+      final String? name = DartFileIR.fieldTargetName(e.target);
+      if (name != null && names.contains(name)) {
+        mutated.add(name);
+      }
+    }
+  }
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    if (_kCollectionMutators.contains(node.methodName.name)) {
+      final Expression? target = node.isCascaded
+          ? node.thisOrAncestorOfType<CascadeExpression>()?.target
+          : node.target;
+      final String? name = DartFileIR.fieldTargetName(target?.unParenthesized);
+      if (name != null && names.contains(name)) {
+        mutated.add(name);
+      }
+    }
+    super.visitMethodInvocation(node);
+  }
+
+  @override
+  void visitAssignmentExpression(AssignmentExpression node) {
+    final Expression lhs = node.leftHandSide;
+    if (lhs is IndexExpression && lhs.isCascaded) {
+      final String? name = DartFileIR.fieldTargetName(
+        lhs.thisOrAncestorOfType<CascadeExpression>()?.target.unParenthesized,
+      );
+      if (name != null && names.contains(name)) {
+        mutated.add(name);
+      }
+    } else {
+      _markIndexTarget(lhs);
+    }
+    super.visitAssignmentExpression(node);
+  }
+
+  @override
+  void visitPostfixExpression(PostfixExpression node) {
+    _markIndexTarget(node.operand);
+    super.visitPostfixExpression(node);
+  }
+
+  @override
+  void visitPrefixExpression(PrefixExpression node) {
+    final TokenType op = node.operator.type;
+    if (op == TokenType.PLUS_PLUS || op == TokenType.MINUS_MINUS) {
+      _markIndexTarget(node.operand);
+    }
+    super.visitPrefixExpression(node);
   }
 }
 

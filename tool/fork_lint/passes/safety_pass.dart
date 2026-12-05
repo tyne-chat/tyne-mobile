@@ -1694,10 +1694,27 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
 
   void _checkKeepAliveClass(ClassIR classIR) {
     if (!enabledRules.contains('keepalive-reset') ||
-        !classIR.isKeepAliveRiverpod ||
-        classIR.mutableFields.isEmpty) {
+        !classIR.isKeepAliveRiverpod) {
       return;
     }
+    // `final` collections the class changes are checked like mutable fields,
+    // and `clear()` resets them (tyne-chat/tyne#1118).
+    final List<({VariableDeclaration field, String? typeSrc})> collections =
+        classIR.mutatedFinalCollections;
+    if (classIR.mutableFields.isEmpty && collections.isEmpty) {
+      return;
+    }
+    final Set<String> candidateNames = <String>{
+      ...classIR.mutableFieldNames,
+      for (final ({VariableDeclaration field, String? typeSrc}) c
+          in collections)
+        c.field.name.lexeme,
+    };
+    final Set<String> collectionNames = <String>{
+      for (final ({VariableDeclaration field, String? typeSrc}) c
+          in collections)
+        c.field.name.lexeme,
+    };
     final MethodDeclaration? buildMethod = classIR.methodsByName['build'];
     if (buildMethod == null) {
       return;
@@ -1723,23 +1740,26 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
             buildMethod.body,
             followable,
             null,
-            classIR.mutableFieldNames,
+            candidateNames,
           )..addAll(
             _collectUnconditionalOnDisposeResets(
               ir,
               buildMethod.body,
               followable,
-              classIR.mutableFieldNames,
+              candidateNames,
             ),
           ));
 
-    final List<({VariableDeclaration field, String? typeSrc})> unreset = classIR
-        .mutableFields
-        .where(
-          (({VariableDeclaration field, String? typeSrc}) entry) =>
-              !resetInBuild.contains(entry.field.name.lexeme),
-        )
-        .toList();
+    final List<({VariableDeclaration field, String? typeSrc})> unreset =
+        <({VariableDeclaration field, String? typeSrc})>[
+              ...classIR.mutableFields,
+              ...collections,
+            ]
+            .where(
+              (({VariableDeclaration field, String? typeSrc}) entry) =>
+                  !resetInBuild.contains(entry.field.name.lexeme),
+            )
+            .toList();
     if (unreset.isEmpty) {
       return;
     }
@@ -1801,8 +1821,12 @@ class _SafetyVisitor extends RecursiveAstVisitor<void> {
       _report(
         field,
         'keepalive-reset',
-        'mutable field `$fieldName` on `@Riverpod(keepAlive: true)` '
-            'notifier `${classIR.name}` is not reset in `build()`',
+        collectionNames.contains(fieldName)
+            ? 'collection field `$fieldName` on `@Riverpod(keepAlive: true)` '
+                  'notifier `${classIR.name}` is changed but not cleared in '
+                  '`build()`'
+            : 'mutable field `$fieldName` on `@Riverpod(keepAlive: true)` '
+                  'notifier `${classIR.name}` is not reset in `build()`',
         symbol: '${classIR.name}.$fieldName',
       );
     }
