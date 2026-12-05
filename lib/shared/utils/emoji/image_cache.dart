@@ -8,6 +8,10 @@ import 'package:fluxer_app/features/chat/utils/media/dimension_utils.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/shared/utils/emoji/fork_emoji_still_memory.dart';
+
 class CachedEmojiImage extends ConsumerStatefulWidget {
   const CachedEmojiImage({
     required this.emojiId,
@@ -106,6 +110,16 @@ class _CachedEmojiImageState extends ConsumerState<CachedEmojiImage> {
           ),
         ),
       );
+    }
+    // Fork: a still that is held decoded is painted as it is, in this frame
+    // (tyne-chat/tyne#1104).
+    final Widget? forkHeld = forkHeldEmojiStill(
+      widget.emojiId,
+      requestSize: widget.requestSize,
+      size: widget.size,
+    );
+    if (forkHeld != null) {
+      return forkHeld;
     }
     final ({int? width, int? height}) cache = containDecodeCacheSize(
       cellWidth: widget.size,
