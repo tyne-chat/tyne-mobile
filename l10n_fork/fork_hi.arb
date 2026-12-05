@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Tyne खोलने के लिए PIN माँगें",
     "appLockRowDescriptionEnabledImmediatelyTyne": "चालू है। Tyne से बाहर निकलते ही लॉक हो जाता है।",
     "appLockRowDescriptionWithBiometricTyne": "Tyne खोलने के लिए PIN या {method} माँगें",
-    "stageJoinClientUnsupportedTyne": "इस कनेक्शन से अभी इस स्टेज से नहीं जुड़ा जा सकता। Tyne को रीस्टार्ट करें और फिर से कोशिश करें।"
+    "stageJoinClientUnsupportedTyne": "इस कनेक्शन से अभी इस स्टेज से नहीं जुड़ा जा सकता। Tyne को रीस्टार्ट करें और फिर से कोशिश करें।",
+    "messageA11yAccount": "अकाउंट: {name}",
+    "personaRemoveTagPair": "टैग जोड़ी हटाएँ"
 }

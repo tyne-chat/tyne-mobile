@@ -1581,4 +1581,12 @@ class ForkLocalizationsCa extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Encara no pots entrar a aquest escenari des d’aquesta connexió. Reinicia Tyne i torna-ho a provar.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Compte: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Elimina el parell d’etiquetes';
 }

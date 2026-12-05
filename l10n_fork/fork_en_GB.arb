@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Require a PIN to open Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "On. Locks as soon as you leave Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Require a PIN or {method} to open Tyne",
-    "stageJoinClientUnsupportedTyne": "This stage can't be joined from this connection yet. Restart Tyne and try again."
+    "stageJoinClientUnsupportedTyne": "This stage can't be joined from this connection yet. Restart Tyne and try again.",
+    "messageA11yAccount": "Account: {name}",
+    "personaRemoveTagPair": "Remove tag pair"
 }

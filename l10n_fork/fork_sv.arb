@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Kräv en PIN-kod för att öppna Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "På. Låses så fort du lämnar Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Kräv en PIN-kod eller {method} för att öppna Tyne",
-    "stageJoinClientUnsupportedTyne": "Det går inte att gå med i den här scenen från den här anslutningen än. Starta om Tyne och försök igen."
+    "stageJoinClientUnsupportedTyne": "Det går inte att gå med i den här scenen från den här anslutningen än. Starta om Tyne och försök igen.",
+    "messageA11yAccount": "Konto: {name}",
+    "personaRemoveTagPair": "Ta bort taggpar"
 }
