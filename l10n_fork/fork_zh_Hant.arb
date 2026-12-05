@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "開啟 Tyne 時需要輸入 PIN",
     "appLockRowDescriptionEnabledImmediatelyTyne": "已開啟。離開 Tyne 後立即鎖定。",
     "appLockRowDescriptionWithBiometricTyne": "開啟 Tyne 時需要輸入 PIN 或使用 {method}",
-    "stageJoinClientUnsupportedTyne": "目前無法透過此連線加入這個舞台。請重新啟動 Tyne 後再試一次。"
+    "stageJoinClientUnsupportedTyne": "目前無法透過此連線加入這個舞台。請重新啟動 Tyne 後再試一次。",
+    "messageA11yAccount": "帳號：{name}",
+    "personaRemoveTagPair": "移除標籤組"
 }

@@ -1545,4 +1545,12 @@ class ForkLocalizationsNb extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Du kan ikke bli med på denne scenen fra denne tilkoblingen ennå. Start Tyne på nytt og prøv igjen.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Konto: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Fjern tag-par';
 }

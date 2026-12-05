@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Να απαιτείται PIN για το άνοιγμα του Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Ενεργό. Κλειδώνει μόλις βγείτε από το Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Να απαιτείται PIN ή {method} για το άνοιγμα του Tyne",
-    "stageJoinClientUnsupportedTyne": "Δεν μπορείτε ακόμη να συμμετάσχετε σε αυτήν τη σκηνή από αυτήν τη σύνδεση. Επανεκκινήστε το Tyne και δοκιμάστε ξανά."
+    "stageJoinClientUnsupportedTyne": "Δεν μπορείτε ακόμη να συμμετάσχετε σε αυτήν τη σκηνή από αυτήν τη σύνδεση. Επανεκκινήστε το Tyne και δοκιμάστε ξανά.",
+    "messageA11yAccount": "Λογαριασμός: {name}",
+    "personaRemoveTagPair": "Αφαίρεση ζεύγους ετικετών"
 }

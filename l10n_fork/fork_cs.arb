@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Vyžadovat PIN pro otevření aplikace Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Zapnuto. Zamkne se, jakmile aplikaci Tyne opustíte.",
     "appLockRowDescriptionWithBiometricTyne": "Vyžadovat PIN nebo {method} pro otevření aplikace Tyne",
-    "stageJoinClientUnsupportedTyne": "K tomuto pódiu se z tohoto připojení zatím nelze připojit. Restartujte aplikaci Tyne a zkuste to znovu."
+    "stageJoinClientUnsupportedTyne": "K tomuto pódiu se z tohoto připojení zatím nelze připojit. Restartujte aplikaci Tyne a zkuste to znovu.",
+    "messageA11yAccount": "Účet: {name}",
+    "personaRemoveTagPair": "Odebrat pár značek"
 }

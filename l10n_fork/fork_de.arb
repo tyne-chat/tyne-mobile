@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "PIN zum Öffnen von Tyne verlangen",
     "appLockRowDescriptionEnabledImmediatelyTyne": "An. Sperrt, sobald du Tyne verlässt.",
     "appLockRowDescriptionWithBiometricTyne": "PIN oder {method} zum Öffnen von Tyne verlangen",
-    "stageJoinClientUnsupportedTyne": "Über diese Verbindung kannst du dieser Stage noch nicht beitreten. Starte Tyne neu und versuche es erneut."
+    "stageJoinClientUnsupportedTyne": "Über diese Verbindung kannst du dieser Stage noch nicht beitreten. Starte Tyne neu und versuche es erneut.",
+    "messageA11yAccount": "Account: {name}",
+    "personaRemoveTagPair": "Tag-Paar entfernen"
 }

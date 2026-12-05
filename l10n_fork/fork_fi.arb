@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Vaadi PIN-koodi Tyne-sovelluksen avaamiseen",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Päällä. Lukittuu heti, kun poistut Tynestä.",
     "appLockRowDescriptionWithBiometricTyne": "Vaadi PIN-koodi tai {method} Tyne-sovelluksen avaamiseen",
-    "stageJoinClientUnsupportedTyne": "Tälle lavalle ei voi vielä liittyä tämän yhteyden kautta. Käynnistä Tyne uudelleen ja yritä sitten uudestaan."
+    "stageJoinClientUnsupportedTyne": "Tälle lavalle ei voi vielä liittyä tämän yhteyden kautta. Käynnistä Tyne uudelleen ja yritä sitten uudestaan.",
+    "messageA11yAccount": "Tili: {name}",
+    "personaRemoveTagPair": "Poista tunnistepari"
 }

@@ -1551,4 +1551,12 @@ class ForkLocalizationsFi extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Tälle lavalle ei voi vielä liittyä tämän yhteyden kautta. Käynnistä Tyne uudelleen ja yritä sitten uudestaan.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Tili: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Poista tunnistepari';
 }

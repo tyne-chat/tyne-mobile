@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Reikalauti PIN kodo atidarant „Tyne“",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Įjungta. Užrakinama vos išėjus iš „Tyne“.",
     "appLockRowDescriptionWithBiometricTyne": "Reikalauti PIN kodo arba {method} atidarant „Tyne“",
-    "stageJoinClientUnsupportedTyne": "Prie šios scenos per šį ryšį kol kas prisijungti negalima. Paleiskite „Tyne“ iš naujo ir bandykite dar kartą."
+    "stageJoinClientUnsupportedTyne": "Prie šios scenos per šį ryšį kol kas prisijungti negalima. Paleiskite „Tyne“ iš naujo ir bandykite dar kartą.",
+    "messageA11yAccount": "Paskyra: {name}",
+    "personaRemoveTagPair": "Pašalinti žymų porą"
 }

@@ -284,6 +284,19 @@ void main() {
       expect(find.text('Add Tag Pair (2/5)'), findsOneWidget);
     });
 
+    testWidgets('screen readers name the buttons that remove a tag pair '
+        '(tyne-chat/tyne#1117)', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await openSheet(tester);
+      expect(find.bySemanticsLabel('Remove tag pair'), findsNothing);
+
+      await tester.tap(find.text('Add Tag Pair (1/5)'));
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('Remove tag pair'), findsNWidgets(2));
+      semantics.dispose();
+    });
+
     // Prefix 'a:::' with suffix 'b' and prefix 'a' with suffix ':::b' are
     // different tags; the check once joined them with ':::' and saw the same
     // key.

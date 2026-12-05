@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Tyne を開くときに PIN を要求",
     "appLockRowDescriptionEnabledImmediatelyTyne": "オン。Tyne から離れるとすぐにロックされます。",
     "appLockRowDescriptionWithBiometricTyne": "Tyne を開くときに PIN または {method} を要求",
-    "stageJoinClientUnsupportedTyne": "この接続からはまだこのステージに参加できません。Tyne を再起動して、もう一度お試しください。"
+    "stageJoinClientUnsupportedTyne": "この接続からはまだこのステージに参加できません。Tyne を再起動して、もう一度お試しください。",
+    "messageA11yAccount": "アカウント: {name}",
+    "personaRemoveTagPair": "タグのペアを削除"
 }

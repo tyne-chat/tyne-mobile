@@ -1528,4 +1528,12 @@ class ForkLocalizationsId extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Belum bisa bergabung ke panggung ini dari koneksi ini. Mulai ulang Tyne dan coba lagi.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Akun: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Hapus pasangan tag';
 }

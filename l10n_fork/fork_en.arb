@@ -2047,5 +2047,18 @@
     "stageJoinClientUnsupportedTyne": "This stage can't be joined from this connection yet. Restart Tyne and try again.",
     "@stageJoinClientUnsupportedTyne": {
         "description": "Error shown when the gateway does not support stage channels yet. Replaces upstream's stageJoinClientUnsupported, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
+    },
+    "messageA11yAccount": "Account: {name}",
+    "@messageA11yAccount": {
+        "description": "Screen reader action on a persona's message that opens the profile of the account the persona belongs to (tyne-chat/tyne#1117). {name} is the account's display name. Same wording as the web app's tooltip on the persona badge, \"Account: @{username}\", without the @.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "personaRemoveTagPair": "Remove tag pair",
+    "@personaRemoveTagPair": {
+        "description": "Screen reader name of the button that removes a tag pair in the persona editor (tyne-chat/tyne#1117). Same wording as the web app's."
     }
 }

@@ -1574,4 +1574,12 @@ class ForkLocalizationsFr extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Impossible de rejoindre cette conférence depuis cette connexion pour le moment. Redémarrez Tyne et réessayez.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Compte : $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Supprimer la paire de balises';
 }

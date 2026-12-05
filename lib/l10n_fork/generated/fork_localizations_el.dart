@@ -1564,4 +1564,12 @@ class ForkLocalizationsEl extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Δεν μπορείτε ακόμη να συμμετάσχετε σε αυτήν τη σκηνή από αυτήν τη σύνδεση. Επανεκκινήστε το Tyne και δοκιμάστε ξανά.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Λογαριασμός: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Αφαίρεση ζεύγους ετικετών';
 }

@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_widgets.da
 import 'package:fluxer_app/features/threads/fork_dm_threads/dm_threads.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
@@ -211,4 +212,41 @@ void main() {
       <String>['b', 'd', 'a', 'c'],
     );
   });
+
+  testWidgets(
+    "a browser row's screen reader label says what its unread mark shows "
+    '(tyne-chat/tyne#1117)',
+    (tester) async {
+      await tester.pumpWidget(
+        pumpFluxerApp(
+          overrides: _overrides(
+            threads: const <Channel>[],
+            unread: <String, UnreadState>{
+              't1': const UnreadState(hasUnread: true),
+              't2': const UnreadState(hasUnread: true, mentionCount: 2),
+              't3': const UnreadState(),
+            },
+            membership: const <String, ThreadMembership?>{},
+          ),
+          child: Scaffold(
+            body: Consumer(
+              builder: (BuildContext context, WidgetRef ref, _) => Column(
+                children: <Widget>[
+                  for (final String id in <String>['t1', 't2', 't3'])
+                    Text(
+                      '$id: ${forkThreadRowUnreadSemantics(ref, id, FluxerLocalizations.of(context)).join('|')}',
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await pumpFluxerFramesQuick(tester);
+
+      expect(find.text('t1: unread'), findsOneWidget);
+      expect(find.text('t2: 2 mentions'), findsOneWidget);
+      expect(find.text('t3: '), findsOneWidget);
+    },
+  );
 }

@@ -1562,4 +1562,12 @@ class ForkLocalizationsHr extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Ovoj se pozornici putem ove veze još ne možete pridružiti. Ponovno pokrenite Tyne i pokušajte opet.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Račun: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Ukloni par oznaka';
 }

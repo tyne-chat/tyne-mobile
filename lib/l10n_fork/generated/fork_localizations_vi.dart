@@ -1527,4 +1527,12 @@ class ForkLocalizationsVi extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Chưa thể tham gia sân khấu này từ kết nối hiện tại. Hãy khởi động lại Tyne rồi thử lại.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Tài khoản: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Xóa cặp thẻ';
 }

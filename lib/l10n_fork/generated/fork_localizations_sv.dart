@@ -1547,4 +1547,12 @@ class ForkLocalizationsSv extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Det går inte att gå med i den här scenen från den här anslutningen än. Starta om Tyne och försök igen.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Konto: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Ta bort taggpar';
 }

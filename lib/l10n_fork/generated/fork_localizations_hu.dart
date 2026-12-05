@@ -1554,4 +1554,12 @@ class ForkLocalizationsHu extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Ehhez a színpadhoz erről a kapcsolatról még nem lehet csatlakozni. Indítsd újra a Tyne-t, majd próbáld meg ismét.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Fiók: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Címkepár eltávolítása';
 }

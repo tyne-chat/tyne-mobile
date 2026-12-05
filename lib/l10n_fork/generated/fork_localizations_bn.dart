@@ -1546,4 +1546,12 @@ class ForkLocalizationsBn extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'এই সংযোগ থেকে এখনো এই স্টেজে যোগ দেওয়া যাচ্ছে না। Tyne রিস্টার্ট করে আবার চেষ্টা করুন।';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'অ্যাকাউন্ট: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'ট্যাগ জোড়া সরান';
 }

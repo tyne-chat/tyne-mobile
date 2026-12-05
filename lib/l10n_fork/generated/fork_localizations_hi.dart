@@ -1544,4 +1544,12 @@ class ForkLocalizationsHi extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'इस कनेक्शन से अभी इस स्टेज से नहीं जुड़ा जा सकता। Tyne को रीस्टार्ट करें और फिर से कोशिश करें।';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'अकाउंट: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'टैग जोड़ी हटाएँ';
 }

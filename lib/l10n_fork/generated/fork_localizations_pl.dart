@@ -1581,4 +1581,12 @@ class ForkLocalizationsPl extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Do tej sceny nie można jeszcze dołączyć przez to połączenie. Uruchom ponownie Tyne i spróbuj jeszcze raz.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Konto: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Usuń parę tagów';
 }

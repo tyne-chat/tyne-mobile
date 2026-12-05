@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Demana un PIN per obrir Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Activat. Es bloqueja tan bon punt surts de Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Demana un PIN o {method} per obrir Tyne",
-    "stageJoinClientUnsupportedTyne": "Encara no pots entrar a aquest escenari des d’aquesta connexió. Reinicia Tyne i torna-ho a provar."
+    "stageJoinClientUnsupportedTyne": "Encara no pots entrar a aquest escenari des d’aquesta connexió. Reinicia Tyne i torna-ho a provar.",
+    "messageA11yAccount": "Compte: {name}",
+    "personaRemoveTagPair": "Elimina el parell d’etiquetes"
 }

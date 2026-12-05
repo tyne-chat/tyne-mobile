@@ -1493,4 +1493,12 @@ class ForkLocalizationsKo extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       '이 연결에서는 아직 이 스테이지에 참여할 수 없습니다. Tyne을 다시 시작한 후 다시 시도하세요.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return '계정: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => '태그 쌍 제거';
 }

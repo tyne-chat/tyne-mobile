@@ -1494,4 +1494,12 @@ class ForkLocalizationsJa extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'この接続からはまだこのステージに参加できません。Tyne を再起動して、もう一度お試しください。';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'アカウント: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'タグのペアを削除';
 }

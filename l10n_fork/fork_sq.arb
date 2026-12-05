@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Kërko PIN për të hapur Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Aktive. Kyçet sapo del nga Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Kërko PIN ose {method} për të hapur Tyne",
-    "stageJoinClientUnsupportedTyne": "Në këtë skenë nuk mund të hysh ende nga kjo lidhje. Rinis Tyne dhe provo sërish."
+    "stageJoinClientUnsupportedTyne": "Në këtë skenë nuk mund të hysh ende nga kjo lidhje. Rinis Tyne dhe provo sërish.",
+    "messageA11yAccount": "Llogaria: {name}",
+    "personaRemoveTagPair": "Hiq çiftin e etiketave"
 }

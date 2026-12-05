@@ -1563,4 +1563,12 @@ class ForkLocalizationsLv extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Šai skatuvei ar šo savienojumu pagaidām nevar pievienoties. Restartējiet Tyne un mēģiniet vēlreiz.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Konts: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Noņemt birku pāri';
 }

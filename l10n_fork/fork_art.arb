@@ -402,5 +402,7 @@
     "appLockRowDescriptionTyne": "o wile e nanpa PIN tawa open pi ilo Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "ni li lon. sina tawa weka tan ilo Tyne la ilo Tyne li len lon tenpo sama.",
     "appLockRowDescriptionWithBiometricTyne": "o wile e nanpa PIN anu {method} tawa open pi ilo Tyne",
-    "stageJoinClientUnsupportedTyne": "sina ken ala kama lon supa toki ni kepeken linluwi ni lon tenpo ni. o open sin e ilo Tyne, o lukin sin."
+    "stageJoinClientUnsupportedTyne": "sina ken ala kama lon supa toki ni kepeken linluwi ni lon tenpo ni. o open sin e ilo Tyne, o lukin sin.",
+    "messageA11yAccount": "lipu jan: {name}",
+    "personaRemoveTagPair": "o weka e nimi lili tu"
 }

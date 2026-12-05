@@ -1562,4 +1562,12 @@ class ForkLocalizationsFil extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Hindi pa puwedeng sumali sa stage na ito mula sa koneksyong ito. I-restart ang Tyne at subukan ulit.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Pangunahing account: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Alisin ang pares ng tag';
 }

@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Solicită un PIN pentru a deschide Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Activat. Se blochează imediat ce ieși din Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Solicită un PIN sau {method} pentru a deschide Tyne",
-    "stageJoinClientUnsupportedTyne": "Încă nu te poți alătura acestei scene de pe această conexiune. Repornește Tyne și încearcă din nou."
+    "stageJoinClientUnsupportedTyne": "Încă nu te poți alătura acestei scene de pe această conexiune. Repornește Tyne și încearcă din nou.",
+    "messageA11yAccount": "Cont: {name}",
+    "personaRemoveTagPair": "Elimină perechea de etichete"
 }

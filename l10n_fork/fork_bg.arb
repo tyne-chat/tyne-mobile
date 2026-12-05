@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Изискване на ПИН код за отваряне на Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Включено. Заключва се веднага щом излезеш от Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Изискване на ПИН код или {method} за отваряне на Tyne",
-    "stageJoinClientUnsupportedTyne": "Все още не можеш да се присъединиш към тази сцена през тази връзка. Рестартирай Tyne и опитай отново."
+    "stageJoinClientUnsupportedTyne": "Все още не можеш да се присъединиш към тази сцена през тази връзка. Рестартирай Tyne и опитай отново.",
+    "messageA11yAccount": "Акаунт: {name}",
+    "personaRemoveTagPair": "Премахване на двойката тагове"
 }

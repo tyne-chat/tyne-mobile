@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Krev en PIN-kode for å åpne Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "På. Låses så snart du forlater Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Krev en PIN-kode eller {method} for å åpne Tyne",
-    "stageJoinClientUnsupportedTyne": "Du kan ikke bli med på denne scenen fra denne tilkoblingen ennå. Start Tyne på nytt og prøv igjen."
+    "stageJoinClientUnsupportedTyne": "Du kan ikke bli med på denne scenen fra denne tilkoblingen ennå. Start Tyne på nytt og prøv igjen.",
+    "messageA11yAccount": "Konto: {name}",
+    "personaRemoveTagPair": "Fjern tag-par"
 }

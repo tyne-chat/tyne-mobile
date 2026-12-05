@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Запитувати PIN-код для відкриття Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Увімкнено. Блокується одразу, щойно ви виходите з Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Запитувати PIN-код або {method} для відкриття Tyne",
-    "stageJoinClientUnsupportedTyne": "До цієї трибуни поки що не можна приєднатися через це з'єднання. Перезапустіть Tyne і спробуйте ще раз."
+    "stageJoinClientUnsupportedTyne": "До цієї трибуни поки що не можна приєднатися через це з'єднання. Перезапустіть Tyne і спробуйте ще раз.",
+    "messageA11yAccount": "Акаунт: {name}",
+    "personaRemoveTagPair": "Вилучити пару тегів"
 }

@@ -1548,4 +1548,12 @@ class ForkLocalizationsSq extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Në këtë skenë nuk mund të hysh ende nga kjo lidhje. Rinis Tyne dhe provo sërish.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Llogaria: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Hiq çiftin e etiketave';
 }
