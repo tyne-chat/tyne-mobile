@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Mangailangan ng PIN para mabuksan ang Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Naka-on. Agad na nagla-lock kapag umalis ka sa Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Mangailangan ng PIN o {method} para mabuksan ang Tyne",
-    "stageJoinClientUnsupportedTyne": "Hindi pa puwedeng sumali sa stage na ito mula sa koneksyong ito. I-restart ang Tyne at subukan ulit."
+    "stageJoinClientUnsupportedTyne": "Hindi pa puwedeng sumali sa stage na ito mula sa koneksyong ito. I-restart ang Tyne at subukan ulit.",
+    "messageA11yAccount": "Pangunahing account: {name}",
+    "personaRemoveTagPair": "Alisin ang pares ng tag"
 }

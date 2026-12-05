@@ -121,6 +121,7 @@ import 'package:fluxer_markdown/fluxer_markdown.dart';
 // ignore: directives_ordering
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/fork_message_action_host.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/fork_message_semantics.dart';
 import 'package:fluxer_app/features/guild_commands/presentation/guild_command_chip.dart';
 import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
 import 'package:fluxer_app/features/threads/domain/fork_original_poster.dart';
@@ -1747,11 +1748,17 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         revealSpoilers == _semanticLabelRevealSpoilers) {
       return cached;
     }
+    // Fork: the persona's tag and the server command after the author (tyne-chat/tyne#1117).
+    final String forkAuthor = forkMessageSemanticAuthor(
+      msg,
+      input.author,
+      l10n,
+    );
     final StringBuffer label = StringBuffer(
       messageAccessibilityDescription(
         msg,
         l10n,
-        author: input.author,
+        author: forkAuthor,
         timestamp: input.timestamp,
         userName: (String id) => input.userNames[id],
         roleName: (String id) => input.roleNames[id],
@@ -1838,6 +1845,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       if (interactive && canEditOwnMessage)
         CustomSemanticsAction(label: l10n.chatMessageEdit): () =>
             dispatch(MessageAction.edit),
+      if (interactive) ...forkMessageCommandActions(context, ref, msg, l10n),
       if (!widget.inboxPreviewMode && msg.content.trim().isNotEmpty)
         CustomSemanticsAction(label: l10n.chatMessageCopyText): () =>
             dispatch(MessageAction.copyText),
@@ -1846,6 +1854,12 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       if (_canOpenAuthorProfile(msg))
         CustomSemanticsAction(label: l10n.messageA11yViewProfile(author)): () =>
             _openAuthorProfile(context, msg),
+      if (_canOpenAuthorProfile(msg))
+        ...forkMessageAccountAction(
+          msg,
+          l10n,
+          openAccountProfile: () => _openRootUserProfile(context, msg),
+        ),
       for (final MapEntry<String, String> mention in input.userNames.entries)
         if (mention.key != msg.authorId && mention.value.isNotEmpty)
           CustomSemanticsAction(

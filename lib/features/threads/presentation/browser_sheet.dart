@@ -288,6 +288,7 @@ class _ThreadBrowserBodyState extends ConsumerState<_ThreadBrowserBody> {
       titleAdornments: <Widget>[ForkThreadRowUnread(threadId: thread.id)],
       semanticLabel: <String>[
         title,
+        ...forkThreadRowUnreadSemantics(ref, thread.id, l10n),
         if (thread.type == ChannelType.privateThread) l10n.threadPrivate,
         l10n.threadMessageCount(thread.messageCount ?? 0),
         if (joined) l10n.threadBrowserJoined,

@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Pieprasīt PIN kodu, lai atvērtu Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Ieslēgts. Bloķējas, tiklīdz izejat no Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Pieprasīt PIN kodu vai {method}, lai atvērtu Tyne",
-    "stageJoinClientUnsupportedTyne": "Šai skatuvei ar šo savienojumu pagaidām nevar pievienoties. Restartējiet Tyne un mēģiniet vēlreiz."
+    "stageJoinClientUnsupportedTyne": "Šai skatuvei ar šo savienojumu pagaidām nevar pievienoties. Restartējiet Tyne un mēģiniet vēlreiz.",
+    "messageA11yAccount": "Konts: {name}",
+    "personaRemoveTagPair": "Noņemt birku pāri"
 }
