@@ -1595,4 +1595,12 @@ class ForkLocalizationsAr extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'لا يمكن الانضمام إلى قناة المسرح هذه من هذا الاتصال بعد. أعد تشغيل Tyne وحاول مرة أخرى.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'الحساب: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'إزالة زوج العلامات';
 }

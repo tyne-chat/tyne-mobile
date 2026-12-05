@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "דרישת קוד PIN לפתיחת Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "מופעלת. ננעלת ברגע שיוצאים מ-Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "דרישת קוד PIN או {method} לפתיחת Tyne",
-    "stageJoinClientUnsupportedTyne": "עדיין אי אפשר להצטרף לבמה הזו מהחיבור הזה. הפעל מחדש את Tyne ונסה שוב."
+    "stageJoinClientUnsupportedTyne": "עדיין אי אפשר להצטרף לבמה הזו מהחיבור הזה. הפעל מחדש את Tyne ונסה שוב.",
+    "messageA11yAccount": "חשבון: {name}",
+    "personaRemoveTagPair": "הסרת זוג תגיות"
 }

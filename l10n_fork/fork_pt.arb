@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "Pedir um PIN para abrir o Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Ativado. Bloqueia assim que sais do Tyne.",
     "appLockRowDescriptionWithBiometricTyne": "Pedir um PIN ou {method} para abrir o Tyne",
-    "stageJoinClientUnsupportedTyne": "Ainda não é possível entrar neste palco a partir desta ligação. Reinicia o Tyne e tenta novamente."
+    "stageJoinClientUnsupportedTyne": "Ainda não é possível entrar neste palco a partir desta ligação. Reinicia o Tyne e tenta novamente.",
+    "messageA11yAccount": "Conta: {name}",
+    "personaRemoveTagPair": "Remover par de tags"
 }
