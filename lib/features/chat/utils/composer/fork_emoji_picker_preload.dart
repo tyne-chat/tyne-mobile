@@ -21,6 +21,7 @@ import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_rendering_policy.dart';
+import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_still_memory.dart';
 import 'package:riverpod/riverpod.dart' as rp;
 
 // The list each picker last handed over: the picker calls from `build`, and a
@@ -139,13 +140,19 @@ final rp.Provider<void> forkEmojiStartupPreloadProvider = rp.Provider<void>((
         instanceFeatureEnabledProvider(LimitKeys.featureGlobalExpressions),
       ),
     );
+    final List<ForkEmojiStillAhead> stills = <ForkEmojiStillAhead>[
+      for (final GuildEmojiEntry emoji in ordered) forkEmojiPickerStill(emoji),
+    ];
+    // Once they are on the device they are held decoded, so that the picker
+    // opens with them there (tyne-chat/tyne#1104).
+    final void Function(List<ForkEmojiStillAhead> stills) hold = ref.read(
+      forkEmojiStillHolderProvider,
+    );
     unawaited(
-      ref.read(forkEmojiStillPreloaderProvider).preloadOnce(
-        <ForkEmojiStillAhead>[
-          for (final GuildEmojiEntry emoji in ordered)
-            forkEmojiPickerStill(emoji),
-        ],
-      ),
+      ref
+          .read(forkEmojiStillPreloaderProvider)
+          .preloadOnce(stills)
+          .then((_) => hold(stills)),
     );
   }
 
