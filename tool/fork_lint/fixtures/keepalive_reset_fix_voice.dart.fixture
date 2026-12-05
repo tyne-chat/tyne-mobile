@@ -1,0 +1,67 @@
+// Reduced from upstream's VoiceCallAnnouncer as the 2026-12-05 rebase onto
+// 3c4ed00658 left it (tyne-chat/tyne#1116, #1118): the fork's reset block at
+// the top of build() resets the fields it knew of; upstream had added four
+// more. Each field marked `// reported` is reported before `--fix`, and
+// nothing after it.
+import 'dart:async';
+
+@Riverpod(keepAlive: true)
+class VoiceCallAnnouncer extends _$VoiceCallAnnouncer {
+  final Map<String, String> _pendingJoins = <String, String>{};
+  final Map<String, String> _pendingLeaves = <String, String>{};
+  final List<String> _pendingMedia = <String>[]; // reported
+  Timer? _batchTimer;
+  Timer? _settleTimer;
+  Timer? _repeatTimer; // reported
+  bool _settling = true;
+  String? _rosterKey;
+  bool _poorAnnounced = false; // reported
+  DateTime? _poorAnnouncedAt; // reported
+
+  @override
+  String? build() {
+    _batchTimer?.cancel();
+    _batchTimer = null;
+    _settleTimer?.cancel();
+    _settleTimer = null;
+    _pendingJoins.clear();
+    _pendingLeaves.clear();
+    _settling = true;
+    _rosterKey = null;
+    ref
+      ..onDispose(() {
+        _batchTimer?.cancel();
+        _settleTimer?.cancel();
+        _repeatTimer?.cancel();
+      })
+      ..listen<int>(voiceSessionProvider, _onSessionChanged);
+    return null;
+  }
+
+  void _onSessionChanged(int? previous, int next) {
+    _rosterKey = '$next';
+    _settling = false;
+    _pendingJoins['a'] = 'b';
+    _pendingLeaves['c'] = 'd';
+    _settleTimer = Timer(const Duration(seconds: 1), () {});
+  }
+
+  void _queueMedia(String line) {
+    _pendingMedia.add(line);
+    _batchTimer = Timer(const Duration(milliseconds: 300), _flush);
+  }
+
+  void _flush() {
+    state = _pendingMedia.join(', ');
+    _pendingMedia.clear();
+    _repeatTimer?.cancel();
+    _repeatTimer = Timer(const Duration(seconds: 2), () {});
+  }
+
+  void _onPoorConnection(bool poor) {
+    if (poor && !_poorAnnounced) {
+      _poorAnnounced = true;
+      _poorAnnouncedAt = DateTime.now();
+    }
+  }
+}
