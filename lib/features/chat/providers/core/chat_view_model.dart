@@ -567,5 +567,6 @@ class ChatViewModel extends _$ChatViewModel {
     _ctx.edits.endingEdit = null;
     _ctx.edits.forkEditFiles.stopAll();
     _ctx.outbox.forkOrigins.channelDraftRevisions.clear();
+    _ctx.edits.forkDropAttachmentOps();
   }
 }
