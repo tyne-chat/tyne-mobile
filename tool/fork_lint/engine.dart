@@ -15,6 +15,7 @@ import '../fork_lint_reviewed.dart';
 import 'context_hash.dart';
 import 'discovery.dart';
 import 'ir.dart';
+import 'keepalive_reset_fix.dart';
 import 'passes/async_ref_pass.dart';
 import 'passes/safety_pass.dart';
 import 'passes/safety_roadmap_rules.dart' show safetyNeedsSemanticResolution;
@@ -1125,11 +1126,14 @@ Future<void> runForkLintCli(
   String upstream = 'upstream/canary';
   bool all = false;
   bool auditJson = false;
+  bool fix = false;
   final List<String> rest = <String>[];
 
   for (int i = 0; i < args.length; i++) {
     if (args[i] == '--upstream' && i + 1 < args.length) {
       upstream = args[++i];
+    } else if (args[i] == '--fix') {
+      fix = true;
     } else if (args[i] == '--all') {
       all = true;
     } else if (args[i] == '--audit-json') {
@@ -1340,6 +1344,13 @@ Future<void> runForkLintCli(
   }
 
   allDiagnostics.sort(compareMobileDiagnostics);
+  // `--fix`: write the resets `keepalive-reset` asks for where they are
+  // mechanical, and report only what is left (tyne-chat/tyne#1118).
+  if (fix) {
+    allDiagnostics.removeWhere(
+      applyKeepAliveResetFixes(allDiagnostics).contains,
+    );
+  }
   for (final MobileLintDiagnostic d in allDiagnostics) {
     allProblemsByLinter[d.linter]?.add(d.formatted);
   }
@@ -1514,4 +1525,51 @@ Future<void> runForkLintCli(
       descriptors.isNotEmpty) {
     // Success cleanly.
   }
+}
+
+/// Fork: `--fix` for `keepalive-reset` (tyne-chat/tyne#1118). Writes the
+/// resets [diagnostics] ask for where they are mechanical, formats the files it
+/// changed, prints what it did and left, and returns the diagnostics it fixed.
+Set<MobileLintDiagnostic> applyKeepAliveResetFixes(
+  List<MobileLintDiagnostic> diagnostics,
+) {
+  final Map<String, MobileLintDiagnostic> byId = <String, MobileLintDiagnostic>{
+    for (final MobileLintDiagnostic d in diagnostics)
+      if (d.rule == 'keepalive-reset' && d.symbol != null) '${d.seq}': d,
+  };
+  if (byId.isEmpty) {
+    return const <MobileLintDiagnostic>{};
+  }
+  final KeepAliveResetFixPlan plan =
+      planKeepAliveResetFixes(<KeepAliveResetFinding>[
+        for (final MapEntry<String, MobileLintDiagnostic> e in byId.entries)
+          (id: e.key, file: e.value.file, symbol: e.value.symbol!),
+      ], (String file) => File(file).readAsStringSync());
+  plan.sources.forEach((String file, String source) {
+    File(file).writeAsStringSync(source);
+  });
+  if (plan.sources.isNotEmpty) {
+    final ProcessResult formatted = Process.runSync('dart', <String>[
+      'format',
+      ...plan.sources.keys,
+    ]);
+    if (formatted.exitCode != 0) {
+      stderr.writeln('dart format failed:\n${formatted.stderr}');
+    }
+  }
+  for (final MapEntry<String, String> e in plan.fixed.entries) {
+    final MobileLintDiagnostic d = byId[e.key]!;
+    stdout.writeln(
+      '${d.file}: [keepalive-reset] fixed: reset `${d.symbol}` in ${e.value}',
+    );
+  }
+  for (final MapEntry<String, String> e in plan.unfixed.entries) {
+    final MobileLintDiagnostic d = byId[e.key]!;
+    stdout.writeln(
+      '${d.file}: [keepalive-reset] not fixed: `${d.symbol}`: ${e.value}',
+    );
+  }
+  return <MobileLintDiagnostic>{
+    for (final String id in plan.fixed.keys) byId[id]!,
+  };
 }
