@@ -75,13 +75,24 @@ starts its media service from any engine it is attached to, and that service sta
 Measure could not start, and the crash-report prompt took Android ending the process for a crash
 (tyne-chat/tyne#210).
 
-The push engine is now a `ForkPushEngine`:
+The push engine is upstream's `BackgroundFlutterEngine` (upstream's `9b6bf07a78`, 2026-12-02). From
+2026-10-23 the fork had its own, `ForkPushEngine`, which did the same, and took upstream's when it
+came (tyne-chat/tyne#1082):
 - It registers no plugin by itself, so upstream's explicit `GeneratedPluginRegistrant.registerWith` is
   the only registration. `FlutterEngine(context)` used to register every plugin a second time; logcat
   showed `already registered` for each.
-- It leaves `AudioServicePlugin` out of that registration.
-- It empties the UnifiedPush plugin's replay of recent calls when it starts (tyne-chat/tyne#474).
-  Otherwise its plugin replays pushes the main app already handled, and they would be shown again.
+- It leaves `AudioServicePlugin` out of that registration, and WebRTC and LiveKit too. Its list names
+  them by class name; `BackgroundFlutterEngineForkTest.kt` checks audio_service's against the class.
+  R8 renames classes in a release build (`AudioServicePlugin` became `ce`), so upstream's list missed
+  audio_service and LiveKit there, and a push started the full app again (seen on a phone,
+  2026-12-05). The fork keeps plugins' class names: a `-keepnames` rule in the fork block at the end
+  of `app/proguard-rules.pro`. The release build's `mapping.txt` shows whether a name was kept.
+- The fork's engine also emptied the UnifiedPush plugin's replay of recent calls (tyne-chat/tyne#474),
+  so that the push engine's plugin did not show pushes the main app had already handled. That went
+  with tyne-chat/tyne#1082: since upstream's notifications rewrite (`f2aa9e49bb`) the push engine's
+  Dart never initialises the plugin (`_ensureUnifiedPushInitialized` returns in background mode), so
+  it never reads the replay; logcat shows no `Method: initialized` from its plugin. If that changes,
+  empty the replay (`Plugin.calls.resetReplayCache()`) before the push engine's plugins register.
 
 To check it on a phone, end Tyne in the background with `adb shell am kill chat.tyne.app`, then send it
 a push. Don't use `force-stop`: Android delivers no pushes to a force-stopped app. The push must
@@ -105,7 +116,6 @@ things upstream does not do (a fork block at the end of `FluxerUnifiedPushServic
 - **An idle push engine goes before the app's engine registers its plugins**
   (`forkBeforeAppEngine()`, called in `ForkMainActivity.onCreate` before `super.onCreate`), while that is
   still safe.
-- `ForkPushEngine` empties the UnifiedPush plugin's replay when it starts (above).
 
 Known differences from the fork's earlier fix, left as upstream has them until tested on a phone:
 the wake lock is taken after the hop to the main thread, not at once on the connector's thread; a
@@ -132,12 +142,12 @@ reply path for iOS sends the same).
 | ID, label, link scheme | `canary` flavour and `defaultConfig` in `app/build.gradle.kts`, under `// Fork:` comments; `${deepLinkScheme}` in the seven `<data>` lines of the manifest's custom-scheme filter |
 | Artwork | fork-owned, generated files in `app/src/canary/res/` that replace `main`'s by resource name, each in the format of the file it replaces (the notification icon `drawable/ic_stat_fluxer.xml` is a vector like upstream's, tyne-chat/tyne#870); do not edit them by hand. A file there that matches no name in `main/res` replaces nothing, and upstream's artwork ships: when upstream renames one, rename ours in the maintainers' icon installer and regenerate (`test/build/android_canary_resources_fork_test.dart` checks it; tyne-chat/tyne#532). One upstream line changed: the colour in `values/ic_launcher_background.xml` |
 | APK installer | fork-owned `AppInstallBridge.kt` and `file_paths.xml`; a `REQUEST_INSTALL_PACKAGES` line; the `FileProvider` appended to `<application>` (no fork comment); registered in `ForkMainActivity.configureFlutterEngine` |
-| Push engine without audio_service (tyne-chat/tyne#210) | fork-owned `ForkPushEngine.kt`, created by one line in `FluxerUnifiedPushService.createBackgroundEngine` (below) |
-| Push engine kept while the app's engine exists (tyne-chat/tyne#474) | a fork block at the end of `FluxerUnifiedPushService.kt`'s companion, reached by one `// Fork:` line in `closeBackgroundSession`; one line in `ForkMainActivity.onCreate`; `ForkPushEngine`'s replay reset |
+| Push engine kept while the app's engine exists (tyne-chat/tyne#474) | a fork block at the end of `FluxerUnifiedPushService.kt`'s companion, reached by one `// Fork:` line in `closeBackgroundSession`; one line in `ForkMainActivity.onCreate` |
 | The fork's base class (tyne-chat/tyne#845) | fork-owned `ForkMainActivity.kt`, which `MainActivity` extends in place of `AudioServiceFragmentActivity` (one `// Fork:` line above the class): the fork's lines in `MainActivity` stopped six rebases in 30 days, so its hooks into the activity live there. It calls each where it was: `onCreate` before `super`, `configureFlutterEngine` after. Keep `MainActivity` on it when upstream changes the class header, and add new hooks to it, not to `MainActivity` |
 | No restore of the Flutter fragment (tyne-chat/tyne#634) | fork-owned `ForkFreshStartActivity.kt`, `ForkMainActivity`'s base class, in place of `AudioServiceFragmentActivity`. Flutter takes its view ids from `View.generateViewId()`, in an order that differs between a process started from the launcher and one started by a push, so a fragment restored across the two found no container and Tyne opened black |
 | Keyboard inset fix | in `ForkMainActivity.kt`: `onWindowFocusChanged`, `insetResync`, `scheduleInsetResync`, `resyncFlutterInsets`, two companion constants, `onDestroy` |
-| Push library | `embedded-fcm-distributor` for every flavour, its keep rule last in `app/proguard-rules.pro`, and the google-services plugin applied whenever `app/google-services.json` exists (upstream: `fcm` tasks only) |
+| Plugin class names kept in release builds (tyne-chat/tyne#1082) | a `-keepnames` rule in the fork block at the end of `app/proguard-rules.pro`, for upstream's `BackgroundFlutterEngine`, which leaves plugins out of the push engine by class name |
+| Push library | `embedded-fcm-distributor` for every flavour, its keep rule in the fork block at the end of `app/proguard-rules.pro`, and the google-services plugin applied whenever `app/google-services.json` exists (upstream: `fcm` tasks only) |
 | No https app links (tyne-chat/tyne#1039) | upstream's two `autoVerify` filters for Fluxer's hosts removed from the main manifest, with a `<!-- Fork: … -->` comment in their place. `stable` and `beta` lose them too; neither is shipped |
 | Tyne Test without Play's billing permission (tyne-chat/tyne#462) | fork-owned `app/src/forkPlayTest/AndroidManifest.xml` (not a source set) removes `com.android.vending.BILLING`, added to the variants' manifests only in the `tynePlayTest` block of `app/build.gradle.kts`. Builds without the billing module have no Play Billing Library, and Play refuses a bundle that asks for the permission anyway ("Play Billing Library version AIDL") |
 | SDK level | `compileSdk = 37` in place of Flutter's value, with null-safe `taskInfo` in `InAppBrowserTasks` and `SsoAuthSessionTasks`; nothing records why |
@@ -235,14 +245,15 @@ if the user opted in and the build has a Measure key and URL.
 
 ## Tests
 
-- **Kotlin:** fifteen JUnit files in `app/src/test/kotlin/com/fluxer/`. Nine are upstream's; six are
-  the fork's: `AppInstallBridgeTest.kt` (the installer's package, signer and path checks),
+- **Kotlin:** eighteen JUnit files in `app/src/test/kotlin/com/fluxer/`. Twelve are upstream's; six
+  are the fork's: `AppInstallBridgeTest.kt` (the installer's package, signer and path checks),
   `ForkFreshStartActivityTest.kt` (that `MainActivity` still extends the fresh-start base class),
   `ForkMainActivityTest.kt` (that `MainActivity` extends `ForkMainActivity` and it holds the hooks),
-  `ForkPushEngineTest.kt` (the plugins the push engine leaves out),
-  `FluxerUnifiedPushServiceForkTest.kt` (when the service destroys the push engine, with a stand-in
-  engine, since a real one needs Flutter's native library) and `NotificationReplyForkTest.kt` (a reply
-  asks the server for the selected persona). Upstream's `NotificationReplyTest.kt` expects that field
+  `BackgroundFlutterEngineForkTest.kt` (that the push engine's list leaves audio_service out, and
+  that release builds keep plugins' class names), `FluxerUnifiedPushServiceForkTest.kt` (when the
+  service destroys the push engine, with a stand-in engine, since a real one needs Flutter's native
+  library) and
+  `NotificationReplyForkTest.kt` (a reply asks the server for the selected persona). Upstream's `NotificationReplyTest.kt` expects that field
   too, under a `// Fork:` comment. The nightly rebase gate runs the
   fork's, by name: the root guide's "Before committing" has the command. Run them from `android/`
   once `gradlew` and `local.properties` exist (`flutter build apk --config-only` writes both without
