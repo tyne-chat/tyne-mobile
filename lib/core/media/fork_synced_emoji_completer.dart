@@ -13,6 +13,12 @@
 // image is not blank while the rest of its frames decode (tyne-chat/tyne#1088:
 // up to 0.7 s for a screen of emoji on a phone). It stays until the clock's
 // frame is ready.
+//
+// Frame 1 is also kept for an animation that loops forever. One that nothing
+// shows for a frame loses its clock and starts again at frame 1 when it is
+// shown again; the widget coming back is handed that frame, not the one the
+// animation was on when it was last shown, which stayed until frame 1 was
+// decoded again (tyne-chat/tyne#1115: the emoji picker after every scroll).
 
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -62,6 +68,8 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
   int? _shownIndex;
   // Frame 1 was shown before the loop was known, and no other frame since.
   bool _firstFrameShownEarly = false;
+  // Frame 1 of an animation that loops forever, for when it starts again.
+  ui.Image? _firstImage;
   // The origin of an animation that does not loop forever: its first frame.
   Duration? _ownOrigin;
 
@@ -77,6 +85,9 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
   @override
   void addListener(ImageStreamListener listener) {
     final bool wasIdle = !hasListeners;
+    if (wasIdle && !_isDisposed) {
+      _showFirstFrameIfRestarting();
+    }
     super.addListener(listener);
     if (!wasIdle || _isDisposed) {
       return;
@@ -110,6 +121,24 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
     }
     _updateShown();
     super.onDisposed();
+  }
+
+  // Makes frame 1 the image a widget that starts listening is handed, when
+  // the animation will start again from it: it loops forever and its clock
+  // has no origin. Called while nothing listens, so nothing else is told.
+  void _showFirstFrameIfRestarting() {
+    final ForkSyncedEmojiTimeline? timeline = _timeline;
+    final ui.Image? first = _firstImage;
+    if (timeline == null ||
+        first == null ||
+        !timeline.loopsForever ||
+        _shownIndex == 0 ||
+        _firstFrameShownEarly ||
+        _clock.originOf(timeline.loopDuration) != null) {
+      return;
+    }
+    _shownIndex = 0;
+    setImage(ImageInfo(image: first.clone(), scale: _scale));
   }
 
   // Counts the image as shown under its loop length's clock while a widget
@@ -178,6 +207,8 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
   }
 
   void _releaseCodec() {
+    _firstImage?.dispose();
+    _firstImage = null;
     _ready?.image.dispose();
     _ready = null;
     _readyIndex = -1;
@@ -225,11 +256,17 @@ class ForkSyncedEmojiCompleter extends ImageStreamCompleter {
           frame.image.dispose();
         }
       }
-      _timeline = ForkSyncedEmojiTimeline(
+      final ForkSyncedEmojiTimeline timeline = ForkSyncedEmojiTimeline(
         durations,
         minimumFrameDuration: _minimumFrameDuration,
         repetitionCount: _loopsForever ? -1 : codec.repetitionCount,
       );
+      _timeline = timeline;
+      // One that plays a set number of times keeps its own origin and never
+      // starts again.
+      if (timeline.loopsForever) {
+        _firstImage = first!.image.clone();
+      }
       _ready = first;
       _readyIndex = 0;
       first = null;
