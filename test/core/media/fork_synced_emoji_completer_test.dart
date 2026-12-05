@@ -180,7 +180,10 @@ void main() {
 
     right.hide();
     await tester.pump(const Duration(milliseconds: 2500));
+    final int before = right.recorder.shown.length;
     right.show();
+    // It joins the clock where it stands: frame 1 would be a jump.
+    expect(right.recorder.shown.sublist(before), isNot(contains(0)));
     await tester.pump();
     await settle(tester);
 
@@ -214,6 +217,70 @@ void main() {
 
     expect(emoji.frame, 0);
     expect(clock.originOf(_wingsLoop), _lastFrame);
+  });
+
+  // tyne-chat/tyne#1115: the widget coming back was handed the frame the emoji
+  // was on when it was last shown, and kept it until frame 1 was decoded again
+  // (in the emoji picker, after every scroll).
+  _emojiTest('an emoji that restarts is handed frame 1 when it comes back, not '
+      'the frame it was on', (WidgetTester tester) async {
+    final ForkSyncedEmojiClock clock = ForkSyncedEmojiClock();
+    final FakeSyncedEmojiCodec codec = FakeSyncedEmojiCodec(_wingsMs);
+    final _Emoji emoji = _Emoji(clock, codec: codec)..show();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 75));
+    await settle(tester);
+    expect(emoji.frame, 2);
+
+    emoji.hide();
+    await tester.pump();
+    expect(clock.originOf(_wingsLoop), isNull);
+
+    // Decoding back to frame 1 takes a while, as on a phone with a screen of
+    // emoji coming back at once.
+    codec.gate = Completer<void>();
+    final int before = emoji.recorder.shown.length;
+    emoji.show();
+    expect(emoji.recorder.shown.sublist(before), <int>[
+      0,
+    ], reason: 'told synchronously');
+    await tester.pump();
+    await settle(tester);
+    expect(emoji.recorder.shown.sublist(before), <int>[0]);
+
+    codec.gate!.complete();
+    await tester.pump();
+    await settle(tester);
+    expect(clock.originOf(_wingsLoop), _lastFrame);
+    expect(emoji.recorder.shown.sublist(before), <int>[
+      0,
+    ], reason: 'not shown a second time');
+
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(emoji.recorder.shown.sublist(before), <int>[0, 1]);
+  });
+
+  _emojiTest('an animation that plays once comes back on the frame it was on', (
+    WidgetTester tester,
+  ) async {
+    final ForkSyncedEmojiClock clock = ForkSyncedEmojiClock();
+    final _Emoji once = _Emoji(
+      clock,
+      codec: FakeSyncedEmojiCodec(_wingsMs, repetitionCount: 0),
+    )..show();
+    await tester.pump();
+    for (final int step in <int>[30, 20, 70]) {
+      await tester.pump(Duration(milliseconds: step));
+    }
+    expect(once.frame, 3);
+
+    once.hide();
+    await tester.pump(const Duration(seconds: 1));
+    final int before = once.recorder.shown.length;
+    once.show();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(once.recorder.shown.sublist(before), <int>[3]);
   });
 
   _emojiTest('a swap within one frame does not restart the clock', (
