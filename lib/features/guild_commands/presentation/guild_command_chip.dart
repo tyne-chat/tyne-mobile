@@ -82,26 +82,12 @@ class GuildCommandChip extends ConsumerWidget {
   ) async {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String guildId = message.commandGuildId!;
-    final GuildCommandsNotifier commands = ref.read(
-      guildCommandsProvider.notifier,
+    final GuildCommandResponseSchema? command = await editableGuildCommandOf(
+      context,
+      ref,
+      message,
     );
-    final permissionsNotifier = ref.read(
-      guildPermissionsProvider(readAccountUserId(ref)).notifier,
-    );
-    await commands.ensureLoaded();
-    final int permissions = await permissionsNotifier.getPermissions(guildId);
-    if (!context.mounted) {
-      return;
-    }
-    final GuildCommandResponseSchema? command = commands.findById(
-      message.commandId!,
-    );
-    if (command == null ||
-        !canEditGuildCommand(
-          permissions: permissions,
-          creatorId: command.creatorId,
-          currentUserId: ref.read(currentUserIdProvider),
-        )) {
+    if (command == null || !context.mounted) {
       return;
     }
     final GuildCommandEditRequest editRequest = ref.read(
@@ -156,4 +142,65 @@ class GuildCommandChip extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The command [message] was made with, if the current user may edit it:
+/// checked against the community's commands and the user's permissions there.
+Future<GuildCommandResponseSchema?> editableGuildCommandOf(
+  BuildContext context,
+  WidgetRef ref,
+  Message message,
+) async {
+  final GuildCommandsNotifier commands = ref.read(
+    guildCommandsProvider.notifier,
+  );
+  final permissionsNotifier = ref.read(
+    guildPermissionsProvider(readAccountUserId(ref)).notifier,
+  );
+  await commands.ensureLoaded();
+  final int permissions = await permissionsNotifier.getPermissions(
+    message.commandGuildId!,
+  );
+  if (!context.mounted) {
+    return null;
+  }
+  final GuildCommandResponseSchema? command = commands.findById(
+    message.commandId!,
+  );
+  if (command == null ||
+      !canEditGuildCommand(
+        permissions: permissions,
+        creatorId: command.creatorId,
+        currentUserId: ref.read(currentUserIdProvider),
+      )) {
+    return null;
+  }
+  return command;
+}
+
+/// Opens the command [message] was made with in its community's Commands
+/// settings tab, if the current user may edit it; the screen reader action
+/// "Edit /name" on the message (tyne-chat/tyne#1117).
+Future<void> openEditableGuildCommandOf(
+  BuildContext context,
+  WidgetRef ref,
+  Message message,
+) async {
+  final GuildCommandResponseSchema? command = await editableGuildCommandOf(
+    context,
+    ref,
+    message,
+  );
+  if (command == null || !context.mounted) {
+    return;
+  }
+  final String guildId = message.commandGuildId!;
+  ref
+      .read(guildCommandEditRequestProvider.notifier)
+      .request(guildId, command.id);
+  unawaited(
+    GoRouter.of(
+      context,
+    ).push(guildSettingsTabPath(guildId, GuildSettingsTab.commands)),
+  );
 }
