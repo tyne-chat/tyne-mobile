@@ -133,6 +133,9 @@ Enforced statically by `tool/fork_lint.dart` (`safety` and `async-ref` passes, p
   early return, or clear in top-of-`build()` `ref.onDispose()` / listeners. It skips a notifier
   whose `build()` runs once: only literals/const/parameters/fields, `ref.listen`, `ref.onDispose`,
   no `invalidateSelf`, and nothing invalidates or refreshes its provider (tyne-chat/tyne#1101).
+  `final` collections the class changes count too (`clear()` resets them). `--fix` writes the
+  mechanical resets into the fork's reset block and leaves the rest, with the reason
+  (tyne-chat/tyne#1118); the nightly runs it after each rebase.
 - **Registries keep every registrant** (`single-slot-registry`): a coordinator that widgets register
   with from `initState` must not hold one registrant in a single slot that `unregister` clears; when
   two overlap (a page fading out, a sheet over a page) the one still shown is lost
