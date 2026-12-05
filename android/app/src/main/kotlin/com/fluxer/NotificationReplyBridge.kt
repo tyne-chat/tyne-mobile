@@ -21,7 +21,10 @@ class NotificationReplyBridge(
             when (call.method) {
                 METHOD_ATTACH -> {
                     val action = replyAction(call)
-                    result.success(action != null && attachReplyAction(context, action))
+                    // Fork: only onto the copy Dart just posted, never an older one (tyne-chat/tyne#1124).
+                    forkAfterPostedCopy(context, action?.id, action?.tag, call) { posted ->
+                        result.success(action != null && posted && attachReplyAction(context, action))
+                    }
                 }
                 else -> result.notImplemented()
             }
