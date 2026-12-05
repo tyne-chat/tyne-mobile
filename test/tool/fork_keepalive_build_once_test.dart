@@ -80,7 +80,7 @@ void main() {
     'keepalive_build_once.dart.fixture: skips a build() that runs once, reports each way it may run again',
     () async {
       final Set<int> reported = _marked(fixture, 'reported');
-      expect(reported, hasLength(13));
+      expect(reported, hasLength(15));
       expect(await _reported(fixture), reported);
     },
   );
@@ -89,7 +89,7 @@ void main() {
     'the skipped notifiers are reported once anything may rebuild them',
     () async {
       final Set<int> skipped = _marked(fixture, 'skipped');
-      expect(skipped, hasLength(4));
+      expect(skipped, hasLength(5));
       expect(await _reported(fixture + _mayRebuild), <int>{
         ..._marked(fixture, 'reported'),
         ...skipped,
