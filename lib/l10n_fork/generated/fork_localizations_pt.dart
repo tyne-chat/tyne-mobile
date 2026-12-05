@@ -1558,6 +1558,14 @@ class ForkLocalizationsPt extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Ainda não é possível entrar neste palco a partir desta ligação. Reinicia o Tyne e tenta novamente.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Conta: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Remover par de tags';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3114,4 +3122,12 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Ainda não é possível entrar neste palco por esta conexão. Reinicie o Tyne e tente novamente.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Conta: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Remover par de tags';
 }

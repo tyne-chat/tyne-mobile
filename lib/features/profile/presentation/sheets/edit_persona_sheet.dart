@@ -1813,7 +1813,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
                     size: FluxerButtonSize.small,
                     isSquare: true,
                     icon: PhosphorIconsBold.trash,
-                    semanticLabel: l10n.delete,
+                    semanticLabel: l10n.fork.personaRemoveTagPair,
                     onPressed: _isSaving ? null : () => _removeTagPair(i),
                   ),
                 ],
