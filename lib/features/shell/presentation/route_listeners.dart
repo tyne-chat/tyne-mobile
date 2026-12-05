@@ -61,6 +61,7 @@ import 'package:fluxer_app/material_ui.dart';
 // ignore: directives_ordering
 import 'package:fluxer_app/core/updater/app_update_provider.dart';
 import 'package:fluxer_app/core/updater/app_update_service.dart';
+import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_preload.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/recent_channel_visits_provider.dart';
 import 'package:fluxer_app/features/updater/presentation/app_update_check_toast.dart';
 import 'package:fluxer_app/features/updater/presentation/app_update_sheet.dart';
@@ -673,6 +674,11 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
       ..watch(voiceActivityGateControllerProvider)
       ..watch(stageSessionEffectsProvider)
       ..watch(userRegionalFormattingLocaleProvider);
+    // Fork: the emoji picker's stills are fetched shortly after the start
+    // (tyne-chat/tyne#1103). A statement of its own keeps upstream's cascade
+    // above as it is.
+    // ignore: cascade_invocations
+    ref.watch(forkEmojiStartupPreloadProvider);
     if (defaultTargetPlatform == TargetPlatform.iOS &&
         ref.watch(premiumStorePurchasesEnabledProvider)) {
       ref.listen(premiumStoreProvider, (_, _) {});
