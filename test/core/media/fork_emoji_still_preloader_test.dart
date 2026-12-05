@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_batcher.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_preloader.dart';
@@ -224,5 +225,107 @@ void main() {
   test('without the fork image cache nothing is fetched', () async {
     await ForkEmojiStillPreloader(cache: () => null).preload(server);
     expect(proxy.batches, isEmpty);
+  });
+
+  // tyne-chat/tyne#1103: the list is also handed over at every start.
+  group('once per set', () {
+    test('the mark of a set is the same in any order and changes with one '
+        'still', () {
+      final String mark = forkEmojiPreloadMark(server);
+      expect(forkEmojiPreloadMark(server.reversed), mark);
+      expect(
+        forkEmojiPreloadMark(<ForkEmojiStillAhead>[...server, _still(1)]),
+        mark,
+      );
+      expect(forkEmojiPreloadMark(server.skip(1)), isNot(mark));
+      expect(
+        forkEmojiPreloadMark(<ForkEmojiStillAhead>[...server, _still(451)]),
+        isNot(mark),
+      );
+    });
+
+    test('a set fetched completely is not looked for at the next start, '
+        'until the cache is cleared', () async {
+      await preloader.preloadOnce(server);
+      expect(proxy.batches, hasLength(3));
+      await preloader.preloadOnce(server);
+      expect(proxy.batches, hasLength(3));
+
+      // The next start of the app. A still that has gone from the disk since
+      // shows that nothing is looked for: it is not fetched again.
+      await manager.removeFile(_still(5).key);
+      final ForkEmojiStillPreloader nextStart = ForkEmojiStillPreloader(
+        cache: () => manager,
+      );
+      await nextStart.preloadOnce(server);
+      await nextStart.preloadOnce(server.reversed.toList());
+      expect(proxy.batches, hasLength(3), reason: 'no request at all');
+
+      // The picker's own hand-over still looks, and fetches what is gone.
+      await nextStart.preload(server);
+      expect(proxy.batches, hasLength(4));
+      expect(proxy.batches.last, <String>['5']);
+
+      // The cache is cleared: the note goes with it.
+      await manager.emptyCache();
+      await ForkEmojiStillPreloader(cache: () => manager).preloadOnce(server);
+      expect(proxy.batches, hasLength(7));
+    });
+
+    test('stills fetched ahead, and the note, are there when the app has '
+        'started again', () async {
+      await preloader.preloadOnce(server);
+      expect(proxy.batches, hasLength(3));
+      await manager.dispose();
+
+      // The app starts again: the caches are opened anew on the same folder,
+      // which is when they tidy up.
+      manager =
+          createForkImageCacheManager(
+                stalePeriod: const Duration(days: 1),
+                maxNrOfCacheObjects: 100,
+                httpClientFactory: () => proxy,
+                cacheDirectoryProvider: () async => folder,
+              )
+              as ForkPooledImageCacheManager;
+      final FileInfo? first = await manager.getFileFromCache(_still(1).key);
+      final FileInfo? last = await manager.getFileFromCache(_still(450).key);
+      expect(first, isNotNull);
+      expect(last, isNotNull);
+      expect(await last!.file.readAsBytes(), <int>[0x52, 0x49, 0x46, 0x46]);
+
+      final ForkEmojiStillPreloader nextStart = ForkEmojiStillPreloader(
+        cache: () => manager,
+      );
+      await nextStart.preloadOnce(server);
+      await nextStart.preload(server);
+      expect(proxy.batches, hasLength(3), reason: 'nothing is fetched again');
+    });
+
+    test('a set with a new emoji is looked for again, and only the new one '
+        'is fetched', () async {
+      await preloader.preloadOnce(server);
+      final ForkEmojiStillPreloader nextStart = ForkEmojiStillPreloader(
+        cache: () => manager,
+      );
+      await nextStart.preloadOnce(<ForkEmojiStillAhead>[
+        ...server,
+        _still(451),
+      ]);
+      expect(proxy.batches, hasLength(4));
+      expect(proxy.batches.last, <String>['451']);
+    });
+
+    test('a run that failed leaves no note: the next start asks '
+        'again', () async {
+      proxy.fails = true;
+      await preloader.preloadOnce(server);
+      final int failed = proxy.batches.length;
+      expect(failed, lessThanOrEqualTo(kForkEmojiPreloadRequests));
+
+      proxy.fails = false;
+      await ForkEmojiStillPreloader(cache: () => manager).preloadOnce(server);
+      expect(proxy.batches, hasLength(failed + 3));
+    });
   });
 }
