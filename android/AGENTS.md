@@ -128,7 +128,13 @@ push, no `ForegroundServiceDidNotStartInTimeException`, and no `fluxer:unifiedpu
 after one ended: it must reach the chat list, not stay at its launch screen.
 
 **Reply from a notification:** Dart posts the notification, then `attachAndroidNotificationReply` has
-Kotlin add a reply action to it. On reply, `FluxerNotificationReplyReceiver` reads the account's token
+Kotlin add a reply action to it. Upstream's Kotlin reads the notification back from
+`activeNotifications` and posts it again with the actions; a read a few milliseconds after Dart's
+post can still return the previous version, which then replaced Dart's update and the newest message
+vanished (tyne-chat/tyne#1124). The fork waits for the copy Dart just posted: Dart passes the time
+before its post (`forkPostedFromMs`), and `ForkReplyActionAttach.kt` reads again every 20 ms, up to
+25 times, until the listed copy was posted at or after it, and otherwise leaves Dart's post without
+the actions. On reply, `FluxerNotificationReplyReceiver` reads the account's token
 and API base from secure storage and `HttpNotificationReplyPoster` posts to `/channels/{id}/messages`
 under a 30-second wake lock, without starting Flutter. The fork's first body field,
 `"use_persona_selection":true`, has the server send it as the persona selected in that channel, or the
@@ -142,6 +148,7 @@ reply path for iOS sends the same).
 | ID, label, link scheme | `canary` flavour and `defaultConfig` in `app/build.gradle.kts`, under `// Fork:` comments; `${deepLinkScheme}` in the seven `<data>` lines of the manifest's custom-scheme filter |
 | Artwork | fork-owned, generated files in `app/src/canary/res/` that replace `main`'s by resource name, each in the format of the file it replaces (the notification icon `drawable/ic_stat_fluxer.xml` is a vector like upstream's, tyne-chat/tyne#870); do not edit them by hand. A file there that matches no name in `main/res` replaces nothing, and upstream's artwork ships: when upstream renames one, rename ours in the maintainers' icon installer and regenerate (`test/build/android_canary_resources_fork_test.dart` checks it; tyne-chat/tyne#532). One upstream line changed: the colour in `values/ic_launcher_background.xml` |
 | APK installer | fork-owned `AppInstallBridge.kt` and `file_paths.xml`; a `REQUEST_INSTALL_PACKAGES` line; the `FileProvider` appended to `<application>` (no fork comment); registered in `ForkMainActivity.configureFlutterEngine` |
+| Reply action only on the copy Dart just posted (tyne-chat/tyne#1124) | fork-owned `ForkReplyActionAttach.kt`, reached by one `// Fork:` call in `NotificationReplyBridge`'s `METHOD_ATTACH` branch that wraps upstream's attach; Dart passes `forkPostedFromMs` (fork lines in `lib/core/push/android/reply_bridge.dart` and `local_notifications.dart`) |
 | Push engine kept while the app's engine exists (tyne-chat/tyne#474) | a fork block at the end of `FluxerUnifiedPushService.kt`'s companion, reached by one `// Fork:` line in `closeBackgroundSession`; one line in `ForkMainActivity.onCreate` |
 | The fork's base class (tyne-chat/tyne#845) | fork-owned `ForkMainActivity.kt`, which `MainActivity` extends in place of `AudioServiceFragmentActivity` (one `// Fork:` line above the class): the fork's lines in `MainActivity` stopped six rebases in 30 days, so its hooks into the activity live there. It calls each where it was: `onCreate` before `super`, `configureFlutterEngine` after. Keep `MainActivity` on it when upstream changes the class header, and add new hooks to it, not to `MainActivity` |
 | No restore of the Flutter fragment (tyne-chat/tyne#634) | fork-owned `ForkFreshStartActivity.kt`, `ForkMainActivity`'s base class, in place of `AudioServiceFragmentActivity`. Flutter takes its view ids from `View.generateViewId()`, in an order that differs between a process started from the launcher and one started by a push, so a fragment restored across the two found no container and Tyne opened black |
@@ -245,17 +252,17 @@ if the user opted in and the build has a Measure key and URL.
 
 ## Tests
 
-- **Kotlin:** eighteen JUnit files in `app/src/test/kotlin/com/fluxer/`. Twelve are upstream's; six
+- **Kotlin:** nineteen JUnit files in `app/src/test/kotlin/com/fluxer/`. Twelve are upstream's; seven
   are the fork's: `AppInstallBridgeTest.kt` (the installer's package, signer and path checks),
   `ForkFreshStartActivityTest.kt` (that `MainActivity` still extends the fresh-start base class),
   `ForkMainActivityTest.kt` (that `MainActivity` extends `ForkMainActivity` and it holds the hooks),
   `BackgroundFlutterEngineForkTest.kt` (that the push engine's list leaves audio_service out, and
   that release builds keep plugins' class names), `FluxerUnifiedPushServiceForkTest.kt` (when the
   service destroys the push engine, with a stand-in engine, since a real one needs Flutter's native
-  library) and
-  `NotificationReplyForkTest.kt` (a reply asks the server for the selected persona). Upstream's `NotificationReplyTest.kt` expects that field
-  too, under a `// Fork:` comment. The nightly rebase gate runs the
-  fork's, by name: the root guide's "Before committing" has the command. Run them from `android/`
+  library), `ForkReplyActionAttachTest.kt` (the reply action waits for the copy Dart just posted)
+  and `NotificationReplyForkTest.kt` (a reply asks the server for the selected persona). Upstream's
+  `NotificationReplyTest.kt` expects that field too, under a `// Fork:` comment. The nightly rebase
+  gate runs the fork's, by name: the root guide's "Before committing" has the command. Run them from `android/`
   once `gradlew` and `local.properties` exist (`flutter build apk --config-only` writes both without
   building), leaving out `:app:compileFlutterBuildCanaryUnifiedpushDebug`: without `-x` the task
   builds the Flutter app for Android, Rust included, which JVM tests do not need and which fails where
