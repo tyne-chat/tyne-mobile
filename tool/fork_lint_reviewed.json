@@ -1990,7 +1990,7 @@
       "rule": "keepalive-reset",
       "file": "lib/core/permissions/channel_permission_cache_provider.dart",
       "symbol": "ChannelPermissionCache._queuedChannelIds",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): emptied by the microtask scheduled when it becomes non-empty, so it never outlives the turn; ids still queued at a rebuild are computed after it against fresh reads, as a new request would be.",
       "hash": "65ec91f04a04720c"
     },
     {
@@ -1998,7 +1998,7 @@
       "rule": "keepalive-reset",
       "file": "lib/core/permissions/channel_permission_cache_provider.dart",
       "symbol": "ChannelPermissionCache._inFlightChannelIds",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): each id is removed in the finally of the flush that added it; a kept id only suppresses a duplicate recompute, and clearing it would let the old flush's removeAll drop a newer flush's ids.",
       "hash": "7bc731771270c300"
     },
     {
@@ -2006,7 +2006,7 @@
       "rule": "keepalive-reset",
       "file": "lib/core/push/unified_push/unified_push_mobile_device_registration.dart",
       "symbol": "UnifiedPushMobileDeviceRegistration._blockedUserIds",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): build() watches nothing (only ref.listen) and nothing invalidates the provider, so it runs once; the set deliberately outlives syncs as a tombstone of unregistered users, and clearing it could let an in-flight sync re-register a signed-out user.",
       "hash": "d24eb1f02a0579e1"
     },
     {
@@ -2014,7 +2014,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._pendingDraftWrites",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): read-after-write barrier on the shared draft database; each entry is removed by identity when its write ends, so a kept one only orders a later read behind that write.",
       "hash": "a635712b44e53924"
     },
     {
@@ -2022,7 +2022,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._preparingSendKeys",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): dedup keys embed the user id and session epoch and are removed in the send's finally; a kept key only blocks an identical send from the same session while the original is still being prepared.",
       "hash": "a23c848d7fe7040a"
     },
     {
@@ -2030,7 +2030,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._channelPreloadsInFlight",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): each key is removed in its preload's finally, and stale preloads are fenced by the user and resync-generation checks; a kept key only skips a duplicate preload, and clearing it would let the old finally release a newer preload's warm hold.",
       "hash": "0c44da1c851bcc10"
     },
     {
@@ -2038,7 +2038,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._scrollAnchorSources",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): a registry of live MessageList widgets (added in initState, removed in dispose); clearing it in build() would drop the registration of a list that is still mounted.",
       "hash": "73deaa70441253c4"
     },
     {
@@ -2046,7 +2046,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._outstandingFetchOrdinals",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): monotonic fetch ordinals, each removed in its fetch's finally; an ordinal from before a rebuild only holds back mutation retirement until that fetch ends.",
       "hash": "f865a114e567954e"
     },
     {
@@ -2054,7 +2054,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._orderedAttachmentSends",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): a per-channel completion chain holding no data; each reservation completes and removes itself in the send's finally, and sends from an old session abort at their session checks; clearing it would break the order of sequential sends.",
       "hash": "aff25469008c51b1"
     },
     {
@@ -2062,7 +2062,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/messages/message_references_provider.dart",
       "symbol": "MessageReferencesNotifier._inFlightKeys",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): each key is removed in the finally of the resolve that added it; a kept key only dedups a request already in flight, and clearing it would let the old finally drop a newer entry and duplicate the fetch.",
       "hash": "8181802d3f48a2ab"
     },
     {
@@ -2070,7 +2070,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/messages/message_references_provider.dart",
       "symbol": "MessageReferencesNotifier._failedAttempts",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): cleared before every rebuild by ref.onDispose(_cancelRetries), registered in build(); not credited because the registration follows ref.watch in one cascade.",
       "hash": "16982eafd5aad877"
     },
     {
@@ -2078,7 +2078,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/messages/message_references_provider.dart",
       "symbol": "MessageReferencesNotifier._retryTimers",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): cancelled and cleared before every rebuild by ref.onDispose(_cancelRetries), registered in build(); not credited because the registration follows ref.watch in one cascade.",
       "hash": "6626fb1949e46d02"
     },
     {
@@ -2086,7 +2086,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
       "symbol": "CloudUploadController._progressPatchedAtMs",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): a family keyed by (accountUserId, channelId) whose build() watches nothing and is never invalidated, so build() runs once per instance; its keys are attachment ids, never reused.",
       "hash": "867ee84a3d83af09"
     },
     {
@@ -2094,7 +2094,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
       "symbol": "CloudUploadController._sendProgressAtMs",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): a family keyed by (accountUserId, channelId) whose build() watches nothing and is never invalidated, so build() runs once per instance; its keys are per-send nonces.",
       "hash": "4a750dbd97ba48e2"
     },
     {
@@ -2102,7 +2102,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
       "symbol": "CloudUploadController._sentSendBodies",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): a family keyed by (accountUserId, channelId) whose build() watches nothing and is never invalidated, so build() runs once per instance; its keys are per-send nonces.",
       "hash": "0dfaf013b48e09e6"
     },
     {
@@ -2110,7 +2110,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/upload/cloud_upload_controller.dart",
       "symbol": "CloudUploadController._stagedPaths",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): a family keyed by (accountUserId, channelId) whose build() watches nothing and is never invalidated, so build() runs once per instance; its onDispose also empties it through _deleteStagedPath.",
       "hash": "b2d753580cdeef3a"
     },
     {
@@ -2118,7 +2118,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/stage_watch_provider.dart",
       "symbol": "StageWatches._claims",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): build() watches nothing (the account through readAccountUserId, the rest ref.listen) and nothing invalidates stageWatchesProvider, so it runs once; the claims are reference counts of live stageWatchSubscription providers, released in their onDispose.",
       "hash": "5bba411b4bab0b45"
     },
     {
@@ -2126,7 +2126,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/stage_watch_provider.dart",
       "symbol": "StageWatches._sent",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): build() runs once (see _claims); _sent records what the current gateway connection was sent, and is cleared by the gatewayFullRecoveryProvider listener on every READY and per guild by resendGuild.",
       "hash": "06dc10738d69b808"
     },
     {
@@ -2134,7 +2134,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._holdTimers",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): build() registers ref.onDispose(_detachForDispose), which Riverpod runs before every rebuild; _detach cancels every hold timer and clears _holdTimers and _recentlySpokeKeys.",
       "hash": "3455db2a29a69da3"
     },
     {
@@ -2142,7 +2142,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._recentlySpokeKeys",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): build() registers ref.onDispose(_detachForDispose), which Riverpod runs before every rebuild; _detach clears _recentlySpokeKeys and the hold timers.",
       "hash": "2c5cd0f3ec9b8ea4"
     },
     {
@@ -2150,7 +2150,7 @@
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/voice_session_provider.dart",
       "symbol": "VoiceSession._roomsInTeardown",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
+      "reason": "Checked in source (tyne-chat/tyne#1119): holds rooms whose disconnect is in flight, each removed in _disconnectAndDisposeRoomImpl's finally; kept across build() so late events from the previous account's room stay ignored after _forkResetOnBuild resets _intentionalLiveKitTeardown.",
       "hash": "5dc1eb0ed718545b"
     }
   ]
