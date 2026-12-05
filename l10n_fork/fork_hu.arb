@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "PIN-kód kérése a Tyne megnyitásához",
     "appLockRowDescriptionEnabledImmediatelyTyne": "Bekapcsolva. Azonnal zárol, amint kilépsz a Tyne-ból.",
     "appLockRowDescriptionWithBiometricTyne": "PIN-kód vagy {method} kérése a Tyne megnyitásához",
-    "stageJoinClientUnsupportedTyne": "Ehhez a színpadhoz erről a kapcsolatról még nem lehet csatlakozni. Indítsd újra a Tyne-t, majd próbáld meg ismét."
+    "stageJoinClientUnsupportedTyne": "Ehhez a színpadhoz erről a kapcsolatról még nem lehet csatlakozni. Indítsd újra a Tyne-t, majd próbáld meg ismét.",
+    "messageA11yAccount": "Fiók: {name}",
+    "personaRemoveTagPair": "Címkepár eltávolítása"
 }

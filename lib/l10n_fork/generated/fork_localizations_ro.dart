@@ -1580,4 +1580,12 @@ class ForkLocalizationsRo extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Încă nu te poți alătura acestei scene de pe această conexiune. Repornește Tyne și încearcă din nou.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Cont: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Elimină perechea de etichete';
 }

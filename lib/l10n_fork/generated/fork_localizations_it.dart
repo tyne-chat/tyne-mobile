@@ -1561,4 +1561,12 @@ class ForkLocalizationsIt extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Non puoi ancora entrare in questo Stage da questa connessione. Riavvia Tyne e riprova.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Account: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Rimuovi coppia di tag';
 }
