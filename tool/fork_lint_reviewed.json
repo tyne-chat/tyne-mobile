@@ -30,8 +30,8 @@
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/messages/message_list_skeleton.dart",
       "enclosing": "MessageListSkeleton.build",
-      "reason": "Checked in source (tyne-chat/tyne#946): pure leaf sizing `LayoutBuilder` rendering placeholder skeleton before `MessageList` mounts; never wraps `MessageList` or mutates state.",
-      "hash": "255aff045948fa78"
+      "reason": "Checked in source (tyne-chat/tyne#946): pure leaf sizing `LayoutBuilder` rendering placeholder skeleton before `MessageList` mounts; never wraps `MessageList` or mutates state. Re-checked after upstream's 3c4ed00658, which only adds `container: true` to its `Semantics` (tyne-chat/tyne#1117).",
+      "hash": "f323db421f64bd5f"
     },
     {
       "linter": "safety",
@@ -46,8 +46,8 @@
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/messages/unread_dividers.dart",
       "enclosing": "UnreadDateSeparator.build",
-      "reason": "Checked in source (tyne-chat/tyne#946): leaf date-divider `LayoutBuilder` inside `MessageListScrollViewBuildScope` constraining date pill width; never wraps `MessageList` or mutates state.",
-      "hash": "bc0d36a3868a4c75"
+      "reason": "Checked in source (tyne-chat/tyne#946): leaf date-divider `LayoutBuilder` inside `MessageListScrollViewBuildScope` constraining date pill width; never wraps `MessageList` or mutates state. Re-checked after upstream's 3c4ed00658, which wraps the same `LayoutBuilder` in a `Semantics` header (tyne-chat/tyne#1117).",
+      "hash": "55e85997aa8c7eef"
     },
     {
       "linter": "safety",
@@ -395,8 +395,8 @@
       "file": "lib/features/chat/presentation/widgets/attachments/attachment_image.dart",
       "target": "Text()",
       "code": "'GIF'",
-      "reason": "Checked in source (tyne-chat/tyne#946): standard uppercase media format acronym badge (`GIF`).",
-      "hash": "435d5e1224b90a59"
+      "reason": "Checked in source (tyne-chat/tyne#946): standard uppercase media format acronym badge (`GIF`). Re-checked after upstream's 3c4ed00658, which also hides it from screen readers (tyne-chat/tyne#1117).",
+      "hash": "d5ea9aaf564bc983"
     },
     {
       "linter": "string",
@@ -517,23 +517,6 @@
         "260a78bc543e6ef6",
         "a25335080d8321ee"
       ]
-    },
-    {
-      "linter": "string",
-      "rule": "string-lint",
-      "file": "lib/features/ui/color_picker/fluxer_color_picker_field.dart",
-      "target": "argument helperText",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream FluxerColorPickerField helper text without a key in upstream `lib/l10n` (`l10n_fork` only holds fork-added strings).",
-      "hash": "136a045776189625"
-    },
-    {
-      "linter": "string",
-      "rule": "string-lint",
-      "file": "lib/features/ui/color_picker/fluxer_color_picker_field.dart",
-      "target": "Text()",
-      "code": "'Invalid color. Try a hex value like #FF5733.'",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream FluxerColorPickerField error text without a key in upstream `lib/l10n` (`l10n_fork` only holds fork-added strings).",
-      "hash": "136a045776189625"
     },
     {
       "linter": "string",
@@ -1991,8 +1974,8 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/utils/user_settings/user_settings_search_index.dart",
       "symbol": "notificationsPushRelayConsentLabel",
-      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section.",
-      "hash": "53f4d3fe0aa6ae90"
+      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117).",
+      "hash": "d9f1d9a05abfb26e"
     },
     {
       "linter": "safety",
