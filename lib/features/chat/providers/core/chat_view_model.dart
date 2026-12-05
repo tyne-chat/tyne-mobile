@@ -8427,6 +8427,10 @@ class ChatViewModel extends _$ChatViewModel {
                   messageId: messageId,
                   attachmentId: op.attachmentId,
                 );
+            // Fork: the account changed meanwhile (tyne-chat/tyne#1119).
+            if (!_forkAttachmentQueueLive(messageId, queue)) {
+              return;
+            }
             _confirmedAttachmentRows[messageId] = _applyAttachmentOp(
               confirmed,
               op,
@@ -8449,6 +8453,10 @@ class ChatViewModel extends _$ChatViewModel {
                         MessageAttachmentUpdate(id: a.id),
                   ],
                 );
+            // Fork: the account changed meanwhile (tyne-chat/tyne#1119).
+            if (!_forkAttachmentQueueLive(messageId, queue)) {
+              return;
+            }
             _confirmedAttachmentRows[messageId] = acked;
           case _LocalMutationKind.deleteMessage:
           case _LocalMutationKind.editContent:
@@ -8456,6 +8464,10 @@ class ChatViewModel extends _$ChatViewModel {
         }
         _acknowledgeLocalMutation(messageId, op.overlayOrdinal);
       } on Exception catch (e) {
+        // Fork: the account changed meanwhile (tyne-chat/tyne#1119).
+        if (!_forkAttachmentQueueLive(messageId, queue)) {
+          return;
+        }
         debugPrint('[ChatViewModel] Attachment mutation failed: $e');
         _withdrawLocalMutation(messageId, op.overlayOrdinal);
         if (state.channelId == channelId) {
@@ -10510,7 +10522,26 @@ class ChatViewModel extends _$ChatViewModel {
       stop.cancel();
     }
     _forkEditFileSaves.clear();
+    // Attachment edits queued under the previous account must not go out
+    // under the next one: their callers are released, and the queue's runner
+    // stops at its next check (tyne-chat/tyne#1119).
+    for (final List<_AttachmentOp> queue in _attachmentOpQueues.values) {
+      for (final _AttachmentOp op in queue) {
+        if (!op.done.isCompleted) {
+          op.done.complete();
+        }
+      }
+    }
+    _attachmentOpQueues.clear();
+    _confirmedAttachmentRows.clear();
   }
+
+  /// Fork: whether [queue] is still the attachment edit queue of [messageId].
+  /// An account reset drops every queue, so the runner of a dropped one stops
+  /// after its request instead of sending the next under another account
+  /// (tyne-chat/tyne#1119).
+  bool _forkAttachmentQueueLive(String messageId, List<_AttachmentOp> queue) =>
+      identical(_attachmentOpQueues[messageId], queue);
 
   void _forkHandleSessionEpochChange(int nextEpoch) {
     _maybeCreatedLookups.clear();

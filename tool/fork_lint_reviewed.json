@@ -2053,22 +2053,6 @@
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._attachmentOpQueues",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
-      "hash": "a9f811cbf34fd0d8"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._confirmedAttachmentRows",
-      "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
-      "hash": "ef9329686df1d8ed"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "symbol": "ChatViewModel._orderedAttachmentSends",
       "reason": "TODO(tyne-chat/tyne#1119): a final collection the notifier changes and build() does not clear, found when keepalive-reset started checking them (tyne-chat/tyne#1118); not looked at yet.",
       "hash": "aff25469008c51b1"
