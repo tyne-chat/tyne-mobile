@@ -237,6 +237,7 @@ final class LocalPushNotifications {
   }
 
   Future<void> _attachAndroidReply({
+    required int? forkPostedFromMs,
     required int id,
     required String? tag,
     required Map<String, String> payload,
@@ -247,6 +248,7 @@ final class LocalPushNotifications {
       return;
     }
     await attachAndroidNotificationReply(
+      forkPostedFromMs: forkPostedFromMs,
       id: id,
       tag: tag,
       channelId: target.channelId,
@@ -593,6 +595,9 @@ final class LocalPushNotifications {
           conversationIconPath: conversationIconPath,
           imageUris: await _imageContentUris(shownLines),
         );
+    // Fork: the reply action goes only onto this post or a later one
+    // (tyne-chat/tyne#1124).
+    final int forkPostedFromMs = DateTime.now().millisecondsSinceEpoch;
     final bool shown = await _showAndroidConversationNotification(
       notificationId: notificationId,
       displayTitle: displayTitle,
@@ -627,6 +632,7 @@ final class LocalPushNotifications {
       }
     }
     await _attachAndroidReply(
+      forkPostedFromMs: forkPostedFromMs,
       id: notificationId,
       tag: conversationTag,
       payload: replyPayload,
