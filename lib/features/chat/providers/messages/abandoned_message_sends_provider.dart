@@ -29,6 +29,7 @@ class AbandonedMessageSends extends _$AbandonedMessageSends {
   @override
   Set<String> build() {
     _forkNonceOwners.clear();
+    _reclaims.clear();
     return const <String>{};
   }
 
