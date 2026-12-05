@@ -14,9 +14,15 @@
 // request that fails ends the run of requests; what is left is asked for the
 // next time the picker hands over its list. A server without the batch route
 // is not asked again.
+//
+// The app also hands the list over shortly after it starts
+// (tyne-chat/tyne#1103, `preloadOnce`). So that a later start does not look
+// on disk for every still again, the image cache then holds a note of the set
+// that was fetched completely; the note goes when the cache is cleared.
 
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_batcher.dart';
@@ -28,6 +34,26 @@ const int kForkEmojiPreloadChunk = kForkEmojiBatchMaxIds;
 /// The requests fetching ahead at one time, of the image client's six per
 /// host: the images on screen keep the others.
 const int kForkEmojiPreloadRequests = 2;
+
+/// The cache key of the note that a set of stills was fetched completely.
+const String kForkEmojiPreloadMarkKey = 'fork_emoji_preload_mark';
+
+/// A mark of the set of [stills]: the same for the same cache keys in any
+/// order, another when a still is added or taken away.
+String forkEmojiPreloadMark(Iterable<ForkEmojiStillAhead> stills) {
+  final List<String> keys = <String>{
+    for (final ForkEmojiStillAhead still in stills) still.key,
+  }.toList()..sort();
+  // FNV-1a, 32 bits.
+  int hash = 0x811c9dc5;
+  for (final String key in keys) {
+    for (final int unit in key.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
+    }
+    hash = ((hash ^ 0x0a) * 0x01000193) & 0xffffffff;
+  }
+  return '${keys.length}:${hash.toRadixString(16)}';
+}
 
 ForkPooledImageCacheManager? _appImageCache() {
   final BaseCacheManager manager =
@@ -59,6 +85,61 @@ class ForkEmojiStillPreloader {
   final Set<String> _inHand = <String>{};
   final List<Future<void>> _workers = <Future<void>>[];
   bool _noRoute = false;
+  // The mark this run of the app has read or written.
+  String? _marked;
+
+  /// [preload], unless the image cache holds the note that this very set of
+  /// stills was fetched completely before: then nothing is looked for. Writes
+  /// the note once every still of the set has been looked after.
+  Future<void> preloadOnce(List<ForkEmojiStillAhead> stills) async {
+    final ForkPooledImageCacheManager? cache = _cache();
+    if (cache == null || stills.isEmpty) {
+      return;
+    }
+    final String mark = forkEmojiPreloadMark(stills);
+    if (_marked == mark) {
+      return;
+    }
+    if (await _readMark(cache) == mark) {
+      _marked = mark;
+      return;
+    }
+    await preload(stills);
+    if (stills.every(
+      (ForkEmojiStillAhead still) => _done.contains(still.key),
+    )) {
+      _marked = mark;
+      await _writeMark(cache, mark);
+    }
+  }
+
+  static Future<String?> _readMark(ForkPooledImageCacheManager cache) async {
+    try {
+      final FileInfo? note = await cache.kept.getFileFromCache(
+        kForkEmojiPreloadMarkKey,
+      );
+      return note == null ? null : await note.file.readAsString();
+    } on Object {
+      return null;
+    }
+  }
+
+  static Future<void> _writeMark(
+    ForkPooledImageCacheManager cache,
+    String mark,
+  ) async {
+    try {
+      await cache.kept.putFile(
+        'fork://emoji-preload-mark',
+        utf8.encode(mark),
+        key: kForkEmojiPreloadMarkKey,
+        maxAge: kForkKeptImagesStalePeriod,
+        fileExtension: 'txt',
+      );
+    } on Object {
+      // Without the note the next start looks on disk again.
+    }
+  }
 
   /// Fetches the [stills] the device lacks, in their order. Completes when
   /// nothing asked for so far is waiting or being fetched.
