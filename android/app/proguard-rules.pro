@@ -26,3 +26,9 @@
 
 # Fork: embedded FCM distributor fallback for push notifications.
 -keep class org.unifiedpush.android.embedded_fcm_distributor.** { *; }
+
+# Fork: keep the class names of Flutter plugins (tyne-chat/tyne#1082). Upstream's
+# BackgroundFlutterEngine leaves plugins out of the push engine by class name, and R8 renamed
+# audio_service's and LiveKit's: audio_service then started the full app, with no screen, on every
+# push that found Tyne not running (tyne-chat/tyne#210).
+-keepnames class * implements io.flutter.embedding.engine.plugins.FlutterPlugin
