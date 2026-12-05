@@ -297,6 +297,25 @@ class ForkThreadRowUnread extends ConsumerWidget {
   }
 }
 
+/// What [ForkThreadRowUnread] shows, for the row's screen reader label, in
+/// upstream's guild rail wording: "2 mentions" or "unread" (tyne-chat/tyne#1117).
+List<String> forkThreadRowUnreadSemantics(
+  WidgetRef ref,
+  String threadId,
+  FluxerLocalizations l10n,
+) {
+  final UnreadState? unread = watchForkThreadUnread(ref, threadId);
+  if (unread == null || !unread.hasUnread) {
+    return const <String>[];
+  }
+  return <String>[
+    if (unread.mentionCount > 0)
+      l10n.guildNavbarGuildMentions(unread.mentionCount)
+    else
+      l10n.guildNavbarGuildUnread,
+  ];
+}
+
 /// Moves the threads with unread messages to the front of [threads],
 /// keeping the order within each part.
 void forkSortThreadsWithNewsFirst(WidgetRef ref, List<Channel> threads) {
