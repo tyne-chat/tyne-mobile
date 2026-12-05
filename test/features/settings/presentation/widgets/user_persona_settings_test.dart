@@ -279,6 +279,16 @@ void main() {
       expect(find.byIcon(PhosphorIconsBold.trash), findsNWidgets(2));
     });
 
+    testWidgets("screen readers name each persona's edit and delete buttons "
+        '(tyne-chat/tyne#1117)', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpSettings(tester, personas: allPersonas);
+
+      expect(find.bySemanticsLabel('Edit persona'), findsNWidgets(2));
+      expect(find.bySemanticsLabel('Delete Persona'), findsNWidgets(2));
+      semantics.dispose();
+    });
+
     testWidgets('filters personas using search query and shows empty search', (
       tester,
     ) async {
