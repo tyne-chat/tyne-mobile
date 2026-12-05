@@ -4,7 +4,8 @@
 // creates a notifier once per provider element and reuses it on every rebuild,
 // automatic retries after build() throws included, so "once" needs all of:
 // - build() cannot throw: it only returns or assigns literals, null, const
-//   values, parameters and fields, and calls `ref.listen` and `ref.onDispose`
+//   values (resolved reads of `const` variables and enum values included),
+//   parameters and fields, and calls `ref.listen` and `ref.onDispose`
 //   (Riverpod runs listeners, fireImmediately ones too, guarded);
 // - the class never calls `invalidateSelf()`;
 // - no production code invalidates or refreshes its provider
@@ -15,6 +16,7 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 
 import '../ir.dart';
 import '../provider_invalidations.dart';
@@ -209,7 +211,9 @@ class _SafeBuild {
     DoubleLiteral() ||
     SimpleStringLiteral() => true,
     AdjacentStrings(:final strings) => strings.every(value),
-    SimpleIdentifier(:final String name) => names.contains(name),
+    SimpleIdentifier(:final String name) =>
+      names.contains(name) || _constReference(e),
+    PrefixedIdentifier() || PropertyAccess() => _constReference(e),
     ParenthesizedExpression(:final Expression expression) => value(expression),
     InstanceCreationExpression(:final bool isConst) => isConst,
     TypedLiteral(:final constKeyword) when constKeyword != null => true,
@@ -217,6 +221,21 @@ class _SafeBuild {
     SetOrMapLiteral(:final elements) => elements.every(_element),
     _ => false,
   };
+
+  /// A read of a `const` variable: a static or top-level `const`, or an enum
+  /// value (`CloudComposerAttachments.empty`, tyne-chat/tyne#1119). Known only
+  /// from the resolved unit; a `static final` (initialised on first read) or a
+  /// getter runs code, and an unresolved name may be either.
+  bool _constReference(Expression e) {
+    final Expression? resolved = resolvedTwin(e);
+    final Element? element = switch (resolved) {
+      SimpleIdentifier() => resolved.element,
+      PrefixedIdentifier() => resolved.identifier.element,
+      PropertyAccess() => resolved.propertyName.element,
+      _ => null,
+    };
+    return element is GetterElement && element.variable.isConst;
+  }
 
   bool _element(CollectionElement element) => switch (element) {
     Expression() => value(element),
