@@ -248,8 +248,7 @@ class FluxerUnifiedPushService : UnifiedPushService() {
             val loader = FlutterInjector.instance().flutterLoader()
             loader.startInitialization(context)
             loader.ensureInitializationComplete(context, null)
-            // Fork: without audio_service, so a push does not start the full app (tyne-chat/tyne#210).
-            val engine = ForkPushEngine(context)
+            val engine = BackgroundFlutterEngine(context)
             try {
                 GeneratedPluginRegistrant.registerWith(engine)
                 FluxerUnifiedPushBackgroundBridge.registerWith(engine)
