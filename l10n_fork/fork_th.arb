@@ -401,5 +401,7 @@
     "appLockRowDescriptionTyne": "ต้องใช้รหัส PIN เพื่อเปิด Tyne",
     "appLockRowDescriptionEnabledImmediatelyTyne": "เปิดอยู่ ล็อกทันทีที่คุณออกจาก Tyne",
     "appLockRowDescriptionWithBiometricTyne": "ต้องใช้รหัส PIN หรือ {method} เพื่อเปิด Tyne",
-    "stageJoinClientUnsupportedTyne": "ยังเข้าร่วมเวทีนี้จากการเชื่อมต่อนี้ไม่ได้ รีสตาร์ท Tyne แล้วลองอีกครั้ง"
+    "stageJoinClientUnsupportedTyne": "ยังเข้าร่วมเวทีนี้จากการเชื่อมต่อนี้ไม่ได้ รีสตาร์ท Tyne แล้วลองอีกครั้ง",
+    "messageA11yAccount": "บัญชี: {name}",
+    "personaRemoveTagPair": "ลบคู่แท็ก"
 }

@@ -1580,4 +1580,12 @@ class ForkLocalizationsLt extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'Prie šios scenos per šį ryšį kol kas prisijungti negalima. Paleiskite „Tyne“ iš naujo ir bandykite dar kartą.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Paskyra: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Pašalinti žymų porą';
 }
