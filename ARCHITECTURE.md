@@ -218,8 +218,9 @@ its media service from any engine (tyne-chat/tyne#210).
 - **Updater** (`core/updater`), **inline timestamps** (picker sheet, composer chips, message pills),
   **quick switcher** additions (persistent recents, notes, threads, the floating button), and the
   fork's translation catalogues (`l10n_fork/`, used as `l10n.fork.<key>`).
-- **Starts without a screen** (tyne-chat/tyne#210): the push engine leaves audio_service out
-  (`android/app/src/main/kotlin/com/fluxer/ForkPushEngine.kt`). The crash-report flag is set only on
+- **Starts without a screen** (tyne-chat/tyne#210): the push engine, upstream's
+  `BackgroundFlutterEngine` since tyne-chat/tyne#1082, leaves audio_service out; release builds keep
+  plugins' class names for its list (`android/AGENTS.md`). The crash-report flag is set only on
   screen (`app_foreground_session_watchdog.dart`). Measure is started again at the first resume when
   the start had no screen (`core/observability/fork_measure_start_on_resume.dart`).
 - **Build identity:** `tool/dart_defines/canary.json` (`FORK_*` defines), Android's `canary` flavour
