@@ -1512,4 +1512,12 @@ class ForkLocalizationsTh extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'ยังเข้าร่วมเวทีนี้จากการเชื่อมต่อนี้ไม่ได้ รีสตาร์ท Tyne แล้วลองอีกครั้ง';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'บัญชี: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'ลบคู่แท็ก';
 }

@@ -30,6 +30,7 @@
             "guildCommandInputOptional",
             "guildCommandName",
             "guildEmojiSortName",
+            "messageA11yAccount",
             "personaAliasLabel",
             "personaGallerySortName",
             "personaGalleryTitle",
@@ -100,6 +101,7 @@
             "guildCommandScript",
             "guildCommandSectionInput",
             "guildEmojiAllSection",
+            "messageA11yAccount",
             "personaAliasLabel",
             "personaReactionsAccount",
             "personaSectionTitle",
@@ -117,6 +119,7 @@
         "nl": [
             "guildCommandScript",
             "guildEmojiAllSection",
+            "messageA11yAccount",
             "personaAliasLabel",
             "personaGalleryViewAvatars",
             "personaReactionsAccount"
