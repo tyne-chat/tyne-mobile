@@ -143,6 +143,9 @@ jobs:
           MEASURE_API_URL: ${{ secrets.TYNE_MEASURE_API_URL }}
           MEASURE_ANDROID_API_KEY_CANARY: ${{ secrets.TYNE_MEASURE_ANDROID_API_KEY_CANARY }}
         run: |
+          # GitHub runs a step's script with -e, which ended the job at the first failed build,
+          # before the turns below (tyne-chat/tyne#1110): this script reads the build's status itself.
+          set +e
           set -uo pipefail
           init="$HOME/.gradle/init.d/fork_maven_central_mirror.init.gradle"
           mkdir -p "$(dirname "$init")"
@@ -169,12 +172,16 @@ jobs:
               [ "$i" = 0 ] || echo "::notice::Built on attempt $((i + 1)), with artifacts from $source."
               exit 0
             fi
-            if ! grep -Eq "Received status code (429|5[0-9][0-9])|Could not (GET|HEAD) 'https?://|Could not get resource 'https?://|(Read|Connect) timed out|Connection reset|terminated the handshake|disabled due to earlier error" "$log"; then
+            # "Could not parse POM" and "Could not find" are what Gradle says when the Plugin Portal
+            # passes a request on to Maven Central and Maven Central refuses it (the second run of
+            # 1.2.36). A dependency that really does not exist is then tried on every turn before the
+            # job fails.
+            if ! grep -Eq "Received status code (429|5[0-9][0-9])|Could not (GET|HEAD) 'https?://|Could not get resource 'https?://|Could not parse POM https?://|Could not find [A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+\\.\$|(Read|Connect) timed out|Connection reset|terminated the handshake|disabled due to earlier error" "$log"; then
               echo "::error::Attempt $((i + 1)) failed, not while downloading: not tried again. Its output is in the group above."
               exit "$rc"
             fi
             reason=$(grep -Eo -m1 "Received status code [0-9]+ from server: [A-Za-z ]+" "$log" ||
-              grep -Eo -m1 "(Read|Connect) timed out|Connection reset|terminated the handshake|Could not (GET|HEAD) 'https?://[^/']+" "$log" || true)
+              grep -Eo -m1 "(Read|Connect) timed out|Connection reset|terminated the handshake|Could not (GET|HEAD) 'https?://[^/']+|Could not parse POM https?://[^/]+|Could not find [A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+" "$log" || true)
             echo "::warning::Attempt $((i + 1)) could not download from $source (${reason:-see its output})."
           done
           echo "::error::Every attempt failed while downloading, from Maven Central and from Google's mirror."
