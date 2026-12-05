@@ -8,6 +8,9 @@ import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_rendering_policy.dart';
 
+// Fork imports.
+import 'package:fluxer_app/shared/utils/emoji/fork_emoji_still_memory.dart';
+
 Future<void> prefetchEmojiPickerCustomEmojis({
   required BuildContext context,
   required List<GuildEmojiEntry> emojis,
@@ -26,6 +29,11 @@ Future<void> prefetchEmojiPickerCustomEmojis({
   var nextIndex = 0;
   Future<void> prefetchUrl(String url, String cacheKey) async {
     if (!context.mounted || (isCancelled?.call() ?? false)) {
+      return;
+    }
+    // Fork: a still that is held decoded is painted from there; decoding it
+    // here again would be for nothing (tyne-chat/tyne#1104).
+    if (forkEmojiStillMemory.holds(cacheKey)) {
       return;
     }
     try {
