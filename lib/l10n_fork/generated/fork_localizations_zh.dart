@@ -1477,6 +1477,14 @@ class ForkLocalizationsZh extends ForkLocalizations {
 
   @override
   String get stageJoinClientUnsupportedTyne => '暂时无法通过当前连接加入此舞台。请重启 Tyne 后重试。';
+
+  @override
+  String messageA11yAccount(String name) {
+    return '账号：$name';
+  }
+
+  @override
+  String get personaRemoveTagPair => '移除标签对';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2953,4 +2961,12 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
   @override
   String get stageJoinClientUnsupportedTyne =>
       '目前無法透過此連線加入這個舞台。請重新啟動 Tyne 後再試一次。';
+
+  @override
+  String messageA11yAccount(String name) {
+    return '帳號：$name';
+  }
+
+  @override
+  String get personaRemoveTagPair => '移除標籤組';
 }
