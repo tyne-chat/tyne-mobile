@@ -1531,6 +1531,14 @@ class ForkLocalizationsEn extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'This stage can\'t be joined from this connection yet. Restart Tyne and try again.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Account: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Remove tag pair';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3060,6 +3068,14 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'This stage can\'t be joined from this connection yet. Restart Tyne and try again.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Account: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Remove tag pair';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4589,4 +4605,12 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'This stage can\'t be joined from this connection yet. Restart Tyne and try again.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Account: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Remove tag pair';
 }

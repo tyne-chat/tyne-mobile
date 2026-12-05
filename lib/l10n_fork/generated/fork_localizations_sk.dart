@@ -1577,4 +1577,12 @@ class ForkLocalizationsSk extends ForkLocalizations {
   @override
   String get stageJoinClientUnsupportedTyne =>
       'K tomuto pódiu sa cez toto pripojenie zatiaľ nemôžete pridať. Reštartujte Tyne a skúste to znova.';
+
+  @override
+  String messageA11yAccount(String name) {
+    return 'Účet: $name';
+  }
+
+  @override
+  String get personaRemoveTagPair => 'Odobrať pár značiek';
 }
