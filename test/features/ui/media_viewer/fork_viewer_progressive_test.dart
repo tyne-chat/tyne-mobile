@@ -2104,7 +2104,9 @@ void main() {
     testWidgets(
       'reversed drag returning to same page keeps in-flight neighbor preload alive, and mid-jump drag cancels strip jump settle',
       (WidgetTester tester) async {
-        tester.view.physicalSize = const Size(1200, 800);
+        // The compact layout: its thumbnail strip animates to the page, while
+        // upstream's mouse carousel jumps there (55640c82bd).
+        tester.view.physicalSize = const Size(400, 800);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
 
