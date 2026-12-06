@@ -16,6 +16,10 @@ import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/media/fork_synced_emoji_clock.dart';
 import 'package:fluxer_app/core/media/fork_synced_emoji_completer.dart';
 import 'package:fluxer_app/core/media/fork_synced_emoji_image_cache.dart';
+import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
+import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme.dart';
+import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_rendering_policy.dart';
 import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
 import 'package:fluxer_app/features/ui/input/emoji_inline_token.dart';
@@ -130,8 +134,20 @@ List<({CachedNetworkImageProvider provider, int? frame})> _emojiImages(
       ),
 ];
 
+final ThemeData _theme = () {
+  final colorTheme = buildDarkColorTheme();
+  return buildFluxerTheme(
+    colorTheme: colorTheme,
+    textTheme: FluxerTextTheme.fromColors(colorTheme),
+    layoutTheme: FluxerLayoutTheme.scaled(),
+  );
+}();
+
 Widget _app(Widget child) => ProviderScope(
   child: MaterialApp(
+    // Upstream's message emoji sit in a FluxerTooltip, which reads the app's
+    // motion theme.
+    theme: _theme,
     locale: kTestLocale,
     localizationsDelegates: fluxerLocalizationsDelegates,
     supportedLocales: FluxerLocalizations.supportedLocales,
