@@ -2,6 +2,9 @@ import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
+
 class GuildSidebarLineReveal extends StatefulWidget {
   const GuildSidebarLineReveal({
     required this.shown,
@@ -85,7 +88,7 @@ class _GuildSidebarLineRevealState extends State<GuildSidebarLineReveal>
       animation: _slide,
       builder: (BuildContext context, Widget? child) =>
           IgnorePointer(ignoring: _slide.isAnimating, child: child),
-      child: AnimatedSize(
+      child: ForkAnimatedSize(
         duration: _animate
             ? context.motion.panel
             : FluxerMotionTheme.suppressedDuration,
