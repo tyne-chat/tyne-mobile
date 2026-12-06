@@ -782,9 +782,11 @@ void main() {
       await tester.pump();
       expect(find.byType(ForkMediaViewerTouchControls), findsNothing);
       final FluxerLocalizations l10n = _l10n(tester);
+      // Upstream's mouse layout has an action bar instead of an options
+      // button (55640c82bd).
       for (final String tooltip in <String>[
         l10n.mediaViewerClose,
-        l10n.mediaViewerOptions,
+        l10n.mediaViewerRotateClockwise,
         l10n.mediaViewerNextAttachment,
       ]) {
         expect(
