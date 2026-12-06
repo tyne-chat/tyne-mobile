@@ -953,8 +953,8 @@
       "file": "lib/core/providers/gateway/gateway_provider.dart",
       "symbol": "dispatcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098): the function, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review.",
-      "hash": "366ef0220cb447e6"
+      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review.",
+      "hash": "d9e6a44d6fdf9f53"
     },
     {
       "linter": "safety",
@@ -2112,6 +2112,128 @@
       "symbol": "VoiceSession._roomsInTeardown",
       "reason": "Checked in source (tyne-chat/tyne#1119): holds rooms whose disconnect is in flight, each removed in _disconnectAndDisposeRoomImpl's finally; kept across build() so late events from the previous account's room stay ignored after _forkResetOnBuild resets _intentionalLiveKitTeardown.",
       "hash": "5dc1eb0ed718545b"
+    },
+    {
+      "linter": "safety",
+      "rule": "chat-layout",
+      "file": "lib/features/chat/presentation/widgets/channel/channel_header.dart",
+      "enclosing": "ChannelHeader._buildWideBar",
+      "reason": "Checked in source (tyne-chat/tyne#1137): upstream's 6eba5770a0 wraps the wide header row in a `LayoutBuilder` only to hand `constraints.maxWidth` to `ChannelHeaderToolbar` for its overflow layout. The builder mutates nothing, and its subtree (back button, left section, toolbar) holds no `MessageList`; the left section, toolbar, search toggle and field and overflow button change state only from pointer events, menus and post-frame callbacks.",
+      "hash": "7db47bb778ebb3dc"
+    },
+    {
+      "linter": "safety",
+      "rule": "chat-layout",
+      "file": "lib/features/chat/presentation/widgets/messages/message_item.dart",
+      "enclosing": "_MessageItemState.didChangeDependencies",
+      "reason": "Checked in source (tyne-chat/tyne#1137): upstream's ff81e08981 sets `_hoverAllowed` once, in the first `didChangeDependencies` (`_hoverGate == null`), which runs while the row mounts, before its first build. Its only listener then is `_hoverState` -> `_syncActionBarPortal` from `initState`; with every other hover notifier still false, `_actionBarActive` is false whatever the gate says, so it shows or hides nothing and marks no widget dirty.",
+      "hash": "b91c1263d1fc1007"
+    },
+    {
+      "linter": "safety",
+      "rule": "real-time-stopwatch",
+      "file": "lib/features/ui/input_hold/fluxer_input_hold_scope.dart",
+      "enclosing": "_InputHoldTracker.releaseOnInputOutside",
+      "symbol": "_clock",
+      "target": "decides",
+      "reason": "Reviewed in source (tyne-chat/tyne#1137): upstream's 6eba5770a0 times input against a 400 ms window in `_InputHoldTracker`, a process-wide singleton. `clock.stopwatch()` would not make tests steerable here: package:clock binds the stopwatch to the clock of the zone that creates it, and flutter_test runs each testWidgets body in a new FakeAsync, so after the first test it would read that test's frozen clock. Behaviour in the app is the same either way, and no fork test depends on the window.",
+      "hash": "87e10fe1a9d5957f"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._notifications",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. A lazily created plugin handle.",
+      "hash": "cef3ff5286de9975"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._expectedSelfRole",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Set by expectSelfRole before a command; _consumeSelfTransition drops it after 10 s.",
+      "hash": "2df7ac767a0488c5"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._requestsChannelId",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. _onRequestsChanged clears it when the stage goes away or changes.",
+      "hash": "e150d25c295caa4d"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._requestingUserIds",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. _onRequestsChanged clears it when the stage goes away or changes.",
+      "hash": "bffba3ec803e0545"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._audience",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. _onStageChanged resets the previous account's StageAudience when the account changes.",
+      "hash": "d8cb97cac0112e34"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._ended",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Only counts for 10 s after a stage ends (_endedRecently).",
+      "hash": "67249d5c6f07ef0e"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._musicKey",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Waiting-music state, recomputed by _onMusicSignal whenever the stage connection or its live state changes.",
+      "hash": "23ef165106bfe3f3"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._musicOn",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Waiting-music state, recomputed by _onMusicSignal whenever the stage connection or its live state changes.",
+      "hash": "7b29e328ce523bb7"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._musicSettled",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Waiting-music state, recomputed by _onMusicSignal whenever the stage connection or its live state changes.",
+      "hash": "3166a33039d59141"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._recentlySpeaking",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Set by _onMusicSignal while anyone speaks; the quiet timer clears it.",
+      "hash": "50e832455a0a6537"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._musicSettleTimer",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Restarted by _onMusicSignal on each new stage key; cancelled in onDispose.",
+      "hash": "9f5311151341fbc0"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
+      "symbol": "StageSessionEffects._quietTimer",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Started and cancelled by _onMusicSignal; cancelled in onDispose.",
+      "hash": "27969df3a00ce428"
     }
   ]
 }
