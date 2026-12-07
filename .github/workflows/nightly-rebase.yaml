@@ -158,16 +158,32 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # The version the branch builds with, as its release workflows and the builder image take it
+      # (tyne-chat/tyne#1164): upstream's pin (tool/fdroid/flutter_version.txt, which its CI uses),
+      # or the fork's tool/fork_flutter_version.txt when that is newer. Never `stable` unpinned: a
+      # new stable release failed the fork's analysis gate overnight (3.50.0 on 2026-11-11,
+      # tyne-chat/tyne#607). From the branch before the rebase, so a Flutter upgrade upstream
+      # reaches the gate the night after it lands, once the fork has passed with it.
+      - name: Flutter version
+        id: flutter-version
+        run: |
+          if [ -f tool/fork_flutter_version.sh ]; then
+            version="$(bash tool/fork_flutter_version.sh)"
+          else
+            version="$(tr -d '[:space:]' < tool/fdroid/flutter_version.txt)"
+          fi
+          if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Not a Flutter release version: '$version'"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Set up Flutter
         id: flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
-          # The version upstream's CI pins (dart-analyze.yml on canary). Unpinned, a new stable release
-          # fails the fork's analysis gate overnight (3.50.0 on 2026-11-11, tyne-chat/tyne#607): move it
-          # when upstream does (3.50.2 in upstream's 9a9b4a1753, 2026-12-07), and rebuild the
-          # builder image with scripts/build_builder_image.sh.
-          flutter-version: 3.50.2
+          flutter-version: ${{ steps.flutter-version.outputs.version }}
           cache: true
 
       - name: Set up Rust (Native Markdown Parser)
