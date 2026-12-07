@@ -12,6 +12,7 @@
 // longest ago.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
@@ -21,6 +22,7 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 // ignore: implementation_imports
 import 'package:cached_network_image_ce/src/cache/default_cache_manager.dart'
     as io_cache;
+import 'package:cryptography/cryptography.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_batcher.dart';
 import 'package:fluxer_app/core/media/fork_image_http_client.dart';
 import 'package:http/http.dart' as http;
@@ -28,6 +30,17 @@ import 'package:path_provider/path_provider.dart';
 
 /// How long the copy of an answer that is not kept stays for its reader.
 const Duration kForkUnkeptAnswerLifetime = Duration(minutes: 1);
+
+/// The folder under the system's temporary files where the package puts the
+/// copies of answers it does not keep.
+const String _kUnkeptCopiesFolder = 'cached_network_image_ce_nocache';
+
+/// Names the folder of each cache's copies there, as the package does.
+final Sha256 _kUnkeptCopiesSha256 = Sha256();
+
+/// How often, and how long apart, a copy not written yet is looked for again.
+const int _kUnkeptCopyTries = 10;
+const Duration _kUnkeptCopyRetry = Duration(milliseconds: 200);
 
 /// How many small images the pool of their own holds.
 const int kForkKeptImagesMaxObjects = 30000;
@@ -287,25 +300,56 @@ class ForkUnkeptAnswers {
     return true;
   }
 
-  // The package hands the reader a copy next to the system's temporary files,
-  // named after the cache file, and never deletes it.
+  // The package hands the reader a copy named
+  // `<cache file>_<time>_<count>.<extension>`, in a folder under the system's
+  // temporary files named after the cache's own folder, and deletes it only
+  // once it hands out another copy minutes later. It writes the copy after
+  // asking whether to keep the answer, so a copy not there yet is looked for
+  // again.
   void _deleteCopyLater(File cacheFile) {
-    final String prefix = '${cacheFile.uri.pathSegments.last}.';
-    Timer(_lifetime, () async {
+    final int rejectedAt = DateTime.now().microsecondsSinceEpoch;
+    final String name = cacheFile.uri.pathSegments.last;
+    final int dot = name.lastIndexOf('.');
+    final String stem = dot < 0 ? name : name.substring(0, dot);
+    final String extension = dot < 0 ? '' : name.substring(dot);
+    final RegExp copy = RegExp(
+      '^${RegExp.escape(stem)}_(\\d+)_\\d+${RegExp.escape(extension)}\$',
+    );
+    Future<void> delete(int triesLeft) async {
+      bool deletedThisCopy = false;
       try {
-        await for (final FileSystemEntity entity
-            in Directory.systemTemp.list()) {
-          final String name = entity.uri.pathSegments.last;
-          if (entity is File &&
-              name.startsWith(prefix) &&
-              name.endsWith('.nocache')) {
+        final Directory copies = await _unkeptCopies(cacheFile.parent);
+        await for (final FileSystemEntity entity in copies.list()) {
+          final RegExpMatch? match = copy.firstMatch(
+            entity.uri.pathSegments.last,
+          );
+          if (entity is File && match != null) {
             await entity.delete();
+            deletedThisCopy |= int.parse(match.group(1)!) >= rejectedAt;
           }
         }
       } on FileSystemException {
-        return;
+        // The folder is not there yet, or a copy went while it was listed.
       }
-    });
+      if (!deletedThisCopy && triesLeft > 0) {
+        Timer(_kUnkeptCopyRetry, () => delete(triesLeft - 1));
+      }
+    }
+
+    Timer(_lifetime, () => delete(_kUnkeptCopyTries));
+  }
+
+  static Future<Directory> _unkeptCopies(Directory cacheFolder) async {
+    final Hash digest = await _kUnkeptCopiesSha256.hash(
+      utf8.encode(cacheFolder.path),
+    );
+    final String folder = digest.bytes
+        .take(8)
+        .map((int byte) => byte.toRadixString(16).padLeft(2, '0'))
+        .join();
+    return Directory(
+      '${Directory.systemTemp.path}/$_kUnkeptCopiesFolder/$folder',
+    );
   }
 }
 
