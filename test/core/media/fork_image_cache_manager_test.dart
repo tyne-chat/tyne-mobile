@@ -168,7 +168,7 @@ void main() {
                 )
                 .firstWhere((FileResponse response) => response is FileInfo)
             as FileInfo;
-    expect(info.file.path, endsWith('.nocache'));
+    expect(info.file.path, contains('/cached_network_image_ce_nocache/'));
     await waitUntil(
       () => !info.file.existsSync(),
       'the copy of the answer that was not kept to be deleted',
