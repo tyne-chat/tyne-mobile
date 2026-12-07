@@ -137,10 +137,19 @@ jobs:
       - name: Show the toolchain
         run: xcodebuild -version
 
+      - name: Flutter version
+        id: flutter-version
+        # Upstream's pin, or the fork's tool/fork_flutter_version.txt when that is newer
+        # (tyne-chat/tyne#1164).
+        run: |
+          version="$(bash tool/fork_flutter_version.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ steps.flutter-version.outputs.version }}
           # Fork: GitHub's cache storage is slow from a Mac of our own; download from Google there.
           cache: ${{ runner.environment != 'self-hosted' }}
 
