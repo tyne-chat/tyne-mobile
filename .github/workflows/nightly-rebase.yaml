@@ -165,8 +165,9 @@ jobs:
           channel: stable
           # The version upstream's CI pins (dart-analyze.yml on canary). Unpinned, a new stable release
           # fails the fork's analysis gate overnight (3.50.0 on 2026-11-11, tyne-chat/tyne#607): move it
-          # when upstream does.
-          flutter-version: 3.50.0
+          # when upstream does (3.50.2 in upstream's 9a9b4a1753, 2026-12-07), and rebuild the
+          # builder image with scripts/build_builder_image.sh.
+          flutter-version: 3.50.2
           cache: true
 
       - name: Set up Rust (Native Markdown Parser)
@@ -198,12 +199,14 @@ jobs:
 
       # What the packages' native build hooks built (webcrypto's BoringSSL, velopack's and the
       # markdown parser's Rust, sqlite, zstd), kept from night to night: the first `dart run`
-      # of a run built them all, about 140 s (tyne-chat/tyne#1087). Restoring an older entry is
-      # safe: Dart reruns a hook whenever an input it declared changed, and the markdown parser's
-      # hook declares every file of the parser's sources, so the parser is rebuilt (by cargo,
-      # incrementally) whenever the `fluxer` pointer brings new sources. Saved by "Save the
-      # build hooks' output" at the end of this job, like the Gradle cache, and only this job
-      # uses it.
+      # of a run built them all, about 140 s (tyne-chat/tyne#1087). Dart reruns a hook whenever
+      # an input it declared changed, and the markdown parser's hook declares every file of the
+      # parser's sources, so the parser is rebuilt (by cargo, incrementally) whenever the
+      # `fluxer` pointer brings new sources. A CMake build (webcrypto's) records the package
+      # versions it was made with and breaks when the lock moves them, so the app's setup
+      # commands drop such builds after `flutter pub get` (rebase/prune_hook_builds.py,
+      # tyne-chat/tyne#1159). Saved by "Save the build hooks' output" at the end of this job,
+      # like the Gradle cache, and only this job uses it.
       - name: Restore the build hooks' output
         id: hooks-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
