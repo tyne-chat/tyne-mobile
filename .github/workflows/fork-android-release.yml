@@ -113,11 +113,19 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Flutter version
+        id: flutter-version
+        # Upstream's pin, or the fork's tool/fork_flutter_version.txt when that is newer
+        # (tyne-chat/tyne#1164).
+        run: |
+          version="$(bash tool/fork_flutter_version.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Set up Flutter
         uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
         with:
           channel: stable
-          flutter-version: 3.50.2
+          flutter-version: ${{ steps.flutter-version.outputs.version }}
 
       - name: Install Rust
         run: |

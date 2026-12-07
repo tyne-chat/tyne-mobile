@@ -22,7 +22,10 @@ void main() {
     final String fdroidVersion = File(
       '${root.path}/tool/fdroid/flutter_version.txt',
     ).readAsStringSync().trim();
-    final RegExp pin = RegExp(r'flutter-version:\s*(\S+)');
+    // Fork: literal pins only. The fork's workflows read the version at run
+    // time from tool/fork_flutter_version.sh, which
+    // fdroid_dart_defines_fork_test.dart checks (tyne-chat/tyne#1164).
+    final RegExp pin = RegExp(r'flutter-version:\s*(?!\$\{\{)(\S+)');
     final Set<String> ciVersions = <String>{
       for (final FileSystemEntity entity in Directory(
         '${root.path}/.github/workflows',

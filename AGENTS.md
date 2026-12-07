@@ -23,6 +23,9 @@ or `GEMINI.md` to the repository: both tools read this file.
   `AGENTS.md` covers the server side, personas, and the rules for issues, reviews and network calls
   that apply here too. All issues live on `tyne-chat/tyne`.
 - iOS builds run in GitHub Actions and ship through TestFlight.
+- Flutter's version is upstream's `tool/fdroid/flutter_version.txt`, or `tool/fork_flutter_version.txt`
+  when that is newer (to go ahead of upstream). The fork's workflows, the nightly gate and the builder
+  image read it through `tool/fork_flutter_version.sh`: never pin it by hand (tyne-chat/tyne#1164).
 
 ## Architecture and folder guides
 
