@@ -807,6 +807,10 @@ class Outbox {
           content: message.content,
           stickerIds: message.stickers.map((MessageSticker s) => s.id).toList(),
         );
+        _ctx.sender.forkRecordPersonaSentEmojis(
+          message.content,
+          retryPersonaData,
+        );
       }
       commitDeliveredOptimisticSend(
         channelId: message.channelId,
