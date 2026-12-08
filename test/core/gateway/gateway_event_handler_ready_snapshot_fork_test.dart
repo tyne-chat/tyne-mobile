@@ -20,6 +20,7 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_dart/gateway_client/event_parser.dart';
@@ -66,7 +67,7 @@ Future<FluxerDatabase> _sendReady(
   );
   (guild['properties'] as Map<String, dynamic>)['owner_id'] = 'someone-else';
   (guild['roles'] as List<Map<String, Object?>>).first['permissions'] =
-      (Permission.viewChannel.value | Permission.addReactions.value).toString();
+      (PermissionBits.viewChannel | PermissionBits.addReactions).toString();
   guild['members'] = <Map<String, Object?>>[
     <String, Object?>{
       'user': <String, Object?>{'id': user.id},
@@ -214,7 +215,7 @@ void main() {
       );
 
       expect(outcome.shouldCache, isTrue);
-      expect(hasPermission(outcome.value, Permission.addReactions), isTrue);
+      expect(hasPermission(outcome.value, PermissionBits.addReactions), isTrue);
       expect(adapter.requestedPaths, isEmpty);
     },
   );
@@ -259,7 +260,7 @@ void main() {
         final int? bits = caches.effective[channelId];
         expect(bits, isNotNull, reason: channelId);
         expect(
-          hasPermission(bits!, Permission.addReactions),
+          hasPermission(bits!, PermissionBits.addReactions),
           isTrue,
           reason: channelId,
         );
