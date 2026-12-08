@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -16,10 +15,11 @@ import 'package:fluxer_app/features/settings/presentation/widgets/guild/guild_se
 import 'package:fluxer_app/features/settings/providers/guild/guild_settings_tab_providers.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const String _guild = 'g';
 const String _denied = 'You do not have permission to view this settings tab.';
-final int _manage = Permission.manageCommands.value;
+const int _manage = PermissionBits.manageCommands;
 
 /// The real provider, with a value in place of working one out from the database.
 class _Permissions extends GuildPermissions {

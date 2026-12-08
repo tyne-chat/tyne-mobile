@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -20,6 +19,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' show RenderSpoilers;
 
 import '../../../../../helpers/instance_runtime_config_override.dart';
@@ -173,7 +173,7 @@ void main() {
       await _pumpMessage(
         tester,
         _message(personaName: 'Ash', commandName: 'roll'),
-        channelPermissions: Permission.manageCommands.value,
+        channelPermissions: PermissionBits.manageCommands,
       );
       final SemanticsData manager = _messageNode('Ash, Made with /roll, hello');
       expect(_actions(manager), contains('Edit /roll'));
