@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
@@ -24,6 +23,7 @@ import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_app/shared/widgets/rebuild_safe_layout_builder.dart';
 import 'package:fluxer_app/shared/widgets/unicode_emoji_widget.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 const double _kSignalSize = 40;
@@ -306,7 +306,7 @@ class _SignalBarStripState extends ConsumerState<SignalBarStrip> {
                       guildPermissionsProvider(watchAccountUserId(ref)),
                     )[widget.guildId] ??
                     0) &
-                Permission.manageGuild.value) !=
+                PermissionBits.manageGuild) !=
             0;
     _canReset = canReset;
     final String? currentUserId = ref.watch(currentUserIdProvider);
