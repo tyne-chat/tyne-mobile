@@ -18,11 +18,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/providers/app/app_startup_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
-import 'package:fluxer_app/core/synced_preferences/usage_frecency.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/data/message_translation_service.dart';
@@ -51,6 +49,7 @@ import 'package:fluxer_app/features/profile/providers/persona_blocks_provider.da
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_app/shared/widgets/unicode_emoji_widget.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart'
     show FluxerClient, MessageReferenceType;
 
@@ -198,19 +197,6 @@ class _EmptyEmojiPins extends EmojiPinsNotifier {
   Future<EmojiPins> build() async => EmojiPins.empty;
 }
 
-class _RecordingExpressionUsage extends ExpressionUsage {
-  final List<String> trackedKeys = <String>[];
-
-  @override
-  Future<Map<String, UsageEntry>> build(ExpressionUsageKind kind) async =>
-      const <String, UsageEntry>{};
-
-  @override
-  Future<void> track(String key) async {
-    trackedKeys.add(key);
-  }
-}
-
 /// Simulates the soft keyboard sharing vertical space beneath [MessageList].
 class _KeyboardHost extends StatelessWidget {
   const _KeyboardHost({required this.keyboardHeight});
@@ -256,7 +242,6 @@ Future<void> _pumpAsyncFrames(WidgetTester tester, {int count = 8}) async {
 Future<
   ({
     _RecordingChatViewModel chat,
-    _RecordingExpressionUsage usage,
     String targetId,
     ValueNotifier<double> keyboardHeight,
   })
@@ -284,7 +269,6 @@ _openSheetAndTriggerUnderfillReanchor(WidgetTester tester) async {
   final _RecordingChatViewModel chat = _RecordingChatViewModel(
     detachedState(seeded, hasMoreNewer: false),
   );
-  final _RecordingExpressionUsage usage = _RecordingExpressionUsage();
 
   await tester.pumpWidget(
     messageListApp(
@@ -305,12 +289,9 @@ _openSheetAndTriggerUnderfillReanchor(WidgetTester tester) async {
         instanceFeatureEnabledProvider(
           LimitKeys.featureGlobalExpressions,
         ).overrideWithValue(false),
-        rankedEmojiUsageKeysProvider.overrideWithValue(
-          const AsyncData<List<String>>(<String>[]),
-        ),
-        expressionUsageProvider(
-          ExpressionUsageKind.emoji,
-        ).overrideWith(() => usage),
+        rankedEmojiUsageKeysProvider(
+          EmojiUsageHistory.reaction,
+        ).overrideWithValue(const AsyncData<List<String>>(<String>[])),
         emojiPinsProvider.overrideWith(_EmptyEmojiPins.new),
         myPersonasProvider.overrideWith(_NoPersonas.new),
         blockedPersonaKeysProvider.overrideWith(_NoBlockedPersonas.new),
@@ -382,12 +363,7 @@ _openSheetAndTriggerUnderfillReanchor(WidgetTester tester) async {
     reason: 'The message action sheet is still open above the remounted list',
   );
 
-  return (
-    chat: chat,
-    usage: usage,
-    targetId: targetId,
-    keyboardHeight: keyboardHeight,
-  );
+  return (chat: chat, targetId: targetId, keyboardHeight: keyboardHeight);
 }
 
 void main() {
@@ -423,7 +399,7 @@ void main() {
       'MessageItem still reacts and closes the sheet', (
     WidgetTester tester,
   ) async {
-    final (:chat, :usage, :targetId, keyboardHeight: _) =
+    final (:chat, :targetId, keyboardHeight: _) =
         await _openSheetAndTriggerUnderfillReanchor(tester);
 
     final Finder thumbsUp = find.descendant(
@@ -439,7 +415,6 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(chat.toggledReactions, <(String, String)>[(targetId, '\u{1F44D}')]);
-    expect(usage.trackedKeys, <String>['unicode:thumbsup']);
     expect(
       find.byType(QuickReactionRow),
       findsNothing,
@@ -453,7 +428,7 @@ void main() {
       'MessageItem dispatches without throwing on State.context', (
     WidgetTester tester,
   ) async {
-    final (:chat, usage: _, :targetId, keyboardHeight: _) =
+    final (:chat, :targetId, keyboardHeight: _) =
         await _openSheetAndTriggerUnderfillReanchor(tester);
 
     await tester.tap(find.text(testL10n.chatMessageReply));
@@ -485,7 +460,7 @@ void main() {
   testWidgets(
     'showMessageBottomSheet still pops when an onQuickReaction callback throws',
     (WidgetTester tester) async {
-      final (:chat, usage: _, :targetId, keyboardHeight: _) =
+      final (:chat, :targetId, keyboardHeight: _) =
           await _openSheetAndTriggerUnderfillReanchor(tester);
       // Close the MessageItem-opened sheet first, then open one directly with a
       // throwing callback to verify the route pop guard on its own.
@@ -612,9 +587,9 @@ void main() {
           instanceFeatureEnabledProvider(
             LimitKeys.featureGlobalExpressions,
           ).overrideWithValue(false),
-          rankedEmojiUsageKeysProvider.overrideWithValue(
-            const AsyncData<List<String>>(<String>[]),
-          ),
+          rankedEmojiUsageKeysProvider(
+            EmojiUsageHistory.reaction,
+          ).overrideWithValue(const AsyncData<List<String>>(<String>[])),
           emojiPinsProvider.overrideWith(_EmptyEmojiPins.new),
           myPersonasProvider.overrideWith(_NoPersonas.new),
           blockedPersonaKeysProvider.overrideWith(_NoBlockedPersonas.new),
@@ -718,9 +693,9 @@ void main() {
           instanceFeatureEnabledProvider(
             LimitKeys.featureGlobalExpressions,
           ).overrideWithValue(false),
-          rankedEmojiUsageKeysProvider.overrideWithValue(
-            const AsyncData<List<String>>(<String>[]),
-          ),
+          rankedEmojiUsageKeysProvider(
+            EmojiUsageHistory.reaction,
+          ).overrideWithValue(const AsyncData<List<String>>(<String>[])),
           emojiPinsProvider.overrideWith(_EmptyEmojiPins.new),
           myPersonasProvider.overrideWith(_NoPersonas.new),
           blockedPersonaKeysProvider.overrideWith(_NoBlockedPersonas.new),
@@ -847,9 +822,9 @@ void main() {
           instanceFeatureEnabledProvider(
             LimitKeys.featureGlobalExpressions,
           ).overrideWithValue(false),
-          rankedEmojiUsageKeysProvider.overrideWithValue(
-            const AsyncData<List<String>>(<String>[]),
-          ),
+          rankedEmojiUsageKeysProvider(
+            EmojiUsageHistory.reaction,
+          ).overrideWithValue(const AsyncData<List<String>>(<String>[])),
           emojiPinsProvider.overrideWith(_EmptyEmojiPins.new),
           myPersonasProvider.overrideWith(_NoPersonas.new),
           blockedPersonaKeysProvider.overrideWith(_NoBlockedPersonas.new),
@@ -940,9 +915,9 @@ void main() {
           instanceFeatureEnabledProvider(
             LimitKeys.featureGlobalExpressions,
           ).overrideWithValue(false),
-          rankedEmojiUsageKeysProvider.overrideWith(
-            (ref) => Future<List<String>>.value(const <String>[]),
-          ),
+          rankedEmojiUsageKeysProvider(
+            EmojiUsageHistory.reaction,
+          ).overrideWith((ref) => Future<List<String>>.value(const <String>[])),
           emojiPinsProvider.overrideWith(
             () => _DelayedEmojiPins(pinsCompleter),
           ),
