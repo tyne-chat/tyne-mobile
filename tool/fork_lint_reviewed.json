@@ -420,8 +420,8 @@
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "target": "argument errorMessage",
       "code": "'Failed to sync messages'",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream ChatViewModel error state string asserted directly by upstream test `chat_view_model_unread_test.dart`.",
-      "hash": "49035d7424b684c7"
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream ChatViewModel error state string asserted directly by upstream test `chat_view_model_unread_test.dart`. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): still upstream's own line (also at the other sync-failure branch), still asserted by upstream's unread test.",
+      "hash": "ffac5ec3d4a0ffbb"
     },
     {
       "linter": "string",
@@ -516,11 +516,11 @@
       "file": "lib/features/voice/providers/voice_session_provider.dart",
       "target": "argument errorMessage",
       "count": 5,
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough).",
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough). Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): no errorMessage call changed (upstream 9179181941 removed the P2P connection reports, 5c68df6678 moved permissions to the SDK).",
       "hash": [
         "07f9a2156114f33b",
+        "0aff1b09bc697867",
         "1ecfbb2053606e80",
-        "408aeb29f3d9d07f",
         "763c00943372f6f7"
       ]
     },
@@ -587,8 +587,8 @@
       "enclosing": "gatewayConnection",
       "symbol": "connection.dispose",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail.",
-      "hash": "ab18090cbd62abb2"
+      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): upstream 5c68df6678 only moved the identify flags to GatewayIdentifyFlagBits; GatewayConnection.dispose() and _closeTransport() in the SDK are unchanged.",
+      "hash": "a4d8cb98382cabfb"
     },
     {
       "linter": "safety",
@@ -627,8 +627,8 @@
       "enclosing": "reactionWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail.",
-      "hash": "ab822ea27265b1eb"
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): upstream c408bb38f7 added a beforeApply hook (MessageWriteBatcher.settle), called inside _applyFlush's try, which still catches Object.",
+      "hash": "9846a2a01af5b9f3"
     },
     {
       "linter": "safety",
@@ -637,8 +637,8 @@
       "enclosing": "connectivityListener",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels connectivity_plus' onConnectivityChanged, an EventChannel.receiveBroadcastStream (method_channel_connectivity.dart), whose cancel() cannot fail.",
-      "hash": "aaeeb92b7a37012e"
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels connectivity_plus' onConnectivityChanged, an EventChannel.receiveBroadcastStream (method_channel_connectivity.dart), whose cancel() cannot fail. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): still onConnectivityChanged; upstream 64598d7a0a and c408bb38f7 changed only the listener's body.",
+      "hash": "c71640bcb5b93f94"
     },
     {
       "linter": "safety",
@@ -866,8 +866,8 @@
       "file": "lib/features/voice/services/mesh/voice_mesh_peer.dart",
       "symbol": "VoiceMeshPeer",
       "target": "dispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): torn down by close(), which cancels all four timers and closes the peer connection, the only resources it owns; ChangeNotifier.dispose() would only drop listeners.",
-      "hash": "e4bc8fc56605fab5"
+      "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports): torn down by close(), which cancels the retry timer and the setup, disconnected and restart timers (_cancelTimers), and closes the peer connection after releasing the remote tracks (stopping the remote audio visualizer), the only resources it owns; ChangeNotifier.dispose() would only drop listeners.",
+      "hash": "092505f7e4dd7104"
     },
     {
       "linter": "safety",
@@ -875,8 +875,8 @@
       "file": "lib/features/voice/services/mesh/voice_mesh_transport.dart",
       "symbol": "VoiceMeshTransport",
       "target": "dispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): torn down by close(), which cancels the report and speaking timers and closes every peer, the mic visualizer and the local tracks; ChangeNotifier.dispose() would only drop listeners.",
-      "hash": "45218b3335d785ec"
+      "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports and their timer): torn down by close(), which cancels the speaking-release timers, stops the mic visualizer, closes every peer and releases the local tracks; ChangeNotifier.dispose() would only drop listeners.",
+      "hash": "0117bc6b1add60ef"
     },
     {
       "linter": "safety",
@@ -953,8 +953,8 @@
       "file": "lib/core/providers/gateway/gateway_provider.dart",
       "symbol": "dispatcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review.",
-      "hash": "d9e6a44d6fdf9f53"
+      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object.",
+      "hash": "2a7012e65c5a9fd0"
     },
     {
       "linter": "safety",
@@ -1866,16 +1866,16 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/user_notifications_settings.dart",
       "symbol": "notificationsPushRelaySectionDescription",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): names Fluxer's own push relay, and is shown only when pushRelayConsentIsAvailable(), which is false in Tyne's builds (Tyne's own APNs relay, UnifiedPush; tyne-chat/tyne#1027).",
-      "hash": "a858fc3129c39cc9"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067), corrected 2026-12-08 (tyne-chat/tyne#1175): names Fluxer's push relay, and the builds that can show it use that relay. The section shows only when pushRelayConsentIsAvailable() and the instance is not temple.hypersystem.xyz; that is false on Tyne's iOS builds (own APNs relay, forkSkipsFluxerPushRelay; tyne-chat/tyne#1027) and UnifiedPush builds, but true on the fcm flavour, whose registrations use fcmRelayUrl, https://push.fluxer.com (web_push_relay.dart). So naming Fluxer there is accurate.",
+      "hash": "62a564ac3277308a"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/user_notifications_settings.dart",
       "symbol": "notificationsPushRelayConsentLabel",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): names Fluxer's own push relay, and is shown only when pushRelayConsentIsAvailable(), which is false in Tyne's builds (Tyne's own APNs relay, UnifiedPush; tyne-chat/tyne#1027).",
-      "hash": "a858fc3129c39cc9"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067), corrected 2026-12-08 (tyne-chat/tyne#1175): names Fluxer's push relay, and the builds that can show it use that relay. The section shows only when pushRelayConsentIsAvailable() and the instance is not temple.hypersystem.xyz; that is false on Tyne's iOS builds (own APNs relay, forkSkipsFluxerPushRelay; tyne-chat/tyne#1027) and UnifiedPush builds, but true on the fcm flavour, whose registrations use fcmRelayUrl, https://push.fluxer.com (web_push_relay.dart). So naming Fluxer there is accurate.",
+      "hash": "62a564ac3277308a"
     },
     {
       "linter": "safety",
@@ -2052,6 +2052,32 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._tailBehindScheduled",
+      "reason": "Checked in source (tyne-chat/tyne#1175, upstream c408bb38f7): guard for the one microtask _markLoadedTailBehind schedules; that microtask clears it before anything else and then checks ref.mounted and the channel id, so a value kept across build() ends with that microtask.",
+      "hash": "b759c6f8e1299df6"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "symbol": "ChatViewModel._recentlyDeletedIds",
+      "reason": "Checked in source (tyne-chat/tyne#1175, upstream c408bb38f7): bounded record (512, oldest dropped first) of deletions the gateway announced, keyed channel:message; a deletion stays true after a rebuild, and a kept key only stops a live create whose previous message was deleted from reading as \"loaded tail behind\".",
+      "hash": "6d21908051851ed0"
+    },
+    {
+      "linter": "safety",
+      "rule": "unbounded-parallel-io",
+      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "enclosing": "ChatViewModel._loadReconcilePages",
+      "symbol": "repo.loadMessagePage()",
+      "target": "Future.wait",
+      "reason": "Checked in source (tyne-chat/tyne#1175, upstream c408bb38f7): each Future.wait gets a take(2) chunk inside a sequential loop, so at most two requests run at once; reconcileParamsListForVisibleWindow plans one page per 99 messages of a window capped at kMaxLoadedMessagesHard (400), at most 5 requests per resync.",
+      "hash": "b2623e7d038bdf1c"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
       "file": "lib/features/chat/providers/messages/message_references_provider.dart",
       "symbol": "MessageReferencesNotifier._inFlightKeys",
       "reason": "Checked in source (tyne-chat/tyne#1119): each key is removed in the finally of the resolve that added it; a kept key only dedups a request already in flight, and clearing it would let the old finally drop a newer entry and duplicate the fetch.",
@@ -2120,6 +2146,14 @@
       "enclosing": "ChannelHeader._buildWideBar",
       "reason": "Checked in source (tyne-chat/tyne#1137): upstream's 6eba5770a0 wraps the wide header row in a `LayoutBuilder` only to hand `constraints.maxWidth` to `ChannelHeaderToolbar` for its overflow layout. The builder mutates nothing, and its subtree (back button, left section, toolbar) holds no `MessageList`; the left section, toolbar, search toggle and field and overflow button change state only from pointer events, menus and post-frame callbacks.",
       "hash": "7db47bb778ebb3dc"
+    },
+    {
+      "linter": "safety",
+      "rule": "chat-layout",
+      "file": "lib/features/chat/presentation/widgets/channel/channel_chat_panel.dart",
+      "enclosing": "ChannelChatComposerBoundary.build",
+      "reason": "Checked in source (tyne-chat/tyne#1175, upstream bd734e22a0): leaf `LayoutBuilder` around the composer's status rail (TypingIndicatorBar and SlowmodeIndicator), which only hands the width to ComposerStatusRowScope; never wraps `MessageList` or mutates state in builder.",
+      "hash": "5f0354a801c86594"
     },
     {
       "linter": "safety",
