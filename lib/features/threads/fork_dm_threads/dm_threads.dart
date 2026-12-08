@@ -16,10 +16,10 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' show ChannelResponse;
 
 /// The guild id a DM thread is stored under in `channels` and
@@ -29,17 +29,17 @@ const String forkDmThreadGuildKey = '';
 /// What a member of a DM may do in its threads, as permission bits for
 /// upstream's thread rules. Moderation (lock, delete, removing members) comes
 /// only with being the group's owner (`ThreadActor.isOwner`).
-final int forkDmThreadMemberPermissions =
-    Permission.viewChannel.value |
-    Permission.sendMessages.value |
-    Permission.sendMessagesInThreads.value |
-    Permission.readMessageHistory.value |
-    Permission.addReactions.value |
-    Permission.embedLinks.value |
-    Permission.attachFiles.value |
-    Permission.useExternalEmojis.value |
-    Permission.useExternalStickers.value |
-    Permission.pinMessages.value;
+const int forkDmThreadMemberPermissions =
+    PermissionBits.viewChannel |
+    PermissionBits.sendMessages |
+    ThreadPermissionBits.sendMessagesInThreads |
+    PermissionBits.readMessageHistory |
+    PermissionBits.addReactions |
+    PermissionBits.embedLinks |
+    PermissionBits.attachFiles |
+    PermissionBits.useExternalEmojis |
+    PermissionBits.useExternalStickers |
+    PermissionBits.pinMessages;
 
 /// Whether a stored channel row is a thread in a DM.
 bool forkIsDmThreadRow(db.Channel row) =>

@@ -2,6 +2,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/constants.dart';
 
 // Fork imports.
+// ignore: directives_ordering
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
 const String kVoiceSessionErrorCameraPermission = 'VOICE_ERR_CAMERA_PERM';
