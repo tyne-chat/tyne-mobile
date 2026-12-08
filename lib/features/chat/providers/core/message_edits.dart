@@ -36,6 +36,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
+import 'package:fluxer_app/features/chat/data/persona_sent_emoji_usage.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_edit_files.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
@@ -1063,7 +1064,13 @@ class MessageEdits {
         reactionPersonaId != null &&
         reactionPersonaId != '0') {
       unawaited(
-        forkTrackPersonaReactionUsage(ref, emoji, emojiId, reactionPersonaId),
+        ref
+            .read(forkPersonaSentEmojiUsageProvider)
+            .recordReaction(
+              name: emoji,
+              emojiId: emojiId,
+              personaId: reactionPersonaId,
+            ),
       );
     }
     final reaction = Reaction(
