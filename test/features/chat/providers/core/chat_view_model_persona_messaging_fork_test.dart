@@ -32,7 +32,6 @@ import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/attachment_upload_client_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/user_upload_limits_provider.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/voice_message_constants.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/multi_persona_reactions_provider.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
@@ -40,6 +39,7 @@ import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 import 'package:fluxer_app/shared/services/guild_member_hydration_service.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -444,7 +444,7 @@ void main() {
             .single
             .body;
         expect(body?['persona_id'], _fox.id);
-        expect(body?['flags'], kMessageFlagVoiceMessage);
+        expect(body?['flags'], MessageFlagBits.voiceMessage);
         expect(usesOf(container, _fox.id), 1);
       },
     );
