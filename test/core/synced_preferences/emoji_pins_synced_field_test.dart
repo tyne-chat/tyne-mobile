@@ -1,5 +1,6 @@
 // Fork: the pinned emojis' synced field (tyne-chat/tyne#140), through the store
 // as the app runs it: what arrives from the server's blob, and what is pushed.
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
@@ -11,6 +12,8 @@ import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_fiel
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_store.dart';
 import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/preferences/v1/fork_emoji_pins.pb.dart'
     as pins_pb;
+import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/preferences/v1/pickers.pb.dart'
+    as pickers_pb;
 import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/preferences/v1/preferences.pb.dart'
     as pb;
 import 'package:fluxer_app/features/emoji/data/emoji_pins_storage.dart';
@@ -22,12 +25,28 @@ import '../../helpers/synced_preferences_test_helpers.dart';
 
 const String _userId = 'user-1';
 
+pickers_pb.UsageStat _usageStat() => pickers_pb.UsageStat(
+  count: 1,
+  lastUsedMs: Int64(DateTime.now().millisecondsSinceEpoch),
+);
+
 pb.SyncedPreferences _blob({
   List<String>? pinned,
   Map<String, List<String>> personas = const <String, List<String>>{},
 }) => pb.SyncedPreferences(
   // A field of upstream's, which a push must send back as it came.
   sidebar: pb.SidebarPreferences(inlineDmsCollapsed: true),
+  // Upstream's emoji usage, which an account's blob holds: without it, upstream
+  // (eeb9078d10) pushes its default usage once the server copy has loaded,
+  // and these tests are about the pins field alone.
+  emojiPicker: pickers_pb.EmojiPickerState(
+    usage: <String, pickers_pb.UsageStat>{
+      'unicode:heart': _usageStat(),
+    }.entries,
+    reactionUsage: <String, pickers_pb.UsageStat>{
+      'unicode:heart': _usageStat(),
+    }.entries,
+  ),
   emojiPins: pinned == null
       ? null
       : pins_pb.EmojiPinsState(
