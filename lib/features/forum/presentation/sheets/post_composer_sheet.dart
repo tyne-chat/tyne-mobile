@@ -32,6 +32,7 @@ import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
+import 'package:fluxer_app/features/chat/data/persona_sent_emoji_usage.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/persona_sending_as_row.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
@@ -296,6 +297,16 @@ class _ForumPostComposerState extends ConsumerState<_ForumPostComposer> {
       activePersonas.startChannelAs(
         postId,
         outgoing.personaData?['id'] as String?,
+      );
+      // Fork: and its emojis count for the persona it was posted as, as upstream
+      // counts them for the account just above (tyne-chat/tyne#1178).
+      unawaited(
+        container
+            .read(forkPersonaSentEmojiUsageProvider)
+            .recordMessage(
+              content: _content.text,
+              personaId: outgoing.personaData?['id'] as String?,
+            ),
       );
       final Message? firstMessage = result.firstMessage;
       if (firstMessage != null) {

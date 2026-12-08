@@ -126,14 +126,13 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderSubscription;
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
-import 'package:fluxer_app/features/chat/data/persona_emoji_usage_store.dart';
+import 'package:fluxer_app/features/chat/data/persona_sent_emoji_usage.dart';
 import 'package:fluxer_app/features/chat/data/prepared_attachments.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
 import 'package:fluxer_app/features/chat/domain/forward_as.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_around_page.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_pending_reaction_mutations.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_edit_sendable.dart';
 import 'package:fluxer_app/features/chat/utils/reactions/own_reactions.dart';
@@ -144,7 +143,6 @@ import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/convert_emoticons_preference.dart';
 import 'package:fluxer_app/features/signal_bar/providers/signal_persona_affirmation.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 
 part 'chat_view_model.g.dart';
 
@@ -7048,6 +7046,7 @@ class ChatViewModel extends _$ChatViewModel {
         stickerIds: stickerIds,
         favoriteMemeId: favoriteMemeId,
       );
+      _forkRecordPersonaSentEmojis(outgoingText, personaData);
       unawaited(
         _recordSlowmodeSendOnSuccess(
           channelId,
@@ -7372,6 +7371,7 @@ class ChatViewModel extends _$ChatViewModel {
         stickerIds: stickerIds,
         favoriteMemeId: favoriteMemeId,
       );
+      _forkRecordPersonaSentEmojis(outgoingText, personaData);
       _finishAttachmentUploadSession(
         clientNonce,
         uploadNotifier,
@@ -8206,6 +8206,7 @@ class ChatViewModel extends _$ChatViewModel {
           stickerIds: message.stickers.map((MessageSticker s) => s.id).toList(),
           favoriteMemeId: options?.favoriteMemeId,
         );
+        _forkRecordPersonaSentEmojis(message.content, retryPersonaData);
       }
       _commitDeliveredOptimisticSend(
         channelId: message.channelId,
@@ -9819,7 +9820,15 @@ class ChatViewModel extends _$ChatViewModel {
     if (!hasReactedTarget &&
         reactionPersonaId != null &&
         reactionPersonaId != '0') {
-      unawaited(_trackPersonaReactionUsage(emoji, emojiId, reactionPersonaId));
+      unawaited(
+        ref
+            .read(forkPersonaSentEmojiUsageProvider)
+            .recordReaction(
+              name: emoji,
+              emojiId: emojiId,
+              personaId: reactionPersonaId,
+            ),
+      );
     }
     final reaction = Reaction(
       emoji: emoji,
@@ -9950,25 +9959,20 @@ class ChatViewModel extends _$ChatViewModel {
 
   // Fork: upstream counts the reaction emoji globally; the persona it was used
   // as keeps its own count.
-  Future<void> _trackPersonaReactionUsage(
-    String emoji,
-    String? emojiId,
-    String personaId,
-  ) async {
-    final String key;
-    if (emojiId != null) {
-      final row = await ref
-          .read(fluxerDatabaseProvider)
-          .guildEmojiDao
-          .getById(emojiId);
-      final guildId = row?.guildId ?? '';
-      key = 'custom:$guildId:$emojiId';
-    } else {
-      final name = EmojiRegistry.entryBySurrogates(emoji)?.primaryName;
-      key = name != null ? 'unicode:$name' : 'unicode:$emoji';
-    }
-    await PersonaEmojiUsageStore.trackUsage(key, personaId);
-    ref.invalidate(rankedEmojiUsageKeysForPersonaProvider);
+  // Fork: a persona's emoji use counts when its message is sent, as upstream
+  // counts the account's in _recordSentExpressions (tyne-chat/tyne#1178).
+  void _forkRecordPersonaSentEmojis(
+    String content,
+    Map<String, dynamic>? personaData,
+  ) {
+    unawaited(
+      ref
+          .read(forkPersonaSentEmojiUsageProvider)
+          .recordMessage(
+            content: content,
+            personaId: personaData?['id'] as String?,
+          ),
+    );
   }
 
   Message _buildOptimisticMessage({
