@@ -18,6 +18,7 @@ import 'package:fluxer_app/core/utils/channel_jump_link.dart';
 import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../fork_support/wait_until.dart';
 import '../../../../../helpers/fork_message_gap_harness.dart';
 import 'fork_message_list_scenario.dart';
 
@@ -79,13 +80,20 @@ void main() {
       reason: '278 older messages are on the server',
     );
 
-    // The reader scrolls up, past the 24 messages, and the next page arrives.
-    s.server.holdBeforeFetch = true;
+    // The reader scrolls up, past the 24 messages, and older messages arrive:
+    // those of the page the channel opened with from the stored copy of it
+    // (upstream c408bb38f7), older ones from the server.
+    s.server.holdBeforeFetch = false;
     await flingForkListToEnd(tester, towardOlder: true);
-    expect(s.server.requests.last, 'before #278');
-    await landForkOlderPage(tester, s);
-
-    expect(s.oldestLoaded, 228);
+    await pumpUntil(
+      tester,
+      () => s.oldestLoaded < 278,
+      'older messages in the list',
+    );
+    expect(
+      s.server.requests.where((String r) => r.startsWith('before')),
+      everyElement(matches(RegExp(r'^before #\d+$'))),
+    );
     expect(gapsInList(s.state, s.server), isEmpty);
     expect(_channelStart, findsNothing);
     await closeForkListScenario(tester);

@@ -79,14 +79,27 @@ void main() {
       expect(_showsChannelStart(state), isFalse);
 
       final int oldest = indexOf(setup.server, state.messages.first.id);
-      final int requests = setup.server.requests.length;
-      final PageLoadResult older = await notifier.loadMore();
-      await paginationFlushAsync();
+      // Scrolling up brings 50 older messages, page by page: from the server,
+      // or, for those of the page the channel opened with, from the stored
+      // copy of it (upstream c408bb38f7). Each request asks only for what is
+      // older than the window.
+      int reached = oldest;
+      for (int page = 0; page < 4 && reached > oldest - 50; page++) {
+        final int sent = setup.server.requests.length;
+        final PageLoadResult older = await notifier.loadMore();
+        await paginationFlushAsync();
 
-      expect(older.status, PageLoadStatus.applied);
-      expect(setup.server.requests.skip(requests), <String>['before #$oldest']);
-      state = setup.container.read(chatViewModelProvider);
-      expect(indexOf(setup.server, state.messages.first.id), oldest - 50);
+        expect(older.status, PageLoadStatus.applied);
+        expect(
+          setup.server.requests.skip(sent),
+          everyElement('before #$reached'),
+        );
+        state = setup.container.read(chatViewModelProvider);
+        final int next = indexOf(setup.server, state.messages.first.id);
+        expect(next, lessThan(reached));
+        reached = next;
+      }
+      expect(reached, lessThanOrEqualTo(oldest - 50));
       expect(gapsInList(state, setup.server), isEmpty);
     });
   }
