@@ -9,18 +9,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_loader.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_row.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/emoji/domain/emoji_pins.dart';
 import 'package:fluxer_app/features/emoji/providers/emoji_pins_provider.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../../../helpers/open_test_database.dart';
 
@@ -81,9 +82,9 @@ Future<List<String>> _load(
         instanceFeatureEnabledProvider(
           LimitKeys.featureGlobalExpressions,
         ).overrideWithValue(false),
-        rankedEmojiUsageKeysProvider.overrideWithValue(
-          const AsyncData<List<String>>(['unicode:sob']),
-        ),
+        rankedEmojiUsageKeysProvider(
+          EmojiUsageHistory.reaction,
+        ).overrideWithValue(const AsyncData<List<String>>(['unicode:sob'])),
         emojiPinsProvider.overrideWith(() => _FakeEmojiPins(pins)),
         myPersonasProvider.overrideWith(_FakePersonas.new),
         activePersonaProvider.overrideWith(() => _FakeActivePersona(active)),
