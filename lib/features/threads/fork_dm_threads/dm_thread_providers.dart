@@ -8,7 +8,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -25,6 +24,7 @@ import 'package:fluxer_app/features/threads/domain/thread_channel.dart';
 import 'package:fluxer_app/features/threads/fork_dm_threads/dm_threads.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
+import 'package:fluxer_dart/constants.dart';
 
 /// Whether this account may start threads in DMs (READY's switch).
 final Provider<bool> forkDmThreadsEnabledProvider = Provider.autoDispose<bool>((
@@ -75,7 +75,7 @@ ThreadActor? forkDmThreadActorFor({
   return ThreadActor(
     permissions:
         forkDmThreadMemberPermissions |
-        (canStart ? Permission.createPublicThreads.value : 0),
+        (canStart ? ThreadPermissionBits.createPublicThreads : 0),
     isOwner: dm.isGroup && currentUserId != null && dm.ownerId == currentUserId,
   );
 }

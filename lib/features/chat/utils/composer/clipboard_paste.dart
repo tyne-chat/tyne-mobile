@@ -15,7 +15,7 @@ import 'package:fluxer_app/material_ui.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
+import 'package:fluxer_dart/constants.dart';
 
 export 'package:fluxer_app/features/ui/input/inline_token_clipboard.dart'
     show readClipboardPlainText;

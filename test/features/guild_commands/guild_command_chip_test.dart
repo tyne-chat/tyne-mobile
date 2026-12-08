@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -15,6 +14,7 @@ import 'package:fluxer_app/features/guilds/providers/guild_permissions_provider.
 import 'package:fluxer_app/features/settings/domain/guild/guild_settings_tab.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../helpers/test_l10n.dart';
@@ -198,7 +198,7 @@ void main() {
   ) async {
     final ProviderContainer container = await pumpChip(
       tester,
-      permissions: Permission.manageCommands.value,
+      permissions: PermissionBits.manageCommands,
     );
 
     await tester.longPress(find.text('/hug'));
@@ -217,7 +217,7 @@ void main() {
     WidgetTester tester,
   ) async {
     creator = 'me';
-    await pumpChip(tester, permissions: Permission.createCommands.value);
+    await pumpChip(tester, permissions: PermissionBits.createCommands);
 
     await tester.longPress(find.text('/hug'));
     await tester.pumpAndSettle();
@@ -228,7 +228,7 @@ void main() {
   testWidgets('a long press does nothing for anyone else', (
     WidgetTester tester,
   ) async {
-    await pumpChip(tester, permissions: Permission.createCommands.value);
+    await pumpChip(tester, permissions: PermissionBits.createCommands);
 
     await tester.longPress(find.text('/hug'));
     await tester.pumpAndSettle();
@@ -241,7 +241,7 @@ void main() {
   ) async {
     await pumpChip(
       tester,
-      permissions: Permission.manageCommands.value,
+      permissions: PermissionBits.manageCommands,
       message: _message(commandId: 'gone'),
     );
 
