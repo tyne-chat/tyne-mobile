@@ -14,7 +14,6 @@ import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/qu
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_reactions_bar.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_translation_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/ui/emoji_picker/fluxer_selected_emoji.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -148,12 +147,10 @@ class ForkMessageActionSession {
     required this.onReaction,
     required this.baseCallbacks,
   }) : _host = ForkMessageActionHost.maybeOf(itemContext),
-       _navigator = Navigator.maybeOf(itemContext),
-       _container = ProviderScope.containerOf(itemContext, listen: false);
+       _navigator = Navigator.maybeOf(itemContext);
 
   final ForkMessageActionHostHandle? _host;
   final NavigatorState? _navigator;
-  final ProviderContainer _container;
   final Message message;
   final String? previewRoleGuildId;
   final ReactionToggleCallback? onReaction;
@@ -163,14 +160,6 @@ class ForkMessageActionSession {
     final NavigatorState? navigator = _navigator;
     if (navigator != null && !navigator.mounted) {
       return;
-    }
-    final String? usageKey = quickReactionUsageKey(item);
-    if (usageKey != null) {
-      unawaited(
-        _container
-            .read(expressionUsageProvider(ExpressionUsageKind.emoji).notifier)
-            .track(usageKey),
-      );
     }
     switch (item) {
       case UnicodeQuickReaction(:final emoji):

@@ -36,7 +36,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
+import 'package:fluxer_dart/constants.dart';
 
 part 'cloud_upload_controller.g.dart';
 
