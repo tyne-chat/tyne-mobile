@@ -57,6 +57,8 @@ void main() {
       container
           .read(typingIndicatorsProvider(readAccountUserId(container)).notifier)
           .clearAll();
+      // Upstream's animated pill leaves a stream to close after the last pump.
+      await releaseTestWidgetTree(tester);
     },
   );
 }
