@@ -10,10 +10,24 @@ class PersonaEmojiUsageStore {
   static const int _kDecayHours = 24 * 7; // 168 hours
 
   /// Tracks usage of an emoji key for a specific persona.
-  static Future<void> trackUsage(String key, String personaId) async {
-    if (personaId.isEmpty || personaId == '0') {
-      return;
+  static Future<void> trackUsage(String key, String personaId) =>
+      trackUsages(<String>[key], personaId);
+
+  // One write at a time, so that uses recorded close together all count.
+  static Future<void> _writes = Future<void>.value();
+
+  /// Tracks a use of each of [keys] for [personaId], a key that repeats
+  /// counting again, as upstream counts the emojis of a sent message
+  /// (tyne-chat/tyne#1178).
+  static Future<void> trackUsages(Iterable<String> keys, String personaId) {
+    final List<String> recorded = keys.toList();
+    if (personaId.isEmpty || personaId == '0' || recorded.isEmpty) {
+      return Future<void>.value();
     }
+    return _writes = _writes.then((_) => _trackUsages(recorded, personaId));
+  }
+
+  static Future<void> _trackUsages(List<String> keys, String personaId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_kPrefPersonaUsage);
@@ -29,14 +43,12 @@ class PersonaEmojiUsageStore {
 
       final Map<String, dynamic> pMap =
           (rootMap[personaId] as Map<String, dynamic>?) ?? <String, dynamic>{};
-
-      final existing = pMap[key] as Map<String, dynamic>?;
-      final int count = (existing?['count'] as num?)?.toInt() ?? 0;
-
-      pMap[key] = {
-        'count': count + 1,
-        'last_used': DateTime.now().millisecondsSinceEpoch,
-      };
+      final int now = DateTime.now().millisecondsSinceEpoch;
+      for (final String key in keys) {
+        final existing = pMap[key] as Map<String, dynamic>?;
+        final int count = (existing?['count'] as num?)?.toInt() ?? 0;
+        pMap[key] = {'count': count + 1, 'last_used': now};
+      }
 
       rootMap[personaId] = pMap;
       await prefs.setString(_kPrefPersonaUsage, jsonEncode(rootMap));
