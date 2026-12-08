@@ -372,6 +372,21 @@ void main() {
 
   /// Whether every send has been answered, so nothing is left in flight when
   /// the test ends.
+  // The persona's counted emojis, once the recording that runs after a send or
+  // reaction has stored some (it is not awaited by the send).
+  Future<List<String>> countedFor(String personaId) async {
+    final Stopwatch waited = Stopwatch()..start();
+    while (true) {
+      final List<String> keys = await PersonaEmojiUsageStore.getRankedKeys(
+        personaId,
+      );
+      if (keys.isNotEmpty || waited.elapsed > const Duration(seconds: 10)) {
+        return keys;
+      }
+      await pumpEventQueue();
+    }
+  }
+
   bool sentAll(ProviderContainer container) =>
       server.where('POST', '/messages').isNotEmpty &&
       container
@@ -517,6 +532,43 @@ void main() {
         isEmpty,
       );
       expect(usesOf(container, _fox.id), 1);
+    });
+
+    test("a message's emojis count for the persona it is sent as once it is "
+        'sent, typed or picked (tyne-chat/tyne#1178)', () async {
+      final (_, ChatViewModel chat) = await open();
+
+      await chat.sendMessage(
+        text: 'hi :heart: 🔥 :heart:',
+        personaData: <String, dynamic>{'id': _fox.id, 'name': _fox.name},
+      );
+
+      expect(await countedFor(_fox.id), <String>[
+        'unicode:heart',
+        'unicode:fire',
+      ]);
+    });
+
+    test('a message sent as the account counts for no persona, and a failed '
+        'one only once it is sent', () async {
+      final (ProviderContainer container, ChatViewModel chat) = await open();
+      await chat.sendMessage(text: 'plain :heart:');
+      server.failSends = true;
+      await chat.sendMessage(
+        text: 'as fox :fire:',
+        personaData: <String, dynamic>{'id': _fox.id, 'name': _fox.name},
+      );
+      await paginationFlushAsync();
+      expect(await PersonaEmojiUsageStore.getRankedKeys(_fox.id), isEmpty);
+
+      server.failSends = false;
+      final Message failed = container
+          .read(chatViewModelProvider)
+          .messages
+          .lastWhere((Message m) => m.hasFailed);
+      await chat.retryMessageSend(failed.id);
+
+      expect(await countedFor(_fox.id), <String>['unicode:fire']);
     });
 
     test('a failed send as the account is retried as the account', () async {
@@ -729,10 +781,7 @@ void main() {
         final List<_Request> puts = server.where('PUT', '/reactions/🔥/@me');
         expect(puts, hasLength(1));
         expect(puts.single.body, <String, dynamic>{'persona_id': _fox.id});
-        expect(
-          await PersonaEmojiUsageStore.getRankedKeys(_fox.id),
-          hasLength(1),
-        );
+        expect(await countedFor(_fox.id), hasLength(1));
       },
     );
 
@@ -776,6 +825,15 @@ void main() {
     });
 
     test('a custom emoji is counted for the persona by its id', () async {
+      await db
+          .into(db.guildEmojis)
+          .insert(
+            GuildEmojisCompanion.insert(
+              id: 'emoji-1',
+              guildId: 'g1',
+              name: 'blob',
+            ),
+          );
       final (_, ChatViewModel chat) = await open();
 
       await chat.toggleReaction(
@@ -784,11 +842,23 @@ void main() {
         emojiId: 'emoji-1',
         personaId: _fox.id,
       );
-      await paginationFlushAsync();
 
-      expect(await PersonaEmojiUsageStore.getRankedKeys(_fox.id), <String>[
-        'custom::emoji-1',
-      ]);
+      expect(await countedFor(_fox.id), <String>['custom:g1:emoji-1']);
+    });
+
+    // As upstream does for the account (tyne-chat/tyne#1178).
+    test('a custom emoji the app does not know is not counted', () async {
+      final (_, ChatViewModel chat) = await open();
+
+      await chat.toggleReaction(
+        _othersId,
+        'blob',
+        emojiId: 'emoji-1',
+        personaId: _fox.id,
+      );
+      await chat.toggleReaction(_othersId, '🔥', personaId: _fox.id);
+
+      expect(await countedFor(_fox.id), <String>['unicode:fire']);
     });
 
     test('with no persona named, the channel selection reacts', () async {
