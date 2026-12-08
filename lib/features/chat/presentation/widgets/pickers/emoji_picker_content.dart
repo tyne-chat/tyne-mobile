@@ -39,7 +39,6 @@ import 'package:fluxer_dart/constants.dart';
 
 // Fork imports.
 // ignore: directives_ordering
-import 'package:fluxer_app/features/chat/data/persona_emoji_usage_store.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/favorite_emoji_order.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_preload.dart';
@@ -496,16 +495,6 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     return emoji.surrogates;
   }
 
-  // Fork: count a picked emoji for the persona it is used as; upstream counts
-  // its global usage when the message or reaction is sent.
-  void _forkTrackPersonaEmojiUsage(String key) {
-    final personaId = _readEffectivePersonaId();
-    if (personaId != null && personaId != '0') {
-      unawaited(PersonaEmojiUsageStore.trackUsage(key, personaId));
-      ref.invalidate(rankedEmojiUsageKeysForPersonaProvider);
-    }
-  }
-
   String? _watchEffectivePersonaId() {
     if (widget.personaId != null) {
       return widget.personaId == '0' ? null : widget.personaId;
@@ -562,12 +551,10 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
 
   void _onEmojiSelected(EmojiEntry emoji) {
     final surrogates = _displaySurrogatesFor(emoji);
-    _forkTrackPersonaEmojiUsage(unicodeEmojiFavoriteKey(emoji));
     widget.onSelect?.call(emoji.primaryName, surrogates);
   }
 
   void _onCustomEmojiSelected(GuildEmojiEntry emoji) {
-    _forkTrackPersonaEmojiUsage(emoji.favoriteKey);
     widget.onSelect?.call(_displayNameOf(emoji), emoji.markdown);
   }
 

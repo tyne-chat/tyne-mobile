@@ -735,6 +735,10 @@ class Outbox {
           stickerIds: message.stickers.map((MessageSticker s) => s.id).toList(),
           favoriteMemeId: options?.favoriteMemeId,
         );
+        _ctx.sender.forkRecordPersonaSentEmojis(
+          message.content,
+          retryPersonaData,
+        );
       }
       commitDeliveredOptimisticSend(
         channelId: message.channelId,
