@@ -243,6 +243,12 @@ and "React as…" sheets, the timestamp picker, `composer_persona_resolution.dar
 `data/channel_persona_mention_cache.dart`, `data/persona_emoji_usage_store.dart`. When you touch an
 upstream file above, move fork code out of upstream's lines where you can.
 
+**A persona's emoji use** counts where upstream counts the account's (`SentExpressionUsage`): from
+a message sent as the persona and from a reaction it adds, with upstream's keys, never when an emoji
+is picked. `data/persona_sent_emoji_usage.dart` does it, called next to upstream's
+`_recordSentExpressions` and `recordReaction` in `ChatViewModel` and the forum post composer
+(tyne-chat/tyne#1178).
+
 **Tracking links.** Before sending, `utils/messages/url_sanitization_utils.dart` (upstream's) passes
 each link through `fork_tracking_url_sanitizer.dart` first: a port of the web app's
 `TrackingUrlSanitizer.ts`, function for function, so a link sent from the phone is cleaned like one
