@@ -13,15 +13,16 @@
 import 'dart:async';
 
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_batcher.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_preloader.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_rendering_policy.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_still_memory.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:riverpod/riverpod.dart' as rp;
 
 // The list each picker last handed over: the picker calls from `build`, and a
@@ -134,7 +135,10 @@ final rp.Provider<void> forkEmojiStartupPreloadProvider = rp.Provider<void>((
       favoriteKeys:
           ref.read(favoriteEmojiKeysProvider).value ?? const <String>[],
       rankedUsageKeys:
-          ref.read(rankedEmojiUsageKeysProvider).value ?? const <String>[],
+          ref
+              .read(rankedEmojiUsageKeysProvider(EmojiUsageHistory.general))
+              .value ??
+          const <String>[],
       activeGuildId: ref.read(contextualGuildIdProvider),
       everyCommunity: ref.read(
         instanceFeatureEnabledProvider(LimitKeys.featureGlobalExpressions),
@@ -172,7 +176,10 @@ final rp.Provider<void> forkEmojiStartupPreloadProvider = rp.Provider<void>((
       // Read when the list is handed over; listened to so that they are
       // loaded by then.
       ..listen(favoriteEmojiKeysProvider, (_, _) {})
-      ..listen(rankedEmojiUsageKeysProvider, (_, _) {});
+      ..listen(
+        rankedEmojiUsageKeysProvider(EmojiUsageHistory.general),
+        (_, _) {},
+      );
   });
   ref.onDispose(() => timer?.cancel());
 });
