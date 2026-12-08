@@ -10,7 +10,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
@@ -18,6 +17,7 @@ import 'package:fluxer_app/features/guild_commands/presentation/guild_command_ch
 import 'package:fluxer_app/features/guild_commands/providers/guild_commands_providers.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+import 'package:fluxer_dart/constants.dart';
 
 /// The author as the message's label says it: the persona's tag after the
 /// name, then the server command that made the message, as the header shows
@@ -94,10 +94,10 @@ bool _mayEditCommand(WidgetRef ref, Message message, String commandId) {
         channelPermissionCacheProvider(accountUserId),
       )[message.channelId] ??
       0;
-  if (permissions & Permission.manageCommands.value != 0) {
+  if (permissions & PermissionBits.manageCommands != 0) {
     return true;
   }
-  if (permissions & Permission.createCommands.value == 0) {
+  if (permissions & PermissionBits.createCommands == 0) {
     return false;
   }
   final String? creatorId = ref
