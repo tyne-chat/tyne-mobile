@@ -416,7 +416,7 @@ const List<_SettingsTabDef> _settingsTabDefs = <_SettingsTabDef>[
   ),
   (
     action: GuildAction.settingsCommands,
-    perms: [Permission.createCommands, Permission.manageCommands],
+    perms: [PermissionBits.createCommands, PermissionBits.manageCommands],
     icon: PhosphorIconsFill.terminalWindow,
   ),
   (

@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/members/presentation/widgets/role_icon.dart'
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/member_icon_role_provider.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../../../helpers/message_item_test_overrides.dart';
@@ -104,7 +105,7 @@ void main() {
       (WidgetTester tester) async {
         await _pumpRow(
           tester,
-          _message(_longName, flags: messageFlagIsCrosspost),
+          _message(_longName, flags: MessageFlagBits.isCrosspost),
           iconRole: _iconRole,
         );
 
