@@ -3,7 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/voice_message_constants.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('Voice message and retry persona payload handling', () {
@@ -23,14 +23,14 @@ void main() {
 
         final body = buildMessageCreateBody(
           content: '',
-          messageFlags: kMessageFlagVoiceMessage,
+          messageFlags: MessageFlagBits.voiceMessage,
           personaData: personaData,
           clientNonce: '123456789',
         );
 
         expect(body['persona_id'], equals('persona_123'));
         expect(body.containsKey('subprofile'), isFalse);
-        expect(body['flags'], equals(kMessageFlagVoiceMessage));
+        expect(body['flags'], equals(MessageFlagBits.voiceMessage));
         expect(body['nonce'], equals('123456789'));
         expect(body.containsKey('content'), isFalse);
       },
@@ -41,13 +41,13 @@ void main() {
       () {
         final body = buildMessageCreateBody(
           content: '',
-          messageFlags: kMessageFlagVoiceMessage,
+          messageFlags: MessageFlagBits.voiceMessage,
           clientNonce: '123456789',
         );
 
         expect(body.containsKey('persona_id'), isFalse);
         expect(body.containsKey('subprofile'), isFalse);
-        expect(body['flags'], equals(kMessageFlagVoiceMessage));
+        expect(body['flags'], equals(MessageFlagBits.voiceMessage));
         expect(body['nonce'], equals('123456789'));
       },
     );

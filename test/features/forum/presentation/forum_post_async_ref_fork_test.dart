@@ -15,7 +15,6 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/api/session_auth_interceptor.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -36,6 +35,7 @@ import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -114,11 +114,11 @@ void main() {
           extra: [
             forumRepositoryProvider.overrideWithValue(repo),
             parentThreadActorProvider(_guildId, _forumId).overrideWithValue(
-              ThreadActor(
+              const ThreadActor(
                 permissions:
-                    Permission.viewChannel.value |
-                    Permission.sendMessages.value |
-                    Permission.createPublicThreads.value,
+                    PermissionBits.viewChannel |
+                    PermissionBits.sendMessages |
+                    ThreadPermissionBits.createPublicThreads,
               ),
             ),
           ],
@@ -326,11 +326,11 @@ void main() {
             myPersonasProvider.overrideWith(_HeldForumPersonas.new),
             activePersonaProvider.overrideWith(_HeldForumActivePersona.new),
             parentThreadActorProvider(_guildId, _forumId).overrideWithValue(
-              ThreadActor(
+              const ThreadActor(
                 permissions:
-                    Permission.viewChannel.value |
-                    Permission.sendMessages.value |
-                    Permission.createPublicThreads.value,
+                    PermissionBits.viewChannel |
+                    PermissionBits.sendMessages |
+                    ThreadPermissionBits.createPublicThreads,
               ),
             ),
           ],
@@ -417,11 +417,11 @@ void main() {
             myPersonasProvider.overrideWith(_LoadedForumPersonas.new),
             activePersonaProvider.overrideWith(() => activePersonas),
             parentThreadActorProvider(_guildId, _forumId).overrideWithValue(
-              ThreadActor(
+              const ThreadActor(
                 permissions:
-                    Permission.viewChannel.value |
-                    Permission.sendMessages.value |
-                    Permission.createPublicThreads.value,
+                    PermissionBits.viewChannel |
+                    PermissionBits.sendMessages |
+                    ThreadPermissionBits.createPublicThreads,
               ),
             ),
           ],
@@ -519,11 +519,11 @@ void main() {
             currentUserIdProvider.overrideWith(_MutableForumUserId.new),
             fluxerAuthTokenProvider.overrideWith(_MutableForumAuthToken.new),
             parentThreadActorProvider(_guildId, _forumId).overrideWithValue(
-              ThreadActor(
+              const ThreadActor(
                 permissions:
-                    Permission.viewChannel.value |
-                    Permission.sendMessages.value |
-                    Permission.createPublicThreads.value,
+                    PermissionBits.viewChannel |
+                    PermissionBits.sendMessages |
+                    ThreadPermissionBits.createPublicThreads,
               ),
             ),
           ],

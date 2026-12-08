@@ -8,16 +8,17 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_batcher.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_preloader.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_rendering_policy.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_preload.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_still_memory.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class _Recorder extends ForkEmojiStillPreloader {
   _Recorder() : super(cache: () => null);
@@ -165,9 +166,9 @@ void main() {
             }),
             contextualGuildIdProvider.overrideWith((_) => null),
             favoriteEmojiKeysProvider.overrideWith(_Favorites.new),
-            rankedEmojiUsageKeysProvider.overrideWithValue(
-              const AsyncData<List<String>>(<String>[]),
-            ),
+            rankedEmojiUsageKeysProvider(
+              EmojiUsageHistory.general,
+            ).overrideWithValue(const AsyncData<List<String>>(<String>[])),
             forkEmojiStillPreloaderProvider.overrideWithValue(_Recorder()),
           ],
         )..listen(forkEmojiStartupPreloadProvider, (_, _) {});
@@ -210,7 +211,9 @@ void main() {
             allGuildEmojisForPickerProvider.overrideWith((_) => emojis.stream),
             contextualGuildIdProvider.overrideWith((_) => onScreen),
             favoriteEmojiKeysProvider.overrideWith(_Favorites.new),
-            rankedEmojiUsageKeysProvider.overrideWithValue(
+            rankedEmojiUsageKeysProvider(
+              EmojiUsageHistory.general,
+            ).overrideWithValue(
               const AsyncData<List<String>>(<String>['custom:2:22']),
             ),
             instanceFeatureEnabledProvider(

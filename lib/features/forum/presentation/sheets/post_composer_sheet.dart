@@ -32,10 +32,10 @@ import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/persona_sending_as_row.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:fluxer_dart/constants.dart';
 
 Future<void> showForumPostComposerSheet(
   BuildContext context,

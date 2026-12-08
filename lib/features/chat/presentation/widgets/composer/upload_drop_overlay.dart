@@ -26,9 +26,9 @@ import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 // ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
+import 'package:fluxer_dart/constants.dart';
 
 bool _isDesktopFileDropSupported() {
   return isFluxerDesktopOs;

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/data/channel_repository.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
@@ -11,6 +10,7 @@ import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/guilds/data/guild_repository.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
 import '../../../helpers/test_account_user_id.dart';
@@ -56,8 +56,8 @@ ProviderContainer _container(_RecordingChannelRepository channels) {
       // The channel's permissions are cached, so the list does not ask the
       // permission cache to rebuild (as in upstream's test).
       channelPermissionCacheProvider(kTestAccountUserId).overrideWithValue(
-        ChannelPermissionCaches(
-          effective: <String, int>{'c1': Permission.viewChannel.value},
+        const ChannelPermissionCaches(
+          effective: <String, int>{'c1': PermissionBits.viewChannel},
         ),
       ),
     ],

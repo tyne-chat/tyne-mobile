@@ -19,7 +19,6 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/experiments/experiments_provider.dart';
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
@@ -59,6 +58,7 @@ import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart' hide SensitiveContent;
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType, Locale;
 
 import '../../../helpers/open_test_database.dart';
@@ -206,7 +206,7 @@ class _StaticPermissionCache extends ChannelPermissionCache {
 class _StaticGuildPermissions extends GuildPermissions {
   @override
   Map<String, int> build(String accountUserId) => <String, int>{
-    'g-menu-1': Permission.manageChannels.value,
+    'g-menu-1': PermissionBits.manageChannels,
   };
 
   @override
@@ -406,9 +406,9 @@ void main() {
                           if (!mounted) {
                             return const SizedBox.shrink();
                           }
-                          return ChannelWebhooksWidget(
+                          return const ChannelWebhooksWidget(
                             channel: _testChannel,
-                            permissions: Permission.manageWebhooks.value,
+                            permissions: PermissionBits.manageWebhooks,
                           );
                         },
                       ),
@@ -557,7 +557,7 @@ void main() {
           ).overrideWith((Ref ref) => categoryPermCompleter.future),
           effectiveGuildChannelPermissionBitsProvider(
             _testChannel.id,
-          ).overrideWith((Ref ref) => Permission.viewChannel.value),
+          ).overrideWith((Ref ref) => PermissionBits.viewChannel),
           channelSidebarIconConnectBitsProvider(
             _testChannel.id,
           ).overrideWith((Ref ref) => null),
@@ -602,7 +602,7 @@ void main() {
       mountSidebar.value = false;
       await tester.pump();
 
-      categoryPermCompleter.complete(Permission.manageChannels.value);
+      categoryPermCompleter.complete(PermissionBits.manageChannels);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
@@ -705,10 +705,10 @@ void main() {
           ),
           effectiveGuildChannelPermissionBitsProvider(
             'cat-1',
-          ).overrideWith((Ref ref) => Permission.viewChannel.value),
+          ).overrideWith((Ref ref) => PermissionBits.viewChannel),
           effectiveGuildChannelPermissionBitsProvider(
             _testChannel.id,
-          ).overrideWith((Ref ref) => Permission.viewChannel.value),
+          ).overrideWith((Ref ref) => PermissionBits.viewChannel),
           channelSidebarIconConnectBitsProvider(
             _testChannel.id,
           ).overrideWith((Ref ref) => null),
