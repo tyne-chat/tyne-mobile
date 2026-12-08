@@ -84,9 +84,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // Fork imports.
 // ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'dart:convert';
-
 // ignore: directives_ordering // Fork: fork imports stay below upstream's.
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/features/chat/data/persona_sent_emoji_usage.dart';
 import 'package:fluxer_app/features/chat/domain/forward_as.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
@@ -1496,6 +1496,7 @@ class MessageSender {
       }
       _ctx.outbox.retrySendOptions.remove(optimisticMessageId);
       recordSentExpressions(content: outgoingText, stickerIds: stickerIds);
+      forkRecordPersonaSentEmojis(outgoingText, personaData);
       unawaited(
         recordSlowmodeSendOnSuccess(
           channelId,
@@ -1835,6 +1836,7 @@ class MessageSender {
       }
       _ctx.outbox.retrySendOptions.remove(optimisticMessageId);
       recordSentExpressions(content: outgoingText, stickerIds: stickerIds);
+      forkRecordPersonaSentEmojis(outgoingText, personaData);
       _ctx.outbox.finishAttachmentUploadSession(
         clientNonce,
         uploadNotifier,
@@ -2381,6 +2383,22 @@ class MessageSender {
       }
     }
     return preferred.clamp(lowest, highest);
+  }
+
+  // Fork: a persona's emoji use counts when its message is sent, as upstream
+  // counts the account's in recordSentExpressions (tyne-chat/tyne#1178).
+  void forkRecordPersonaSentEmojis(
+    String content,
+    Map<String, dynamic>? personaData,
+  ) {
+    unawaited(
+      ref
+          .read(forkPersonaSentEmojiUsageProvider)
+          .recordMessage(
+            content: content,
+            personaId: personaData?['id'] as String?,
+          ),
+    );
   }
 
   // Fork: used by the fork's send origins (fork_send_origins.dart, tyne-chat/tyne#955).
