@@ -12,6 +12,7 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../helpers/open_test_database.dart';
 
@@ -76,8 +77,7 @@ Future<void> _seedGuildWithoutOwnMember(FluxerDatabase db) async {
       guildId: _guildId,
       name: '@everyone',
       permissions: Value(
-        (Permission.viewChannel.value | Permission.addReactions.value)
-            .toString(),
+        (PermissionBits.viewChannel | PermissionBits.addReactions).toString(),
       ),
     ),
   ]);
@@ -139,7 +139,7 @@ void main() {
       // @everyone may do, and the fork keeps that. What this test is for is
       // the second expectation: no request for the member (#114).
       expect(outcome, (
-        value: Permission.viewChannel.value | Permission.addReactions.value,
+        value: PermissionBits.viewChannel | PermissionBits.addReactions,
         shouldCache: false,
       ));
       expect(adapter.requestedPaths, isEmpty);
@@ -179,7 +179,7 @@ void main() {
 
       final int? bits = cache.getChannelBits(_channelId(0));
       expect(bits, isNotNull);
-      expect(hasPermission(bits!, Permission.addReactions), isTrue);
+      expect(hasPermission(bits!, PermissionBits.addReactions), isTrue);
       expect(adapter.requestedPaths, isEmpty);
     },
   );
