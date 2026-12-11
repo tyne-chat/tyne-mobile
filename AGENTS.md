@@ -207,6 +207,9 @@ The nightly gate skips no test; never skip or weaken one to get a change through
 for the result, never a fixed pause in real time: `waitUntil`/`pumpUntil`
 (`test/fork_support/wait_until.dart`), `pumpEventQueue()` or `fakeAsync`. `fork-test-sleep` rejects
 `Future.delayed` with a duration and `sleep`; it does not see a fixed count of `Duration.zero` turns.
+Fork tests tap the button around an emoji, never the glyph, which takes no hits until its asset load
+settles (`emoji-glyph-tap`, tyne-chat/tyne#1202); it does not follow finders from other files or
+parameters, nor other widgets that paint late (avatars, network images).
 
 Multi-rule fork inline ignores require rule scope (`// safety-lint-ignore[<rule>]: <reason>`);
 unused or unscoped directives fail. Reviewed upstream `--all` lint exceptions go in
