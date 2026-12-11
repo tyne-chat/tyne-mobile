@@ -32,10 +32,18 @@ const Set<String> kAllSafetyRules = <String>{
   'fork-test-sleep',
   'single-slot-registry',
   'real-time-stopwatch',
+  'emoji-glyph-tap',
+};
+
+/// The safety rules that run on fork test files ([isForkTestFile]).
+const Set<String> kForkTestSafetyRules = <String>{
+  'fork-test-sleep',
+  'emoji-glyph-tap',
 };
 
 /// Fork-owned test files (`*_fork_test.dart`, `fork_*_test.dart` under
-/// `test/`): linted for `fork-test-sleep` only (tyne-chat/tyne#1019).
+/// `test/`): linted for `fork-test-sleep` (tyne-chat/tyne#1019) and
+/// `emoji-glyph-tap` (tyne-chat/tyne#1202) only.
 bool isForkTestFile(String file) {
   if (!file.startsWith('test/') || !file.endsWith('_test.dart')) {
     return false;
