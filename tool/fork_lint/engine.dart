@@ -934,13 +934,14 @@ DartPipelineResult _runPassesOnIR({
   final bool isAuxSafetyOnlyTarget =
       file.startsWith('dart_sdk/') ||
       file.startsWith('packages/fluxer_markdown_native/');
-  // Fork test files run only `fork-test-sleep` (tyne-chat/tyne#1019).
+  // Fork test files run only `fork-test-sleep` (tyne-chat/tyne#1019) and
+  // `emoji-glyph-tap` (tyne-chat/tyne#1202).
   final bool forkTest = isForkTestFile(file);
   final Set<String> linters = forkTest
       ? active.intersection(const <String>{'safety'})
       : active;
   final Set<String> ranSafetyRules = forkTest
-      ? safetyRules.intersection(const <String>{'fork-test-sleep'})
+      ? safetyRules.intersection(kForkTestSafetyRules)
       : safetyRules;
 
   if (linters.contains('string') && !isAuxSafetyOnlyTarget) {
