@@ -22,19 +22,23 @@ Map<String, Object?> _result({Map<String, Object?>? subprofile}) =>
       'subprofile': ?subprofile,
     };
 
+Message _fromSearch(Map<String, Object?> result) => Message.fromSdk(
+  MessageSearchResultsResponse.fromJson(<String, Object?>{
+    'messages': <Object?>[result],
+  }).messages.single,
+);
+
 void main() {
   test('a search result keeps the persona its message was sent as', () {
-    final Message message = Message.fromSearchResult(
-      MessageSearchResultsResponseMessages.fromJson(
-        _result(
-          subprofile: <String, Object?>{
-            'id': '501',
-            'name': 'Kenoma',
-            'avatar': 'a6a6a6a6',
-            'display_tag_text': 'HS',
-            'display_tag_icon': 'c6c6c6c6',
-          },
-        ),
+    final Message message = _fromSearch(
+      _result(
+        subprofile: <String, Object?>{
+          'id': '501',
+          'name': 'Kenoma',
+          'avatar': 'a6a6a6a6',
+          'display_tag_text': 'HS',
+          'display_tag_icon': 'c6c6c6c6',
+        },
       ),
     );
 
@@ -46,9 +50,7 @@ void main() {
   });
 
   test('a search result sent as the account has no persona', () {
-    final Message message = Message.fromSearchResult(
-      MessageSearchResultsResponseMessages.fromJson(_result()),
-    );
+    final Message message = _fromSearch(_result());
 
     expect(message.personaId, isNull);
     expect(message.personaName, isNull);
