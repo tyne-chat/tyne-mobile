@@ -1,0 +1,153 @@
+// Fixture corpus for `emoji-glyph-tap` (tyne-chat/tyne#1202): every line
+// marked `// reported` taps (or long-presses, drags) an emoji glyph, which is
+// an empty placeholder taking no hits until its asset load settles.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final Finder topLevelGlyph = find.byType(QuickReactionGlyph);
+
+Finder glyphHelper() => find.byType(UnicodeEmojiWidget);
+
+Finder get glyphGetter => find.byType(CachedEmojiAssetImage).first;
+
+Finder branchyHelper(bool button) {
+  if (button) {
+    return find.byType(GestureDetector);
+  }
+  return find.byType(ReactionEmojiGlyph);
+}
+
+bool isThumbsUp(Widget w) => w is UnicodeEmojiWidget && w.emoji == '\u{1F44D}';
+
+void main() {
+  // Reduced from message_list_sheet_reanchor_fork_test.dart before
+  // a7fde6da3e (tyne-chat/tyne#1165).
+  testWidgets('tapping a quick reaction after the reanchor', (
+    WidgetTester tester,
+  ) async {
+    final Finder thumbsUp = find.descendant(
+      of: find.byType(QuickReactionRow),
+      matching: find.byWidgetPredicate(
+        (Widget w) => w is UnicodeEmojiWidget && w.emoji == '\u{1F44D}',
+      ),
+    );
+    expect(thumbsUp, findsOneWidget);
+
+    await tester.tap(thumbsUp); // reported
+    await tester.pump();
+  });
+
+  // The fix from the same file: climb to the button.
+  testWidgets('tapping the button around the glyph', (
+    WidgetTester tester,
+  ) async {
+    final Finder thumbsUp = find.descendant(
+      of: find.byType(QuickReactionRow),
+      matching: find.byWidgetPredicate(
+        (Widget w) => w is UnicodeEmojiWidget && w.emoji == '\u{1F44D}',
+      ),
+    );
+    final Finder thumbsUpButton = find
+        .ancestor(of: thumbsUp, matching: find.byType(GestureDetector))
+        .first;
+    await tester.tap(thumbsUpButton);
+    await tester.tap(
+      find.ancestor(
+        of: find.byType(QuickReactionGlyph).first,
+        matching: find.byType(InkWell),
+      ),
+    );
+  });
+
+  testWidgets('direct glyph finders', (WidgetTester tester) async {
+    await tester.tap(find.byType(QuickReactionGlyph).first); // reported
+    await tester.longPress(find.byType(ReactionEmojiGlyph)); // reported
+    await tester.press(find.byType(CachedEmojiImage)); // reported
+    await tester.tap(find.byType(SpriteEmoji).at(1)); // reported
+    await tester.tap(find.byType(SystemEmojiFallback).hitTestable()); // reported
+    await tester.tap(find.byType(QuickReactionGlyph).last, warnIfMissed: true); // reported
+    await tester.drag(find.byType(FluxerAnimatedEmojiImage), const Offset(0, 40)); // reported
+    await tester.tap( // reported
+      find.byType(EmojiAssetImage),
+    );
+  });
+
+  testWidgets('glyphs through helpers, aliases and descendants', (
+    WidgetTester tester,
+  ) async {
+    await tester.tap(glyphHelper()); // reported
+    await tester.tap(glyphGetter); // reported
+    await tester.tap(topLevelGlyph.first); // reported
+    await tester.tap(branchyHelper(true)); // reported
+    await tester.tap(find.byWidgetPredicate(isThumbsUp)); // reported
+
+    final Finder a = find.byType(CachedEmojiAssetImage);
+    final Finder b = a.last;
+    await tester.tap(b); // reported
+
+    final bool Function(Widget) predicate = (Widget w) => w is SpriteEmoji;
+    await tester.tap(find.byWidgetPredicate(predicate)); // reported
+
+    // Anything inside a glyph paints late with it.
+    await tester.tap( // reported
+      find.descendant(
+        of: find.byType(QuickReactionGlyph).first,
+        matching: find.byType(Text),
+      ),
+    );
+
+    Finder target = find.byType(QuickReactionRow);
+    target = find.byType(QuickReactionGlyph);
+    await tester.tap(target); // reported
+
+    // Fail closed: any value the variable held before the tap counts.
+    Finder other = find.byType(QuickReactionGlyph);
+    other = find.ancestor(of: other, matching: find.byType(GestureDetector));
+    await tester.tap(other); // reported
+  });
+
+  testWidgets('control flow', (WidgetTester tester) async {
+    final Finder glyph = find.byType(QuickReactionGlyph).first;
+    for (int i = 0; i < 2; i++) {
+      await tester.tap(glyph); // reported
+    }
+    try {
+      await tester.tap(glyph); // reported
+    } finally {
+      await tester.pump();
+    }
+    addTearDown(() async {
+      await tester.tap(glyph); // reported
+    });
+  });
+
+  testWidgets('near misses', (WidgetTester tester) async {
+    // An explicit opt-out of the (fatal) hit check.
+    await tester.tap(find.byType(QuickReactionGlyph).first, warnIfMissed: false);
+    // Not glyphs, or not hit-checked.
+    await tester.tap(find.byType(QuickReactionRow));
+    await tester.tap(find.text('\u{1F44D}'));
+    await tester.tapAt(tester.getCenter(find.byType(QuickReactionGlyph).first));
+    await tester.ensureVisible(find.byType(QuickReactionGlyph).first);
+    expect(find.byType(QuickReactionGlyph), findsNWidgets(8));
+    await tester.tap(
+      find.byWidgetPredicate((Widget w) => w is! UnicodeEmojiWidget),
+    );
+    // A glyph's ancestor that is not itself a glyph.
+    await tester.tap(
+      find.ancestor(
+        of: find.byType(UnicodeEmojiWidget),
+        matching: find.byType(QuickReactionRow),
+      ),
+    );
+    // Assigned a glyph only after the tap.
+    Finder target = find.byType(QuickReactionRow);
+    await tester.tap(target);
+    target = find.byType(QuickReactionGlyph);
+  });
+
+  testWidgets('a shadowing name in another test', (WidgetTester tester) async {
+    final Finder glyph = find.byType(QuickReactionRow);
+    await tester.tap(glyph);
+  });
+}

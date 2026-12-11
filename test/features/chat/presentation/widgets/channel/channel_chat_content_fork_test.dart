@@ -301,6 +301,17 @@ class _FakeWellKnown extends WellKnown {
   }
 }
 
+/// The first quick reaction's button. Tap the button, not the glyph inside it:
+/// until the glyph's asset load settles (real async, slower on a loaded
+/// machine) it is an empty placeholder that takes no hits, though the button
+/// does (tyne-chat/tyne#1202).
+Finder _firstQuickReactionButton() => find
+    .ancestor(
+      of: find.byType(QuickReactionGlyph).first,
+      matching: find.byType(GestureDetector),
+    )
+    .first;
+
 Future<void> _settle(WidgetTester tester, {int rounds = 30}) async {
   for (int i = 0; i < rounds; i++) {
     await tester.pump(const Duration(milliseconds: 16));
@@ -568,7 +579,7 @@ void main() {
       final setup = await mountJumpAndOpenSheet(tester, targetId: targetId);
       final int requestsBeforeTap = setup.server.requests.length;
 
-      await tester.tap(find.byType(QuickReactionGlyph).first);
+      await tester.tap(_firstQuickReactionButton());
       await _settle(tester);
 
       final List<String> afterTap = setup.server.requests
@@ -612,7 +623,7 @@ void main() {
       setup.server.holdNextReactionPut = true;
       setup.server.holdNextMessageGet = true;
 
-      await tester.tap(find.byType(QuickReactionGlyph).first);
+      await tester.tap(_firstQuickReactionButton());
       await _settle(tester);
 
       expect(
@@ -686,7 +697,7 @@ void main() {
       // Tap quick reaction (closes sheet without spurious GET), then move the
       // window away to latest (#50..#99, which excludes #10) and re-trigger
       // a jump to #10.
-      await tester.tap(find.byType(QuickReactionGlyph).first);
+      await tester.tap(_firstQuickReactionButton());
       await _settle(tester);
 
       await tester.runAsync(
