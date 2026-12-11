@@ -14,6 +14,7 @@ import 'package:analyzer/source/line_info.dart';
 import '../ir.dart';
 import '../rules.dart' show kAllSafetyRules;
 import 'dispose_future_prover.dart';
+import 'emoji_glyph_tap_rule.dart';
 import 'fork_test_sleep_rule.dart';
 import 'real_time_stopwatch_rule.dart';
 import 'safety_pass.dart' show SafetyEmit;
@@ -145,6 +146,9 @@ void runSafetyRoadmapPass(
   }
   if (rules.contains('real-time-stopwatch')) {
     runRealTimeStopwatchRule(ir, unit, lineInfo, emit);
+  }
+  if (rules.contains('emoji-glyph-tap')) {
+    runEmojiGlyphTapRule(ir, unit, lineInfo, emit);
   }
 }
 
