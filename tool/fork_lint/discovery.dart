@@ -584,7 +584,7 @@ _tryForkChanges(String upstream, {required bool failClosed}) {
   const List<String> diffScopes = <String>[
     'lib',
     'packages/fluxer_markdown_native/lib',
-    // Fork test files, for `fork-test-sleep` only (tyne-chat/tyne#1019).
+    // Fork test files, for `kForkTestSafetyRules` only (tyne-chat/tyne#1019).
     'test',
   ];
   final String base = (baseRes.stdout as String).trim();
@@ -975,7 +975,8 @@ List<MobileTargetDescriptor> discoverMobileTargetDescriptors({
               '--',
               'lib',
               'packages/fluxer_markdown_native/lib/src/decode_binary.dart',
-              // Fork test files, for `fork-test-sleep` only (tyne-chat/tyne#1019).
+              // Fork test files, for `kForkTestSafetyRules` only
+              // (tyne-chat/tyne#1019).
               'test',
             ]).split('\x00'),
             if (Directory('dart_sdk/lib/gateway_client').existsSync())
