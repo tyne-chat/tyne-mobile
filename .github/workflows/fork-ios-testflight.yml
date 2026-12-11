@@ -47,7 +47,7 @@ name: Tyne iOS TestFlight
 # `tyne` branch may use; the upload keeps the Developer key (tyne-chat/tyne#893).
 #
 # `destination: phone` builds a test build for the registered test iPhones instead: Ad Hoc
-# profiles (TYNE_IOS_ADHOC_PROFILE_*, made with the maintainers' make_adhoc_profiles.py), no
+# profiles (TYNE_IOS_ADHOC_PROFILE_*, made in Apple's developer portal for those iPhones), no
 # upload and no artifact. It needs TYNE_IOS_RUNNER: the IPA is left on that Mac, where an agent
 # installs it on the phone over the network (tyne-chat/tyne#896).
 
