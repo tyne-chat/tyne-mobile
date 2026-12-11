@@ -409,8 +409,15 @@ void main() {
       ),
     );
     expect(thumbsUp, findsOneWidget);
+    // Tap the reaction button, not the glyph inside it: until the glyph's
+    // asset load settles (real async, slower on a loaded machine) it is an
+    // empty placeholder that takes no hits, though the button does
+    // (tyne-chat/tyne#1165).
+    final Finder thumbsUpButton = find
+        .ancestor(of: thumbsUp, matching: find.byType(GestureDetector))
+        .first;
 
-    await tester.tap(thumbsUp);
+    await tester.tap(thumbsUpButton);
     await _pumpAsyncFrames(tester);
 
     expect(tester.takeException(), isNull);
