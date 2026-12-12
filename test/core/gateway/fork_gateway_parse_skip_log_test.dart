@@ -2,8 +2,8 @@
 // (tyne-chat/tyne#193).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/gateway/event_handler.dart';
 import 'package:fluxer_app/core/gateway/fork_gateway_parse_skip_log.dart';
-import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_dart/gateway_client/fork_parse_skips.dart';

@@ -20,8 +20,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/observability/observability_reporting_provider.dart';
-import 'package:fluxer_app/core/observability/reporting_consent/observability_reporting_prompt_provider.dart';
+import 'package:fluxer_app/core/observability/reporting_consent/reporting_prompt_provider.dart';
+import 'package:fluxer_app/core/observability/reporting_provider.dart';
 
 /// Arranges the retry; call once, after `ObservabilityReporting.load` has finished.
 void installForkMeasureStartOnResume(ProviderContainer container) {

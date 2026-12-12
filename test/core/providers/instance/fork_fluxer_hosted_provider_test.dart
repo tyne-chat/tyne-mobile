@@ -3,7 +3,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/fork_fluxer_hosted_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 

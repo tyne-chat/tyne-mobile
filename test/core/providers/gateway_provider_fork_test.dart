@@ -29,7 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fork_support/wait_until.dart';
 import '../../helpers/open_test_database.dart';
-import '../gateway/gateway_event_handler_ready_snapshot_test.dart' hide main;
+import '../gateway/event_handler_ready_snapshot_test.dart' hide main;
 
 /// What the fork's lines in the listener asked of the providers they reach.
 class _Calls {

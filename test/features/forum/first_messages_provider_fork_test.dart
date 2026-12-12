@@ -10,7 +10,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/forum/data/forum_repository.dart';
-import 'package:fluxer_app/features/forum/providers/forum_first_messages_provider.dart';
+import 'package:fluxer_app/features/forum/providers/first_messages_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_dart/constants.dart';
 

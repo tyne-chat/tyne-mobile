@@ -6,8 +6,8 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
-import 'package:fluxer_app/features/profile/domain/profile_badge_variant_field.dart';
-import 'package:fluxer_app/features/profile/providers/own_profile_badges_provider.dart';
+import 'package:fluxer_app/features/profile/domain/badge_variant_field.dart';
+import 'package:fluxer_app/features/profile/providers/own_badges_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_dart/export.dart';
 

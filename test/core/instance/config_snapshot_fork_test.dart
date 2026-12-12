@@ -2,7 +2,7 @@
 // instance that has not said Fluxer hosts it (tyne-chat/tyne#1022).
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 
 import '../../helpers/fork_instance_hosting.dart';

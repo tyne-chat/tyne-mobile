@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/features/settings/domain/guild/expressions/emoji_settings_entry.dart';
+import 'package:fluxer_app/features/settings/domain/guild/expressions/expression_uploader.dart';
 import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_emoji_list_order.dart';
-import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_emoji_settings_entry.dart';
-import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_expression_uploader.dart';
 
 const GuildExpressionUploader _uploader = GuildExpressionUploader(
   id: '1',
