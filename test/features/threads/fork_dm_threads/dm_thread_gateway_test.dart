@@ -3,8 +3,8 @@
 // (tyne-chat/tyne#699).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
+import 'package:fluxer_app/core/gateway/event_handler.dart';
+import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/threads/domain/thread_channel.dart';
 import 'package:fluxer_app/features/threads/fork_dm_threads/dm_thread_gateway.dart';
 import 'package:fluxer_app/features/threads/fork_dm_threads/dm_threads.dart';

@@ -1,11 +1,11 @@
 // Fork: tests the fork adds, kept out of upstream's splash_screen_test.dart so
 // that file stays as upstream has it.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/providers/app/app_startup_provider.dart';
+import 'package:fluxer_app/core/providers/app/startup_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/splash_screen.dart';
-import 'package:fluxer_app/features/shell/providers/service_status/service_status_incident_provider.dart';
+import 'package:fluxer_app/features/shell/providers/service_status/incident_provider.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 

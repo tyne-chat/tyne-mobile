@@ -7,16 +7,16 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/gateway/event_handler.dart';
 import 'package:fluxer_app/core/gateway/fork_member_confirmation.dart';
-import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
 import 'package:fluxer_dart/export.dart' show GuildMemberResponse;
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_dart/gateway_client/event_parser.dart';
 
 import '../../helpers/open_test_database.dart';
 import '../../helpers/ready_guilds.dart';
-import 'gateway_event_handler_embedded_member_test.dart' hide main;
-import 'gateway_event_handler_guild_cleanup_test.dart' hide main;
+import 'event_handler_embedded_member_test.dart' hide main;
+import 'event_handler_guild_cleanup_test.dart' hide main;
 
 const EventParser _parser = EventParser();
 
