@@ -1,0 +1,254 @@
+// Fixture corpus for `async-ref` forwarding handles (tyne-chat/tyne#1229): a
+// plain class whose `ref`, `mounted` and `context` getters forward the same
+// final field links them, as a `ConsumerState` does.
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final Provider<int> _counterProvider = Provider<int>((Ref ref) => 0);
+
+Future<void> _yieldAsync() => Future<void>.delayed(Duration.zero);
+
+class FixtureHandles {
+  FixtureHandles(this._ref, this._mounted, this._context);
+
+  final WidgetRef Function() _ref;
+  final bool Function() _mounted;
+  final BuildContext Function() _context;
+
+  WidgetRef get ref => _ref();
+  bool get mounted => _mounted();
+  BuildContext get context => _context();
+}
+
+class FixtureForwarder {
+  FixtureForwarder(this._ctx);
+
+  final FixtureHandles _ctx;
+
+  BuildContext get context => _ctx.context;
+
+  WidgetRef get ref => _ctx.ref;
+
+  bool get mounted => _ctx.mounted;
+
+  // SAFE: bare forwarded `mounted`.
+  Future<void> bareMounted() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+
+  // SAFE: forwarded `context.mounted`.
+  Future<void> contextMounted() async {
+    await _yieldAsync();
+    if (!context.mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+
+  // SAFE: `this.mounted`, inside a closure run at once.
+  Future<void> thisMounted(List<int> items) async {
+    await _yieldAsync();
+    if (this.mounted) {
+      items.forEach((int _) => ref.read(_counterProvider));
+    }
+  }
+
+  // UNSAFE: the guard is checked before the await.
+  Future<void> guardBeforeAwait() async {
+    if (!mounted) {
+      return;
+    }
+    await _yieldAsync();
+    ref.read(_counterProvider);
+  }
+
+  // UNSAFE: another object's `mounted` does not guard this `ref`.
+  Future<void> otherObjectMounted(FixtureForwarder other) async {
+    await _yieldAsync();
+    if (!other.mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+
+  // UNSAFE: a local `mounted` shadows the getter.
+  Future<void> shadowedMounted() async {
+    await _yieldAsync();
+    final bool mounted = _ctx.ref.context.mounted || true;
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
+
+class FixtureContextElsewhere {
+  FixtureContextElsewhere(this._a, this._b);
+
+  final FixtureHandles _a;
+  final FixtureHandles _b;
+
+  BuildContext get context => _b.context;
+
+  WidgetRef get ref => _a.ref;
+
+  bool get mounted => _a.mounted;
+
+  // SAFE: `mounted` forwards the same field as `ref`.
+  Future<void> sameFieldMounted() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+
+  // UNSAFE: `context` forwards another field than `ref`.
+  Future<void> otherFieldContext() async {
+    await _yieldAsync();
+    if (!context.mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
+
+class FixtureLocalContextCopy {
+  FixtureLocalContextCopy(this._ctx);
+
+  final FixtureHandles _ctx;
+
+  BuildContext get context => _ctx.context;
+
+  WidgetRef get ref => _ctx.ref;
+
+  bool get mounted => _ctx.mounted;
+
+  // SAFE: a final local copy of the forwarded context.
+  Future<void> finalCopy() async {
+    final BuildContext context = this.context;
+    await _yieldAsync();
+    if (!context.mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+
+  // UNSAFE: a non-final local may be reassigned.
+  Future<void> nonFinalCopy(BuildContext other) async {
+    BuildContext context = this.context;
+    context = other;
+    await _yieldAsync();
+    if (!context.mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+
+  // UNSAFE: a final local copy of another object's context.
+  Future<void> copyOfOtherContext(FixtureHandles other) async {
+    final BuildContext context = other.context;
+    await _yieldAsync();
+    if (!context.mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
+
+class FixtureStateWidget extends ConsumerStatefulWidget {
+  const FixtureStateWidget({super.key});
+
+  @override
+  ConsumerState<FixtureStateWidget> createState() => _FixtureStateWidgetState();
+}
+
+class _FixtureStateWidgetState extends ConsumerState<FixtureStateWidget> {
+  // SAFE: a final local copy of the State's own context.
+  Future<void> stateFinalCopy() async {
+    final BuildContext context = this.context;
+    await _yieldAsync();
+    if (!context.mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+extension FixtureForwarderExtension on FixtureForwarder {
+  // SAFE: an extension in the same file sees the forwarder's getters.
+  Future<void> extensionMounted() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
+
+class FixtureTwoFields {
+  FixtureTwoFields(this._a, this._b);
+
+  final FixtureHandles _a;
+  final FixtureHandles _b;
+
+  WidgetRef get ref => _a.ref;
+
+  bool get mounted => _b.mounted;
+
+  // UNSAFE: `ref` and `mounted` forward different fields.
+  Future<void> differentFields() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
+
+class FixtureComputedMounted {
+  FixtureComputedMounted(this._ctx);
+
+  final FixtureHandles _ctx;
+  bool _closed = false;
+
+  WidgetRef get ref => _ctx.ref;
+
+  bool get mounted => _ctx.mounted && !_closed;
+
+  // UNSAFE: `mounted` is not a plain forward.
+  Future<void> computedMounted() async {
+    await _yieldAsync();
+    _closed = false;
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
+
+class FixtureMutableField {
+  FixtureMutableField(this.ctx);
+
+  FixtureHandles ctx;
+
+  WidgetRef get ref => ctx.ref;
+
+  bool get mounted => ctx.mounted;
+
+  // UNSAFE: the forwarded field is not final.
+  Future<void> mutableField() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
