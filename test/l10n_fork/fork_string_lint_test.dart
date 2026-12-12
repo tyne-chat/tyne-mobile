@@ -3,6 +3,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/fork_lint/engine.dart';
+import '../../tool/fork_lint/ir.dart';
 import '../../tool/fork_lint_reviewed.dart';
 import '../../tool/fork_string_lint.dart';
 
@@ -171,6 +173,72 @@ class _UiHelper {
         'lib/example.dart:7:18: argument label: "Mute Category"',
         'lib/example.dart:9:34: argument text: "Canvas title"',
         'lib/example.dart:13:10: Text(): "messages"',
+      ]);
+    },
+  );
+
+  test(
+    'follows a call into another file to tell a log-only parameter of a public method (tyne-chat/tyne#1230)',
+    () async {
+      const String callee = 'lib/__fork_lint_virtual__/string_callee_1230.dart';
+      MobileAnalyzerSession.instance.setTestOverlay(callee, r'''
+import 'package:flutter/widgets.dart';
+
+class VoiceRunner {
+  void run(void Function() body, {String? label}) {
+    final String tag = label ?? 'async work';
+    debugPrint('[Voice] $tag');
+    body();
+  }
+
+  Widget chip({required String label}) => Text(label);
+}
+
+class OtherRunner {
+  void run(void Function() body, {String? label}) {
+    body();
+    Text(label ?? '');
+  }
+}
+
+void logStep({required String label}) => debugPrint(label);
+''');
+      addTearDown(
+        () => MobileAnalyzerSession.instance.removeTestOverlay(callee),
+      );
+      final DartPipelineResult result = await lintDartFileWithPipeline(
+        'lib/__fork_lint_virtual__/string_caller_1230.dart',
+        '''
+import 'package:fluxer_app/__fork_lint_virtual__/string_callee_1230.dart';
+
+void f(VoiceRunner voice, OtherRunner other) {
+  voice.run(() {}, label: 'start call audio');
+  logStep(label: 'Rejoin after the network came back');
+  voice.chip(label: 'Mute Category');
+  other.run(() {}, label: 'Leave the call');
+}
+''',
+        null,
+        linters: const <String>['string'],
+      );
+      expect(result.problemsByLinter['string'], <String>[
+        'lib/__fork_lint_virtual__/string_caller_1230.dart:6:21: argument label: "Mute Category"',
+        'lib/__fork_lint_virtual__/string_caller_1230.dart:7:27: argument label: "Leave the call"',
+      ]);
+
+      final DartPipelineResult unresolved = await lintDartFileWithPipeline(
+        'lib/__fork_lint_virtual__/string_caller_1230.dart',
+        '''
+void f(VoiceRunner voice) {
+  voice.run(() {}, label: 'start call audio');
+}
+''',
+        null,
+        linters: const <String>['string'],
+        resolveWithAnalyzer: false,
+      );
+      expect(unresolved.problemsByLinter['string'], <String>[
+        'lib/__fork_lint_virtual__/string_caller_1230.dart:2:27: argument label: "start call audio"',
       ]);
     },
   );
