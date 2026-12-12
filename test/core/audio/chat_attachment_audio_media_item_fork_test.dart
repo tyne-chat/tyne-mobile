@@ -2,7 +2,7 @@
 // tyne-chat/tyne#874).
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_media_item.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_media_item.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_cover_fork.dart';
 

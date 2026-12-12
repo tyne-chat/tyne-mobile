@@ -9,8 +9,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_compatibility.dart';
-import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 
 import '../../../dart_sdk/test/serialization/fork_spec_sampler.dart';
 
