@@ -84,6 +84,7 @@ String? _sinkOf(
   DartFileIR ir,
   StringLiteral literal, {
   required Set<String> logOnlyPrivateNamedParams,
+  void Function()? onUnresolvedCallee,
 }) {
   AstNode child = literal;
   AstNode? parent = literal.parent;
@@ -120,6 +121,15 @@ String? _sinkOf(
       if (selfOrBareCall &&
           logOnlyPrivateNamedParams.contains('$callee:$name')) {
         return null;
+      }
+      if (call is MethodInvocation) {
+        final bool? logOnly = ir.resolvedCalleeNamedParamIsLogOnly(call, name);
+        if (logOnly ?? false) {
+          return null;
+        }
+        if (logOnly == null) {
+          onUnresolvedCallee?.call();
+        }
       }
     }
     return 'argument $name';
@@ -276,10 +286,12 @@ class _StringVisitor extends RecursiveAstVisitor<void> {
     final int holderLine = unit.lineInfo!
         .getLocation(_holderOf(node).offset)
         .lineNumber;
+    bool unresolvedCallee = false;
     final String? sink = _sinkOf(
       ir,
       node,
       logOnlyPrivateNamedParams: logOnlyPrivateNamedParams,
+      onUnresolvedCallee: () => unresolvedCallee = true,
     );
     if (sink == null) {
       return;
@@ -296,6 +308,9 @@ class _StringVisitor extends RecursiveAstVisitor<void> {
     final List<int> ignoreLines = (line - holderLine <= 3 && holderLine != line)
         ? <int>[line, holderLine]
         : <int>[line];
+    if (unresolvedCallee) {
+      ir.stringPassWantsResolution = true;
+    }
     final String shown = text.trim().replaceAll(RegExp(r'\s+'), ' ');
     emit(
       linter: 'string',
@@ -322,6 +337,31 @@ class _StringVisitor extends RecursiveAstVisitor<void> {
 
   @override
   void visitAdjacentStrings(AdjacentStrings node) => _check(node);
+}
+
+/// Whether the `string` pass, run without resolution, would report a literal
+/// passed to a method it can follow only resolved (tyne-chat/tyne#1230).
+bool stringPassWantsResolution(DartFileIR ir) {
+  if (ir.resolvedUnit != null) {
+    return false;
+  }
+  runStringPass(
+    ir,
+    ({
+      required String linter,
+      required String rule,
+      required int line,
+      required int col,
+      required String message,
+      required String formatted,
+      required List<String> ignoreKinds,
+      String enclosing = '',
+      String? symbol,
+      String? target,
+      List<int>? ignoreLines,
+    }) => true,
+  );
+  return ir.stringPassWantsResolution;
 }
 
 /// Runs the Stage 4 `string` pass over a shared [DartFileIR].
