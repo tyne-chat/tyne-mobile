@@ -71,7 +71,7 @@ void main() {
     const String widgets = 'test/features/chat/presentation/widgets';
     for (final String file in <String>[
       '$widgets/messages/message_list_sheet_reanchor_fork_test.dart',
-      '$widgets/channel/channel_chat_content_fork_test.dart',
+      '$widgets/channel/chat_content_fork_test.dart',
     ]) {
       expect(_lint(file, File(file).readAsStringSync()), isEmpty, reason: file);
     }

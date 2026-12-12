@@ -17,7 +17,7 @@ import 'package:fluxer_dart/gateway.dart';
 
 // Fork imports.
 // ignore: directives_ordering
-import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
+import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
 double _reconnectMarkBounce(double t) {

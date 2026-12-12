@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/push/relay_consent/push_relay_consent_logic.dart';
+import 'package:fluxer_app/core/push/relay_consent/relay_consent_logic.dart';
 import 'package:fluxer_app/core/push/web_push/web_push_relay.dart';
 
 String _shippedApnsRelayOrigin() {
