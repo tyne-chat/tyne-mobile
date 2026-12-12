@@ -1,9 +1,9 @@
-// Fork: tests the fork adds, kept out of upstream's instance_legacy_endpoint_migrator_test.dart so that file stays as
+// Fork: tests the fork adds, kept out of upstream's legacy_endpoint_migrator_test.dart so that file stays as
 // upstream has it.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
-import 'package:fluxer_app/core/instance/instance_legacy_endpoint_migrator.dart';
+import 'package:fluxer_app/core/instance/legacy_endpoint_migrator.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

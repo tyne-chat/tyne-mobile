@@ -1,7 +1,7 @@
 // Fork: a push for a DM thread's message is a DM push for the parent DM with
 // fork_thread_id added; the app opens the thread and replies in it
 // (tyne-chat/tyne#699). Kept apart from upstream's
-// push_notification_path_resolver_test.dart.
+// notification_path_resolver_test.dart.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/push/notification/path_resolver.dart';
 import 'package:fluxer_app/core/push/notification/reply.dart';

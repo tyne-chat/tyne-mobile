@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/features/chat/data/persona_search_ids.dart';
 import 'package:fluxer_app/features/chat/domain/channel_search_token.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_suggestions.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/search_suggestions.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';

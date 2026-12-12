@@ -2127,9 +2127,9 @@ class _ReadStateSqlCounter extends QueryInterceptor {
   }
 }
 
-// Fork: upstream's helpers that gateway_event_handler_read_state_fork_test.dart uses, named here so
+// Fork: upstream's helpers that event_handler_read_state_fork_test.dart uses, named here so
 // they stay private and are not copied.
-// ignore: unreachable_from_main // Fork: used by gateway_event_handler_read_state_fork_test.dart.
+// ignore: unreachable_from_main // Fork: used by event_handler_read_state_fork_test.dart.
 typedef ForkUpstreamHelpers = ({
   MessageResponseSchema Function({
     required String id,
@@ -2139,7 +2139,7 @@ typedef ForkUpstreamHelpers = ({
   message,
   String Function(DateTime utc) snowflakeForUtc,
 });
-// ignore: unreachable_from_main // Fork: used by gateway_event_handler_read_state_fork_test.dart.
+// ignore: unreachable_from_main // Fork: used by event_handler_read_state_fork_test.dart.
 const ForkUpstreamHelpers forkUpstream = (
   message: _message,
   snowflakeForUtc: _snowflakeForUtc,
