@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/analysis_context.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
@@ -123,6 +124,36 @@ class MobileAnalyzerSession {
         resourceProvider: _overlay,
         sdkPath: _resolveDartSdkPath(),
       );
+
+  /// [path]'s content as the analysis reads it: an overlay when one is set,
+  /// otherwise the file on disk; null when there is neither.
+  String? readSource(String path) {
+    try {
+      return _overlay.getFile(_toAbsolutePath(path)).readAsStringSync();
+    } on Exception {
+      return null;
+    }
+  }
+
+  /// Test hook: [source] stands for [file] (under `lib/`) in the analysis
+  /// until [removeTestOverlay], so a test can lint a call into another file
+  /// without writing to the tree (tyne-chat/tyne#1230).
+  void setTestOverlay(String file, String source) {
+    final String abs = _toAbsolutePath(file);
+    _overlay.setOverlay(abs, content: source, modificationStamp: ++_stamp);
+    final AnalysisContext ctx = _ensureCollection().contextFor(abs)
+      ..changeFile(abs);
+    _dirtyContexts.add(ctx);
+  }
+
+  /// Removes an overlay set by [setTestOverlay].
+  void removeTestOverlay(String file) {
+    final String abs = _toAbsolutePath(file);
+    _overlay.removeOverlay(abs);
+    final AnalysisContext ctx = _ensureCollection().contextFor(abs)
+      ..changeFile(abs);
+    _dirtyContexts.add(ctx);
+  }
 
   String _toAbsolutePath(String file) {
     String norm = file.replaceAll(r'\', '/');
@@ -4167,6 +4198,100 @@ class _UnitPrePass extends RecursiveAstVisitor<void> {
   }
 }
 
+/// Log-only named parameters of methods in this package, by declaration and
+/// parameter, shared across files in one run (tyne-chat/tyne#1230).
+final Map<String, bool> _logOnlyNamedParamCache = <String, bool>{};
+
+bool _logOnlyNamedParamOf(
+  ExecutableElement el,
+  String param,
+  CompilationUnit? callerUnit,
+) {
+  if (!el.library.uri.toString().startsWith('package:fluxer_app/')) {
+    return false;
+  }
+  if (!el.formalParameters.any(
+    (FormalParameterElement p) => p.isNamed && p.name == param,
+  )) {
+    return false;
+  }
+  final Fragment fragment = el.firstFragment;
+  final String? path = fragment.libraryFragment?.source.fullName;
+  final int? nameOffset = fragment.nameOffset;
+  if (path == null || nameOffset == null) {
+    return false;
+  }
+  // The caller's own file may be an overlay that is not on disk (a unit test,
+  // a merge-base version), so read it from the unit being linted.
+  if (callerUnit != null &&
+      callerUnit.declaredFragment?.source.fullName == path) {
+    return _declaredNamedParamIsLogOnly(callerUnit, nameOffset, param);
+  }
+  return _logOnlyNamedParamCache['$path:$nameOffset:$param'] ??= () {
+    final String? content = MobileAnalyzerSession.instance.readSource(path);
+    if (content == null) {
+      return false;
+    }
+    return _declaredNamedParamIsLogOnly(
+      parseString(content: content, path: path, throwIfDiagnostics: false).unit,
+      nameOffset,
+      param,
+    );
+  }();
+}
+
+bool _declaredNamedParamIsLogOnly(
+  CompilationUnit unit,
+  int nameOffset,
+  String param,
+) {
+  final _DeclarationAtNameOffset finder = _DeclarationAtNameOffset(nameOffset);
+  unit.accept(finder);
+  final FormalParameterList? params = finder.params;
+  final FunctionBody? body = finder.body;
+  if (params == null || body == null || body is EmptyFunctionBody) {
+    return false;
+  }
+  if (!params.parameters.any(
+    (FormalParameter p) => p.isNamed && p.name?.lexeme == param,
+  )) {
+    return false;
+  }
+  final _ScopeVariableCollector bodyCollector = _ScopeVariableCollector();
+  body.accept(bodyCollector);
+  return !bodyCollector.mutatedOrShadowed.contains(param) &&
+      VarFlowAnalyzer(body).flowsOnlyToNotShown(param);
+}
+
+/// The method or top-level function whose name starts at [nameOffset].
+class _DeclarationAtNameOffset extends RecursiveAstVisitor<void> {
+  _DeclarationAtNameOffset(this.nameOffset);
+
+  final int nameOffset;
+  FormalParameterList? params;
+  FunctionBody? body;
+
+  @override
+  void visitMethodDeclaration(MethodDeclaration node) {
+    if (node.name.offset == nameOffset) {
+      params = node.parameters;
+      body = node.body;
+      return;
+    }
+    super.visitMethodDeclaration(node);
+  }
+
+  @override
+  void visitFunctionDeclaration(FunctionDeclaration node) {
+    if (node.name.offset == nameOffset) {
+      params = node.functionExpression.parameters;
+      body = node.functionExpression.body;
+      return;
+    }
+    super.visitFunctionDeclaration(node);
+  }
+}
+
 /// Resolved units by the parsed unit of the same source, for passes that walk
 /// the parse (tyne-chat/tyne#976).
 final Expando<CompilationUnit> _resolvedByParsed = Expando<CompilationUnit>(
@@ -4256,6 +4381,12 @@ class DartFileIR {
   final DartSourceUnit sourceUnit;
   final Map<ClassDeclaration, ClassIR> classesByNode;
   final CompilationUnit? resolvedUnit;
+
+  /// Set by the string pass when, without resolution, it would report a
+  /// literal passed to a named parameter of a method it cannot follow; the
+  /// engine then resolves the file before running the passes
+  /// (tyne-chat/tyne#1230).
+  bool stringPassWantsResolution = false;
   final LineInfo? resolvedLineInfo;
   final List<({String name, FormalParameterList? params, FunctionBody body})>
   _privateCallables;
@@ -4363,6 +4494,28 @@ class DartFileIR {
     }
     _logOnlyPrivateNamedParams = allowed.difference(rejected);
     return _logOnlyPrivateNamedParams!;
+  }
+
+  /// Whether named parameter [param] of the method or function [call]
+  /// resolves to is log-only by the rule of [logOnlyPrivateNamedParams],
+  /// following the callee to its declaration in this package
+  /// (tyne-chat/tyne#1230). Null when this file was not resolved. Known gap:
+  /// an override in a subclass that shows the value is not seen.
+  bool? resolvedCalleeNamedParamIsLogOnly(MethodInvocation call, String param) {
+    final MethodInvocation? twin = resolvedTwin<MethodInvocation>(call);
+    if (twin == null) {
+      return null;
+    }
+    final Element? el = twin.methodName.element;
+    if (el is! MethodElement && el is! TopLevelFunctionElement) {
+      return false;
+    }
+    final AstNode root = twin.root;
+    return _logOnlyNamedParamOf(
+      el! as ExecutableElement,
+      param,
+      root is CompilationUnit ? root : null,
+    );
   }
 
   static const Set<String> eagerIterableHofMethods = <String>{
