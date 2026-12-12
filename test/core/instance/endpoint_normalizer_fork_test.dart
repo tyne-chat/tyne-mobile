@@ -1,8 +1,8 @@
-// Fork: tests the fork adds, kept out of upstream's instance_endpoint_normalizer_test.dart so that file stays as
+// Fork: tests the fork adds, kept out of upstream's endpoint_normalizer_test.dart so that file stays as
 // upstream has it.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/endpoint_normalizer.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
-import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

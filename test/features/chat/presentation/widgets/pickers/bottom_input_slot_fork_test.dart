@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/pickers/chat_bottom_input_slot.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/bottom_input_slot.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 // Fork: KeyboardResizeSpacer decides between following a new height at once

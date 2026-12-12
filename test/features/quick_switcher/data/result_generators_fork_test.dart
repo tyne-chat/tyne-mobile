@@ -1,17 +1,17 @@
-// Fork: tests the fork adds, kept out of upstream's quick_switcher_result_generators_test.dart so that file stays as
+// Fork: tests the fork adds, kept out of upstream's result_generators_test.dart so that file stays as
 // upstream has it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
-import 'package:fluxer_app/features/quick_switcher/data/quick_switcher_candidate_builder.dart';
-import 'package:fluxer_app/features/quick_switcher/data/quick_switcher_result_generators.dart';
-import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_build_input.dart';
+import 'package:fluxer_app/features/quick_switcher/data/candidate_builder.dart';
+import 'package:fluxer_app/features/quick_switcher/data/result_generators.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/build_input.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_candidate.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
 
 import '../../../helpers/test_l10n.dart';
-import 'quick_switcher_result_generators_test.dart' hide main;
+import 'result_generators_test.dart' hide main;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

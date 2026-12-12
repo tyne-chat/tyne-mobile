@@ -7,7 +7,7 @@
 
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
-import 'package:fluxer_app/features/quick_switcher/data/quick_switcher_result_converters.dart';
+import 'package:fluxer_app/features/quick_switcher/data/result_converters.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_candidate.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
