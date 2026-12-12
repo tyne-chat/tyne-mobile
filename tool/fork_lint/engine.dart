@@ -769,11 +769,35 @@ Future<DartPipelineResult> _lintVersionAsync({
     resolvedLineInfo = res.lineInfo;
   }
 
-  final DartFileIR ir = DartFileIR.build(
+  DartFileIR ir = DartFileIR.build(
     sourceUnit,
     resolvedUnit: resolvedUnit,
     resolvedLineInfo: resolvedLineInfo,
   );
+  // Fork: a literal passed to another file's method needs that method's
+  // declaration to tell a log-only parameter (tyne-chat/tyne#1230); resolve
+  // only the files where the unresolved string pass would report one.
+  if (resolveWithAnalyzer &&
+      resolvedUnit == null &&
+      !isAuxRepoTarget &&
+      !isForkTestFile(file) &&
+      active.contains('string') &&
+      stringPassWantsResolution(ir)) {
+    final bool useOverlay = forceOverlay ?? !_diskMatchesSource(file, source);
+    final ({CompilationUnit? unit, LineInfo? lineInfo}) res =
+        await MobileAnalyzerSession.instance.resolveUnit(
+          file,
+          source,
+          forceOverlay: useOverlay,
+        );
+    if (res.unit != null) {
+      ir = DartFileIR.build(
+        sourceUnit,
+        resolvedUnit: res.unit,
+        resolvedLineInfo: res.lineInfo,
+      );
+    }
+  }
 
   return _runPassesOnIR(
     ir: ir,
