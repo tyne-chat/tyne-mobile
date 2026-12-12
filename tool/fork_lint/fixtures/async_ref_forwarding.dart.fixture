@@ -252,3 +252,138 @@ class FixtureMutableField {
     ref.read(_counterProvider);
   }
 }
+
+// Handle holders: the handles come as closures from the constructor, and every
+// construction site must pass them from one owner.
+class FixtureHolder {
+  FixtureHolder({
+    required this._context,
+    required this._ref,
+    required this._mounted,
+  });
+
+  final BuildContext Function() _context;
+  final WidgetRef Function() _ref;
+  final bool Function() _mounted;
+
+  BuildContext get context => _context();
+
+  WidgetRef get ref => _ref();
+
+  bool get mounted => _mounted();
+
+  // SAFE: the holder's `mounted` guards its `ref`.
+  Future<void> holderMounted() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
+
+class FixtureHolderWidget extends ConsumerStatefulWidget {
+  const FixtureHolderWidget({super.key});
+
+  @override
+  ConsumerState<FixtureHolderWidget> createState() =>
+      _FixtureHolderWidgetState();
+}
+
+class _FixtureHolderWidgetState extends ConsumerState<FixtureHolderWidget> {
+  bool _open = true;
+
+  // SAFE: all three handles come from this State.
+  late final FixtureHolder _holder = FixtureHolder(
+    context: () => context,
+    ref: () => ref,
+    mounted: () => mounted,
+  );
+
+  // UNSAFE: `mounted` comes from another flag.
+  late final FixtureHolder _flagHolder = FixtureHolder(
+    context: () => context,
+    ref: () => ref,
+    mounted: () => _open,
+  );
+
+  // UNSAFE: built in an async method with another holder's `mounted`.
+  Future<void> rebuildHolder(FixtureHolder other) async {
+    FixtureHolder(
+      context: () => other.context,
+      ref: () => ref,
+      mounted: () => other.mounted,
+    );
+    await _yieldAsync();
+    _open = false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Text('${_holder.hashCode}${_flagHolder.hashCode}');
+}
+
+class FixturePositionalHolder {
+  FixturePositionalHolder(this._ref, this._mounted);
+
+  final WidgetRef Function() _ref;
+  final bool Function() _mounted;
+
+  WidgetRef get ref => _ref();
+
+  bool get mounted => _mounted();
+
+  // UNSAFE: positional parameters are not checked at construction sites.
+  Future<void> positionalHolder() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
+
+class FixtureTwoConstructorHolder {
+  FixtureTwoConstructorHolder({required this._ref, required this._mounted});
+
+  FixtureTwoConstructorHolder.detached(this._ref) : _mounted = _alwaysTrue;
+
+  final WidgetRef Function() _ref;
+  final bool Function() _mounted;
+
+  WidgetRef get ref => _ref();
+
+  bool get mounted => _mounted();
+
+  // UNSAFE: one constructor sets `mounted` from elsewhere.
+  Future<void> secondConstructor() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
+
+bool _alwaysTrue() => true;
+
+class FixtureComputedHolder {
+  FixtureComputedHolder({required this._ref, required this._mounted});
+
+  final WidgetRef Function() _ref;
+  final bool Function() _mounted;
+  bool closed = false;
+
+  WidgetRef get ref => _ref();
+
+  bool get mounted => _mounted() && !closed;
+
+  // UNSAFE: `mounted` does more than call its closure.
+  Future<void> computedHolder() async {
+    await _yieldAsync();
+    if (!mounted) {
+      return;
+    }
+    ref.read(_counterProvider);
+  }
+}
