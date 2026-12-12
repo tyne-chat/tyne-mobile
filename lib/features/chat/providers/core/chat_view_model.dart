@@ -10505,7 +10505,7 @@ class ChatViewModel extends _$ChatViewModel {
     _jumpHighlightTimer?.cancel();
     _jumpHighlightTimer = null;
     _stickySnapshotArmed = false;
-    _ackRerunRequested = false;
+    _ackRerunChannelId = null;
     _viewportWasAtTail = false;
     _userComposerModeMessageId = null;
     _userScrollActive = false;

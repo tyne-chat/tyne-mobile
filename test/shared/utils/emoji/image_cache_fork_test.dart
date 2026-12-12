@@ -9,7 +9,7 @@ import 'package:file/memory.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
+import 'package:fluxer_app/shared/utils/emoji/image_cache.dart';
 
 import '../../../helpers/core_test_provider_overrides.dart';
 

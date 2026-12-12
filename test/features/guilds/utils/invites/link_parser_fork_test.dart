@@ -1,8 +1,8 @@
 // Fork: an invite link is this instance's only on one of its own hosts (tyne-chat/tyne#1024).
 
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
-import 'package:fluxer_app/features/guilds/utils/invites/invite_link_navigator.dart';
-import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/link_navigator.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/link_parser.dart';
 import 'package:test/test.dart';
 
 void main() {

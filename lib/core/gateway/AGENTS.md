@@ -130,13 +130,13 @@ updates are sent only when the presence changes.
 
 - Handler tests are plain Dart: `openTestDatabase()`, then
   `GatewayEventHandler(database:, currentUserId:, on…:)` and `await handler.handle(event)`.
-- Fork tests: `gateway_event_handler_fork_test.dart` (persona and account reactions, the typing persona
-  callback), `gateway_event_handler_missing_events_fork_test.dart` (signal-bar routing),
-  `gateway_event_handler_ready_snapshot_fork_test.dart` (READY keeps the own member with a reply
+- Fork tests: `event_handler_fork_test.dart` (persona and account reactions, the typing persona
+  callback), `event_handler_missing_events_fork_test.dart` (signal-bar routing),
+  `event_handler_ready_snapshot_fork_test.dart` (READY keeps the own member with a reply
   mention preference set, upstream's fix of tyne-chat/tyne#193; a member that does not parse in
   READY is reported),
   `fork_gateway_parse_skip_log_test.dart` (the skip log),
-  `gateway_reaction_add_many_fork_test.dart` (ADD_MANY with your own reactions and personas),
+  `reaction_add_many_fork_test.dart` (ADD_MANY with your own reactions and personas),
   `test/features/threads/fork_dm_threads/dm_thread_gateway_test.dart` (the DM thread envelope, READY's
   `fork_dm_threads`, unread counts of DM thread messages),
   `providers/typing_personas_provider_test.dart`,

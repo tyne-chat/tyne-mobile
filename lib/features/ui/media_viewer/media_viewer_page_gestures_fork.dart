@@ -10,8 +10,8 @@
 // has passed without a second tap, and never for a double tap. Screen readers
 // read the page as "Show controls" or "Hide controls", with that tap action.
 import 'package:flutter/gestures.dart';
+import 'package:fluxer_app/features/ui/media_viewer/drag_recognizers.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_controls_fork.dart';
-import 'package:fluxer_app/features/ui/media_viewer/media_viewer_drag_recognizers.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';

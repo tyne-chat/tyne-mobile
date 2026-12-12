@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/utils/messages/fork_blocked_persona.dart';
-import 'package:fluxer_app/features/profile/presentation/sheets/user_profile_confirmation_sheet.dart';
+import 'package:fluxer_app/features/profile/presentation/sheets/confirmation_sheet.dart';
 import 'package:fluxer_app/features/profile/providers/persona_blocks_provider.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_variant.dart';

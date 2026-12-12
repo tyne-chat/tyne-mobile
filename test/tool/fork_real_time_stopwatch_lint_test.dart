@@ -61,7 +61,7 @@ void main() {
 
   test('the spacer fixed for #1077 is not reported', () {
     const String file =
-        'lib/features/chat/presentation/widgets/pickers/chat_bottom_input_slot.dart';
+        'lib/features/chat/presentation/widgets/pickers/bottom_input_slot.dart';
     expect(_lint(file, File(file).readAsStringSync()), isEmpty);
   });
 }

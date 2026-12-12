@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
-import 'package:fluxer_app/features/quick_switcher/data/quick_switcher_channel_resolver.dart';
-import 'package:fluxer_app/features/quick_switcher/data/quick_switcher_default_input.dart';
-import 'package:fluxer_app/features/quick_switcher/data/quick_switcher_result_generators.dart';
+import 'package:fluxer_app/features/quick_switcher/data/channel_resolver.dart';
+import 'package:fluxer_app/features/quick_switcher/data/default_input.dart';
+import 'package:fluxer_app/features/quick_switcher/data/result_generators.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/recent_channel_visit.dart';
 

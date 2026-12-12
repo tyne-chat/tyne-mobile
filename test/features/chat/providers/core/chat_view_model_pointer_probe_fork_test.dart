@@ -11,13 +11,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
-import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
+import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/channels/data/ack_batcher.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
-import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
+import 'package:fluxer_app/features/channels/providers/read_state_write_batcher_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
 import 'package:fluxer_app/shared/services/guild_member_hydration_service.dart';
 import 'package:fluxer_dart/export.dart';
 
@@ -114,12 +115,20 @@ void main() {
         server.requests.where((String request) => request == 'latest'),
         hasLength(1),
       );
-      final ReadState? firstAck = await db.readStateDao.getReadState(
-        kGapChannelId,
-      );
+      // Upstream's ReadStateWriteBatcher keeps the mark in memory until it is
+      // reported, so read the mark the app sees, not only the stored one.
+      final ReadState? firstAck = container
+          .read(readStateWriteBatcherProvider)
+          .effectiveReadState(
+            kGapChannelId,
+            await db.readStateDao.getReadState(kGapChannelId),
+          );
       expect(firstAck?.lastMessageId, gapHistoryId(5));
 
       container.read(currentUserIdProvider.notifier).set('someone-else');
+      // The new account's READY drops the marks held in memory
+      // (event_handler.dart); this test has no gateway.
+      container.read(readStateWriteBatcherProvider).clearAll();
       await paginationFlushAsync();
       await markReadBefore(db, gapHistoryId(1));
       server.requests.clear();

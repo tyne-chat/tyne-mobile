@@ -1,8 +1,8 @@
-// Fork: tests the fork adds, kept out of upstream's gateway_event_handler_missing_events_test.dart so that file stays as
+// Fork: tests the fork adds, kept out of upstream's event_handler_missing_events_test.dart so that file stays as
 // upstream has it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
+import 'package:fluxer_app/core/gateway/event_handler.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 import '../../helpers/open_test_database.dart';

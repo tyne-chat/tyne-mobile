@@ -4,8 +4,8 @@
 // as on the web app: by name or newest first, and with non-animated and
 // animated emojis apart or in one list.
 
-import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_emoji_settings_entry.dart';
-import 'package:fluxer_app/features/settings/utils/guild/guild_expression_search_utils.dart';
+import 'package:fluxer_app/features/settings/domain/guild/expressions/emoji_settings_entry.dart';
+import 'package:fluxer_app/features/settings/utils/guild/expression_search_utils.dart';
 
 /// Stored by name, never by position.
 enum GuildEmojiListSort { name, recent }

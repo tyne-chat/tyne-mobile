@@ -7,7 +7,7 @@
 import 'package:flutter/widgets.dart' as fw;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_reactions_bar.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/reactions_bar.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/multi_persona_reactions_provider.dart';

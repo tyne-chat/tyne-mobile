@@ -22,7 +22,10 @@ import '../../../../../helpers/open_test_database.dart';
 const String _channel = kComposerHarnessChannelA;
 
 /// Holds every selection's save until the test lets them through, and fails
-/// them when asked to. Every other request gets an empty object.
+/// them when asked to. Any other request gets a 404: an empty object would
+/// parse into the SDK's defaults, and upstream's experiments poll, which the
+/// composer starts since polls, reads a poll interval of 0 and asks again at
+/// once, so the test's fake clock never moves on (tyne-chat/tyne#1216).
 class _Api implements HttpClientAdapter {
   final List<String> calls = <String>[];
   final Completer<void> _putsAnswered = Completer<void>();
@@ -73,7 +76,7 @@ class _Api implements HttpClientAdapter {
     if (path.endsWith('/personas/channel-states')) {
       return json(<String, Object?>{'states': <Object?>[]});
     }
-    return json(<String, Object?>{});
+    return json(<String, Object?>{'code': 'UNKNOWN', 'message': 'no'}, 404);
   }
 
   @override

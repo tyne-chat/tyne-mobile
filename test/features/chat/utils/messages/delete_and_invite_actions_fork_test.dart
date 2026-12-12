@@ -26,8 +26,8 @@ import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/utils/messages/delete_my_messages_in_channel_action.dart';
 import 'package:fluxer_app/features/dm/data/dm_repository.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
-import 'package:fluxer_app/features/gifts/providers/gift_embed_provider.dart';
-import 'package:fluxer_app/features/gifts/services/gift_redeem_service.dart';
+import 'package:fluxer_app/features/gifts/providers/embed_provider.dart';
+import 'package:fluxer_app/features/gifts/services/redeem_service.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_people_actions.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -151,6 +151,7 @@ class _RecordingMessageRepository extends MessageRepository {
     List<XFile>? attachmentFiles,
     int? messageFlags,
     bool tts = false,
+    PollCreateRequest? poll,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     Map<String, dynamic>? personaData,

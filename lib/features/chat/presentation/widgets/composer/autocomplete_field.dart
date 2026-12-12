@@ -71,8 +71,6 @@ import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart';
 import 'package:fluxer_dart/constants.dart';
 
-export 'autocomplete_panel.dart';
-
 // Fork imports.
 // ignore: directives_ordering
 import 'package:dio/dio.dart';
@@ -93,6 +91,8 @@ import 'package:fluxer_app/features/settings/providers/preferences/chat_preferen
 import 'package:fluxer_app/features/settings/providers/preferences/space_after_emoji_preference.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/threads/fork_dm_threads/dm_threads.dart';
+
+export 'autocomplete_panel.dart';
 
 part 'autocomplete_field_state.dart';
 // Fork: stickers and saved media in the `:` list (tyne-chat/tyne#777).

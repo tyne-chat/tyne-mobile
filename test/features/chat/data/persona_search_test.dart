@@ -5,7 +5,7 @@ import 'package:fluxer_app/features/chat/data/message_search_repository.dart';
 import 'package:fluxer_app/features/chat/data/persona_search_ids.dart';
 import 'package:fluxer_app/features/chat/domain/channel_search_token.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_persona_suggestions.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_search_autocomplete.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/header_search_autocomplete.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_persona_suggestions.dart';
 import 'package:fluxer_app/features/chat/utils/search/channel_search_autocomplete.dart';
 import 'package:fluxer_dart/export.dart';

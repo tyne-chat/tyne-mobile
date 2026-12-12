@@ -1,10 +1,10 @@
-// Fork: tests the fork adds, kept out of upstream's message_grouping_utils_test.dart so that file stays as
+// Fork: tests the fork adds, kept out of upstream's grouping_utils_test.dart so that file stays as
 // upstream has it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_grouping_utils.dart';
+import 'package:fluxer_app/features/chat/utils/messages/grouping_utils.dart';
 
-import 'message_grouping_utils_test.dart' hide main;
+import 'grouping_utils_test.dart' hide main;
 
 Message _message({
   required String id,

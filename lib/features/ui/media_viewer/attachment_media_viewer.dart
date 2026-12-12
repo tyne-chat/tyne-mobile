@@ -13,8 +13,8 @@ import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.
 import 'package:fluxer_app/features/chat/domain/media_options_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/mobile_media_options_sheet.dart';
-// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'package:fluxer_app/features/chat/presentation/widgets/media/load_error_placeholder.dart';
+// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'package:fluxer_app/features/chat/presentation/widgets/media/network_image.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/download_service.dart';
@@ -53,14 +53,14 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
-export 'package:fluxer_app/features/ui/media_viewer/attachment_item.dart';
-
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/ui/media_viewer/fork_media_viewer_preloader.dart';
 import 'package:fluxer_app/features/ui/media_viewer/fork_viewer_items.dart';
 import 'package:fluxer_app/features/ui/media_viewer/fork_viewer_progressive_image.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_controls_fork.dart';
+
+export 'package:fluxer_app/features/ui/media_viewer/attachment_item.dart';
 
 const double _kDesktopMinZoom = 1;
 const double _kDesktopMaxZoom = 5;

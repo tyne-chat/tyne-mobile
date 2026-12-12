@@ -1,12 +1,12 @@
-// Fork: tests the fork adds, kept out of upstream's attachment_native_pickers_test.dart so that
+// Fork: tests the fork adds, kept out of upstream's native_pickers_test.dart so that
 // file stays as upstream has it.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/attachment_native_pickers.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/native_pickers.dart';
 
-import 'attachment_native_pickers_test.dart' hide main;
+import 'native_pickers_test.dart' hide main;
 
 const MethodChannel _attachmentMediaChannel = MethodChannel(
   'fluxer_app/attachment_media',

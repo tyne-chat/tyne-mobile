@@ -9,8 +9,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/features/chat/data/persona_search_ids.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_search_autocomplete.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_search_field.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/header_search_autocomplete.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/header_search_field.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// The personas section of the header field's suggestions: a header, then one

@@ -5,7 +5,7 @@ import 'package:fluxer_app/features/chat/utils/media/fork_media_proxy_sizing.dar
 import 'package:fluxer_app/features/chat/utils/media/fork_rendered_thumbnail_registry.dart';
 import 'package:fluxer_app/features/chat/utils/media/hdr_aware_image_url.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
+import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_media_reveal_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_media_viewer.dart';
@@ -197,11 +197,12 @@ AttachmentMediaViewerItem forkViewerItemFromAttachment(
 /// The strip's and carousel's hidden thumbnails when the viewer has no channel to
 /// check the mature-media policy against: every mature item, as the page itself
 /// stays hidden then (tyne-chat/tyne#887). Upstream shows them all.
-Set<int> forkMatureIndexesWithoutChannel(List<AttachmentMediaViewerItem> items) =>
-    <int>{
-      for (final (int index, AttachmentMediaViewerItem item) in items.indexed)
-        if (item.isMatureMedia) index,
-    };
+Set<int> forkMatureIndexesWithoutChannel(
+  List<AttachmentMediaViewerItem> items,
+) => <int>{
+  for (final (int index, AttachmentMediaViewerItem item) in items.indexed)
+    if (item.isMatureMedia) index,
+};
 
 /// Fail-closed mature-media visibility check for the viewer shell's `build()`.
 ///

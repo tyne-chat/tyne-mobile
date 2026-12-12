@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/build/push_provider_kind.dart';
 import 'package:fluxer_app/core/push/delivery/display.dart';
 import 'package:fluxer_app/core/push/delivery/fork_own_relay.dart';
-import 'package:fluxer_app/core/push/relay_consent/push_relay_consent_provider.dart';
+import 'package:fluxer_app/core/push/relay_consent/relay_consent_provider.dart';
 
 void main() {
   tearDown(() => debugForkHasOwnApnsRelay = null);

@@ -81,12 +81,14 @@ came (tyne-chat/tyne#1082):
 - It registers no plugin by itself, so upstream's explicit `GeneratedPluginRegistrant.registerWith` is
   the only registration. `FlutterEngine(context)` used to register every plugin a second time; logcat
   showed `already registered` for each.
-- It leaves `AudioServicePlugin` out of that registration, and WebRTC and LiveKit too. Its list names
-  them by class name; `BackgroundFlutterEngineForkTest.kt` checks audio_service's against the class.
-  R8 renames classes in a release build (`AudioServicePlugin` became `ce`), so upstream's list missed
-  audio_service and LiveKit there, and a push started the full app again (seen on a phone,
-  2026-12-05). The fork keeps plugins' class names: a `-keepnames` rule in the fork block at the end
-  of `app/proguard-rules.pro`. The release build's `mapping.txt` shows whether a name was kept.
+- It leaves `AudioServicePlugin` out of that registration, and WebRTC and LiveKit too;
+  `BackgroundFlutterEngineForkTest.kt` checks that audio_service stays on the list. Until upstream's
+  `208c471341` (2026-12-11) the list named the classes, and R8 renames classes in a release build
+  (`AudioServicePlugin` became `ce`), so it missed audio_service and LiveKit there, and a push
+  started the full app again (seen on a phone, 2026-12-05). The fork keeps plugins' class names: a
+  `-keepnames` rule in the fork block at the end of `app/proguard-rules.pro`. Upstream's list holds
+  the classes now, so the rule should no longer be needed; it stays until a release build shows that
+  (tyne-chat/tyne#1220). The release build's `mapping.txt` shows whether a name was kept.
 - The fork's engine also emptied the UnifiedPush plugin's replay of recent calls (tyne-chat/tyne#474),
   so that the push engine's plugin did not show pushes the main app had already handled. That went
   with tyne-chat/tyne#1082: since upstream's notifications rewrite (`f2aa9e49bb`) the push engine's
@@ -153,7 +155,7 @@ reply path for iOS sends the same).
 | The fork's base class (tyne-chat/tyne#845) | fork-owned `ForkMainActivity.kt`, which `MainActivity` extends in place of `AudioServiceFragmentActivity` (one `// Fork:` line above the class): the fork's lines in `MainActivity` stopped six rebases in 30 days, so its hooks into the activity live there. It calls each where it was: `onCreate` before `super`, `configureFlutterEngine` after. Keep `MainActivity` on it when upstream changes the class header, and add new hooks to it, not to `MainActivity` |
 | No restore of the Flutter fragment (tyne-chat/tyne#634) | fork-owned `ForkFreshStartActivity.kt`, `ForkMainActivity`'s base class, in place of `AudioServiceFragmentActivity`. Flutter takes its view ids from `View.generateViewId()`, in an order that differs between a process started from the launcher and one started by a push, so a fragment restored across the two found no container and Tyne opened black |
 | Keyboard inset fix | in `ForkMainActivity.kt`: `onWindowFocusChanged`, `insetResync`, `scheduleInsetResync`, `resyncFlutterInsets`, two companion constants, `onDestroy` |
-| Plugin class names kept in release builds (tyne-chat/tyne#1082) | a `-keepnames` rule in the fork block at the end of `app/proguard-rules.pro`, for upstream's `BackgroundFlutterEngine`, which leaves plugins out of the push engine by class name |
+| Plugin class names kept in release builds (tyne-chat/tyne#1082) | a `-keepnames` rule in the fork block at the end of `app/proguard-rules.pro`, for upstream's `BackgroundFlutterEngine`, which left plugins out of the push engine by class name until `208c471341`; to be dropped once a release build shows it is not needed (tyne-chat/tyne#1220) |
 | Push library | `embedded-fcm-distributor` for every flavour, its keep rule in the fork block at the end of `app/proguard-rules.pro`, and the google-services plugin applied whenever `app/google-services.json` exists (upstream: `fcm` tasks only) |
 | No https app links (tyne-chat/tyne#1039) | upstream's two `autoVerify` filters for Fluxer's hosts removed from the main manifest, with a `<!-- Fork: … -->` comment in their place. `stable` and `beta` lose them too; neither is shipped |
 | Tyne Test without Play's billing permission (tyne-chat/tyne#462) | fork-owned `app/src/forkPlayTest/AndroidManifest.xml` (not a source set) removes `com.android.vending.BILLING`, added to the variants' manifests only in the `tynePlayTest` block of `app/build.gradle.kts`. Builds without the billing module have no Play Billing Library, and Play refuses a bundle that asks for the permission anyway ("Play Billing Library version AIDL") |

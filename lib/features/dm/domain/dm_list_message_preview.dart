@@ -82,6 +82,7 @@ DmListMessagePreview? resolveDmListMessagePreview({
       conversation: conversation,
       currentUserId: currentUserId,
       authorFriendNickname: authorFriendNickname,
+      l10n: l10n,
     );
     return authorPrefix == null
         ? null

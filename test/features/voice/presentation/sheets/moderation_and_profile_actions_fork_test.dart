@@ -24,7 +24,7 @@ import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/members/data/guild_member_role_repository.dart';
 import 'package:fluxer_app/features/members/providers/guild_member_role_repository_provider.dart';
 import 'package:fluxer_app/features/members/utils/guild_member_menu_state.dart';
-import 'package:fluxer_app/features/members/utils/member_role_actions.dart';
+import 'package:fluxer_app/features/members/utils/role_actions.dart';
 import 'package:fluxer_app/features/profile/presentation/menus/guild_member_moderation_menu_items.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/user_profile_actions_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_view.dart';
@@ -32,7 +32,7 @@ import 'package:fluxer_app/features/profile/providers/public_persona_list_provid
 import 'package:fluxer_app/features/profile/providers/user_note_view_model.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_relationship_provider.dart';
-import 'package:fluxer_app/features/profile/utils/profile_menu_capabilities.dart';
+import 'package:fluxer_app/features/profile/utils/menu_capabilities.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast_overlay.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
