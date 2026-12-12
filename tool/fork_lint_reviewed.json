@@ -2194,14 +2194,6 @@
       "enclosing": "_PollAnswerRowState._buildSurface",
       "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): the AnimatedSize is built only when `still` (MediaQuery.disableAnimationsOf) is false, so its duration is never Duration.zero; under Reduced Motion the content is placed without it.",
       "hash": "238cf0d3570a0dd2"
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/chat/services/composer_context.dart",
-      "enclosing": "ComposerContext.handleUnblock",
-      "target": "ref",
-      "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerContext, which reads `ref`, `mounted` and `context` through closures the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
-      "hash": "2c6fa18304a12757"
     }
   ]
 }
