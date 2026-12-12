@@ -4,7 +4,7 @@
 // screen), and picking one puts `<@owner:persona>` in the message. The
 // requests are counted: the lookup runs on every keystroke of a mention. Also
 // the server commands the fork adds to the `/` list.
-// Kept out of upstream's composer_autocomplete_field_test.dart so that file
+// Kept out of upstream's autocomplete_field_test.dart so that file
 // stays as upstream has it.
 import 'dart:async';
 import 'dart:convert';
@@ -16,12 +16,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/features/chat/data/channel_persona_mention_cache.dart';
 import 'package:fluxer_app/features/chat/domain/composer_slash_command.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_autocomplete_field.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/autocomplete_field.dart';
+import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_commands_providers.dart';
 import 'package:fluxer_app/features/members/data/guild_mention_member_search.dart';

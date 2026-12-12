@@ -346,7 +346,7 @@ tried again at the next mount or bar change at least 10 s after it was sent, or 
   persona);
   `signal_bar_collapsed_provider_test.dart` (restarts, accounts, a read that lands late); `signal_bar_view_test.dart`
   (`SignalBarView`, `SignalDetailsSheet`, the size table).
-- `test/core/gateway/gateway_event_handler_missing_events_fork_test.dart`: the three events reach
+- `test/core/gateway/event_handler_missing_events_fork_test.dart`: the three events reach
   `onSignalBarEvent` unparsed.
 - The nightly gate runs every test under `test/` since tyne-chat/tyne#132, this folder included.
 - Not covered: the strip's rights and the lighting persona; what the hand-overs do to signals.

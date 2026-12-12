@@ -26,7 +26,7 @@ import 'package:fluxer_app/features/ui/input/emoji_inline_token.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/markdown/fluxer_markdown_adapter.dart';
 import 'package:fluxer_app/shared/markdown/native_markdown_parser.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
+import 'package:fluxer_app/shared/utils/emoji/image_cache.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 import '../../helpers/open_test_database.dart';
