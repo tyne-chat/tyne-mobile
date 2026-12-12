@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/channel_textarea.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_send_and_voice_button.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/send_and_voice_button.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/pending_composer_sticker_provider.dart';
@@ -36,6 +36,11 @@ const StickerEntry _kSticker = StickerEntry(
   animated: false,
 );
 
+/// Answers the persona channel states and saves; any other request gets a
+/// 404: an empty object would parse into the SDK's defaults, and upstream's
+/// experiments poll, which the composer starts since polls, reads a poll
+/// interval of 0 and asks again at once, so the test's fake clock never moves
+/// on (tyne-chat/tyne#1216).
 class _Api implements HttpClientAdapter {
   final List<String> calls = <String>[];
 
@@ -50,17 +55,25 @@ class _Api implements HttpClientAdapter {
     calls.add(
       '${options.method} $path${data == null ? '' : ' ${data is String ? data : jsonEncode(data)}'}',
     );
-    ResponseBody json(Object? body) => ResponseBody.fromString(
-      jsonEncode(body),
-      200,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
+    ResponseBody json(Object? body, [int status = 200]) =>
+        ResponseBody.fromString(
+          jsonEncode(body),
+          status,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+    if (path.contains('/personas/channel-states/') && options.method == 'PUT') {
+      final Object? body = data is String ? jsonDecode(data) : data;
+      return json(<String, Object?>{
+        'channel_id': path.split('/').last,
+        'persona_id': body is Map ? body['persona_id'] : null,
+      });
+    }
     if (path.endsWith('/personas/channel-states')) {
       return json(<String, Object?>{'states': <Object?>[]});
     }
-    return json(<String, Object?>{});
+    return json(<String, Object?>{'code': 'UNKNOWN', 'message': 'no'}, 404);
   }
 
   @override

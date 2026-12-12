@@ -4,11 +4,11 @@
 // with its account's display tag, or the owner's avatar, beside it. The badge
 // gives way before the name does: the full tag when there is room, the tag's
 // icon alone when there is less, nothing when even that would shorten the
-// name. Kept out of upstream's composer_autocomplete_panel_test.dart so that
+// name. Kept out of upstream's autocomplete_panel_test.dart so that
 // file stays as upstream has it.
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_autocomplete_panel.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/autocomplete_panel.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/badge/fluxer_user_tag.dart';
 import 'package:fluxer_app/material_ui.dart';
