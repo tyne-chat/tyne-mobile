@@ -450,7 +450,7 @@ class _StreamState extends ConsumerState<ConsumerStatefulWidget> {
   );
 
   test(
-    'links handles a plain class forwards from one final field, and a final local copy of the host context (tyne-chat/tyne#1229)',
+    'links handles a plain class forwards from one final field or gets as constructor closures checked at each construction, and a final local copy of the host context (tyne-chat/tyne#1229)',
     () async {
       final String fixtureSource = File(
         'tool/fork_lint/fixtures/async_ref_forwarding.dart.fixture',
@@ -464,6 +464,8 @@ class _StreamState extends ConsumerState<ConsumerStatefulWidget> {
           'lib/__fork_lint_virtual__/async_ref_forwarding_fixture.dart';
       const String gap =
           "[async-ref] WidgetRef 'ref' used across an async gap without a mounted check";
+      const String owners =
+          "[async-ref] 'FixtureHolder' gets its ref, mounted and context from different owners, so its mounted does not guard its ref";
       expect(problems, <String>[
         '$file:66:5: $gap (FixtureForwarder.guardBeforeAwait)',
         '$file:75:5: $gap (FixtureForwarder.otherObjectMounted)',
@@ -474,6 +476,11 @@ class _StreamState extends ConsumerState<ConsumerStatefulWidget> {
         '$file:212:5: $gap (FixtureTwoFields.differentFields)',
         '$file:233:5: $gap (FixtureComputedMounted.computedMounted)',
         '$file:252:5: $gap (FixtureMutableField.mutableField)',
+        '$file:307:5: $owners (_FixtureHolderWidgetState)',
+        '$file:315:7: $owners (_FixtureHolderWidgetState.rebuildHolder)',
+        '$file:342:5: $gap (FixturePositionalHolder.positionalHolder)',
+        '$file:364:5: $gap (FixtureTwoConstructorHolder.secondConstructor)',
+        '$file:387:5: $gap (FixtureComputedHolder.computedHolder)',
       ]);
     },
   );
@@ -512,6 +519,30 @@ class Forwarder {
   }
 }
 
+class Holder {
+  Holder({required this._ref, required this._mounted});
+
+  final WidgetRef Function() _ref;
+  final bool Function() _mounted;
+
+  WidgetRef get ref => _ref();
+
+  bool get mounted => _mounted();
+
+  Future<void> guarded() async {
+    await pause();
+    if (!mounted) {
+      return;
+    }
+    ref.read(counterProvider);
+  }
+}
+
+class _HostState extends ConsumerState<Host> {
+  late final Holder _same = Holder(ref: () => ref, mounted: () => mounted);
+  late final Holder _mixed = Holder(ref: () => ref, mounted: () => true);
+}
+
 class TwoFields {
   TwoFields(this._a, this._b);
 
@@ -536,7 +567,8 @@ class TwoFields {
         false,
       );
       expect(problems, <String>[
-        "lib/example.dart:45:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (TwoFields.unguarded)",
+        "lib/example.dart:51:53: [async-ref] 'Holder' gets its ref, mounted and context from different owners, so its mounted does not guard its ref (_HostState)",
+        "lib/example.dart:69:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (TwoFields.unguarded)",
       ]);
     },
   );
