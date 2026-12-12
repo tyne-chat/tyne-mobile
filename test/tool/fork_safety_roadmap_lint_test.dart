@@ -408,8 +408,7 @@ const int _forkGoodTag = 255;
         expect(
           _lint(
             unfixed909,
-            file:
-                'lib/features/profile/providers/own_profile_badges_provider.dart',
+            file: 'lib/features/profile/providers/own_badges_provider.dart',
             rules: const <String>{'notifier-rebuild-mounted'},
           ),
           isNotEmpty,
@@ -417,10 +416,9 @@ const int _forkGoodTag = 255;
         expect(
           _lint(
             File(
-              'lib/features/profile/providers/own_profile_badges_provider.dart',
+              'lib/features/profile/providers/own_badges_provider.dart',
             ).readAsStringSync(),
-            file:
-                'lib/features/profile/providers/own_profile_badges_provider.dart',
+            file: 'lib/features/profile/providers/own_badges_provider.dart',
             rules: const <String>{'notifier-rebuild-mounted'},
           ),
           isEmpty,

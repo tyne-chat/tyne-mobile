@@ -6,14 +6,14 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_controller.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_controller.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_audio_card_fork.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_network_image.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/network_image.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_cover_fork.dart';
 import 'package:fluxer_app/material_ui.dart';
 

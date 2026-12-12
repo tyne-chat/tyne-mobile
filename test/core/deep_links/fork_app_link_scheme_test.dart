@@ -2,7 +2,7 @@
 // written inside messages.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/deep_links/deep_link_path_policy.dart';
+import 'package:fluxer_app/core/deep_links/path_policy.dart';
 
 void main() {
   group('links in the scheme of this app', () {

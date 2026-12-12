@@ -2,8 +2,8 @@
 // the tests of what the app links only on Fluxer's instance
 // (tyne-chat/tyne#1021, #1022, #1023).
 
-import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
 import 'well_known_fixture.dart';

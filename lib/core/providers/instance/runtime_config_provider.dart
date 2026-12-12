@@ -5,7 +5,7 @@ import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
-export 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+export 'package:fluxer_app/core/instance/runtime_config.dart';
 
 part 'runtime_config_provider.g.dart';
 

@@ -27,7 +27,7 @@ import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/core/router/fluxer_router.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_confirm_preview.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/confirm_preview.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_confirm_sheet.dart';
 
 Future<void> showSystemMessageActionsSheet(

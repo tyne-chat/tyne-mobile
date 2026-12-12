@@ -1,4 +1,4 @@
-part of 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_autocomplete_field.dart';
+part of 'package:fluxer_app/features/chat/presentation/widgets/composer/autocomplete_field.dart';
 
 // Fork: stickers and saved media after the emojis in the `:` list, under the
 // settings "Show stickers" and "Show saved media in expression autocomplete"

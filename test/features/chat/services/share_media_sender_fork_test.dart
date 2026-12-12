@@ -26,15 +26,15 @@ import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart'
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_upload_sessions_provider.dart';
-import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_immunity_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/upload_sessions_provider.dart';
+import 'package:fluxer_app/features/chat/providers/slowmode/immunity_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:fluxer_app/features/chat/providers/upload/attachment_upload_client_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/providers/upload/user_upload_limits_provider.dart';
 import 'package:fluxer_app/features/chat/services/share_media_sender.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_upload_file.dart';
+import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
@@ -68,6 +68,7 @@ class _RecordingMessageRepository extends Fake implements MessageRepository {
     List<dynamic>? attachmentFiles,
     int? messageFlags,
     bool tts = false,
+    dynamic poll,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     Map<String, dynamic>? personaData,

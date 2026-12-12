@@ -103,6 +103,7 @@ class _RecordingMessageRepository extends Fake implements MessageRepository {
     List<dynamic>? attachmentFiles,
     int? messageFlags,
     bool tts = false,
+    dynamic poll,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     Map<String, dynamic>? personaData,

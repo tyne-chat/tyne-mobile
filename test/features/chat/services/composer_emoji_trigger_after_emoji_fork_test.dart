@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/services/composer_autocomplete_trigger.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_command_insertion.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_emoji_resolution.dart';
+import 'package:fluxer_app/features/chat/utils/composer/command_insertion.dart';
+import 'package:fluxer_app/features/chat/utils/composer/emoji_resolution.dart';
 import 'package:fluxer_app/features/ui/input/emoji_inline_token.dart';
 import 'package:fluxer_app/features/ui/input/emoji_text_editing_controller.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';

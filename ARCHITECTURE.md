@@ -220,7 +220,8 @@ its media service from any engine (tyne-chat/tyne#210).
   fork's translation catalogues (`l10n_fork/`, used as `l10n.fork.<key>`).
 - **Starts without a screen** (tyne-chat/tyne#210): the push engine, upstream's
   `BackgroundFlutterEngine` since tyne-chat/tyne#1082, leaves audio_service out; release builds keep
-  plugins' class names for its list (`android/AGENTS.md`). The crash-report flag is set only on
+  plugins' class names, which its list needed until upstream's `208c471341` (`android/AGENTS.md`,
+  tyne-chat/tyne#1220). The crash-report flag is set only on
   screen (`app_foreground_session_watchdog.dart`). Measure is started again at the first resume when
   the start had no screen (`core/observability/fork_measure_start_on_resume.dart`).
 - **Build identity:** `tool/dart_defines/canary.json` (`FORK_*` defines), Android's `canary` flavour

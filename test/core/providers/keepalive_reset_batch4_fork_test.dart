@@ -18,12 +18,12 @@ import 'package:fluxer_app/core/database/daos/user_preferences_dao.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
-import 'package:fluxer_app/core/observability/reporting_consent/observability_reporting_prompt_provider.dart';
+import 'package:fluxer_app/core/observability/reporting_consent/reporting_prompt_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
-import 'package:fluxer_app/core/push/relay_consent/push_relay_consent_prompt_provider.dart';
-import 'package:fluxer_app/features/chat/providers/chat_wallpaper_provider.dart';
-import 'package:fluxer_app/features/chat/wallpaper/chat_wallpaper.dart';
+import 'package:fluxer_app/core/push/relay_consent/relay_consent_prompt_provider.dart';
+import 'package:fluxer_app/features/chat/providers/wallpaper_provider.dart';
+import 'package:fluxer_app/features/chat/wallpaper/wallpaper.dart';
 import 'package:fluxer_app/features/settings/domain/default_web_browser.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -32,7 +32,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/default_apps_
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/shell/domain/service_status_maintenance.dart';
-import 'package:fluxer_app/features/shell/providers/service_status/service_status_maintenance_provider.dart';
+import 'package:fluxer_app/features/shell/providers/service_status/maintenance_provider.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -9,8 +9,8 @@ import 'package:fluxer_app/features/chat/presentation/widgets/pickers/favorite_e
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
+import 'package:fluxer_app/shared/utils/emoji/image_cache.dart';
 
 import '../../../../../helpers/open_test_database.dart';
 import 'emoji_picker_content_test.dart' hide main;

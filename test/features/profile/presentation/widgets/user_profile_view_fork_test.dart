@@ -17,7 +17,7 @@ import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/public_persona.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/imported_user_tag.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/persona_gallery_entry.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_relationship_button.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/relationship_button.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_view.dart';
 import 'package:fluxer_app/features/profile/providers/imported_conversation_provider.dart';
 import 'package:fluxer_app/features/profile/providers/mutual_groups_provider.dart';

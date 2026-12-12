@@ -2,12 +2,12 @@
 // /.well-known/fluxer), which the fork adds to the runtime config so the server
 // list hides the buttons the instance turns off, and whether it runs an NSFW
 // classifier (`features.nsfw_classifier_enabled`, tyne-chat/tyne#1049). Kept
-// out of upstream's instance_runtime_config_test.dart so that file stays as
+// out of upstream's runtime_config_test.dart so that file stays as
 // upstream has it.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/instance/well_known_compat.dart';
 import 'package:fluxer_dart/export.dart';
 

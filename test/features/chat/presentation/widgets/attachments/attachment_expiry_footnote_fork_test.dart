@@ -4,7 +4,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_expiry_footnote.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/attachments/expiry_footnote.dart';
 import 'package:fluxer_app/features/ui/text_link/fluxer_text_link.dart';
 
 import '../../../../../helpers/fork_instance_hosting.dart';

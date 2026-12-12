@@ -1,9 +1,9 @@
-// Fork: tests the fork adds, kept out of upstream's composer_voice_button_visibility_test.dart so that file stays as
+// Fork: tests the fork adds, kept out of upstream's voice_button_visibility_test.dart so that file stays as
 // upstream has it.
-import 'package:fluxer_app/features/chat/utils/composer/composer_voice_button_visibility.dart';
+import 'package:fluxer_app/features/chat/utils/composer/voice_button_visibility.dart';
 import 'package:test/test.dart';
 
-import 'composer_voice_button_visibility_test.dart' hide main;
+import 'voice_button_visibility_test.dart' hide main;
 
 void main() {
   test('shows quick switcher when preference enabled and composer empty', () {

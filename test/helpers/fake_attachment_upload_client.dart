@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/features/chat/data/attachment_upload_client.dart';
 
 /// Answers plans and uploads without a network. Set [gate] to hold every upload until it completes,

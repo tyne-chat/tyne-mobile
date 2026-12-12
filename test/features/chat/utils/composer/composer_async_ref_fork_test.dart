@@ -23,10 +23,10 @@ import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_clipboard_paste.dart';
+import 'package:fluxer_app/features/chat/utils/composer/clipboard_paste.dart';
+import 'package:fluxer_app/features/chat/utils/composer/command_execute.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_command.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_command_execute.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_upload_file.dart';
+import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 import 'package:fluxer_app/features/dm/data/dm_repository.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -86,6 +86,7 @@ class _RecordingMessageRepository extends MessageRepository {
     List<XFile>? attachmentFiles,
     int? messageFlags,
     bool tts = false,
+    PollCreateRequest? poll,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     Map<String, dynamic>? personaData,

@@ -774,9 +774,9 @@ UserPrivateResponse _user() => UserPrivateResponse.fromJson({
   'pending_bulk_message_deletion': null,
 });
 
-// Fork: upstream's helpers that gateway_event_handler_ready_snapshot_fork_test.dart uses, named
+// Fork: upstream's helpers that event_handler_ready_snapshot_fork_test.dart uses, named
 // here so they stay private and are not copied.
-// ignore: unreachable_from_main // Fork: used by gateway_event_handler_ready_snapshot_fork_test.dart.
+// ignore: unreachable_from_main // Fork: used by event_handler_ready_snapshot_fork_test.dart.
 typedef ForkUpstreamHelpers = ({
   Map<String, dynamic> Function({
     required List<String> channelIds,
@@ -785,5 +785,5 @@ typedef ForkUpstreamHelpers = ({
   guild,
   UserPrivateResponse Function() user,
 });
-// ignore: unreachable_from_main // Fork: used by gateway_event_handler_ready_snapshot_fork_test.dart.
+// ignore: unreachable_from_main // Fork: used by event_handler_ready_snapshot_fork_test.dart.
 const ForkUpstreamHelpers forkUpstream = (guild: _guild, user: _user);
