@@ -1,10 +1,10 @@
-// Fork: tests the fork adds, kept out of upstream's gateway_event_handler_test.dart so that file stays as
+// Fork: tests the fork adds, kept out of upstream's event_handler_test.dart so that file stays as
 // upstream has it.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
+import 'package:fluxer_app/core/gateway/event_handler.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart' as domain;
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_dart/models/message_subprofile_response_schema.dart';

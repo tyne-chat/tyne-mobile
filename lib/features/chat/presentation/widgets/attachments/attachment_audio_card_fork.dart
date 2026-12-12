@@ -19,10 +19,10 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_controller.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_controller.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_network_image.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/network_image.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_cover_fork.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_linked_waveform_fork.dart';

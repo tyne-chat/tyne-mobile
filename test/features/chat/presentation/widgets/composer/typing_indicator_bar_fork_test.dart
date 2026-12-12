@@ -1,7 +1,7 @@
 // Fork: tests the fork adds, kept out of upstream's typing_indicator_bar_test.dart so that file stays as
 // upstream has it.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/gateway/providers/typing_personas_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_dart/models/message_subprofile_response_schema.dart';

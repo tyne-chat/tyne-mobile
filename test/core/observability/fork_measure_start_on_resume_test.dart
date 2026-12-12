@@ -10,13 +10,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/observability/fork_measure_start_on_resume.dart';
-import 'package:fluxer_app/core/observability/observability_reporting_provider.dart';
-import 'package:fluxer_app/core/observability/reporting_consent/observability_reporting_prompt_provider.dart';
+import 'package:fluxer_app/core/observability/reporting_consent/reporting_prompt_provider.dart';
+import 'package:fluxer_app/core/observability/reporting_provider.dart';
 import 'package:fluxer_app/core/providers/app_runtime_info_provider.dart';
 import 'package:measure_flutter/measure_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'observability_reporting_provider_test.dart' hide main;
+import 'reporting_provider_test.dart' hide main;
 
 /// Upstream's provider wiring, with a native start that answers `nativeResults` in turn (the last
 /// answer repeats).

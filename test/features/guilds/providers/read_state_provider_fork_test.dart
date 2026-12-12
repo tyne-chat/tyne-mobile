@@ -9,7 +9,7 @@ import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_read_state_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/read_state_provider.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 
 import '../../../fork_support/wait_until.dart';

@@ -513,7 +513,7 @@ class _UnreachableOnceAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-// Fork: upstream's helpers that instance_discovery_service_fork_test.dart uses, named here so they stay private
+// Fork: upstream's helpers that discovery_service_fork_test.dart uses, named here so they stay private
 // and are not copied.
-// ignore: unreachable_from_main // Fork: used by instance_discovery_service_fork_test.dart.
+// ignore: unreachable_from_main // Fork: used by discovery_service_fork_test.dart.
 typedef ForkDiscoveryAdapter = _DiscoveryAdapter;

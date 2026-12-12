@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_command_editing.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_settings_tab.dart';
-import 'package:fluxer_app/features/settings/domain/guild/roles/guild_role_permission_spec.dart';
+import 'package:fluxer_app/features/settings/domain/guild/roles/permission_spec.dart';
+import 'package:fluxer_app/features/settings/domain/guild/settings_tab.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations_en.dart';
 import 'package:fluxer_dart/constants.dart';
 

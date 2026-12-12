@@ -402,9 +402,9 @@ void main() {
   });
 }
 
-// Fork: upstream's helpers that message_grouping_utils_fork_test.dart uses, named here so they stay private
+// Fork: upstream's helpers that grouping_utils_fork_test.dart uses, named here so they stay private
 // and are not copied.
-// ignore: unreachable_from_main // Fork: used by message_grouping_utils_fork_test.dart.
+// ignore: unreachable_from_main // Fork: used by grouping_utils_fork_test.dart.
 typedef ForkUpstreamHelpers = ({
   Message Function({
     required String id,
@@ -425,5 +425,5 @@ typedef ForkUpstreamHelpers = ({
   })
   message,
 });
-// ignore: unreachable_from_main // Fork: used by message_grouping_utils_fork_test.dart.
+// ignore: unreachable_from_main // Fork: used by grouping_utils_fork_test.dart.
 const ForkUpstreamHelpers forkUpstream = (message: _message);

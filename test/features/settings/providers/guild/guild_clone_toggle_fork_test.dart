@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
 import 'package:fluxer_app/features/settings/data/guild_settings_repository.dart';
-import 'package:fluxer_app/features/settings/providers/guild/guild_emoji_settings_provider.dart';
-import 'package:fluxer_app/features/settings/providers/guild/guild_settings_repository_provider.dart';
-import 'package:fluxer_app/features/settings/providers/guild/guild_sticker_settings_provider.dart';
+import 'package:fluxer_app/features/settings/providers/guild/emoji_settings_provider.dart';
+import 'package:fluxer_app/features/settings/providers/guild/settings_repository_provider.dart';
+import 'package:fluxer_app/features/settings/providers/guild/sticker_settings_provider.dart';
 import 'package:fluxer_dart/export.dart';
 
 const String _guildId = 'g1';
