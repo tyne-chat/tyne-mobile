@@ -449,6 +449,98 @@ class _StreamState extends ConsumerState<ConsumerStatefulWidget> {
     },
   );
 
+  test(
+    'links handles a plain class forwards from one final field, and a final local copy of the host context (tyne-chat/tyne#1229)',
+    () async {
+      final String fixtureSource = File(
+        'tool/fork_lint/fixtures/async_ref_forwarding.dart.fixture',
+      ).readAsStringSync();
+      final List<String> problems = await lintAsyncRefSource(
+        'lib/__fork_lint_virtual__/async_ref_forwarding_fixture.dart',
+        fixtureSource,
+        null,
+      );
+      const String file =
+          'lib/__fork_lint_virtual__/async_ref_forwarding_fixture.dart';
+      const String gap =
+          "[async-ref] WidgetRef 'ref' used across an async gap without a mounted check";
+      expect(problems, <String>[
+        '$file:66:5: $gap (FixtureForwarder.guardBeforeAwait)',
+        '$file:75:5: $gap (FixtureForwarder.otherObjectMounted)',
+        '$file:85:5: $gap (FixtureForwarder.shadowedMounted)',
+        '$file:116:5: $gap (FixtureContextElsewhere.otherFieldContext)',
+        '$file:149:5: $gap (FixtureLocalContextCopy.nonFinalCopy)',
+        '$file:159:5: $gap (FixtureLocalContextCopy.copyOfOtherContext)',
+        '$file:212:5: $gap (FixtureTwoFields.differentFields)',
+        '$file:233:5: $gap (FixtureComputedMounted.computedMounted)',
+        '$file:252:5: $gap (FixtureMutableField.mutableField)',
+      ]);
+    },
+  );
+
+  test(
+    'links forwarded handles from syntax alone when types do not resolve (tyne-chat/tyne#1229)',
+    () async {
+      final List<String> problems = await _lint(
+        '''
+class Forwarder {
+  Forwarder(this._ctx);
+
+  final Handles _ctx;
+
+  BuildContext get context => _ctx.context;
+
+  WidgetRef get ref => _ctx.ref;
+
+  bool get mounted => this._ctx.mounted;
+
+  Future<void> guarded() async {
+    await pause();
+    if (!context.mounted) {
+      return;
+    }
+    ref.read(counterProvider);
+  }
+
+  Future<void> localCopy() async {
+    final BuildContext context = this.context;
+    await pause();
+    if (!context.mounted) {
+      return;
+    }
+    ref.read(counterProvider);
+  }
+}
+
+class TwoFields {
+  TwoFields(this._a, this._b);
+
+  final Handles _a;
+  final Handles _b;
+
+  WidgetRef get ref => _a.ref;
+
+  bool get mounted => _b.mounted;
+
+  Future<void> unguarded() async {
+    await pause();
+    if (!mounted) {
+      return;
+    }
+    ref.read(counterProvider);
+  }
+}
+''',
+        null,
+        null,
+        false,
+      );
+      expect(problems, <String>[
+        "lib/example.dart:45:5: [async-ref] WidgetRef 'ref' used across an async gap without a mounted check (TwoFields.unguarded)",
+      ]);
+    },
+  );
+
   test('validates reviewed catalog schema and loads checked-in catalog', () {
     expect(
       () => ReviewedLintCatalog.fromJsonString(

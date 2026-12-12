@@ -42,7 +42,11 @@ typedef AsyncRefEmit =
 /// guards (`mounted`, `context.mounted`, `<ref>.mounted`, `<ref>.context.mounted`),
 /// synchronous immediate HOF closures (`forEach`, `map`, `where`, `any`, `every`,
 /// `fold`, `reduce`, `expand`), `Element`-keyed aliases, `_ref`/`this.ref` fields,
-/// `extension on ConsumerState`, and `part of` units.
+/// `extension on ConsumerState`, and `part of` units. A plain class whose `ref`,
+/// `mounted` and `context` getters forward one final field (and an extension
+/// on it in the same file) links them like a `ConsumerState`, and so does a
+/// final local copy of the host's own context (tyne-chat/tyne#1229). That
+/// trusts the forwarded object's `mounted` to guard its `ref`.
 void runAsyncRefPass(DartFileIR ir, AsyncRefEmit emit) {
   final CompilationUnit? unit = ir.activeUnit;
   final LineInfo? lineInfo = ir.activeLineInfo;
@@ -312,18 +316,25 @@ class _RefScope {
     this.parent,
     this.isConsumerStateHost = false,
     Set<String>? instanceRefFields,
+    Set<String>? forwardedHandles,
     _OwnerRegistry? registry,
   }) : registry = registry ?? parent?.registry ?? _OwnerRegistry(),
        scopeId = (registry ?? parent?.registry ?? _OwnerRegistry())
            .nextScopeId(),
        instanceRefFields =
-           instanceRefFields ?? parent?.instanceRefFields ?? const <String>{};
+           instanceRefFields ?? parent?.instanceRefFields ?? const <String>{},
+       forwardedHandles =
+           forwardedHandles ?? parent?.forwardedHandles ?? const <String>{};
 
   final _RefScope? parent;
   final _OwnerRegistry registry;
   final String scopeId;
   final bool isConsumerStateHost;
   final Set<String> instanceRefFields;
+
+  /// The getters among `ref`, `mounted` and `context` that forward one final
+  /// field's handles, so they share [_forwardOwner] (tyne-chat/tyne#1229).
+  final Set<String> forwardedHandles;
 
   final Set<Element> _trackedElements = <Element>{};
   final Set<Element> _blockedElements = <Element>{};
@@ -335,10 +346,12 @@ class _RefScope {
   _RefScope child({
     bool? isConsumerStateHost,
     Set<String>? instanceRefFields,
+    Set<String>? forwardedHandles,
   }) => _RefScope(
     parent: this,
     isConsumerStateHost: isConsumerStateHost ?? this.isConsumerStateHost,
     instanceRefFields: instanceRefFields ?? this.instanceRefFields,
+    forwardedHandles: forwardedHandles ?? this.forwardedHandles,
     registry: registry,
   );
 
@@ -434,9 +447,21 @@ class _RefScope {
   String? trackVariable(
     VariableDeclaration decl, {
     required bool initializerIsRef,
+    String? initializerOwner,
   }) {
     final String name = decl.name.lexeme;
     final Element? el = decl.declaredFragment?.element;
+    // A final local copy of the host's own context (`final BuildContext
+    // context = this.context;`) is the same element, so its `mounted` guards
+    // the host's ref (tyne-chat/tyne#1229).
+    final AstNode? declList = decl.parent;
+    final String? hostContextOwner =
+        declList is VariableDeclarationList &&
+            declList.isFinal &&
+            (initializerOwner == 'state:this' ||
+                initializerOwner == _forwardOwner)
+        ? initializerOwner
+        : null;
     if (el is VariableElement) {
       if (isResolvedWidgetRefType(el.type)) {
         _trackedElements.add(el);
@@ -448,7 +473,8 @@ class _RefScope {
         _blockedElements.add(el);
         _blockedNames.add(name);
         if (isResolvedBuildContextType(el.type)) {
-          _elementOwners[el] = 'ctx:${registry.elementKey(el)}';
+          _elementOwners[el] =
+              hostContextOwner ?? 'ctx:${registry.elementKey(el)}';
         }
         return null;
       }
@@ -466,7 +492,7 @@ class _RefScope {
       }
       _blockedNames.add(name);
       if (_isBuildContextTypeAnnotation(typeAnn)) {
-        _nameOwners[name] = 'ctx:$scopeId:$name';
+        _nameOwners[name] = hostContextOwner ?? 'ctx:$scopeId:$name';
       }
       return null;
     }
@@ -584,6 +610,9 @@ class _RefScope {
                 instanceRefFields.contains(n))) {
           return 'state:this';
         }
+        if (forwardedHandles.contains(n)) {
+          return _forwardOwner;
+        }
         if (instanceRefFields.contains(n)) {
           return 'field:$n';
         }
@@ -602,6 +631,9 @@ class _RefScope {
               name == 'mounted' ||
               instanceRefFields.contains(name))) {
         return 'state:this';
+      }
+      if (forwardedHandles.contains(name)) {
+        return _forwardOwner;
       }
       if (instanceRefFields.contains(name)) {
         return 'field:$name';
@@ -627,6 +659,9 @@ class _RefScope {
                 name == 'mounted' ||
                 instanceRefFields.contains(name))) {
           return 'state:this';
+        }
+        if (forwardedHandles.contains(name)) {
+          return _forwardOwner;
         }
         if (instanceRefFields.contains(name)) {
           return 'field:$name';
@@ -655,6 +690,9 @@ class _RefScope {
                 prop == 'mounted' ||
                 instanceRefFields.contains(prop))) {
           return 'state:this';
+        }
+        if (forwardedHandles.contains(prop)) {
+          return _forwardOwner;
         }
         if (instanceRefFields.contains(prop)) {
           return 'field:$prop';
@@ -760,13 +798,24 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
 
   final List<String> _enclosingStack = <String>[];
   final Set<String> _consumerStateClassNames = <String>{};
+  final Map<String, Set<String>> _forwardingClassHandles =
+      <String, Set<String>>{};
   _RefScope _scope = _RefScope();
   final Set<String> _reportedKeys = <String>{};
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
     _consumerStateClassNames.clear();
+    _forwardingClassHandles.clear();
     for (final CompilationUnitMember member in node.declarations) {
+      if (member is ClassDeclaration && member.body is BlockClassBody) {
+        final Set<String> handles = _collectForwardedHandles(
+          (member.body as BlockClassBody).members,
+        );
+        if (handles.isNotEmpty) {
+          _forwardingClassHandles[member.namePart.typeName.lexeme] = handles;
+        }
+      }
       if (member is ClassDeclaration &&
           _extendsOrMixesConsumerState(
             extendsType: member.extendsClause?.superclass,
@@ -786,12 +835,14 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
     String? name,
     bool isConsumerStateHost,
     Set<String> refFields,
-    void Function() body,
-  ) {
+    void Function() body, {
+    Set<String> forwardedHandles = const <String>{},
+  }) {
     final _RefScope prevScope = _scope;
     _scope = _scope.child(
       isConsumerStateHost: isConsumerStateHost,
       instanceRefFields: <String>{...prevScope.instanceRefFields, ...refFields},
+      forwardedHandles: forwardedHandles,
     );
     if (name != null) {
       _enclosingStack.add(name);
@@ -822,6 +873,9 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
       isConsumer,
       refFields,
       () => super.visitClassDeclaration(node),
+      forwardedHandles: body is BlockClassBody && !isConsumer
+          ? _collectForwardedHandles(body.members)
+          : const <String>{},
     );
   }
 
@@ -840,6 +894,9 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
       isConsumer,
       refFields,
       () => super.visitMixinDeclaration(node),
+      forwardedHandles: body is BlockClassBody && !isConsumer
+          ? _collectForwardedHandles(body.members)
+          : const <String>{},
     );
   }
 
@@ -867,6 +924,9 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
       isConsumer,
       refFields,
       () => super.visitExtensionDeclaration(node),
+      forwardedHandles: !isConsumer && onNamedType != null
+          ? _forwardingClassHandles[onNamedType.name.lexeme] ?? const <String>{}
+          : const <String>{},
     );
   }
 
@@ -1068,6 +1128,7 @@ class _CfgAsyncBodyAnalyzer {
         final String? varOwner = _scope.trackVariable(
           v,
           initializerIsRef: initIsRef,
+          initializerOwner: rhsOwner,
         );
         if (varOwner != null) {
           cur = cur.reassign(varOwner, rhsOwner, rhsIsNull: rhsIsNull);
@@ -1789,26 +1850,42 @@ class _CfgAsyncBodyAnalyzer {
   String? _mountedOwnerKey(Expression expr) {
     final Expression e = _unwrapParens(expr);
     if (e is SimpleIdentifier && e.name == 'mounted') {
-      if (_scope.isBlockedName('mounted') || !_scope.isConsumerStateHost) {
+      if (_scope.isBlockedName('mounted')) {
         return null;
       }
-      return 'state:this';
+      if (_scope.isConsumerStateHost) {
+        return 'state:this';
+      }
+      final Element? el = e.element;
+      if (_scope.forwardedHandles.contains('mounted') &&
+          el is! LocalVariableElement &&
+          el is! FormalParameterElement) {
+        return _forwardOwner;
+      }
+      return null;
     }
     if (e is PrefixedIdentifier && e.identifier.name == 'mounted') {
       final String p = e.prefix.name;
       if (p == 'this') {
-        return _scope.isConsumerStateHost ? 'state:this' : null;
+        return _thisMountedOwner();
       }
       return _scope.ownerKeyForIdentifier(e.prefix);
     }
     if (e is PropertyAccess && e.propertyName.name == 'mounted') {
       final Expression? target = e.target;
       if (target == null || target is ThisExpression) {
-        return _scope.isConsumerStateHost ? 'state:this' : null;
+        return _thisMountedOwner();
       }
       return _scope.ownerKeyForExpression(target);
     }
     return null;
+  }
+
+  String? _thisMountedOwner() {
+    if (_scope.isConsumerStateHost) {
+      return 'state:this';
+    }
+    return _scope.forwardedHandles.contains('mounted') ? _forwardOwner : null;
   }
 
   _FlowState? _evalExpression(Expression expr, _FlowState? entry) {
@@ -2330,6 +2407,95 @@ class _NestedAsyncVisitor extends RecursiveAstVisitor<void> {
 }
 
 bool _isAsyncBody(FunctionBody body) => body.keyword?.lexeme == 'async';
+
+/// Owner key shared by a class's forwarded `ref`, `mounted` and `context`.
+const String _forwardOwner = 'forward:this';
+
+/// The handles a plain class forwards from one final field of its own
+/// (tyne-chat/tyne#1229): getters `WidgetRef get ref => f.ref;` and
+/// `bool get mounted => f.mounted;`, plus `BuildContext get context =>
+/// f.context;` when it reads the same field. Then a guard on `mounted` or
+/// `context.mounted` guards `ref`, as it does in the `ConsumerState` the
+/// handles come from. Empty unless `ref` and `mounted` forward the same field.
+Set<String> _collectForwardedHandles(NodeList<ClassMember> members) {
+  final Set<String> finalFields = <String>{
+    for (final ClassMember member in members)
+      if (member is FieldDeclaration &&
+          !member.isStatic &&
+          member.fields.isFinal)
+        for (final VariableDeclaration v in member.fields.variables)
+          v.name.lexeme,
+  };
+  final Map<String, String> sources = <String, String>{};
+  for (final ClassMember member in members) {
+    if (member is! MethodDeclaration || !member.isGetter || member.isStatic) {
+      continue;
+    }
+    final String name = member.name.lexeme;
+    if (name != 'ref' && name != 'mounted' && name != 'context') {
+      continue;
+    }
+    final FunctionBody body = member.body;
+    if (body is! ExpressionFunctionBody) {
+      continue;
+    }
+    final String? field = _forwardedFieldName(body.expression, name);
+    if (field == null ||
+        !finalFields.contains(field) ||
+        !_forwardedGetterHasHandleType(member, name)) {
+      continue;
+    }
+    sources[name] = field;
+  }
+  final String? refField = sources['ref'];
+  if (refField == null || sources['mounted'] != refField) {
+    return const <String>{};
+  }
+  return <String>{
+    'ref',
+    'mounted',
+    if (sources['context'] == refField) 'context',
+  };
+}
+
+/// `f` for an expression `f.<name>` or `this.f.<name>`; otherwise null.
+String? _forwardedFieldName(Expression expr, String name) {
+  final Expression e = _unwrapParens(expr);
+  if (e is PrefixedIdentifier && e.identifier.name == name) {
+    return e.prefix.name;
+  }
+  if (e is PropertyAccess && e.propertyName.name == name) {
+    final Expression? target = e.target;
+    if (target is PropertyAccess && target.target is ThisExpression) {
+      return target.propertyName.name;
+    }
+  }
+  return null;
+}
+
+bool _forwardedGetterHasHandleType(MethodDeclaration getter, String name) {
+  final ExecutableElement? el = getter.declaredFragment?.element;
+  final DartType? resolved = el?.returnType;
+  if (resolved != null &&
+      resolved is! DynamicType &&
+      resolved is! InvalidType) {
+    return switch (name) {
+      'ref' => isResolvedWidgetRefType(resolved),
+      'context' => isResolvedBuildContextType(resolved),
+      _ => resolved.isDartCoreBool,
+    };
+  }
+  final TypeAnnotation? annotation = getter.returnType;
+  if (annotation is! NamedType) {
+    return false;
+  }
+  return annotation.name.lexeme ==
+      switch (name) {
+        'ref' => 'WidgetRef',
+        'context' => 'BuildContext',
+        _ => 'bool',
+      };
+}
 
 Set<String> _collectMemberRefFields(NodeList<ClassMember> members) {
   final Set<String> fields = <String>{};
