@@ -13,7 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
+import 'package:fluxer_app/core/gateway/event_handler.dart';
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
@@ -28,7 +28,7 @@ import 'package:fluxer_dart/gateway_client/fork_parse_skips.dart';
 
 import '../../helpers/open_test_database.dart';
 import '../../helpers/ready_guilds.dart';
-import 'gateway_event_handler_ready_snapshot_test.dart' hide main;
+import 'event_handler_ready_snapshot_test.dart' hide main;
 
 const String _guildId = 'g1';
 const String _channelId = 'c1';

@@ -129,6 +129,7 @@ class _RecordingMessageRepo extends Fake implements MessageRepository {
     List<XFile>? attachmentFiles,
     int? messageFlags,
     bool tts = false,
+    PollCreateRequest? poll,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     Map<String, dynamic>? personaData,
