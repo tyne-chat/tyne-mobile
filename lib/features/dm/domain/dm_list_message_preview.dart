@@ -83,6 +83,7 @@ DmListMessagePreview? resolveDmListMessagePreview({
       conversation: conversation,
       currentUserId: currentUserId,
       authorFriendNickname: authorFriendNickname,
+      l10n: l10n,
     );
     final String question = pollPlainText(pollQuestion, l10n);
     return authorPrefix == null
