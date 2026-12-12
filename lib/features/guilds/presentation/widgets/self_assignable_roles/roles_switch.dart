@@ -52,6 +52,10 @@ class _SelfAssignableRolesSwitchState
               ),
             ),
           );
+      // Fork: closed while saving; ref is gone and the gateway brings the update (tyne-chat/tyne#1216).
+      if (!mounted) {
+        return;
+      }
       await ref.read(guildRepositoryProvider).getServer(widget.guildId);
     } on Object catch (error) {
       await showApiErrorFromRoot(ApiErrorAction.generic, error);
