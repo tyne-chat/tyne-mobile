@@ -2197,45 +2197,11 @@
     },
     {
       "linter": "async-ref",
-      "file": "lib/features/chat/services/composer_attachment_flow.dart",
-      "enclosing": "ComposerAttachmentFlow._uploadMessageAsFile",
-      "target": "ref",
-      "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerAttachmentFlow, which reads `ref`, `mounted` and `context` through getters forwarding ComposerContext's, which the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
-      "hash": "47019aaa32c96bfd"
-    },
-    {
-      "linter": "async-ref",
       "file": "lib/features/chat/services/composer_context.dart",
       "enclosing": "ComposerContext.handleUnblock",
       "target": "ref",
       "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerContext, which reads `ref`, `mounted` and `context` through closures the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
       "hash": "2c6fa18304a12757"
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/chat/services/composer_send_flow.dart",
-      "enclosing": "ComposerSendFlow.onSendPressed",
-      "target": "ref",
-      "count": 7,
-      "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerSendFlow, which reads `ref`, `mounted` and `context` through getters forwarding ComposerContext's, which the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
-      "hash": "27d1cbbc4d11c223"
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/chat/services/composer_send_flow.dart",
-      "enclosing": "ComposerSendFlow._tryReactionShorthand",
-      "target": "ref",
-      "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerSendFlow, which reads `ref`, `mounted` and `context` through getters forwarding ComposerContext's, which the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
-      "hash": "24eefabc43e53472"
-    },
-    {
-      "linter": "async-ref",
-      "file": "lib/features/chat/services/composer_send_flow.dart",
-      "enclosing": "ComposerSendFlow._confirmMentionsIfNeeded",
-      "target": "ref",
-      "count": 2,
-      "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerSendFlow, which reads `ref`, `mounted` and `context` through getters forwarding ComposerContext's, which the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
-      "hash": "99dca88d1cf7accf"
     },
     {
       "linter": "string",
