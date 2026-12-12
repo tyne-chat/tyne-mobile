@@ -9,7 +9,7 @@ import 'package:fluxer_app/material_ui.dart';
 
 // Fork imports.
 // ignore: directives_ordering
-import 'package:fluxer_app/features/settings/providers/guild/guild_settings_tab_providers.dart';
+import 'package:fluxer_app/features/settings/providers/guild/settings_tab_providers.dart';
 
 class GuildMembersAccessGate extends ConsumerStatefulWidget {
   const GuildMembersAccessGate({
