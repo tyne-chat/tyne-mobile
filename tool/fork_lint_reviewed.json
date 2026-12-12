@@ -76,7 +76,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
+      "file": "lib/features/chat/providers/core/read_viewport_provider.dart",
       "symbol": "ChatReadViewport._channelId",
       "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
       "hash": "3fa71433dd6010b5"
@@ -84,7 +84,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
+      "file": "lib/features/chat/providers/core/read_viewport_provider.dart",
       "symbol": "ChatReadViewport._visibleChannelId",
       "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
       "hash": "b0a8421aa8984b41"
@@ -92,7 +92,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
+      "file": "lib/features/chat/providers/core/read_viewport_provider.dart",
       "symbol": "ChatReadViewport._nearLoadedTail",
       "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
       "hash": "115431cd25129962"
@@ -100,7 +100,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
+      "file": "lib/features/chat/providers/core/read_viewport_provider.dart",
       "symbol": "ChatReadViewport._distanceFromBottom",
       "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
       "hash": "b3de919a7c19d6af"
@@ -108,7 +108,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
+      "file": "lib/features/chat/providers/core/read_viewport_provider.dart",
       "symbol": "ChatReadViewport._sampledTailId",
       "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
       "hash": "2ba6f364cc584356"
@@ -116,7 +116,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
+      "file": "lib/features/chat/providers/core/read_viewport_provider.dart",
       "symbol": "ChatReadViewport._followsLiveTail",
       "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
       "hash": "54318177a455f553"
@@ -124,7 +124,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_read_viewport_provider.dart",
+      "file": "lib/features/chat/providers/core/read_viewport_provider.dart",
       "symbol": "ChatReadViewport._pendingViewportUpdates",
       "reason": "Checked in source (tyne-chat/tyne#946): `build()` watches `appUiForegroundProvider` and intentionally retains active channel and scroll viewport tracking across foreground transitions.",
       "hash": "1fe33969abcc83a2"
@@ -172,7 +172,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._emittedSpeakingKeys",
       "reason": "Checked in source (tyne-chat/tyne#955): reset behind early return when left call and intentionally preserved while in-room so audio ducking state does not flicker across rebuilds.",
       "hash": "65f3aed2c9f98391"
@@ -180,7 +180,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._emittedRecentlySpokeKeys",
       "reason": "Checked in source (tyne-chat/tyne#955): reset behind early return when left call and intentionally preserved while in-room across rebuilds.",
       "hash": "310d44f804e4dd91"
@@ -220,7 +220,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_session_provider.dart",
+      "file": "lib/features/voice/providers/session_provider.dart",
       "symbol": "VoiceSession._connectGeneration",
       "reason": "Checked in source (tyne-chat/tyne#955): connect-attempt generation fence incremented on `join()`/`leave()`/`_forkResetOnBuild()`, decremented if sending the join opcode fails (`voice_session_provider.dart:874`), and compared by equality against captured `attempt`/`generation` across rebuilds.",
       "hash": "34e2b2d468bed9c3"
@@ -228,7 +228,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_session_provider.dart",
+      "file": "lib/features/voice/providers/session_provider.dart",
       "symbol": "VoiceSession._liveKitTeardownTail",
       "reason": "Checked in source (tyne-chat/tyne#955): in-flight LiveKit room teardown future serialized across leave/rejoin and rebuilds so overlapping joins wait for room cleanup.",
       "hash": "aad4ecfc72521fb3"
@@ -236,7 +236,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_call_overlay_provider.dart",
+      "file": "lib/features/voice/providers/call_overlay_provider.dart",
       "symbol": "VoiceCallOverlay._phoneExitHosts",
       "reason": "Checked in source (tyne-chat/tyne#946): ref-count of currently mounted VoiceCallPhoneSurface hosts maintained by registerPhoneExitHost/unregisterPhoneExitHost.",
       "hash": "9185faa0d4f029f8"
@@ -284,7 +284,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._listener",
       "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
       "hash": "7e19a94fb7ec58ec"
@@ -292,7 +292,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._attachedRoom",
       "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
       "hash": "3ea344528427dcda"
@@ -300,7 +300,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._attachedMesh",
       "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
       "hash": "ecd8f859b2a2cb6f"
@@ -308,7 +308,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._meshListener",
       "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
       "hash": "20d4c1ff5ffc47be"
@@ -316,7 +316,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._speakingKeys",
       "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
       "hash": "50cc730b19b56628"
@@ -324,7 +324,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._debounceTimer",
       "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
       "hash": "9908c8d5cba76c47"
@@ -332,7 +332,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._hasPendingEmit",
       "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
       "hash": "7f2832c434929509"
@@ -356,7 +356,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/core/push/push_notifications_coordinator.dart",
+      "file": "lib/core/push/notifications_coordinator.dart",
       "symbol": "PushNotificationsCoordinator._pickerSubscription",
       "reason": "Checked in source (tyne-chat/tyne#976 F-008): `build()` itself cancels `_pickerSubscription` before replacing it and only `build()` and its `onDispose` write it, so a build that throws before `ref.onDispose` leaves at most a subscription the next build cancels.",
       "hash": "dcf27d13c2063a68"
@@ -364,7 +364,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/core/push/push_notifications_coordinator.dart",
+      "file": "lib/core/push/notifications_coordinator.dart",
       "symbol": "PushNotificationsCoordinator._bootstrapScheduled",
       "reason": "Checked in source (tyne-chat/tyne#976 F-008): set to true only just before `ref.onDispose` resets it, with only `SchedulerBinding.instance.addPostFrameCallback` in between; a build that throws earlier leaves it false, as the previous dispose reset it.",
       "hash": "5d006620a16ff75e"
@@ -402,7 +402,7 @@
     {
       "linter": "string",
       "rule": "string-lint",
-      "file": "lib/features/chat/providers/channel/channel_details_providers.dart",
+      "file": "lib/features/chat/providers/channel/details_providers.dart",
       "target": "argument errorMessage",
       "count": 5,
       "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage strings without BuildContext/FluxerLocalizations.",
@@ -426,7 +426,7 @@
     {
       "linter": "string",
       "rule": "string-lint",
-      "file": "lib/features/chat/providers/messages/message_reactors_provider.dart",
+      "file": "lib/features/chat/providers/messages/reactors_provider.dart",
       "target": "argument errorMessage",
       "code": "'Failed to load reactions'",
       "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage without BuildContext/FluxerLocalizations.",
@@ -435,7 +435,7 @@
     {
       "linter": "string",
       "rule": "string-lint",
-      "file": "lib/features/favorites/presentation/widgets/favorites_channel_list.dart",
+      "file": "lib/features/favorites/presentation/widgets/channel_list.dart",
       "target": "Text()",
       "code": "'DM'",
       "reason": "Checked in source (tyne-chat/tyne#946): compact 24px icon badge abbreviation (`DM`) in upstream favorites channel avatar fallback.",
@@ -453,7 +453,7 @@
     {
       "linter": "string",
       "rule": "string-lint",
-      "file": "lib/features/settings/presentation/widgets/guild/roles/guild_role_icon_field.dart",
+      "file": "lib/features/settings/presentation/widgets/guild/roles/role_icon_field.dart",
       "target": "variable _formatsLabel",
       "code": "'PNG, JPEG, WebP, AVIF'",
       "reason": "Checked in source (tyne-chat/tyne#946): standard image file format acronym list (`PNG, JPEG, WebP, AVIF`).",
@@ -513,7 +513,7 @@
     {
       "linter": "string",
       "rule": "string-lint",
-      "file": "lib/features/voice/providers/voice_session_provider.dart",
+      "file": "lib/features/voice/providers/session_provider.dart",
       "target": "argument errorMessage",
       "count": 5,
       "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough). Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): no errorMessage call changed (upstream 9179181941 removed the P2P connection reports, 5c68df6678 moved permissions to the SDK).",
@@ -535,7 +535,7 @@
     {
       "linter": "safety",
       "rule": "state-and-notifier-dispose",
-      "file": "lib/core/audio/chat_attachment/chat_attachment_audio_controller.dart",
+      "file": "lib/core/audio/chat_attachment/audio_controller.dart",
       "symbol": "ChatAttachmentAudioController",
       "target": "dispose",
       "reason": "Checked in source (tyne-chat/tyne#990): released only through detach() -> _discard(), which cancels the timer and every subscription, disposes the player and then calls super.dispose(); nothing calls the inherited dispose().",
@@ -583,7 +583,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/gateway/gateway_connection_provider.dart",
+      "file": "lib/core/providers/gateway/connection_provider.dart",
       "enclosing": "gatewayConnection",
       "symbol": "connection.dispose",
       "target": "ref.onDispose",
@@ -593,7 +593,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/gateway/gateway_performance_providers.dart",
+      "file": "lib/core/providers/gateway/performance_providers.dart",
       "enclosing": "channelLastMessageIndex",
       "symbol": "index.dispose()",
       "target": "ref.onDispose",
@@ -603,7 +603,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/gateway/gateway_performance_providers.dart",
+      "file": "lib/core/providers/gateway/performance_providers.dart",
       "enclosing": "messageWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
@@ -613,7 +613,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/gateway/gateway_performance_providers.dart",
+      "file": "lib/core/providers/gateway/performance_providers.dart",
       "enclosing": "mentionFeedWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
@@ -623,7 +623,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/gateway/gateway_performance_providers.dart",
+      "file": "lib/core/providers/gateway/performance_providers.dart",
       "enclosing": "reactionWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
@@ -633,7 +633,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/providers/gateway/gateway_reconnect_provider.dart",
+      "file": "lib/core/providers/gateway/reconnect_provider.dart",
       "enclosing": "connectivityListener",
       "symbol": "subscription.cancel()",
       "target": "ref.onDispose",
@@ -663,7 +663,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/push/push_notifications_coordinator.dart",
+      "file": "lib/core/push/notifications_coordinator.dart",
       "enclosing": "PushNotificationsCoordinator.build",
       "symbol": "_messageSubscription?.cancel()",
       "target": "ref.onDispose",
@@ -723,7 +723,7 @@
     {
       "linter": "safety",
       "rule": "message-row-modal-host",
-      "file": "lib/features/chat/presentation/widgets/messages/system/system_message_desktop_frame.dart",
+      "file": "lib/features/chat/presentation/widgets/messages/system/desktop_frame.dart",
       "enclosing": "_SystemMessageDesktopFrameState._showMenu",
       "symbol": "showMessageContextMenu",
       "target": "showMessageContextMenu",
@@ -793,7 +793,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "file": "lib/features/guilds/providers/read_state_provider.dart",
       "enclosing": "GuildReadState.build",
       "symbol": "readStateSub.cancel()",
       "target": "ref.onDispose",
@@ -853,7 +853,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/voice/providers/voice_connection_stats_provider.dart",
+      "file": "lib/features/voice/providers/connection_stats_provider.dart",
       "enclosing": "VoiceConnectionStatsNotifier.build",
       "symbol": "_listener?.dispose()",
       "target": "ref.onDispose",
@@ -863,7 +863,7 @@
     {
       "linter": "safety",
       "rule": "state-and-notifier-dispose",
-      "file": "lib/features/voice/services/mesh/voice_mesh_peer.dart",
+      "file": "lib/features/voice/services/mesh/mesh_peer.dart",
       "symbol": "VoiceMeshPeer",
       "target": "dispose",
       "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports): torn down by close(), which cancels the retry timer and the setup, disconnected and restart timers (_cancelTimers), and closes the peer connection after releasing the remote tracks (stopping the remote audio visualizer), the only resources it owns; ChangeNotifier.dispose() would only drop listeners.",
@@ -872,7 +872,7 @@
     {
       "linter": "safety",
       "rule": "state-and-notifier-dispose",
-      "file": "lib/features/voice/services/mesh/voice_mesh_transport.dart",
+      "file": "lib/features/voice/services/mesh/mesh_transport.dart",
       "symbol": "VoiceMeshTransport",
       "target": "dispose",
       "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports and their timer): torn down by close(), which cancels the speaking-release timers, stops the mic visualizer, closes every peer and releases the local tracks; ChangeNotifier.dispose() would only drop listeners.",
@@ -881,7 +881,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/voice/services/voice_wakelock_coordinator.dart",
+      "file": "lib/features/voice/services/wakelock_coordinator.dart",
       "enclosing": "voiceWakelockCoordinator",
       "symbol": "apply(shouldEnable: false)",
       "target": "ref.onDispose",
@@ -995,7 +995,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "file": "lib/features/guilds/providers/read_state_provider.dart",
       "symbol": "channelSub.cancel()",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
@@ -1004,7 +1004,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "file": "lib/features/guilds/providers/read_state_provider.dart",
       "symbol": "joinedThreadSub.cancel()",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
@@ -1013,7 +1013,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "file": "lib/features/guilds/providers/read_state_provider.dart",
       "symbol": "settingsSub.cancel()",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
@@ -1022,7 +1022,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "file": "lib/features/guilds/providers/read_state_provider.dart",
       "symbol": "guildSub.cancel()",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
@@ -1031,7 +1031,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "file": "lib/features/guilds/providers/read_state_provider.dart",
       "symbol": "roleSub.cancel()",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
@@ -1040,7 +1040,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/guilds/providers/guild_read_state_provider.dart",
+      "file": "lib/features/guilds/providers/read_state_provider.dart",
       "symbol": "memberSub?.cancel()",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
@@ -1049,7 +1049,7 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/features/voice/services/voice_wakelock_coordinator.dart",
+      "file": "lib/features/voice/services/wakelock_coordinator.dart",
       "symbol": "activity.setActive(active: false)",
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): VoiceProcessActivity.setActive catches every error itself (voice_process_activity.dart:16-26).",
@@ -1094,7 +1094,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/core/deep_links/deep_link_path_policy.dart",
+      "file": "lib/core/deep_links/path_policy.dart",
       "symbol": "fluxer.gg",
       "count": 2,
       "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer links as another instance's, so they open in the browser before any in-app routing.",
@@ -1106,7 +1106,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/core/deep_links/deep_link_path_policy.dart",
+      "file": "lib/core/deep_links/path_policy.dart",
       "symbol": "fluxer.com",
       "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer links as another instance's, so they open in the browser before any in-app routing.",
       "hash": "555a84791c24a18d"
@@ -1114,7 +1114,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/core/deep_links/deep_link_path_policy.dart",
+      "file": "lib/core/deep_links/path_policy.dart",
       "symbol": "fluxer.app",
       "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer links as another instance's, so they open in the browser before any in-app routing.",
       "hash": "555a84791c24a18d"
@@ -1122,7 +1122,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/core/deep_links/deep_link_path_policy.dart",
+      "file": "lib/core/deep_links/path_policy.dart",
       "symbol": "canary.fluxer.com",
       "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer links as another instance's, so they open in the browser before any in-app routing.",
       "hash": "555a84791c24a18d"
@@ -1138,7 +1138,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/core/instance/instance_config_snapshot.dart",
+      "file": "lib/core/instance/config_snapshot.dart",
       "symbol": "fluxer.com",
       "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer's own .well-known api_public only; endpoints are checked against the instance (_assertEndpointsBelongToInstance).",
       "hash": "531d5228dd0b790a"
@@ -1146,7 +1146,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/core/instance/instance_config_snapshot.dart",
+      "file": "lib/core/instance/config_snapshot.dart",
       "symbol": "canary.fluxer.com",
       "reason": "Reviewed in source (tyne-chat/tyne#1018): recognises Fluxer's own .well-known api_public only; endpoints are checked against the instance (_assertEndpointsBelongToInstance).",
       "hash": "531d5228dd0b790a"
@@ -1267,7 +1267,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/chat/presentation/widgets/attachments/attachment_expiry_footnote.dart",
+      "file": "lib/features/chat/presentation/widgets/attachments/expiry_footnote.dart",
       "symbol": "fluxer.com",
       "reason": "Reviewed in source (tyne-chat/tyne#1023): linked only when the instance is not self-hosted (ForkAttachmentExpiryLink); elsewhere the footnote keeps its text without the link.",
       "hash": "f1f47edfb553ec23"
@@ -1332,7 +1332,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "file": "lib/features/guilds/utils/invites/link_parser.dart",
       "symbol": "fluxer.app",
       "count": 2,
       "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
@@ -1344,7 +1344,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "file": "lib/features/guilds/utils/invites/link_parser.dart",
       "symbol": "canary.fluxer.app",
       "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
       "hash": "05304839a3b8d09a"
@@ -1352,7 +1352,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "file": "lib/features/guilds/utils/invites/link_parser.dart",
       "symbol": "web.fluxer.app",
       "count": 2,
       "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
@@ -1364,7 +1364,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "file": "lib/features/guilds/utils/invites/link_parser.dart",
       "symbol": "web.canary.fluxer.app",
       "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
       "hash": "05304839a3b8d09a"
@@ -1372,7 +1372,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "file": "lib/features/guilds/utils/invites/link_parser.dart",
       "symbol": "fluxer.gg",
       "count": 3,
       "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
@@ -1384,7 +1384,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/guilds/utils/invites/invite_link_parser.dart",
+      "file": "lib/features/guilds/utils/invites/link_parser.dart",
       "symbol": "fluxer.com",
       "reason": "Reviewed in source (tyne-chat/tyne#1024): Fluxer's invite bases, used only when the instance is not self-hosted (forkOfficialInviteUrlBases, findMessageInviteCodes); upstream's catch-all accepts only the instance's own hosts.",
       "hash": "b215d6e5984a8b1e"
@@ -1408,7 +1408,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_marketing.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_marketing.dart",
       "symbol": "fluxer.app",
       "reason": "Reviewed in source (tyne-chat/tyne#1018): shown only with premium commerce, which needs Stripe and is off on Tyne's self-hosted instance (production's .env not checked).",
       "hash": "2f7373232eebacb0"
@@ -1416,7 +1416,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
       "symbol": "fluxer.com",
       "reason": "Reviewed in source (tyne-chat/tyne#1018): shown only with premium commerce, which needs Stripe and is off on Tyne's self-hosted instance (production's .env not checked).",
       "hash": "bc680d009a9ae773"
@@ -1424,7 +1424,7 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "fluxer.com",
       "reason": "Reviewed in source (tyne-chat/tyne#1018): needs an official, non-self-hosted instance with FCM or iOS.",
       "hash": "c3fe27348db3d0fd"
@@ -1607,7 +1607,7 @@
     {
       "linter": "safety",
       "rule": "single-slot-registry",
-      "file": "lib/features/chat/providers/channel/channel_details_drawer_drag_bridge.dart",
+      "file": "lib/features/chat/providers/channel/details_drawer_drag_bridge.dart",
       "symbol": "_host",
       "reason": "Reviewed in source (tyne-chat/tyne#1047): each ChannelDetailsDrawerOverlay attaches once, in initState, and takes its own page's channel (channel_layout.dart, dm_layout.dart), so a page fading out never attaches a new one after the page being shown; the shown page's overlay is always the newest. Re-check if an overlay is ever keyed by the global channel or opened in a sheet.",
       "hash": "91658f6d2223fec1"
@@ -1674,7 +1674,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/core/push/relay_consent/push_relay_consent_sheet.dart",
+      "file": "lib/core/push/relay_consent/relay_consent_sheet.dart",
       "symbol": "pushRelayConsentDescription",
       "count": 2,
       "reason": "Reviewed in source (tyne-chat/tyne#1067): names Fluxer's own push relay, and is shown only when pushRelayConsentIsAvailable(), which is false in Tyne's builds (Tyne's own APNs relay, UnifiedPush; tyne-chat/tyne#1027).",
@@ -1712,7 +1712,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_bar.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_bar.dart",
       "symbol": "storePlutoniumOwnedByOtherAccount",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "3dbb2bf42737db44"
@@ -1720,7 +1720,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_bar.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_bar.dart",
       "symbol": "storePlutoniumAlreadySubscribed",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "3dbb2bf42737db44"
@@ -1728,7 +1728,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_hero_highlights.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/hero_highlights.dart",
       "symbol": "storePlutoniumHighlightsLead",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "7e92b3d5e278dcb6"
@@ -1736,7 +1736,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_marketing.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_marketing.dart",
       "symbol": "storePlutoniumTagFootnote",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "c1ae8082ee4752ad"
@@ -1744,7 +1744,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
       "symbol": "premiumClaimAccountToPurchase",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "7cfc75c382603cd9"
@@ -1752,7 +1752,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
       "symbol": "premiumVerifyEmailToPurchase",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "7cfc75c382603cd9"
@@ -1760,7 +1760,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
       "symbol": "storePlutoniumAlreadySubscribed",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "7cfc75c382603cd9"
@@ -1768,7 +1768,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
       "symbol": "userSettingsNavFluxerPlutonium",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "7cfc75c382603cd9"
@@ -1776,7 +1776,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
       "symbol": "storePlutoniumOwnedByOtherAccount",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "92e62615dc25cd80"
@@ -1784,7 +1784,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart",
+      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
       "symbol": "storePlutoniumDonatePrompt",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "6e571879e985ce7e"
@@ -1792,7 +1792,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockUnderAdultGoogle",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
       "hash": "87a704bc1ab5a8cf"
@@ -1800,7 +1800,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockUnderAdult",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
       "hash": "87a704bc1ab5a8cf"
@@ -1808,7 +1808,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "sensitiveContentInstallFromPlayHint",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
       "hash": "87a704bc1ab5a8cf"
@@ -1816,7 +1816,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockFailed",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
       "hash": "87a704bc1ab5a8cf"
@@ -1824,7 +1824,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockDateOfBirthRequired",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
       "hash": "87a704bc1ab5a8cf"
@@ -1832,7 +1832,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockBodyGoogle",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
       "hash": "87a704bc1ab5a8cf"
@@ -1840,7 +1840,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockBody",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
       "hash": "87a704bc1ab5a8cf"
@@ -1956,7 +1956,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/utils/user_settings/user_settings_nav_l10n.dart",
+      "file": "lib/features/settings/utils/user_settings/nav_l10n.dart",
       "symbol": "userSettingsNavFluxerPlutonium",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
       "hash": "95961a3455f52f30"
@@ -1964,7 +1964,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/settings/utils/user_settings/user_settings_search_index.dart",
+      "file": "lib/features/settings/utils/user_settings/search_index.dart",
       "symbol": "notificationsPushRelayConsentLabel",
       "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117).",
       "hash": "d9f1d9a05abfb26e"
@@ -1972,7 +1972,7 @@
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
-      "file": "lib/features/shell/presentation/shell_route_listeners.dart",
+      "file": "lib/features/shell/presentation/route_listeners.dart",
       "symbol": "notificationsPushRelayConsentLabel",
       "reason": "Reviewed in source (tyne-chat/tyne#1067): names Fluxer's own push relay, and is shown only when pushRelayConsentIsAvailable(), which is false in Tyne's builds (Tyne's own APNs relay, UnifiedPush; tyne-chat/tyne#1027).",
       "hash": "64ea38d19aacfdbd"
@@ -2078,7 +2078,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/messages/message_references_provider.dart",
+      "file": "lib/features/chat/providers/messages/references_provider.dart",
       "symbol": "MessageReferencesNotifier._inFlightKeys",
       "reason": "Checked in source (tyne-chat/tyne#1119): each key is removed in the finally of the resolve that added it; a kept key only dedups a request already in flight, and clearing it would let the old finally drop a newer entry and duplicate the fetch.",
       "hash": "8181802d3f48a2ab"
@@ -2086,7 +2086,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/messages/message_references_provider.dart",
+      "file": "lib/features/chat/providers/messages/references_provider.dart",
       "symbol": "MessageReferencesNotifier._failedAttempts",
       "reason": "Checked in source (tyne-chat/tyne#1119): cleared before every rebuild by ref.onDispose(_cancelRetries), registered in build(); not credited because the registration follows ref.watch in one cascade.",
       "hash": "16982eafd5aad877"
@@ -2094,7 +2094,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/messages/message_references_provider.dart",
+      "file": "lib/features/chat/providers/messages/references_provider.dart",
       "symbol": "MessageReferencesNotifier._retryTimers",
       "reason": "Checked in source (tyne-chat/tyne#1119): cancelled and cleared before every rebuild by ref.onDispose(_cancelRetries), registered in build(); not credited because the registration follows ref.watch in one cascade.",
       "hash": "6626fb1949e46d02"
@@ -2118,7 +2118,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._holdTimers",
       "reason": "Checked in source (tyne-chat/tyne#1119): build() registers ref.onDispose(_detachForDispose), which Riverpod runs before every rebuild; _detach cancels every hold timer and clears _holdTimers and _recentlySpokeKeys.",
       "hash": "3455db2a29a69da3"
@@ -2126,7 +2126,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_active_speakers_provider.dart",
+      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._recentlySpokeKeys",
       "reason": "Checked in source (tyne-chat/tyne#1119): build() registers ref.onDispose(_detachForDispose), which Riverpod runs before every rebuild; _detach clears _recentlySpokeKeys and the hold timers.",
       "hash": "2c5cd0f3ec9b8ea4"
@@ -2134,7 +2134,7 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/voice_session_provider.dart",
+      "file": "lib/features/voice/providers/session_provider.dart",
       "symbol": "VoiceSession._roomsInTeardown",
       "reason": "Checked in source (tyne-chat/tyne#1119): holds rooms whose disconnect is in flight, each removed in _disconnectAndDisposeRoomImpl's finally; kept across build() so late events from the previous account's room stay ignored after _forkResetOnBuild resets _intentionalLiveKitTeardown.",
       "hash": "5dc1eb0ed718545b"
@@ -2150,7 +2150,7 @@
     {
       "linter": "safety",
       "rule": "chat-layout",
-      "file": "lib/features/chat/presentation/widgets/channel/channel_chat_panel.dart",
+      "file": "lib/features/chat/presentation/widgets/channel/chat_panel.dart",
       "enclosing": "ChannelChatComposerBoundary.build",
       "reason": "Checked in source (tyne-chat/tyne#1175, upstream bd734e22a0): leaf `LayoutBuilder` around the composer's status rail (TypingIndicatorBar and SlowmodeIndicator), which only hands the width to ComposerStatusRowScope; never wraps `MessageList` or mutates state in builder.",
       "hash": "5f0354a801c86594"

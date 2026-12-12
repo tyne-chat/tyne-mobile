@@ -26,8 +26,8 @@ import '../../../../../helpers/pump_fluxer_app.dart';
 // Fork imports.
 // Fork: the fork's imports stay in this group, after upstream's, instead of sorted in among them.
 // ignore_for_file: directives_ordering
-import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
-import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_blocked_provider.dart';
+import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
+import 'package:fluxer_app/features/chat/providers/slowmode/blocked_provider.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 
 const Size _kGalleryViewport = Size(400, 520);
