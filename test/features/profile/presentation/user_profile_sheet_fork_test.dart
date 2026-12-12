@@ -17,7 +17,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/profile/domain/public_persona.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/full_profile/content.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_popout_card.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/popout_card.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_view.dart';
 import 'package:fluxer_app/features/profile/providers/public_persona_list_provider.dart';
 import 'package:fluxer_app/features/profile/providers/public_persona_provider.dart';

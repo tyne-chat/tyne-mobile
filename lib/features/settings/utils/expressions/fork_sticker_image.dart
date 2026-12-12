@@ -13,7 +13,7 @@ import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:fluxer_app/features/settings/utils/expressions/expression_image_optimizer.dart';
+import 'package:fluxer_app/features/settings/utils/expressions/image_optimizer.dart';
 import 'package:fluxer_app/shared/utils/image_utils.dart';
 import 'package:image/image.dart' as img;
 

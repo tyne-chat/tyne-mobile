@@ -1,13 +1,13 @@
-// Fork: tests the fork adds, kept out of upstream's instance_discovery_service_test.dart so that file stays as
+// Fork: tests the fork adds, kept out of upstream's discovery_service_test.dart so that file stays as
 // upstream has it.
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
+import 'package:fluxer_app/core/instance/discovery_service.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
-import 'package:fluxer_app/core/instance/instance_discovery_service.dart';
 
-import 'instance_discovery_service_test.dart' hide main;
+import 'discovery_service_test.dart' hide main;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
