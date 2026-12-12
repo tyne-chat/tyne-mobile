@@ -46,7 +46,11 @@ typedef AsyncRefEmit =
 /// `mounted` and `context` getters forward one final field (and an extension
 /// on it in the same file) links them like a `ConsumerState`, and so does a
 /// final local copy of the host's own context (tyne-chat/tyne#1229). That
-/// trusts the forwarded object's `mounted` to guard its `ref`.
+/// trusts the forwarded object's `mounted` to guard its `ref`. A handle holder,
+/// whose getters call closures named constructor parameters set (`ref:`,
+/// `mounted:`, `context:`), links them too, and every construction must pass
+/// closures returning one owner's handles, or it is reported. Known gap: an
+/// extension in another file on a forwarder or holder is not linked.
 void runAsyncRefPass(DartFileIR ir, AsyncRefEmit emit) {
   final CompilationUnit? unit = ir.activeUnit;
   final LineInfo? lineInfo = ir.activeLineInfo;
@@ -858,6 +862,115 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
   }
 
   @override
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    _checkHandleHolderConstruction(node);
+    super.visitInstanceCreationExpression(node);
+  }
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    _checkHandleHolderConstruction(node);
+    super.visitMethodInvocation(node);
+  }
+
+  /// A handle holder ([_collectHolderHandles]) trusts its `mounted` to guard
+  /// its `ref`, so the closures it is built with must return the `ref`,
+  /// `mounted` and `context` (when given) of one owner (tyne-chat/tyne#1229).
+  void _checkHandleHolderConstruction(Expression node) {
+    final ArgumentList args;
+    final String type;
+    final ConstructorElement? ctor;
+    if (node is InstanceCreationExpression) {
+      args = node.argumentList;
+      type = node.constructorName.type.name.lexeme;
+      ctor = node.constructorName.element;
+    } else if (node is MethodInvocation &&
+        node.methodName.element == null &&
+        node.methodName.name.startsWith(RegExp('[A-Z]'))) {
+      // Unresolved, `Holder(...)` parses as a call: judge it by its arguments.
+      args = node.argumentList;
+      type = node.methodName.name;
+      ctor = null;
+    } else {
+      return;
+    }
+    final Map<String, NamedArgument> handles = <String, NamedArgument>{
+      for (final Argument arg in args.arguments)
+        if (arg is NamedArgument &&
+            (arg.name.lexeme == 'ref' ||
+                arg.name.lexeme == 'mounted' ||
+                arg.name.lexeme == 'context'))
+          arg.name.lexeme: arg,
+    };
+    final NamedArgument? refArg = handles['ref'];
+    final NamedArgument? mountedArg = handles['mounted'];
+    if (refArg == null || mountedArg == null) {
+      return;
+    }
+    final List<FormalParameterElement>? ctorParams = ctor?.formalParameters;
+    if (ctorParams != null) {
+      bool fieldFormal(String label) => ctorParams.any(
+        (FormalParameterElement p) =>
+            p is FieldFormalParameterElement &&
+            p.isNamed &&
+            (p.name == label || p.name == '_$label'),
+      );
+      if (!fieldFormal('ref') || !fieldFormal('mounted')) {
+        return;
+      }
+    }
+    final _CfgAsyncBodyAnalyzer probe = _CfgAsyncBodyAnalyzer(
+      this,
+      _scope,
+      isAsyncStar: false,
+    );
+    final String? refOwner = _thunkOwner(
+      refArg.argumentExpression,
+      (Expression e) => _scope.isWidgetRefExpression(e)
+          ? _scope.ownerKeyForExpression(e)
+          : null,
+    );
+    final String? mountedOwner = _thunkOwner(
+      mountedArg.argumentExpression,
+      probe._mountedOwnerKey,
+    );
+    final NamedArgument? contextArg = handles['context'];
+    final String? contextOwner = contextArg == null
+        ? refOwner
+        : _thunkOwner(
+            contextArg.argumentExpression,
+            _scope.ownerKeyForExpression,
+          );
+    if (refOwner != null &&
+        mountedOwner == refOwner &&
+        contextOwner == refOwner) {
+      return;
+    }
+    final CharacterLocation loc = lineInfo.getLocation(mountedArg.offset);
+    if (!_reportedKeys.add('${loc.lineNumber}:${loc.columnNumber}:holder')) {
+      return;
+    }
+    final String msg =
+        "'$type' gets its ref, mounted and context from different owners, "
+        'so its mounted does not guard its ref';
+    final String enclosing = _currentEnclosing;
+    emit(
+      linter: _kLinter,
+      rule: _kRule,
+      line: loc.lineNumber,
+      col: loc.columnNumber,
+      message: msg,
+      formatted:
+          '${ir.sourceUnit.file}:${loc.lineNumber}:${loc.columnNumber}: '
+          '[$_kRule] $msg ($enclosing)',
+      ignoreKinds: _kIgnoreKinds,
+      enclosing: enclosing,
+      symbol: type,
+      target: type,
+    );
+  }
+
+  @override
   void visitClassDeclaration(ClassDeclaration node) {
     final ClassBody body = node.body;
     final Set<String> refFields = body is BlockClassBody
@@ -990,6 +1103,7 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
   }
 
   void _analyzeAsyncFunctionBody(FunctionBody body) {
+    body.accept(_HolderConstructionScan(this));
     _CfgAsyncBodyAnalyzer(
       this,
       _scope,
@@ -1021,6 +1135,26 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
       symbol: refName,
       target: refName,
     );
+  }
+}
+
+/// Finds handle-holder constructions in an async body, which the runner's
+/// own visitor does not walk (tyne-chat/tyne#1229).
+class _HolderConstructionScan extends RecursiveAstVisitor<void> {
+  _HolderConstructionScan(this.runner);
+
+  final _AsyncRefPassRunner runner;
+
+  @override
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    runner._checkHandleHolderConstruction(node);
+    super.visitInstanceCreationExpression(node);
+  }
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    runner._checkHandleHolderConstruction(node);
+    super.visitMethodInvocation(node);
   }
 }
 
@@ -2449,13 +2583,113 @@ Set<String> _collectForwardedHandles(NodeList<ClassMember> members) {
   }
   final String? refField = sources['ref'];
   if (refField == null || sources['mounted'] != refField) {
-    return const <String>{};
+    return _collectHolderHandles(members);
   }
   return <String>{
     'ref',
     'mounted',
     if (sources['context'] == refField) 'context',
   };
+}
+
+/// The handles a class gets as closures from its constructor (a handle
+/// holder, tyne-chat/tyne#1229): getters `ref => _ref()`, `mounted =>
+/// _mounted()` and optionally `context => _context()`, each calling a final
+/// field that every generative constructor sets from a named parameter of the
+/// getter's name (`required this._ref`). The pass checks every construction
+/// site passes them from one owner ([_AsyncRefPassRunner
+/// ._checkHandleHolderConstruction]), so they share [_forwardOwner] here.
+Set<String> _collectHolderHandles(NodeList<ClassMember> members) {
+  final Set<String> thunkFields = <String>{
+    for (final ClassMember member in members)
+      if (member is FieldDeclaration &&
+          !member.isStatic &&
+          member.fields.isFinal)
+        for (final VariableDeclaration v in member.fields.variables)
+          if (v.initializer == null) v.name.lexeme,
+  };
+  final List<ConstructorDeclaration> constructors = <ConstructorDeclaration>[
+    for (final ClassMember member in members)
+      if (member is ConstructorDeclaration &&
+          member.factoryKeyword == null &&
+          !member.initializers.any(
+            (ConstructorInitializer i) => i is RedirectingConstructorInvocation,
+          ))
+        member,
+  ];
+  if (constructors.isEmpty) {
+    return const <String>{};
+  }
+  bool setByNamedParameter(String field, String label) {
+    if ((field.startsWith('_') ? field.substring(1) : field) != label) {
+      return false;
+    }
+    return constructors.every(
+      (ConstructorDeclaration c) => c.parameters.parameters.any(
+        (FormalParameter p) =>
+            p is FieldFormalParameter && p.isNamed && p.name.lexeme == field,
+      ),
+    );
+  }
+
+  final Set<String> handles = <String>{};
+  for (final ClassMember member in members) {
+    if (member is! MethodDeclaration || !member.isGetter || member.isStatic) {
+      continue;
+    }
+    final String name = member.name.lexeme;
+    if (name != 'ref' && name != 'mounted' && name != 'context') {
+      continue;
+    }
+    final FunctionBody body = member.body;
+    if (body is! ExpressionFunctionBody) {
+      continue;
+    }
+    // Resolved, `_ref()` is a function expression invocation; parsed only,
+    // a method invocation without a target.
+    final Expression e = _unwrapParens(body.expression);
+    final String? field = switch (e) {
+      FunctionExpressionInvocation(
+        function: SimpleIdentifier(:final String name),
+        :final ArgumentList argumentList,
+      )
+          when argumentList.arguments.isEmpty =>
+        name,
+      MethodInvocation(
+        target: null,
+        :final SimpleIdentifier methodName,
+        :final ArgumentList argumentList,
+      )
+          when argumentList.arguments.isEmpty =>
+        methodName.name,
+      _ => null,
+    };
+    if (field != null &&
+        thunkFields.contains(field) &&
+        setByNamedParameter(field, name) &&
+        _forwardedGetterHasHandleType(member, name)) {
+      handles.add(name);
+    }
+  }
+  if (!handles.contains('ref') || !handles.contains('mounted')) {
+    return const <String>{};
+  }
+  return handles;
+}
+
+/// The value `() => value` returns, passed to [owner]; null for any other
+/// argument.
+String? _thunkOwner(Expression thunk, String? Function(Expression) owner) {
+  final Expression e = _unwrapParens(thunk);
+  if (e is! FunctionExpression ||
+      (e.parameters?.parameters.isNotEmpty ?? false)) {
+    return null;
+  }
+  final FunctionBody body = e.body;
+  if (body is! ExpressionFunctionBody) {
+    return null;
+  }
+  return owner(body.expression);
 }
 
 /// `f` for an expression `f.<name>` or `this.f.<name>`; otherwise null.
