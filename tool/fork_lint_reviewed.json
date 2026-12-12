@@ -148,22 +148,6 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._foregroundResyncGeneration",
-      "reason": "Checked in source (tyne-chat/tyne#955): monotonic foreground-resync epoch counter compared with `<` against `_lastReconciledForegroundGenerationByChannel` in `_messagesNeedResync`.",
-      "hash": "5f4019703196a72e"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._connectivityGapGeneration",
-      "reason": "Checked in source (tyne-chat/tyne#955): monotonic connectivity-gap epoch counter compared with `<` against `_lastReconciledConnectivityGapGenerationByChannel` in `_messagesNeedResync`.",
-      "hash": "45e29b6aea9b7182"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
       "file": "lib/features/guilds/providers/organized_guild_list_provider.dart",
       "symbol": "OrganizedGuildList._serverFoldersAtLocalOrder",
       "reason": "Checked in source (tyne-chat/tyne#955): persists optimistic reorder snapshot across same-user rebuilds (`_forkReconcileOptimisticNavbarItems`), cleared when `_serverFoldersAtLocalOrder != jsonEncode(folders)` or when `currentUserIdProvider` changes (`_forkLastUserId` reset in `build()`).",
@@ -220,22 +204,6 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/session_provider.dart",
-      "symbol": "VoiceSession._connectGeneration",
-      "reason": "Checked in source (tyne-chat/tyne#955): connect-attempt generation fence incremented on `join()`/`leave()`/`_forkResetOnBuild()`, decremented if sending the join opcode fails (`voice_session_provider.dart:874`), and compared by equality against captured `attempt`/`generation` across rebuilds.",
-      "hash": "34e2b2d468bed9c3"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/session_provider.dart",
-      "symbol": "VoiceSession._liveKitTeardownTail",
-      "reason": "Checked in source (tyne-chat/tyne#955): in-flight LiveKit room teardown future serialized across leave/rejoin and rebuilds so overlapping joins wait for room cleanup.",
-      "hash": "aad4ecfc72521fb3"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/call_overlay_provider.dart",
       "symbol": "VoiceCallOverlay._phoneExitHosts",
       "reason": "Checked in source (tyne-chat/tyne#946): ref-count of currently mounted VoiceCallPhoneSurface hosts maintained by registerPhoneExitHost/unregisterPhoneExitHost.",
@@ -248,38 +216,6 @@
       "symbol": "UnreadDmChannels._reconcileGeneration",
       "reason": "Checked in source (tyne-chat/tyne#955): reconciliation generation fence incremented at top of `build()` and on disposal while `_drainingGeneration` is reset to `null` in `build()`.",
       "hash": "c6cc9fa5b49bdc1d"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._windowGeneration",
-      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_resetAccountLocalState()` from `build()` and compared by equality against `_TailProbe.windowGeneration` to discard stale tail probes.",
-      "hash": "6d9f9e5ab33db467"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._ingressOrdinal",
-      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()` while `_realtimeQueue.clear()` runs; monotonic sequence tag on `_RealtimeWrite`.",
-      "hash": "5f9f002110bca3d9"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._windowSwapToken",
-      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()` while `_armedSwap` and `_swapCommits` are cleared; monotonic swap-commit token.",
-      "hash": "73d72a4c155e917f"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._pageFetchOrdinal",
-      "reason": "Checked in source (tyne-chat/tyne#955): bumped in `_forkResetAdditionalState()` from `build()`; monotonic ordering ordinal across page fetches.",
-      "hash": "d61523a57a60c97b"
     },
     {
       "linter": "safety",
@@ -417,11 +353,11 @@
     {
       "linter": "string",
       "rule": "string-lint",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
+      "file": "lib/features/chat/providers/core/message_sync.dart",
       "target": "argument errorMessage",
       "code": "'Failed to sync messages'",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream ChatViewModel error state string asserted directly by upstream test `chat_view_model_unread_test.dart`. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): still upstream's own line (also at the other sync-failure branch), still asserted by upstream's unread test. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): still upstream's own line, unchanged from upstream's file, and still asserted by upstream's chat_view_model_unread_test.dart.",
-      "hash": "67dec229f0461b76"
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream ChatViewModel error state string asserted directly by upstream test `chat_view_model_unread_test.dart`. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): still upstream's own line (also at the other sync-failure branch), still asserted by upstream's unread test. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): still upstream's own line, unchanged from upstream's file, and still asserted by upstream's chat_view_model_unread_test.dart. Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream's 927b13f82d moved the sync-failure branch from ChatViewModel into MessageSync unchanged; still upstream's own line, still asserted by chat_view_model_unread_test.dart.",
+      "hash": "314a65f6f9b83a8a"
     },
     {
       "linter": "string",
@@ -513,16 +449,30 @@
     {
       "linter": "string",
       "rule": "string-lint",
-      "file": "lib/features/voice/providers/session_provider.dart",
+      "file": "lib/features/voice/services/session/connect_watchdogs.dart",
       "target": "argument errorMessage",
-      "count": 5,
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough). Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): no errorMessage call changed (upstream 9179181941 removed the P2P connection reports, 5c68df6678 moved permissions to the SDK).",
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough). Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): no errorMessage call changed (upstream 9179181941 removed the P2P connection reports, 5c68df6678 moved permissions to the SDK). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream's 927b13f82d split VoiceSession into services/session/; the same five strings moved unchanged (test now session_errors_test.dart).",
+      "hash": "36f762385e1a5b62"
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/voice/services/session/connection.dart",
+      "target": "argument errorMessage",
+      "count": 3,
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough). Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): no errorMessage call changed (upstream 9179181941 removed the P2P connection reports, 5c68df6678 moved permissions to the SDK). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream's 927b13f82d split VoiceSession into services/session/; the same five strings moved unchanged (test now session_errors_test.dart).",
       "hash": [
-        "07f9a2156114f33b",
-        "0aff1b09bc697867",
-        "1ecfbb2053606e80",
-        "763c00943372f6f7"
+        "acb9cce3996e6d5a",
+        "f6f9133863a17e30"
       ]
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/voice/services/session/livekit_connect.dart",
+      "target": "argument errorMessage",
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough). Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): no errorMessage call changed (upstream 9179181941 removed the P2P connection reports, 5c68df6678 moved permissions to the SDK). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream's 927b13f82d split VoiceSession into services/session/; the same five strings moved unchanged (test now session_errors_test.dart).",
+      "hash": "e2ee68be26e9f41a"
     },
     {
       "linter": "string",
@@ -1874,16 +1824,16 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/user_notifications_settings.dart",
       "symbol": "notificationsPushRelaySectionDescription",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067), corrected 2026-12-08 (tyne-chat/tyne#1175): names Fluxer's push relay, and the builds that can show it use that relay. The section shows only when pushRelayConsentIsAvailable() and the instance is not temple.hypersystem.xyz; that is false on Tyne's iOS builds (own APNs relay, forkSkipsFluxerPushRelay; tyne-chat/tyne#1027) and UnifiedPush builds, but true on the fcm flavour, whose registrations use fcmRelayUrl, https://push.fluxer.com (web_push_relay.dart). So naming Fluxer there is accurate.",
-      "hash": "62a564ac3277308a"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067), corrected 2026-12-08 (tyne-chat/tyne#1175): names Fluxer's push relay, and the builds that can show it use that relay. The section shows only when pushRelayConsentIsAvailable() and the instance is not temple.hypersystem.xyz; that is false on Tyne's iOS builds (own APNs relay, forkSkipsFluxerPushRelay; tyne-chat/tyne#1027) and UnifiedPush builds, but true on the fcm flavour, whose registrations use fcmRelayUrl, https://push.fluxer.com (web_push_relay.dart). So naming Fluxer there is accurate. Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged.",
+      "hash": "5abd41ca692aba53"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/user_notifications_settings.dart",
       "symbol": "notificationsPushRelayConsentLabel",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067), corrected 2026-12-08 (tyne-chat/tyne#1175): names Fluxer's push relay, and the builds that can show it use that relay. The section shows only when pushRelayConsentIsAvailable() and the instance is not temple.hypersystem.xyz; that is false on Tyne's iOS builds (own APNs relay, forkSkipsFluxerPushRelay; tyne-chat/tyne#1027) and UnifiedPush builds, but true on the fcm flavour, whose registrations use fcmRelayUrl, https://push.fluxer.com (web_push_relay.dart). So naming Fluxer there is accurate.",
-      "hash": "62a564ac3277308a"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067), corrected 2026-12-08 (tyne-chat/tyne#1175): names Fluxer's push relay, and the builds that can show it use that relay. The section shows only when pushRelayConsentIsAvailable() and the instance is not temple.hypersystem.xyz; that is false on Tyne's iOS builds (own APNs relay, forkSkipsFluxerPushRelay; tyne-chat/tyne#1027) and UnifiedPush builds, but true on the fcm flavour, whose registrations use fcmRelayUrl, https://push.fluxer.com (web_push_relay.dart). So naming Fluxer there is accurate. Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged.",
+      "hash": "5abd41ca692aba53"
     },
     {
       "linter": "safety",
@@ -1974,8 +1924,8 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/utils/user_settings/search_index.dart",
       "symbol": "notificationsPushRelayConsentLabel",
-      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117).",
-      "hash": "d9f1d9a05abfb26e"
+      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged.",
+      "hash": "a6fc6188d2eddabd"
     },
     {
       "linter": "safety",
@@ -2011,76 +1961,12 @@
     },
     {
       "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._pendingDraftWrites",
-      "reason": "Checked in source (tyne-chat/tyne#1119): read-after-write barrier on the shared draft database; each entry is removed by identity when its write ends, so a kept one only orders a later read behind that write.",
-      "hash": "a635712b44e53924"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._preparingSendKeys",
-      "reason": "Checked in source (tyne-chat/tyne#1119): dedup keys embed the user id and session epoch and are removed in the send's finally; a kept key only blocks an identical send from the same session while the original is still being prepared.",
-      "hash": "a23c848d7fe7040a"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._channelPreloadsInFlight",
-      "reason": "Checked in source (tyne-chat/tyne#1119): each key is removed in its preload's finally, and stale preloads are fenced by the user and resync-generation checks; a kept key only skips a duplicate preload, and clearing it would let the old finally release a newer preload's warm hold.",
-      "hash": "0c44da1c851bcc10"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._scrollAnchorSources",
-      "reason": "Checked in source (tyne-chat/tyne#1119): a registry of live MessageList widgets (added in initState, removed in dispose); clearing it in build() would drop the registration of a list that is still mounted.",
-      "hash": "73deaa70441253c4"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._outstandingFetchOrdinals",
-      "reason": "Checked in source (tyne-chat/tyne#1119): monotonic fetch ordinals, each removed in its fetch's finally; an ordinal from before a rebuild only holds back mutation retirement until that fetch ends.",
-      "hash": "f865a114e567954e"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._orderedAttachmentSends",
-      "reason": "Checked in source (tyne-chat/tyne#1119): a per-channel completion chain holding no data; each reservation completes and removes itself in the send's finally, and sends from an old session abort at their session checks; clearing it would break the order of sequential sends.",
-      "hash": "aff25469008c51b1"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._tailBehindScheduled",
-      "reason": "Checked in source (tyne-chat/tyne#1175, upstream c408bb38f7): guard for the one microtask _markLoadedTailBehind schedules; that microtask clears it before anything else and then checks ref.mounted and the channel id, so a value kept across build() ends with that microtask.",
-      "hash": "b759c6f8e1299df6"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "symbol": "ChatViewModel._recentlyDeletedIds",
-      "reason": "Checked in source (tyne-chat/tyne#1175, upstream c408bb38f7): bounded record (512, oldest dropped first) of deletions the gateway announced, keyed channel:message; a deletion stays true after a rebuild, and a kept key only stops a live create whose previous message was deleted from reading as \"loaded tail behind\".",
-      "hash": "6d21908051851ed0"
-    },
-    {
-      "linter": "safety",
       "rule": "unbounded-parallel-io",
-      "file": "lib/features/chat/providers/core/chat_view_model.dart",
-      "enclosing": "ChatViewModel._loadReconcilePages",
+      "file": "lib/features/chat/providers/core/message_sync.dart",
+      "enclosing": "MessageSync._loadReconcilePages",
       "symbol": "repo.loadMessagePage()",
       "target": "Future.wait",
-      "reason": "Checked in source (tyne-chat/tyne#1175, upstream c408bb38f7): each Future.wait gets a take(2) chunk inside a sequential loop, so at most two requests run at once; reconcileParamsListForVisibleWindow plans one page per 99 messages of a window capped at kMaxLoadedMessagesHard (400), at most 5 requests per resync.",
+      "reason": "Checked in source (tyne-chat/tyne#1175, upstream c408bb38f7): each Future.wait gets a take(2) chunk inside a sequential loop, so at most two requests run at once; reconcileParamsListForVisibleWindow plans one page per 99 messages of a window capped at kMaxLoadedMessagesHard (400), at most 5 requests per resync. Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): moved unchanged from ChatViewModel into MessageSync by upstream's 927b13f82d: still take(2) chunks awaited one after another.",
       "hash": "b2623e7d038bdf1c"
     },
     {
@@ -2138,14 +2024,6 @@
       "symbol": "VoiceActiveSpeakers._recentlySpokeKeys",
       "reason": "Checked in source (tyne-chat/tyne#1119): build() registers ref.onDispose(_detachForDispose), which Riverpod runs before every rebuild; _detach clears _recentlySpokeKeys and the hold timers.",
       "hash": "2c5cd0f3ec9b8ea4"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/session_provider.dart",
-      "symbol": "VoiceSession._roomsInTeardown",
-      "reason": "Checked in source (tyne-chat/tyne#1119): holds rooms whose disconnect is in flight, each removed in _disconnectAndDisposeRoomImpl's finally; kept across build() so late events from the previous account's room stay ignored after _forkResetOnBuild resets _intentionalLiveKitTeardown.",
-      "hash": "5dc1eb0ed718545b"
     },
     {
       "linter": "safety",
@@ -2316,6 +2194,117 @@
       "enclosing": "_PollAnswerRowState._buildSurface",
       "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): the AnimatedSize is built only when `still` (MediaQuery.disableAnimationsOf) is false, so its duration is never Duration.zero; under Reduced Motion the content is placed without it.",
       "hash": "238cf0d3570a0dd2"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/chat/services/composer_attachment_flow.dart",
+      "enclosing": "ComposerAttachmentFlow._uploadMessageAsFile",
+      "target": "ref",
+      "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerAttachmentFlow, which reads `ref`, `mounted` and `context` through getters forwarding ComposerContext's, which the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
+      "hash": "47019aaa32c96bfd"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/chat/services/composer_context.dart",
+      "enclosing": "ComposerContext.handleUnblock",
+      "target": "ref",
+      "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerContext, which reads `ref`, `mounted` and `context` through closures the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
+      "hash": "2c6fa18304a12757"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/chat/services/composer_send_flow.dart",
+      "enclosing": "ComposerSendFlow.onSendPressed",
+      "target": "ref",
+      "count": 7,
+      "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerSendFlow, which reads `ref`, `mounted` and `context` through getters forwarding ComposerContext's, which the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
+      "hash": "27d1cbbc4d11c223"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/chat/services/composer_send_flow.dart",
+      "enclosing": "ComposerSendFlow._tryReactionShorthand",
+      "target": "ref",
+      "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerSendFlow, which reads `ref`, `mounted` and `context` through getters forwarding ComposerContext's, which the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
+      "hash": "24eefabc43e53472"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/chat/services/composer_send_flow.dart",
+      "enclosing": "ComposerSendFlow._confirmMentionsIfNeeded",
+      "target": "ref",
+      "count": 2,
+      "reason": "Checked in source (tyne-chat/tyne#1227): upstream's 927b13f82d moved this code out of ChannelTextarea's ConsumerState into ComposerSendFlow, which reads `ref`, `mounted` and `context` through getters forwarding ComposerContext's, which the State supplies as closures (channel_textarea.dart). Every flagged read follows an `if (!mounted)` / `!context.mounted` return after its await; the async-ref pass does not follow the forwarded getters (tyne-chat/tyne#1229).",
+      "hash": "99dca88d1cf7accf"
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/voice/providers/session_provider.dart",
+      "target": "argument label",
+      "count": 3,
+      "reason": "Checked in source (tyne-chat/tyne#1227): log labels for VoiceSessionConnection.runVoiceAsync, which puts them only in a talker line (`[Voice] $tag: $error`). They were exempt as a log-only parameter of the private VoiceSession._runVoiceAsync until upstream's 927b13f82d made it public in connection.dart and moved its callers to other files; the string pass exempts log-only parameters of private same-file methods only (tyne-chat/tyne#1230).",
+      "hash": "d454447804962d9b"
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/voice/services/session/connection.dart",
+      "target": "argument label",
+      "reason": "Checked in source (tyne-chat/tyne#1227): log labels for VoiceSessionConnection.runVoiceAsync, which puts them only in a talker line (`[Voice] $tag: $error`). They were exempt as a log-only parameter of the private VoiceSession._runVoiceAsync until upstream's 927b13f82d made it public in connection.dart and moved its callers to other files; the string pass exempts log-only parameters of private same-file methods only (tyne-chat/tyne#1230).",
+      "hash": "acb9cce3996e6d5a"
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/voice/services/session/gateway_events.dart",
+      "target": "argument label",
+      "count": 2,
+      "reason": "Checked in source (tyne-chat/tyne#1227): log labels for VoiceSessionConnection.runVoiceAsync, which puts them only in a talker line (`[Voice] $tag: $error`). They were exempt as a log-only parameter of the private VoiceSession._runVoiceAsync until upstream's 927b13f82d made it public in connection.dart and moved its callers to other files; the string pass exempts log-only parameters of private same-file methods only (tyne-chat/tyne#1230).",
+      "hash": "f99698c56d06ae9c"
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/voice/services/session/livekit_connect.dart",
+      "target": "argument label",
+      "reason": "Checked in source (tyne-chat/tyne#1227): log labels for VoiceSessionConnection.runVoiceAsync, which puts them only in a talker line (`[Voice] $tag: $error`). They were exempt as a log-only parameter of the private VoiceSession._runVoiceAsync until upstream's 927b13f82d made it public in connection.dart and moved its callers to other files; the string pass exempts log-only parameters of private same-file methods only (tyne-chat/tyne#1230).",
+      "hash": "471d99f78af28c94"
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/voice/services/session/region_hot_swap.dart",
+      "target": "argument label",
+      "count": 2,
+      "reason": "Checked in source (tyne-chat/tyne#1227): log labels for VoiceSessionConnection.runVoiceAsync, which puts them only in a talker line (`[Voice] $tag: $error`). They were exempt as a log-only parameter of the private VoiceSession._runVoiceAsync until upstream's 927b13f82d made it public in connection.dart and moved its callers to other files; the string pass exempts log-only parameters of private same-file methods only (tyne-chat/tyne#1230).",
+      "hash": "73fa967f19cbf3dd"
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/voice/services/session/room_events.dart",
+      "target": "argument label",
+      "count": 7,
+      "reason": "Checked in source (tyne-chat/tyne#1227): log labels for VoiceSessionConnection.runVoiceAsync, which puts them only in a talker line (`[Voice] $tag: $error`). They were exempt as a log-only parameter of the private VoiceSession._runVoiceAsync until upstream's 927b13f82d made it public in connection.dart and moved its callers to other files; the string pass exempts log-only parameters of private same-file methods only (tyne-chat/tyne#1230).",
+      "hash": "e9b24b55e3fc61f2"
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/voice/services/session/teardown.dart",
+      "target": "argument label",
+      "reason": "Checked in source (tyne-chat/tyne#1227): log labels for VoiceSessionConnection.runVoiceAsync, which puts them only in a talker line (`[Voice] $tag: $error`). They were exempt as a log-only parameter of the private VoiceSession._runVoiceAsync until upstream's 927b13f82d made it public in connection.dart and moved its callers to other files; the string pass exempts log-only parameters of private same-file methods only (tyne-chat/tyne#1230).",
+      "hash": "16303885aac0badc"
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/voice/services/session/transport_recovery.dart",
+      "target": "argument label",
+      "count": 2,
+      "reason": "Checked in source (tyne-chat/tyne#1227): log labels for VoiceSessionConnection.runVoiceAsync, which puts them only in a talker line (`[Voice] $tag: $error`). They were exempt as a log-only parameter of the private VoiceSession._runVoiceAsync until upstream's 927b13f82d made it public in connection.dart and moved its callers to other files; the string pass exempts log-only parameters of private same-file methods only (tyne-chat/tyne#1230).",
+      "hash": "92d13ab2947a7c5b"
     }
   ]
 }
