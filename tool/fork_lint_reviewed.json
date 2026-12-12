@@ -420,8 +420,8 @@
       "file": "lib/features/chat/providers/core/chat_view_model.dart",
       "target": "argument errorMessage",
       "code": "'Failed to sync messages'",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream ChatViewModel error state string asserted directly by upstream test `chat_view_model_unread_test.dart`. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): still upstream's own line (also at the other sync-failure branch), still asserted by upstream's unread test.",
-      "hash": "ffac5ec3d4a0ffbb"
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream ChatViewModel error state string asserted directly by upstream test `chat_view_model_unread_test.dart`. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): still upstream's own line (also at the other sync-failure branch), still asserted by upstream's unread test. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): still upstream's own line, unchanged from upstream's file, and still asserted by upstream's chat_view_model_unread_test.dart.",
+      "hash": "67dec229f0461b76"
     },
     {
       "linter": "string",
@@ -707,8 +707,8 @@
       "enclosing": "readStateWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): ReadStateWriteBatcher.dispose() can fail only on a real SQLite error in getReadState, which should be reported; the keepAlive provider is never disposed in the app.",
-      "hash": "a6d005cbea0b6703"
+      "reason": "Checked in source (tyne-chat/tyne#990): ReadStateWriteBatcher.dispose() can fail only on a real SQLite error in getReadState, which should be reported; the keepAlive provider is never disposed in the app. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): ReadStateWriteBatcher.dispose() still only marks the batcher disposed and awaits flushAll(), so only a real SQLite error can reach the zone handler.",
+      "hash": "444d3ea8aa241e8c"
     },
     {
       "linter": "safety",
@@ -953,8 +953,8 @@
       "file": "lib/core/providers/gateway/gateway_provider.dart",
       "symbol": "dispatcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object.",
-      "hash": "2a7012e65c5a9fd0"
+      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the onDispose still calls GatewayEventDispatcher.dispose(), which awaits onFlushWriteBatchers; the write batchers still catch everything but a real SQLite error.",
+      "hash": "9683654cc81d72cc"
     },
     {
       "linter": "safety",
@@ -1426,8 +1426,8 @@
       "rule": "upstream-branding",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "fluxer.com",
-      "reason": "Reviewed in source (tyne-chat/tyne#1018): needs an official, non-self-hosted instance with FCM or iOS.",
-      "hash": "c3fe27348db3d0fd"
+      "reason": "Reviewed in source (tyne-chat/tyne#1018): needs an official, non-self-hosted instance with FCM or iOS. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the age range screen is still offered only when declaredAgeReportingSupportedProvider holds, which needs officialInstance and not self-hosted.",
+      "hash": "34cf9da1cefb2012"
     },
     {
       "linter": "safety",
@@ -1794,56 +1794,64 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockUnderAdultGoogle",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
-      "hash": "87a704bc1ab5a8cf"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "99cac6b48e3c5410"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockUnderAdult",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
-      "hash": "87a704bc1ab5a8cf"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
-      "symbol": "sensitiveContentInstallFromPlayHint",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
-      "hash": "87a704bc1ab5a8cf"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
-      "symbol": "ageRangeUnlockFailed",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
-      "hash": "87a704bc1ab5a8cf"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "99cac6b48e3c5410"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockDateOfBirthRequired",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
-      "hash": "87a704bc1ab5a8cf"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "99cac6b48e3c5410"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
-      "symbol": "ageRangeUnlockBodyGoogle",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
-      "hash": "87a704bc1ab5a8cf"
+      "symbol": "matureMediaBlurSkipInstallFromPlayHint",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "99cac6b48e3c5410"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
-      "symbol": "ageRangeUnlockBody",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
-      "hash": "87a704bc1ab5a8cf"
+      "symbol": "matureMediaBlurSkipFailed",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "99cac6b48e3c5410"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
+      "symbol": "matureMediaBlurSkipSourceNotVerified",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "99cac6b48e3c5410"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
+      "symbol": "matureMediaBlurSkipBodyGoogle",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "99cac6b48e3c5410"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
+      "symbol": "matureMediaBlurSkipBody",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "99cac6b48e3c5410"
     },
     {
       "linter": "safety",
@@ -2225,30 +2233,6 @@
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
-      "symbol": "StageSessionEffects._musicKey",
-      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Waiting-music state, recomputed by _onMusicSignal whenever the stage connection or its live state changes.",
-      "hash": "23ef165106bfe3f3"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
-      "symbol": "StageSessionEffects._musicOn",
-      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Waiting-music state, recomputed by _onMusicSignal whenever the stage connection or its live state changes.",
-      "hash": "7b29e328ce523bb7"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
-      "symbol": "StageSessionEffects._musicSettled",
-      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Waiting-music state, recomputed by _onMusicSignal whenever the stage connection or its live state changes.",
-      "hash": "3166a33039d59141"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
       "symbol": "StageSessionEffects._recentlySpeaking",
       "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Set by _onMusicSignal while anyone speaks; the quiet timer clears it.",
       "hash": "50e832455a0a6537"
@@ -2257,17 +2241,81 @@
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
-      "symbol": "StageSessionEffects._musicSettleTimer",
-      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Restarted by _onMusicSignal on each new stage key; cancelled in onDispose.",
-      "hash": "9f5311151341fbc0"
+      "symbol": "StageSessionEffects._quietTimer",
+      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Started and cancelled by _onMusicSignal; cancelled in onDispose.",
+      "hash": "27969df3a00ce428"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/stage_session_effects_provider.dart",
-      "symbol": "StageSessionEffects._quietTimer",
-      "reason": "Checked in source (tyne-chat/tyne#1137): build() still runs once, as tyne-chat/tyne#1098 found: it only listens, and nothing in lib/ invalidates or refreshes stageSessionEffectsProvider (stage/commands.dart reads it, shell_route_listeners.dart watches it). Upstream's 6eba5770a0 adds a `ref.read` of `stageWaitingMusicStateProvider.notifier` and a `scheduleMicrotask` to build(), which the build-once proof (tyne-chat/tyne#1101) does not accept; neither can throw (that notifier's field initialisers and build() only assign constants and register onDispose) or make build() run again. Started and cancelled by _onMusicSignal; cancelled in onDispose.",
-      "hash": "27969df3a00ce428"
+      "file": "lib/core/desktop/idle/away_provider.dart",
+      "symbol": "DesktopAway._timeout",
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream 6674a0e394): build() runs once: it reads and listens (ref.read, ref.listen), and nothing in lib/ invalidates or refreshes desktopAwayProvider (presence_coordinator.dart only reads and listens to it). Set in build() after the non-desktop early return (no listener runs on other platforms), and by the settings listener.",
+      "hash": "bfd19fb13d183377"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/desktop/idle/away_provider.dart",
+      "symbol": "DesktopAway._lastActivityAt",
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream 6674a0e394): build() runs once: it reads and listens (ref.read, ref.listen), and nothing in lib/ invalidates or refreshes desktopAwayProvider (presence_coordinator.dart only reads and listens to it). Set in build() after the non-desktop early return (no listener runs on other platforms), and on each recorded activity.",
+      "hash": "eda0ab80a33802e8"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/desktop/idle/away_provider.dart",
+      "symbol": "DesktopAway._lastNonZeroIdleAt",
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream 6674a0e394): build() runs once: it reads and listens (ref.read, ref.listen), and nothing in lib/ invalidates or refreshes desktopAwayProvider (presence_coordinator.dart only reads and listens to it). Set in build() after the non-desktop early return (no listener runs on other platforms), and by _applySystemIdle.",
+      "hash": "6372159590055ec0"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/desktop/idle/away_provider.dart",
+      "symbol": "DesktopAway._readerFailedAt",
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream 6674a0e394): build() runs once: it reads and listens (ref.read, ref.listen), and nothing in lib/ invalidates or refreshes desktopAwayProvider (presence_coordinator.dart only reads and listens to it). A one-minute backoff after the system idle reader fails; a kept value only delays the next read by up to a minute.",
+      "hash": "2e094d8af3980588"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/core/desktop/idle/away_provider.dart",
+      "symbol": "DesktopAway._reading",
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream 6674a0e394): build() runs once: it reads and listens (ref.read, ref.listen), and nothing in lib/ invalidates or refreshes desktopAwayProvider (presence_coordinator.dart only reads and listens to it). An in-flight guard for one idle read, cleared when that read returns.",
+      "hash": "275739fa3d68407d"
+    },
+    {
+      "linter": "safety",
+      "rule": "unmounted-listener",
+      "file": "lib/features/chat/presentation/widgets/messages/poll/card.dart",
+      "enclosing": "_PollCardState._scheduleClock",
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): the Timer is the _clock field, which _scheduleClock cancels before replacing and dispose() cancels before super.dispose(), so its callback never runs unmounted.",
+      "hash": "74c7b813bfa1162b"
+    },
+    {
+      "linter": "safety",
+      "rule": "chat-layout",
+      "file": "lib/features/chat/presentation/widgets/messages/poll/card.dart",
+      "enclosing": "_PollCardState.build",
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): leaf `LayoutBuilder` inside one poll card that picks the compact layout from its width; never wraps `MessageList` or mutates state in its builder.",
+      "hash": "160d8b26be81a5f8"
+    },
+    {
+      "linter": "safety",
+      "rule": "chat-layout",
+      "file": "lib/features/chat/presentation/widgets/messages/poll/result_card.dart",
+      "enclosing": "PollResultCard.build",
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): leaf `LayoutBuilder` inside one poll result card that stacks its button under the summary when narrow; never wraps `MessageList` or mutates state in its builder.",
+      "hash": "ca574bfa25fcadbe"
+    },
+    {
+      "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/chat/presentation/widgets/messages/poll/answer_row.dart",
+      "enclosing": "_PollAnswerRowState._buildSurface",
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): the AnimatedSize is built only when `still` (MediaQuery.disableAnimationsOf) is false, so its duration is never Duration.zero; under Reduced Motion the content is placed without it.",
+      "hash": "238cf0d3570a0dd2"
     }
   ]
 }
