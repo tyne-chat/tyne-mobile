@@ -6,8 +6,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/settings/utils/expressions/expression_image_optimizer.dart';
 import 'package:fluxer_app/features/settings/utils/expressions/fork_sticker_image.dart';
+import 'package:fluxer_app/features/settings/utils/expressions/image_optimizer.dart';
 import 'package:image/image.dart' as img;
 
 const int _limit = 512 * 1024;

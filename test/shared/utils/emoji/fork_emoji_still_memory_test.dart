@@ -15,8 +15,8 @@ import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_precache.da
 import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_preload.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_picker_still_memory.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
 import 'package:fluxer_app/shared/utils/emoji/fork_emoji_still_memory.dart';
+import 'package:fluxer_app/shared/utils/emoji/image_cache.dart';
 
 import '../../../fork_support/wait_until.dart';
 import '../../../helpers/core_test_provider_overrides.dart';
