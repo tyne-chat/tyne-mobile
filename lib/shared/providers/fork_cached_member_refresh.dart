@@ -8,8 +8,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/fork_member_confirmation.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_availability_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/availability_provider.dart';
 
 /// Whether the cached member of [userId] in [guildId] should be asked for
 /// again: unconfirmed in this connection and not asked for yet.

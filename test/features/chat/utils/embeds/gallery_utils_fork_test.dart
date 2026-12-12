@@ -1,11 +1,11 @@
 // Fork (tyne-chat/tyne#887): tests for per-embed mature flag preservation in
-// `embed_gallery_utils.dart`, kept out of upstream's `embed_gallery_utils_test.dart`.
+// `embed_gallery_utils.dart`, kept out of upstream's `gallery_utils_test.dart`.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/features/chat/domain/media_options_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/utils/embeds/embed_gallery_utils.dart';
+import 'package:fluxer_app/features/chat/utils/embeds/gallery_utils.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_media_viewer.dart';
 import 'package:fluxer_app/features/ui/media_viewer/fork_viewer_items.dart';
 
