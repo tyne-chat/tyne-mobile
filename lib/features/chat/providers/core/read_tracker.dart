@@ -665,6 +665,7 @@ class ReadTracker {
     readAckRetryTimer?.cancel();
     readAckRetryTimer = null;
     stickySnapshotArmed = false;
+    _ackRerunChannelId = null;
     _viewportWasAtTail = false;
     _autoAckEligible = false;
   }
