@@ -80,7 +80,6 @@ import 'package:go_router/go_router.dart';
 
 // Fork imports.
 // ignore: directives_ordering
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
 import 'package:fluxer_app/features/profile/domain/imported_placeholder.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_color.dart';
@@ -91,13 +90,12 @@ import 'package:fluxer_app/features/profile/presentation/sheets/edit_persona_she
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/imported_conversation_button.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/imported_user_tag.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/persona_block_button.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/persona_block_actions.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/persona_gallery_entry.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/profile/providers/public_persona_list_provider.dart';
 import 'package:fluxer_app/features/profile/providers/public_persona_provider.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
-import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 const double _kBannerHeight = 184;
 const double _kAvatarOverlap =
@@ -1317,6 +1315,14 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
             .value
             ?.friendStatus ==
         FriendStatus.blocked;
+    // Block persona sits in a "…" at the top right, as Block user does on the
+    // account's profile, with a round Unblock while blocked (tyne-chat/tyne#1234).
+    final PersonaBlockTarget blockTarget = PersonaBlockTarget(
+      userId: effectiveUserId,
+      personaId: effectivePersonaId,
+      personaName: displayName,
+      ownerName: rootDisplayName,
+    );
     final PersonaGalleryOwner? galleryOwner = personaGalleryOwnerFor(
       userId: effectiveUserId,
       isSelf: isCurrentUser,
@@ -1397,6 +1403,27 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
                       ),
                     ),
                   ),
+                  if (!isCurrentUser && !imported)
+                    PositionedDirectional(
+                      end: layout.s4,
+                      top: _kBannerHeight + layout.s2,
+                      child: Row(
+                        children: <Widget>[
+                          PersonaUnblockButton(target: blockTarget),
+                          SizedBox(width: layout.s2),
+                          _MoreButton(
+                            onTap: (Offset position) => unawaited(
+                              showPersonaActionsMenu(
+                                context,
+                                ref,
+                                position: position,
+                                target: blockTarget,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -1445,8 +1472,67 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
                     ),
                   ),
                 ],
+                SizedBox(height: layout.s4),
+                if (isCurrentUser)
+                  SizedBox(
+                    width: double.infinity,
+                    child: FluxerButton.primary(
+                      label: l10n.fork.personaEditPersona,
+                      icon: PhosphorIconsFill.pencil,
+                      // The editor saves every field, so it only ever opens on
+                      // the real persona: a stand-in would wipe its tags and
+                      // emojis. Until it loads this waits, and after a failed
+                      // load a press tries again (tyne-chat/tyne#418).
+                      isLoading: ownPersona == null && personasLoading,
+                      onPressed: ownPersona == null
+                          ? () => ref.invalidate(myPersonasProvider)
+                          : () async {
+                              final PublicPersona? updated =
+                                  await EditPersonaSheet.show(
+                                    context,
+                                    persona: ownPersona.toPublicPersona(),
+                                  );
+                              if (updated != null && mounted) {
+                                ref.invalidate(
+                                  publicPersonaProvider((
+                                    userId: effectiveUserId,
+                                    personaId: effectivePersonaId,
+                                  )),
+                                );
+                              }
+                            },
+                    ),
+                  )
+                // Fork: the account card's Message tile, as it shows for
+                // someone who is not a friend (tyne-chat/tyne#1234). No call
+                // tiles: a call goes to the account and carries no persona.
+                else if (!imported)
+                  UserProfileActionCardRow(
+                    isCurrentUser: false,
+                    isFriend: false,
+                    isBlocked: isBlocked,
+                    canCall: false,
+                    onMessage: () => _handleMessage(
+                      effectiveUserId,
+                      isBlocked,
+                      rootDisplayName,
+                    ),
+                    onVoiceCall: () async {},
+                    onVideoCall: () async {},
+                    onEditProfile: () {},
+                  )
+                // Fork: a placeholder's imported DM (tyne-chat/tyne#696).
+                else
+                  ImportedConversationPersonaButton(
+                    userId: effectiveUserId,
+                    onOpen: () => _handleMessage(
+                      effectiveUserId,
+                      isBlocked,
+                      rootDisplayName,
+                    ),
+                  ),
                 if (publicPersonaAsync.isLoading && personaBio == null) ...[
-                  SizedBox(height: layout.s3),
+                  SizedBox(height: layout.s4),
                   Container(
                     height: 14,
                     width: 180,
@@ -1456,7 +1542,7 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
                     ),
                   ),
                 ] else if (personaProfileIsPrivate) ...[
-                  SizedBox(height: layout.s3),
+                  SizedBox(height: layout.s4),
                   Text(
                     l10n.fork.personaProfilePrivate,
                     key: const ValueKey<String>('persona-profile-private'),
@@ -1466,19 +1552,16 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
                   ),
                 ] else if (personaBio != null &&
                     personaBio.trim().isNotEmpty) ...[
-                  SizedBox(height: layout.s3),
-                  MessageMarkdown(
-                    data: personaBio.trim(),
+                  SizedBox(height: layout.s4),
+                  // The account card's About me (tyne-chat/tyne#1234). No user
+                  // id: the card would add the account's Member since.
+                  UserProfileBioCard(
+                    bio: personaBio,
+                    userId: '',
                     guildId: widget.guildId,
-                    markdownContext: FluxerMarkdownContext.restrictedUserBio,
-                    baseStyle: textStyles.bodySmall.copyWith(
-                      color: colors.textChat,
-                      height: 1.35,
-                    ),
+                    sectionGap: 0,
                   ),
                 ],
-                SizedBox(height: layout.s4),
-                Container(height: 1, color: colors.borderColor),
                 SizedBox(height: layout.s4),
                 Text(
                   l10n.fork.personaMainAccount,
@@ -1555,76 +1638,6 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
                     ),
                   ),
                 ),
-                SizedBox(height: layout.s4),
-                if (isCurrentUser)
-                  SizedBox(
-                    width: double.infinity,
-                    child: FluxerButton.primary(
-                      label: l10n.fork.personaEditPersona,
-                      icon: PhosphorIconsFill.pencil,
-                      // The editor saves every field, so it only ever opens on
-                      // the real persona: a stand-in would wipe its tags and
-                      // emojis. Until it loads this waits, and after a failed
-                      // load a press tries again (tyne-chat/tyne#418).
-                      isLoading: ownPersona == null && personasLoading,
-                      onPressed: ownPersona == null
-                          ? () => ref.invalidate(myPersonasProvider)
-                          : () async {
-                              final PublicPersona? updated =
-                                  await EditPersonaSheet.show(
-                                    context,
-                                    persona: ownPersona.toPublicPersona(),
-                                  );
-                              if (updated != null && mounted) {
-                                ref.invalidate(
-                                  publicPersonaProvider((
-                                    userId: effectiveUserId,
-                                    personaId: effectivePersonaId,
-                                  )),
-                                );
-                              }
-                            },
-                    ),
-                  )
-                else if (!imported)
-                  // Fork: Message and Block (tyne-chat/tyne#921), half the
-                  // row each.
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: FluxerButton.primary(
-                          label: isBlocked
-                              ? l10n.userProfileOpenDm
-                              : l10n.userProfileMessage,
-                          icon: PhosphorIconsFill.chatTeardrop,
-                          onPressed: () => _handleMessage(
-                            effectiveUserId,
-                            isBlocked,
-                            rootDisplayName,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: layout.s2),
-                      Expanded(
-                        child: PersonaBlockButton(
-                          userId: effectiveUserId,
-                          personaId: effectivePersonaId,
-                          personaName: displayName,
-                          ownerName: rootDisplayName,
-                        ),
-                      ),
-                    ],
-                  )
-                // Fork: a placeholder's imported DM (tyne-chat/tyne#696).
-                else
-                  ImportedConversationPersonaButton(
-                    userId: effectiveUserId,
-                    onOpen: () => _handleMessage(
-                      effectiveUserId,
-                      isBlocked,
-                      rootDisplayName,
-                    ),
-                  ),
               ]),
             ),
           ),
