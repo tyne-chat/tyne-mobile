@@ -115,6 +115,10 @@ stay mounted (tyne-chat/tyne#942, tyne-chat/tyne#943).
   `pendingFavoriteMemeSelectionProvider`, `pendingTimestampInsertProvider`), which `ChannelTextarea`
   consumes.
 - **Autocomplete** re-checks its generation after every `await`; keep that when adding a source.
+  Upstream skips its 300 ms typing debounce while the list is open and for a slash command's
+  fields, so a source that asks the server waits for typing to pause itself: `_syncGifs` does,
+  through `utils/composer/fork_typing_pause.dart` (one `GET /gifs/search` per pause,
+  tyne-chat/tyne#911).
 - **Stickers and saved media in the `:` list** (tyne-chat/tyne#777): with "Show stickers" and "Show
   saved media in expression autocomplete" on, up to five of each follow the emojis, as on the web.
   The rules are in `utils/composer/fork_expression_autocomplete_media.dart`, the rows in
