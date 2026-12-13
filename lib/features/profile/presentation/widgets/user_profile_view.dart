@@ -1294,6 +1294,14 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
     // An imported placeholder's persona: the "Imported" tag and no Message
     // (tyne-chat/tyne#682).
     final bool imported = isImportedPlaceholder(rootProfile?.user.flags);
+    // A blocked account's personas ask before opening its DM, and say Open DM,
+    // as its own profile does (tyne-chat/tyne#422).
+    final bool isBlocked =
+        ref
+            .watch(userRelationshipProvider(userId: effectiveUserId))
+            .value
+            ?.friendStatus ==
+        FriendStatus.blocked;
     final PersonaGalleryOwner? galleryOwner = personaGalleryOwnerFor(
       userId: effectiveUserId,
       isSelf: isCurrentUser,
@@ -1570,11 +1578,13 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
                     children: <Widget>[
                       Expanded(
                         child: FluxerButton.primary(
-                          label: l10n.userProfileMessage,
+                          label: isBlocked
+                              ? l10n.userProfileOpenDm
+                              : l10n.userProfileMessage,
                           icon: PhosphorIconsFill.chatTeardrop,
                           onPressed: () => _handleMessage(
                             effectiveUserId,
-                            false,
+                            isBlocked,
                             rootDisplayName,
                           ),
                         ),
@@ -1594,8 +1604,11 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
                 else
                   ImportedConversationPersonaButton(
                     userId: effectiveUserId,
-                    onOpen: () =>
-                        _handleMessage(effectiveUserId, false, rootDisplayName),
+                    onOpen: () => _handleMessage(
+                      effectiveUserId,
+                      isBlocked,
+                      rootDisplayName,
+                    ),
                   ),
               ]),
             ),
