@@ -4,7 +4,8 @@
 // `mentions:` suggestions (tyne-chat/tyne#652): everyone, only its owner's
 // account, or nobody. A convenience setting for copies of other people's
 // personas: it hides nothing else, and a persona keeps speaking as before.
-// The server's `packages/schema/src/domains/persona/PersonaMentionableBy.ts`
+// The server's
+// `fluxer_common/js/fluxer-schema/src/domains/persona/PersonaMentionableBy.ts`
 // states the same rule.
 
 /// The values of a persona's `mentionable_by`, as the server sends them.
