@@ -103,6 +103,10 @@ class ComposerAutocompleteFieldState
   String? _guildMemberCountWatchGuildId;
   ViewChannelFilterContext? _viewChannelFilterContext;
   String? _viewChannelFilterContextKey;
+  // Fork: a GIF search waits for typing to pause (tyne-chat/tyne#911).
+  final ForkTypingPause _forkGifSearchPause = ForkTypingPause(
+    const Duration(milliseconds: _kAutocompleteTypingDebounceMs),
+  );
 
   String get _channelId => widget.channelId ?? '';
 
@@ -160,6 +164,8 @@ class ComposerAutocompleteFieldState
   void dispose() {
     // Fork: invalidate in-flight async autocomplete syncs immediately on dispose (tyne-chat/tyne#955).
     ++_syncGeneration;
+    // Fork: no GIF search timer outlives the field (tyne-chat/tyne#911).
+    _forkGifSearchPause.cancel();
     _debounce?.cancel();
     _countAnnouncement?.cancel();
     _stopMentionAutocompleteWatches();
@@ -1484,6 +1490,13 @@ class ComposerAutocompleteFieldState
     final String query = trigger.matchedText.trim();
     if (query.isEmpty) {
       _setRows(const <_ComposerRow>[], gifEmpty: true);
+      return;
+    }
+    // Fork: search once typing pauses, not on every keystroke: an open list
+    // and a `/gif` command's query field skip upstream's debounce
+    // (tyne-chat/tyne#911).
+    final bool forkTypingPaused = await _forkGifSearchPause.wait();
+    if (!forkTypingPaused || !mounted || generation != _syncGeneration) {
       return;
     }
     final locale = apiLocaleFromFlutterLocale(Localizations.localeOf(context));
