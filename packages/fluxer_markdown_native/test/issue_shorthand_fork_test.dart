@@ -9,11 +9,14 @@ import 'dart:io';
 import 'package:fluxer_markdown_native/fluxer_markdown_native.dart';
 import 'package:test/test.dart';
 
-/// Relative to this package, where `dart test` runs (as the build hook finds
-/// the parser).
-const String _casesPath =
-    '../../fluxer/packages/markdown_parser/rust/tests/'
-    'fork_issue_shorthand_cases.json';
+import '../hook/fork_crate_root.dart';
+
+/// In the crate the build hook builds, from this package, where `dart test`
+/// runs (the crate is where the server keeps it, before or after its move:
+/// tyne-chat/tyne#1236).
+final String _casesPath = forkMarkdownCrateRoot(
+  Uri.directory(Directory.current.path),
+).resolve('tests/fork_issue_shorthand_cases.json').toFilePath();
 
 typedef _Case = ({String input, List<String> links});
 

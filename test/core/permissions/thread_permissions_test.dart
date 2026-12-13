@@ -6,6 +6,9 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_dart/constants.dart';
 
+// Fork imports.
+import '../../fork_support/fluxer_server_path.dart';
+
 const Map<String, int> _permissionNames = <String, int>{
   'ADMINISTRATOR': PermissionBits.administrator,
   'VIEW_CHANNEL': PermissionBits.viewChannel,
@@ -136,10 +139,13 @@ Object? _evaluate(Map<String, dynamic> row) {
 }
 
 void main() {
+  // Fork: the server's case table, on either side of its move (tyne-chat/tyne#1236).
   final List<dynamic> cases =
       jsonDecode(
             File(
-              'fluxer/packages/constants/src/ThreadPermissionCases.json',
+              forkServerPath(
+                'fluxer/packages/constants/src/ThreadPermissionCases.json',
+              ),
             ).readAsStringSync(),
           )
           as List<dynamic>;

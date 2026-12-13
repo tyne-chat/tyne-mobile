@@ -279,7 +279,7 @@ void roundtrip(MessageResponse msg) {
           allForkLines: true,
         ),
         <String>[
-          'lib/core/synced_preferences/proto/preferences.proto:1:1: [dead-synced-prefs-proto] editing dead `lib/core/synced_preferences/proto/` has no effect (synced preference protos are generated from `fluxer/packages/schema/proto/`; tyne-chat/tyne#822)',
+          'lib/core/synced_preferences/proto/preferences.proto:1:1: [dead-synced-prefs-proto] editing dead `lib/core/synced_preferences/proto/` has no effect (synced preference protos are generated from `fluxer/fluxer_common/js/fluxer-schema/proto/`; tyne-chat/tyne#822)',
         ],
       );
       expect(
@@ -889,7 +889,7 @@ Object? parseItem(Map<String, Object?> raw) {
             resolveWithAnalyzer: false,
           );
       expect(protoDeletionRes.problems, <String>[
-        'lib/core/synced_preferences/proto/preferences.proto:1:1: [dead-synced-prefs-proto] editing dead `lib/core/synced_preferences/proto/` has no effect (synced preference protos are generated from `fluxer/packages/schema/proto/`; tyne-chat/tyne#822)',
+        'lib/core/synced_preferences/proto/preferences.proto:1:1: [dead-synced-prefs-proto] editing dead `lib/core/synced_preferences/proto/` has no effect (synced preference protos are generated from `fluxer/fluxer_common/js/fluxer-schema/proto/`; tyne-chat/tyne#822)',
       ]);
 
       // F-005 / F-006 / F-038 / F-039: SDK discovery uses parent merge-base gitlink + carries repoSubdir/mergeBase.

@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/chat/utils/media/hdr_aware_image_url.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+import '../../../../fork_support/fluxer_server_path.dart';
 import '../../../../helpers/test_l10n.dart';
 
 List<int> _parseIntListFromBlock(String source, RegExp pattern) {
@@ -36,10 +37,10 @@ void main() {
   const String mediaBase = 'https://media.tyne.test';
 
   group('cross-repo image size ladder parity', () {
-    test('matches fluxer/packages/constants/src/MediaProxyImageSizes.ts and '
+    test('matches the server constants MediaProxyImageSizes.ts and '
         'fluxer/fluxer_media_proxy/src/constants.rs', () {
       final File tsFile = File(
-        'fluxer/packages/constants/src/MediaProxyImageSizes.ts',
+        forkServerPath('fluxer/packages/constants/src/MediaProxyImageSizes.ts'),
       );
       final File rsFile = File('fluxer/fluxer_media_proxy/src/constants.rs');
       expect(
