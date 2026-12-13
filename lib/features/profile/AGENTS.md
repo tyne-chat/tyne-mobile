@@ -25,7 +25,7 @@ reaches most of the app. The server side is tyne-chat/tyne `fluxer_api/src/api/p
 | Changing the visibility or mention setting of, or deleting, many own personas at once (tyne-chat/tyne#542, #652) | `providers/persona_bulk_actions.dart` (the settings page's select mode uses it) |
 | Who gets a persona in mention suggestions (tyne-chat/tyne#652) | `domain/persona_mention_setting.dart` |
 | Own deleted personas and Restore (tyne-chat/tyne#610) | `providers/deleted_personas.dart` (the settings page's Deleted personas section uses it) |
-| Blocked personas (tyne-chat/tyne#921): the list and its requests; Block or Unblock beside Message with the confirmations; the collapse rule | `providers/persona_blocks_provider.dart`, `presentation/widgets/persona_block_button.dart`, `lib/features/chat/utils/messages/fork_blocked_persona.dart` |
+| Blocked personas (tyne-chat/tyne#921): the list and its requests; Block persona where Block sits for an account (tyne-chat/tyne#1234): in the "…" at the top right of the persona's profile, a round Unblock beside it while blocked, the profile laid out as the account card (Message as upstream's `UserProfileActionCardRow` tile under the name, no call tiles since a call carries no persona; then the bio in upstream's `UserProfileBioCard` with no user id, so no Member since), and before the account's Block in the long-press menu; the confirmations; the collapse rule | `providers/persona_blocks_provider.dart`, `presentation/widgets/persona_block_actions.dart`, `presentation/menus/items/fork_persona_block.dart` (one line in upstream's `safety.dart`), `lib/features/chat/utils/messages/fork_blocked_persona.dart` |
 | Own persona groups (tyne-chat/tyne#829): model, sections and changes; the list and its requests; folds on this device; the editor's Groups field and the name dialog | `domain/persona_group.dart`, `providers/persona_groups_provider.dart`, `providers/persona_group_folds_provider.dart`, `presentation/widgets/persona_groups_field.dart`, `presentation/widgets/persona_group_name_dialog.dart` (the settings page's part is in `lib/features/settings`) |
 | An account's public personas: the "Personas (N)" pill, row and gallery (tyne-chat/tyne#189) | `providers/public_persona_list_provider.dart`, `domain/persona_gallery.dart`, `presentation/widgets/persona_gallery_entry.dart`, `presentation/sheets/persona_gallery_sheet.dart`, `presentation/sheets/persona_profile_pager.dart`, `providers/persona_gallery_view_provider.dart` |
 
@@ -260,7 +260,9 @@ context and More menus omit friend, invite, call, note, report, and block items,
   `providers/public_persona_list_provider_test.dart`, `presentation/widgets/persona_gallery_entry_test.dart`;
   `test/fork_support/wait_until.dart` instead of sleeps.
 - Blocked personas: `providers/persona_blocks_provider_test.dart` (request counts, a failed load,
-  the event) and `test/features/chat/utils/messages/channel_message_stream_fork_test.dart` (the collapse).
+  the event), `test/features/chat/utils/messages/channel_message_stream_fork_test.dart` (the collapse),
+  and where Block sits: `user_profile_view_fork_test.dart` (the "…" and round Unblock) and
+  `presentation/menus/items/fork_persona_block_test.dart` (the long-press menu, through `safety.dart`).
 - Groups: `domain/persona_group_test.dart`, `providers/persona_groups_provider_test.dart` (request
   counts, the event, folds), `presentation/sheets/edit_persona_sheet_groups_test.dart`.
 - Request counts: `presentation/sheets/persona_profile_pager_test.dart`, `providers/persona_bulk_actions_test.dart`, `providers/deleted_personas_test.dart`, `data/persona_lookup_test.dart`, the "without naming one" group of
