@@ -3,11 +3,12 @@
 Client settings that follow an account across devices (accessibility and appearance, picker favourites
 and frecency, favourite channels, folders, sounds, swipe and double-tap actions…), sent as one protobuf
 message, `SyncedPreferences`, base64-encoded in the `synced_preferences` string of the user settings.
-The schema is the server's (`fluxer/packages/schema/proto`, in the `fluxer` submodule), which the web
+The schema is the server's (`fluxer/fluxer_common/js/fluxer-schema/proto`, in the `fluxer` submodule;
+`fluxer/packages/schema/proto` before upstream's move of 2026-12-13), which the web
 app also uses. This folder holds the Dart generated from it, the store that merges the server's blob into
 local state and pushes changes, and one adapter per top-level field. The design is upstream's; the fork splits the phone's chat font size and
 message spacing from the desktop's, and adds a top-level field of its own for pinned emojis. The server's side (its copy, the web's merge, how the API decodes
-and strips old fields) is in tyne-chat/tyne `packages/schema/AGENTS.md`, "Synced preferences".
+and strips old fields) is in tyne-chat/tyne `fluxer_common/js/fluxer-schema/AGENTS.md`, "Synced preferences".
 
 ## Where things are
 
@@ -19,7 +20,7 @@ and strips old fields) is in tyne-chat/tyne `packages/schema/AGENTS.md`, "Synced
 | Adapter contract; the base that starts from the server's copy | `engine/synced_field_adapter.dart`, `engine/proto_synced_field_adapter.dart` (`mergeOrCreate`) |
 | Top-level numbers; registered adapters (upstream's 27, then the fork's) | `engine/synced_preference_field.dart`, `engine/synced_field_registry.dart`, `engine/fork_synced_field_registry.dart` |
 | Accessibility ↔ appearance, advanced, theme | `fields/accessibility_synced_field.dart`, `synced_theme_hydration.dart` |
-| Wire format | `fluxer/packages/schema/proto/fluxer/user/preferences/v1/*.proto` → `generated/` (committed), by `tool/generate_protos.sh`. `proto/` is upstream's old copy, no longer read |
+| Wire format | `fluxer/fluxer_common/js/fluxer-schema/proto/fluxer/user/preferences/v1/*.proto` → `generated/` (committed), by `tool/generate_protos.sh`. `proto/` is upstream's old copy, no longer read |
 | Hydrate callers | READY, `USER_SETTINGS_UPDATE` (`core/gateway/gateway_event_handler.dart` → `_handleUserSettingsHydrate` in `core/providers/gateway_provider.dart`); `ThemePreference.load` |
 | `reset()` callers | `AppStartup._leaveBoundAccount`, `AccountManager.signOut`, `expireSessionIfInvalid` |
 
@@ -131,7 +132,8 @@ fields are stored by name) and a registration line in `registerForkSyncedFieldAd
 `fieldPushWireType => 0` and `encodePushValueBytes`.
 
 **Regenerating:** `bash tool/generate_protos.sh` (upstream's, since 2026-11-18; `--check` verifies),
-after `flutter pub get`. It runs buf on `fluxer/packages/schema/proto` with the `protoc_plugin` in
+after `flutter pub get`. It runs buf on the server's schema (`fluxer/fluxer_common/js/fluxer-schema/proto`,
+or `fluxer/packages/schema/proto` on a `fluxer` pointer before the move) with the `protoc_plugin` in
 `pubspec.lock`. On upstream's `fluxer` pointer it reproduces upstream's `generated/` byte for byte;
 on the fork's it adds the fork's fields. Never edit the `.proto` files in `proto/`: they are upstream's
 and unused (tyne-chat/tyne#822).
