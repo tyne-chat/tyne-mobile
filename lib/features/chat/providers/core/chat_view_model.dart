@@ -308,8 +308,11 @@ class ChatViewModel extends _$ChatViewModel {
     Map<String, dynamic>? personaData,
   }) => _ctx.sender.sendStickerMessage(sticker, personaData: personaData);
 
-  Future<void> sendFavoriteItemMessage(FavoriteItem item) =>
-      _ctx.sender.sendFavoriteItemMessage(item);
+  // Fork: a favorite goes out as a persona (tyne-chat/tyne#1239).
+  Future<void> sendFavoriteItemMessage(
+    FavoriteItem item, {
+    Map<String, dynamic>? personaData,
+  }) => _ctx.sender.sendFavoriteItemMessage(item, personaData: personaData);
 
   Future<void> sendStandaloneMessage(
     String content, {
