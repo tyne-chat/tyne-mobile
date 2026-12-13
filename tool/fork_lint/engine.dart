@@ -662,7 +662,7 @@ DartPipelineResult? _checkDeadSyncedPrefsProto({
       safetyRules.contains('dead-synced-prefs-proto')) {
     const String msg =
         'editing dead `lib/core/synced_preferences/proto/` has no effect '
-        '(synced preference protos are generated from `fluxer/packages/schema/proto/`; tyne-chat/tyne#822)';
+        '(synced preference protos are generated from `fluxer/fluxer_common/js/fluxer-schema/proto/`; tyne-chat/tyne#822)';
     diags.add(
       MobileLintDiagnostic(
         linter: 'safety',
