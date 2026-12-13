@@ -8,6 +8,10 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/features/profile/presentation/menus/items/fork_persona_block.dart';
+
 List<Widget> buildUserSafetyItems(UserMenuScope scope) {
   final UserMenuState state = scope.state;
   if (state.isSelf || state.isRestricted) {
@@ -48,6 +52,7 @@ List<Widget> buildUserSafetyItems(UserMenuScope scope) {
         ),
       ),
     ),
+    ...buildPersonaBlockItems(scope),
     _blockToggleItem(scope),
   ];
 }

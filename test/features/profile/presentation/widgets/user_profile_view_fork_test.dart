@@ -11,6 +11,7 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/chat/utils/messages/fork_blocked_persona.dart';
 import 'package:fluxer_app/features/dm/data/dm_repository.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
@@ -20,9 +21,11 @@ import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart'
 import 'package:fluxer_app/features/profile/domain/imported_placeholder.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/public_persona.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/bio_card.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/imported_user_tag.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/persona_gallery_entry.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/relationship_button.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_action_card_row.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_view.dart';
 import 'package:fluxer_app/features/profile/providers/imported_conversation_provider.dart';
 import 'package:fluxer_app/features/profile/providers/mutual_groups_provider.dart';
@@ -76,6 +79,30 @@ class _EmptyGuildList extends GuildListViewModel {
 class _NoBlockedPersonas extends PersonaBlocksNotifier {
   @override
   Set<String> build() => const <String>{};
+}
+
+/// Starts from [initial] and records each block and unblock, which succeed
+/// at once, as the server's answer would replace the list.
+class _SpyPersonaBlocks extends PersonaBlocksNotifier {
+  _SpyPersonaBlocks(this.initial);
+
+  final Set<String> initial;
+  final List<String> calls = <String>[];
+
+  @override
+  Set<String> build() => initial;
+
+  @override
+  Future<void> block(String userId, String personaId) async {
+    calls.add('block $userId:$personaId');
+    replaceKeys(<String>{...state, personaBlockKey(userId, personaId)});
+  }
+
+  @override
+  Future<void> unblock(String userId, String personaId) async {
+    calls.add('unblock $userId:$personaId');
+    replaceKeys(<String>{...state}..remove(personaBlockKey(userId, personaId)));
+  }
 }
 
 /// Records whose DM channel was asked for. The request never answers: these
@@ -636,84 +663,87 @@ void main() {
     );
   });
 
-  group("a persona's Message for a blocked account (tyne-chat/tyne#422)", () {
-    const String ownerName = 'Owner Name';
+  // Another account's persona 'p1' ('Ada'), its account named [ownerName].
+  const String ownerName = 'Owner Name';
 
-    Future<_SpyDmRepository> pumpPersonaProfile(
-      WidgetTester tester, {
-      required bool blocked,
-    }) async {
-      final ScrollController scrollController = ScrollController();
-      addTearDown(scrollController.dispose);
-      final _SpyDmRepository dms = _SpyDmRepository();
-      final colorTheme = buildDarkColorTheme();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: <Override>[
-            ...forkUpstream.otherUserOverrides(
-              Future<UserProfileFullResponse?>.value(
-                const UserProfileFullResponse(
-                  user: UserPartialResponse(
-                    id: forkKOtherUserId,
-                    username: 'owner',
-                    discriminator: '0001',
-                    globalName: ownerName,
-                    avatar: null,
-                    avatarColor: null,
-                    flags: 0,
-                  ),
-                  userProfile: UserProfileFullResponseUserProfile(
-                    bio: null,
-                    pronouns: null,
-                    banner: null,
-                    accentColor: null,
-                  ),
-                  timezoneOffset: null,
+  Future<_SpyDmRepository> pumpPersonaProfile(
+    WidgetTester tester, {
+    required bool blocked,
+    PersonaBlocksNotifier Function() personaBlocks = _NoBlockedPersonas.new,
+    String? bio,
+  }) async {
+    final ScrollController scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
+    final _SpyDmRepository dms = _SpyDmRepository();
+    final colorTheme = buildDarkColorTheme();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          ...forkUpstream.otherUserOverrides(
+            Future<UserProfileFullResponse?>.value(
+              const UserProfileFullResponse(
+                user: UserPartialResponse(
+                  id: forkKOtherUserId,
+                  username: 'owner',
+                  discriminator: '0001',
+                  globalName: ownerName,
+                  avatar: null,
+                  avatarColor: null,
+                  flags: 0,
                 ),
-              ),
-              null,
-            ),
-            userRelationshipProvider(userId: forkKOtherUserId).overrideWith(
-              (Ref ref) => Stream<Friend?>.value(
-                blocked
-                    ? const Friend(
-                        id: forkKOtherUserId,
-                        username: 'owner',
-                        friendStatus: FriendStatus.blocked,
-                      )
-                    : null,
+                userProfile: UserProfileFullResponseUserProfile(
+                  bio: null,
+                  pronouns: null,
+                  banner: null,
+                  accentColor: null,
+                ),
+                timezoneOffset: null,
               ),
             ),
-            blockedPersonaKeysProvider.overrideWith(_NoBlockedPersonas.new),
-            dmRepositoryProvider.overrideWithValue(dms),
-          ],
-          child: MaterialApp(
-            locale: kTestLocale,
-            localizationsDelegates: FluxerLocalizations.localizationsDelegates,
-            supportedLocales: FluxerLocalizations.supportedLocales,
-            theme: buildFluxerTheme(
-              colorTheme: colorTheme,
-              textTheme: FluxerTextTheme.fromColors(colorTheme),
-              layoutTheme: FluxerLayoutTheme.scaled(),
+            null,
+          ),
+          userRelationshipProvider(userId: forkKOtherUserId).overrideWith(
+            (Ref ref) => Stream<Friend?>.value(
+              blocked
+                  ? const Friend(
+                      id: forkKOtherUserId,
+                      username: 'owner',
+                      friendStatus: FriendStatus.blocked,
+                    )
+                  : null,
             ),
-            home: FluxerToastOverlay(
-              child: Scaffold(
-                body: UserProfileView(
-                  userId: forkKOtherUserId,
-                  personaId: 'p1',
-                  personaProfile: const PublicPersona(id: 'p1', name: 'Ada'),
-                  autoFocusNote: false,
-                  scrollController: scrollController,
-                ),
+          ),
+          blockedPersonaKeysProvider.overrideWith(personaBlocks),
+          dmRepositoryProvider.overrideWithValue(dms),
+        ],
+        child: MaterialApp(
+          locale: kTestLocale,
+          localizationsDelegates: FluxerLocalizations.localizationsDelegates,
+          supportedLocales: FluxerLocalizations.supportedLocales,
+          theme: buildFluxerTheme(
+            colorTheme: colorTheme,
+            textTheme: FluxerTextTheme.fromColors(colorTheme),
+            layoutTheme: FluxerLayoutTheme.scaled(),
+          ),
+          home: FluxerToastOverlay(
+            child: Scaffold(
+              body: UserProfileView(
+                userId: forkKOtherUserId,
+                personaId: 'p1',
+                personaProfile: PublicPersona(id: 'p1', name: 'Ada', bio: bio),
+                autoFocusNote: false,
+                scrollController: scrollController,
               ),
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      return dms;
-    }
+      ),
+    );
+    await tester.pumpAndSettle();
+    return dms;
+  }
 
+  group("a persona's Message for a blocked account (tyne-chat/tyne#422)", () {
     final Finder blockedNotice = find.text(
       testL10n.userProfileOpenBlockedDmDescription(ownerName),
     );
@@ -727,9 +757,7 @@ void main() {
       );
 
       expect(find.text(testL10n.userProfileMessage), findsNothing);
-      await tester.tap(
-        find.widgetWithText(FluxerButton, testL10n.userProfileOpenDm),
-      );
+      await tester.tap(find.text(testL10n.userProfileOpenDm));
       await tester.pumpAndSettle();
 
       expect(blockedNotice, findsOneWidget);
@@ -758,9 +786,7 @@ void main() {
         blocked: false,
       );
 
-      await tester.tap(
-        find.widgetWithText(FluxerButton, testL10n.userProfileMessage),
-      );
+      await tester.tap(find.text(testL10n.userProfileMessage));
       await tester.pumpAndSettle();
 
       expect(blockedNotice, findsNothing);
@@ -768,4 +794,161 @@ void main() {
       await releaseTestWidgetTree(tester);
     });
   });
+
+  testWidgets(
+    "a persona's profile is laid out as the account card: Message under the "
+    'name, then the bio in an About me card (tyne-chat/tyne#1234)',
+    (tester) async {
+      await pumpPersonaProfile(
+        tester,
+        blocked: false,
+        bio: 'Writes the late shift.',
+      );
+
+      final Finder tiles = find.byType(UserProfileActionCardRow);
+      final Finder about = find.byType(UserProfileBioCard);
+      expect(about, findsOneWidget);
+      expect(
+        tester.widget<UserProfileBioCard>(about).bio,
+        'Writes the late shift.',
+      );
+      expect(
+        find.descendant(
+          of: about,
+          matching: find.text(testL10n.userProfileAboutMe),
+        ),
+        findsOneWidget,
+      );
+      // The account's Member since is not the persona's.
+      expect(find.text(testL10n.userProfileMemberSince), findsNothing);
+
+      final double nameTop = tester.getTopLeft(find.text('Ada')).dy;
+      final double tileTop = tester.getTopLeft(tiles).dy;
+      final double aboutTop = tester.getTopLeft(about).dy;
+      final double mainAccountTop = tester
+          .getTopLeft(find.text(testL10n.fork.personaMainAccount))
+          .dy;
+      expect(nameTop, lessThan(tileTop));
+      expect(tileTop, lessThan(aboutTop));
+      expect(aboutTop, lessThan(mainAccountTop));
+      await releaseTestWidgetTree(tester);
+    },
+  );
+
+  group(
+    'Block persona where Block is for an account (tyne-chat/tyne#1234)',
+    () {
+      final Finder moreButton = find.byWidgetPredicate(
+        (Widget w) =>
+            w is PhosphorIcon && w.icon == PhosphorIconsBold.dotsThree,
+      );
+      final Finder unblockButton = find.byWidgetPredicate(
+        (Widget w) => w is PhosphorIcon && w.icon == PhosphorIconsFill.prohibit,
+      );
+      final String key = personaBlockKey(forkKOtherUserId, 'p1');
+
+      testWidgets('a "…" at the top right holds Block persona, and Message '
+          "is the account card's tile, without call tiles", (tester) async {
+        final _SpyPersonaBlocks blocks = _SpyPersonaBlocks(const <String>{});
+        await pumpPersonaProfile(
+          tester,
+          blocked: false,
+          personaBlocks: () => blocks,
+        );
+
+        expect(find.text(testL10n.fork.personaBlockButton), findsNothing);
+        expect(unblockButton, findsNothing);
+        final Finder tiles = find.byType(UserProfileActionCardRow);
+        expect(tiles, findsOneWidget);
+        expect(
+          find.descendant(
+            of: tiles,
+            matching: find.text(testL10n.userProfileMessage),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(testL10n.userProfileVoiceCall), findsNothing);
+        expect(find.text(testL10n.userProfileVideoCall), findsNothing);
+        expect(
+          tester.getSize(tiles).width,
+          greaterThan(tester.getSize(find.byType(UserProfileView)).width / 2),
+        );
+
+        await tester.tap(moreButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(testL10n.fork.personaBlockConfirmTitle));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            testL10n.fork.personaBlockConfirmDescription('Ada', ownerName),
+          ),
+          findsOneWidget,
+        );
+        expect(blocks.calls, isEmpty);
+        await tester.tap(
+          find.widgetWithText(FluxerButton, testL10n.fork.personaBlockButton),
+        );
+        await tester.pumpAndSettle();
+
+        expect(blocks.calls, <String>['block $forkKOtherUserId:p1']);
+        expect(unblockButton, findsOneWidget);
+        await releaseTestWidgetTree(tester);
+      });
+
+      testWidgets(
+        'while blocked, a round Unblock beside it asks, then unblocks',
+        (tester) async {
+          final _SpyPersonaBlocks blocks = _SpyPersonaBlocks(<String>{key});
+          await pumpPersonaProfile(
+            tester,
+            blocked: false,
+            personaBlocks: () => blocks,
+          );
+
+          await tester.tap(unblockButton);
+          await tester.pumpAndSettle();
+          expect(
+            find.text(testL10n.fork.personaUnblockConfirmDescription('Ada')),
+            findsOneWidget,
+          );
+          await tester.tap(
+            find.widgetWithText(
+              FluxerButton,
+              testL10n.fork.personaUnblockButton,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(blocks.calls, <String>['unblock $forkKOtherUserId:p1']);
+          expect(unblockButton, findsNothing);
+          await releaseTestWidgetTree(tester);
+        },
+      );
+
+      testWidgets('while blocked, the "…" says Unblock persona', (
+        tester,
+      ) async {
+        final _SpyPersonaBlocks blocks = _SpyPersonaBlocks(<String>{key});
+        await pumpPersonaProfile(
+          tester,
+          blocked: false,
+          personaBlocks: () => blocks,
+        );
+
+        await tester.tap(moreButton);
+        await tester.pumpAndSettle();
+        expect(find.text(testL10n.fork.personaBlockConfirmTitle), findsNothing);
+        await tester.tap(find.text(testL10n.fork.personaUnblockConfirmTitle));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.widgetWithText(FluxerButton, testL10n.fork.personaUnblockButton),
+        );
+        await tester.pumpAndSettle();
+
+        expect(blocks.calls, <String>['unblock $forkKOtherUserId:p1']);
+        await releaseTestWidgetTree(tester);
+      });
+    },
+  );
 }
