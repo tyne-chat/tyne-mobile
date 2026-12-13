@@ -332,6 +332,14 @@ class ComposerExpressionInsert {
     FavoriteItemSelection selection,
   ) async {
     final FavoriteItem item = selection.item;
+    // Fork: an auto-sent favorite goes out as the draft's persona, and only for
+    // the draft it was picked from (tyne-chat/tyne#1239).
+    final _ForkHeldFavoriteSend? forkSend = selection.autoSend
+        ? await _forkHoldFavoriteItemSend(selection)
+        : null;
+    if (!ref.context.mounted || (selection.autoSend && forkSend == null)) {
+      return;
+    }
     if (selection.autoSend) {
       clearSlashSession();
       _ctx.controller.clear();
@@ -346,9 +354,12 @@ class ComposerExpressionInsert {
       return;
     }
     if (asAttachment) {
-      await ref
-          .read(chatViewModelProvider.notifier)
-          .sendFavoriteItemMessage(item);
+      await _forkSendHeldFavorite(
+        forkSend,
+        ref.read(chatViewModelProvider.notifier),
+        (ChatViewModel vm, Map<String, dynamic>? personaData) =>
+            vm.sendFavoriteItemMessage(item, personaData: personaData),
+      );
     } else {
       final String link = favoriteItemLink(item);
       if (!item.optimistic) {
@@ -359,9 +370,12 @@ class ComposerExpressionInsert {
         );
       }
       if (selection.autoSend) {
-        await ref
-            .read(chatViewModelProvider.notifier)
-            .sendStandaloneMessage(link);
+        await _forkSendHeldFavorite(
+          forkSend,
+          ref.read(chatViewModelProvider.notifier),
+          (ChatViewModel vm, Map<String, dynamic>? personaData) =>
+              vm.sendStandaloneMessage(link, personaData: personaData),
+        );
       } else {
         _insertGifUrl(link);
         _ctx.focusNode.requestFocus();
@@ -440,4 +454,81 @@ class ComposerExpressionInsert {
       _ctx.slashSession.clear();
     }
   }
+
+  // Fork: favorites go out as a persona, like favorite memes
+  // (tyne-chat/tyne#1239).
+
+  /// Resolves the persona an auto-sent favorite goes out as, from the draft it
+  /// was picked from, as a favorite meme does. Null when it must not go out:
+  /// the draft changed while the personas loaded, or the user is asked first
+  /// (Send as account picks the favorite again, once, as the account).
+  Future<_ForkHeldFavoriteSend?> _forkHoldFavoriteItemSend(
+    FavoriteItemSelection selection,
+  ) async {
+    final ForkCapturedComposerSendOrigin origin = _ctx
+        .forkCaptureComposerSendOrigin(
+          ref.read(chatViewModelProvider).channelId,
+        );
+    final String expectedWireText = _ctx.send.sendableWireText();
+    final bool expectedSlashActive = _ctx.slashSession.isActive;
+    final List<int> expectedAttachmentIds = _ctx.forkStagedAttachmentIds(
+      origin,
+    );
+    bool stillHeld() => _ctx.forkMatchesHeldComposerSend(
+      origin,
+      expectedWireText: expectedWireText,
+      expectedSlashActive: expectedSlashActive,
+      expectedAttachmentIds: expectedAttachmentIds,
+    );
+    final OutgoingMessageResolution? resolution = await resolveOutgoingPersona(
+      ref: ref,
+      rawText: expectedWireText,
+      channelId: origin.channelId,
+      allowEmptyContent: true,
+      canProceed: stillHeld,
+      canRetryAsAccount: stillHeld,
+      onSendAsAccount: () {
+        if (mounted && stillHeld()) {
+          final PersonaSendAsAccountOnce sendAsOnce = ref.read(
+            personaSendAsAccountOnceProvider.notifier,
+          );
+          unawaited(
+            _processFavoriteItemSelection(selection).whenComplete(() {
+              try {
+                sendAsOnce.forkClear(origin.channelId);
+              } on Object catch (_) {}
+            }),
+          );
+        }
+        return null;
+      },
+    );
+    if (!ref.context.mounted || resolution == null || !stillHeld()) {
+      return null;
+    }
+    return (origin: origin, personaData: resolution.personaData);
+  }
+
+  /// Sends a favorite through [vm] as [held]'s persona, bound to the account,
+  /// session, channel and reply it was picked in.
+  Future<void> _forkSendHeldFavorite(
+    _ForkHeldFavoriteSend? held,
+    ChatViewModel vm,
+    Future<void> Function(ChatViewModel vm, Map<String, dynamic>? personaData)
+    send,
+  ) {
+    if (held == null) {
+      return send(vm, null);
+    }
+    return forkRunWithCapturedSendOrigin(
+      held.origin,
+      () => send(vm, held.personaData),
+    );
+  }
 }
+
+// Fork: an auto-sent favorite held for its persona (tyne-chat/tyne#1239).
+typedef _ForkHeldFavoriteSend = ({
+  ForkCapturedComposerSendOrigin origin,
+  Map<String, dynamic>? personaData,
+});
