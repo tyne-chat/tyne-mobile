@@ -87,6 +87,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_composer_spacing.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_expression_autocomplete_media.dart';
+import 'package:fluxer_app/features/chat/utils/composer/fork_typing_pause.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_commands_providers.dart';
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
