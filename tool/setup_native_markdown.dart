@@ -66,6 +66,12 @@ Future<void> _ensureCrate(
   Directory root,
   Map<String, String> environment,
 ) async {
+  // Fork: the server moved its markdown parser to fluxer_common/js/ (tyne-chat/tyne#1236).
+  if (File(
+    '${root.path}/fluxer/fluxer_common/js/fluxer-markdown-parser/rust/Cargo.toml',
+  ).existsSync()) {
+    return;
+  }
   final File crate = File(
     '${root.path}/fluxer/packages/markdown_parser/rust/Cargo.toml',
   );

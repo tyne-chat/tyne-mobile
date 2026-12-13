@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 
+// Fork imports.
+import 'fork_crate_root.dart';
+
 void main(List<String> args) async {
   await build(args, (input, output) async {
     if (!input.config.buildCodeAssets) {
@@ -10,9 +13,7 @@ void main(List<String> args) async {
     }
     final code = input.config.code;
     final triple = _rustTriple(code);
-    final crateRoot = input.packageRoot.resolve(
-      '../../fluxer/packages/markdown_parser/rust/',
-    );
+    final crateRoot = forkMarkdownCrateRoot(input.packageRoot);
     final targetDir = input.outputDirectoryShared.resolve('cargo-target/');
 
     final environment = <String, String>{

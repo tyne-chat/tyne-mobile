@@ -31,7 +31,9 @@ case "${1:-}" in
     ;;
 esac
 
-[[ -f "${FLUXER_DIR}/packages/limits/package.json" ]] \
+# Fork: the server moved packages/<x> to fluxer_common/js/fluxer-<x> (tyne-chat/tyne#1236): either
+# place will do, and each @fluxer path is looked up at the new place first, then the old.
+[[ -f "${FLUXER_DIR}/fluxer_common/js/fluxer-limits/package.json" || -f "${FLUXER_DIR}/packages/limits/package.json" ]] \
   || die "fluxer/packages/limits is missing; run: git submodule update --init fluxer"
 command -v npx >/dev/null 2>&1 || die "npx is required; install Node.js"
 
@@ -42,8 +44,8 @@ cat > "${tmp}/tsconfig.json" <<JSON
 {
   "compilerOptions": {
     "paths": {
-      "@fluxer/constants/*": ["${FLUXER_DIR}/packages/constants/*"],
-      "@fluxer/limits/*": ["${FLUXER_DIR}/packages/limits/*"]
+      "@fluxer/constants/*": ["${FLUXER_DIR}/fluxer_common/js/fluxer-constants/*", "${FLUXER_DIR}/packages/constants/*"],
+      "@fluxer/limits/*": ["${FLUXER_DIR}/fluxer_common/js/fluxer-limits/*", "${FLUXER_DIR}/packages/limits/*"]
     }
   }
 }

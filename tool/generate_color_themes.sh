@@ -39,12 +39,14 @@ command -v npx >/dev/null 2>&1 || die "npx is required; install Node.js"
 tmp="$(mktemp -d)"
 trap 'rm -rf "${tmp}"' EXIT
 
+# Fork: the server moved packages/<x> to fluxer_common/js/fluxer-<x> (tyne-chat/tyne#1236); each
+# @fluxer path is looked up at the new place first, then the old.
 cat > "${tmp}/tsconfig.json" <<JSON
 {
   "compilerOptions": {
     "paths": {
       "@app/*": ["${APP_DIR}/src/*"],
-      "@fluxer/*": ["${FLUXER_DIR}/packages/*"]
+      "@fluxer/*": ["${FLUXER_DIR}/fluxer_common/js/fluxer-*", "${FLUXER_DIR}/packages/*"]
     }
   }
 }
