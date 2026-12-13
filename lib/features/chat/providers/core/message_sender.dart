@@ -138,8 +138,16 @@ class MessageSender {
     stickerIds: [sticker.id],
   );
 
-  Future<void> sendFavoriteItemMessage(FavoriteItem item) =>
-      _sendContent('', clearMessageText: true, favoriteItemId: item.id);
+  // Fork: a favorite goes out as a persona (tyne-chat/tyne#1239).
+  Future<void> sendFavoriteItemMessage(
+    FavoriteItem item, {
+    Map<String, dynamic>? personaData,
+  }) => _sendContent(
+    '',
+    personaData: personaData,
+    clearMessageText: true,
+    favoriteItemId: item.id,
+  );
 
   Future<void> sendStandaloneMessage(
     String content, {
