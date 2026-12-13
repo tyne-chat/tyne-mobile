@@ -84,7 +84,7 @@ jobs:
       developer_dir: ${{ steps.read.outputs.developer_dir }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Read the runner and Xcode
         id: read
@@ -130,7 +130,7 @@ jobs:
       BUNDLE_ID: chat.tyne.app
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           submodules: recursive
 
@@ -146,7 +146,9 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        # As upstream's ios-canary-testflight.yml: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        # (v2.23.0) with its own actions/cache steps pinned to a commit, while that waits for a pull request.
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
         with:
           channel: stable
           flutter-version: ${{ steps.flutter-version.outputs.version }}
@@ -156,7 +158,7 @@ jobs:
       # Fork: on a Mac of our own pub downloads from pub.dev, faster than GitHub's cache storage.
       - name: Restore pub cache
         if: runner.environment != 'self-hosted'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.pub-cache
           key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
