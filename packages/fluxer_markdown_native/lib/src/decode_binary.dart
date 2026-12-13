@@ -198,6 +198,6 @@ final class _Cursor {
 // numbers its kinds in sequence (0 to 6 today), so a fork kind next to
 // upstream's would turn into upstream's next kind the day it adds one. Fork
 // kinds count down from 255. The writer is `write_mention` in the server
-// repository's `packages/markdown_parser/rust/src/binary.rs`; change both
-// together.
+// repository's `fluxer_common/js/fluxer-markdown-parser/rust/src/binary.rs`;
+// change both together.
 const int _forkUserPersonaMentionKind = 255;

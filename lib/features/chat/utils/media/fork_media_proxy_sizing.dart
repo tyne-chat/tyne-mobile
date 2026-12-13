@@ -9,7 +9,7 @@ import 'package:fluxer_app/features/chat/utils/media/hdr_aware_image_url.dart';
 /// Shared media-proxy image size ladder.
 ///
 /// Must stay identical to:
-/// - `fluxer/packages/constants/src/MediaProxyImageSizes.ts`
+/// - `fluxer/fluxer_common/js/fluxer-constants/src/MediaProxyImageSizes.ts`
 /// - `fluxer/fluxer_media_proxy/src/constants.rs` (`IMAGE_SIZES`)
 /// Verified by `test/features/chat/utils/media/fork_media_proxy_sizing_test.dart`.
 const List<int> kForkMediaProxyImageSizes = <int>[
