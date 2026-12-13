@@ -12,7 +12,7 @@ import 'package:test/test.dart';
 /// Relative to this package, where `dart test` runs (as the build hook finds
 /// the parser).
 const String _casesPath =
-    '../../fluxer/packages/markdown_parser/rust/tests/'
+    '../../fluxer/fluxer_common/js/fluxer-markdown-parser/rust/tests/'
     'fork_issue_shorthand_cases.json';
 
 typedef _Case = ({String input, List<String> links});

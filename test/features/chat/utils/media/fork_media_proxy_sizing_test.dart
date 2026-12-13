@@ -36,10 +36,10 @@ void main() {
   const String mediaBase = 'https://media.tyne.test';
 
   group('cross-repo image size ladder parity', () {
-    test('matches fluxer/packages/constants/src/MediaProxyImageSizes.ts and '
+    test('matches the server constants MediaProxyImageSizes.ts and '
         'fluxer/fluxer_media_proxy/src/constants.rs', () {
       final File tsFile = File(
-        'fluxer/packages/constants/src/MediaProxyImageSizes.ts',
+        'fluxer/fluxer_common/js/fluxer-constants/src/MediaProxyImageSizes.ts',
       );
       final File rsFile = File('fluxer/fluxer_media_proxy/src/constants.rs');
       expect(
