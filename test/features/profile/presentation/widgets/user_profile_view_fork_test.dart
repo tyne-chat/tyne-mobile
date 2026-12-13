@@ -1,6 +1,8 @@
 // Fork: tests the fork adds, kept out of upstream's user_profile_view_test.dart so that file stays as
 // upstream has it.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +11,10 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/dm/data/dm_repository.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
+import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
+import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/profile/domain/imported_placeholder.dart';
@@ -21,8 +26,10 @@ import 'package:fluxer_app/features/profile/presentation/widgets/relationship_bu
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_view.dart';
 import 'package:fluxer_app/features/profile/providers/imported_conversation_provider.dart';
 import 'package:fluxer_app/features/profile/providers/mutual_groups_provider.dart';
+import 'package:fluxer_app/features/profile/providers/persona_blocks_provider.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/profile/providers/public_persona_list_provider.dart';
+import 'package:fluxer_app/features/profile/providers/user_relationship_provider.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast_overlay.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
@@ -64,6 +71,26 @@ class _UnloadedPersonas extends MyPersonasNotifier {
 class _EmptyGuildList extends GuildListViewModel {
   @override
   GuildListViewState build() => const GuildListViewState(guilds: <Guild>[]);
+}
+
+class _NoBlockedPersonas extends PersonaBlocksNotifier {
+  @override
+  Set<String> build() => const <String>{};
+}
+
+/// Records whose DM channel was asked for. The request never answers: these
+/// tests are about what happens before it, and an answer would navigate.
+class _SpyDmRepository implements DmRepository {
+  final List<String> asked = <String>[];
+
+  @override
+  Future<String> ensureDmChannel(String userId) {
+    asked.add(userId);
+    return Completer<String>().future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -607,5 +634,138 @@ void main() {
         await releaseTestWidgetTree(tester);
       },
     );
+  });
+
+  group("a persona's Message for a blocked account (tyne-chat/tyne#422)", () {
+    const String ownerName = 'Owner Name';
+
+    Future<_SpyDmRepository> pumpPersonaProfile(
+      WidgetTester tester, {
+      required bool blocked,
+    }) async {
+      final ScrollController scrollController = ScrollController();
+      addTearDown(scrollController.dispose);
+      final _SpyDmRepository dms = _SpyDmRepository();
+      final colorTheme = buildDarkColorTheme();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[
+            ...forkUpstream.otherUserOverrides(
+              Future<UserProfileFullResponse?>.value(
+                const UserProfileFullResponse(
+                  user: UserPartialResponse(
+                    id: forkKOtherUserId,
+                    username: 'owner',
+                    discriminator: '0001',
+                    globalName: ownerName,
+                    avatar: null,
+                    avatarColor: null,
+                    flags: 0,
+                  ),
+                  userProfile: UserProfileFullResponseUserProfile(
+                    bio: null,
+                    pronouns: null,
+                    banner: null,
+                    accentColor: null,
+                  ),
+                  timezoneOffset: null,
+                ),
+              ),
+              null,
+            ),
+            userRelationshipProvider(userId: forkKOtherUserId).overrideWith(
+              (Ref ref) => Stream<Friend?>.value(
+                blocked
+                    ? const Friend(
+                        id: forkKOtherUserId,
+                        username: 'owner',
+                        friendStatus: FriendStatus.blocked,
+                      )
+                    : null,
+              ),
+            ),
+            blockedPersonaKeysProvider.overrideWith(_NoBlockedPersonas.new),
+            dmRepositoryProvider.overrideWithValue(dms),
+          ],
+          child: MaterialApp(
+            locale: kTestLocale,
+            localizationsDelegates: FluxerLocalizations.localizationsDelegates,
+            supportedLocales: FluxerLocalizations.supportedLocales,
+            theme: buildFluxerTheme(
+              colorTheme: colorTheme,
+              textTheme: FluxerTextTheme.fromColors(colorTheme),
+              layoutTheme: FluxerLayoutTheme.scaled(),
+            ),
+            home: FluxerToastOverlay(
+              child: Scaffold(
+                body: UserProfileView(
+                  userId: forkKOtherUserId,
+                  personaId: 'p1',
+                  personaProfile: const PublicPersona(id: 'p1', name: 'Ada'),
+                  autoFocusNote: false,
+                  scrollController: scrollController,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return dms;
+    }
+
+    final Finder blockedNotice = find.text(
+      testL10n.userProfileOpenBlockedDmDescription(ownerName),
+    );
+
+    testWidgets("asks first, as the account's own profile does", (
+      tester,
+    ) async {
+      final _SpyDmRepository dms = await pumpPersonaProfile(
+        tester,
+        blocked: true,
+      );
+
+      expect(find.text(testL10n.userProfileMessage), findsNothing);
+      await tester.tap(
+        find.widgetWithText(FluxerButton, testL10n.userProfileOpenDm),
+      );
+      await tester.pumpAndSettle();
+
+      expect(blockedNotice, findsOneWidget);
+      expect(dms.asked, isEmpty);
+
+      await tester.tap(
+        find.descendant(
+          // The sheet's own column: its one button confirms.
+          of: find
+              .ancestor(of: blockedNotice, matching: find.byType(Column))
+              .first,
+          matching: find.byType(FluxerButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(dms.asked, <String>[forkKOtherUserId]);
+      await releaseTestWidgetTree(tester);
+    });
+
+    testWidgets('opens the DM straight away when the account is not blocked', (
+      tester,
+    ) async {
+      final _SpyDmRepository dms = await pumpPersonaProfile(
+        tester,
+        blocked: false,
+      );
+
+      await tester.tap(
+        find.widgetWithText(FluxerButton, testL10n.userProfileMessage),
+      );
+      await tester.pumpAndSettle();
+
+      expect(blockedNotice, findsNothing);
+      expect(dms.asked, <String>[forkKOtherUserId]);
+      await releaseTestWidgetTree(tester);
+    });
   });
 }
