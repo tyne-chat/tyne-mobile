@@ -62,7 +62,8 @@ fork's persona domain.
 
 **packages (`packages/`).** `fluxer_markdown` renders the markdown AST as widgets;
 `fluxer_markdown_native` builds the server's Rust parser from the `fluxer/` submodule
-(`packages/markdown_parser/rust` in tyne-chat/tyne) through a native-assets build hook and binds it;
+(`fluxer_common/js/fluxer-markdown-parser/rust` in tyne-chat/tyne, `packages/markdown_parser/rust`
+before upstream's move of 2026-12-13) through a native-assets build hook and binds it;
 `fluxer_android_notifications` backs notifications and the sound check; a `unifiedpush_linux` stub.
 
 ## Start-up

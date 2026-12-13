@@ -5,7 +5,8 @@
 // written in letters a keyboard does not easily type (`SΛTVRN` found by
 // "saturn") or names that are not what it is called. Aliases are never shown;
 // they only take part in matching, a little below the name itself. The web
-// app's `PersonaNameSearch.ts` (packages/schema) has the same rule.
+// app's `PersonaNameSearch.ts` (fluxer_common/js/fluxer-schema) has the same
+// rule.
 
 /// The longest alias the server accepts.
 const int kPersonaAliasMaxLength = 100;
