@@ -124,6 +124,7 @@ class _RecordingMessageRepo extends Fake implements MessageRepository {
     bool replyMention = true,
     String? clientNonce,
     List<String> stickerIds = const <String>[],
+    String? favoriteItemId,
     String? favoriteMemeId,
     List<ApiAttachmentMetadata>? attachmentMetadata,
     List<XFile>? attachmentFiles,
