@@ -264,7 +264,7 @@ class _ReactionChipState extends State<_ReactionChip> {
                 ),
                 PersonaReactionChipCaret(
                   reaction: reaction,
-                  messageId: messageId,
+                  messageId: widget.messageId,
                   color: _chipCountColor(context, hasReacted: hasReacted),
                 ),
               ],
