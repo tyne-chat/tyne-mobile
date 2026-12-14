@@ -100,6 +100,7 @@ class ForkAttachmentAudioCard extends StatelessWidget {
     required this.attachment,
     required this.onTogglePlayback,
     required this.onDownload,
+    this.favoriteButton,
     super.key,
   });
 
@@ -107,6 +108,10 @@ class ForkAttachmentAudioCard extends StatelessWidget {
   final Attachment attachment;
   final VoidCallback onTogglePlayback;
   final VoidCallback onDownload;
+
+  /// Upstream's favorite button, shown before the download button as in
+  /// upstream's card.
+  final Widget? favoriteButton;
 
   @override
   Widget build(BuildContext context) {
@@ -228,6 +233,7 @@ class ForkAttachmentAudioCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 4),
+                    ?favoriteButton,
                     Tooltip(
                       message: l10n.uiDownload,
                       child: FluxerButton.circle(
