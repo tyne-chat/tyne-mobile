@@ -584,6 +584,26 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     return latchedId;
   }
 
+  /// Fork: whether a persona is in use, and its emoji ranking once loaded.
+  ({bool inUse, List<String>? keys}) _forkPersonaRanking({
+    required bool watch,
+  }) {
+    final String? personaId = watch
+        ? _watchEffectivePersonaId()
+        : _readEffectivePersonaId();
+    if (personaId == null || personaId.isEmpty) {
+      return (inUse: false, keys: null);
+    }
+    final provider = rankedEmojiUsageKeysForPersonaProvider((
+      widget.usageHistory,
+      personaId,
+    ));
+    final AsyncValue<List<String>> ranking = watch
+        ? ref.watch(provider)
+        : ref.read(provider);
+    return (inUse: true, keys: ranking.value);
+  }
+
   void _onEmojiSelected(EmojiEntry emoji) {
     final surrogates = _displaySurrogatesFor(emoji);
     widget.onSelect?.call(emoji.primaryName, surrogates);
@@ -654,17 +674,23 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     if (pinned != null) {
       return pinned;
     }
-    // Fork: the ranking of the persona in use (the global one without a persona).
-    final String? personaId = watch
-        ? _watchEffectivePersonaId()
-        : _readEffectivePersonaId();
-    final provider = rankedEmojiUsageKeysForPersonaProvider((
-      widget.usageHistory,
-      personaId,
-    ));
+    final provider = rankedEmojiUsageKeysProvider(widget.usageHistory);
     final AsyncValue<List<String>> ranking = watch
         ? ref.watch(provider)
         : ref.read(provider);
+    // Fork: with a persona in use, its own ranking once it has loaded, and
+    // upstream's until then, unpinned, so that the first frame already lists
+    // frequently used emojis for upstream's default selection.
+    final ({bool inUse, List<String>? keys}) forkPersona = _forkPersonaRanking(
+      watch: watch,
+    );
+    if (forkPersona.inUse) {
+      final List<String>? own = forkPersona.keys;
+      if (own == null) {
+        return ranking.value ?? const <String>[];
+      }
+      return _pinnedRanking = own;
+    }
     final List<String>? value = ranking.value;
     if (value == null) {
       return const <String>[];
