@@ -242,6 +242,8 @@ class _CountedStopRecordingService extends _FakeRecordingService {
   }
 }
 
+/// Like [_VoiceHttpAdapter], answers anything but message requests with a 404
+/// (tyne-chat/tyne#1216).
 class _GatedPostHttpAdapter implements HttpClientAdapter {
   _GatedPostHttpAdapter({
     this.firstPostGate,
@@ -334,6 +336,15 @@ class _GatedPostHttpAdapter implements HttpClientAdapter {
         },
       );
     }
+    if (!options.path.contains('/messages')) {
+      return ResponseBody.fromString(
+        jsonEncode(<String, Object?>{'code': 'UNKNOWN', 'message': 'no'}),
+        404,
+        headers: <String, List<String>>{
+          Headers.contentTypeHeader: <String>['application/json'],
+        },
+      );
+    }
     return ResponseBody.fromString(
       jsonEncode(<String, Object?>{
         'id': 'v-${requests.length}',
@@ -404,6 +415,10 @@ class _PausingVoiceUploadController extends CloudUploadController {
   }
 }
 
+/// Answers the message requests the tests make, and anything else with a 404:
+/// a 200 would parse into the SDK's defaults, and upstream's experiments poll
+/// would read a poll interval of 0 and ask again at once, so the test's fake
+/// clock never moves on (tyne-chat/tyne#1216).
 class _VoiceHttpAdapter implements HttpClientAdapter {
   final List<(String method, String path)> postRequests = <(String, String)>[];
 
@@ -421,6 +436,15 @@ class _VoiceHttpAdapter implements HttpClientAdapter {
       return ResponseBody.fromString(
         '[]',
         200,
+        headers: <String, List<String>>{
+          Headers.contentTypeHeader: <String>['application/json'],
+        },
+      );
+    }
+    if (!options.path.contains('/messages')) {
+      return ResponseBody.fromString(
+        jsonEncode(<String, Object?>{'code': 'UNKNOWN', 'message': 'no'}),
+        404,
         headers: <String, List<String>>{
           Headers.contentTypeHeader: <String>['application/json'],
         },
