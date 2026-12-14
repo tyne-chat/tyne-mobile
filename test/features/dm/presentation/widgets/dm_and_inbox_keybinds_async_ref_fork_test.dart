@@ -185,6 +185,10 @@ class _StubDmRepository extends DmRepository {
       const <DmConversation>[];
 }
 
+/// Answers every request with a 404: a 200 would parse into the SDK's
+/// defaults, and upstream's experiments poll would read a poll interval of 0
+/// and ask again at once, so `pumpAndSettle` never settles
+/// (tyne-chat/tyne#1216).
 class _EmptyHttpAdapter implements HttpClientAdapter {
   @override
   Future<ResponseBody> fetch(
@@ -192,8 +196,8 @@ class _EmptyHttpAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async => ResponseBody.fromString(
-    jsonEncode(<String, Object?>{}),
-    200,
+    jsonEncode(<String, Object?>{'code': 'UNKNOWN', 'message': 'no'}),
+    404,
     headers: <String, List<String>>{
       Headers.contentTypeHeader: <String>[Headers.jsonContentType],
     },
