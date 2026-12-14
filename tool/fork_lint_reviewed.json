@@ -1358,22 +1358,6 @@
     {
       "linter": "safety",
       "rule": "upstream-branding",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_marketing.dart",
-      "symbol": "fluxer.app",
-      "reason": "Reviewed in source (tyne-chat/tyne#1018): shown only with premium commerce, which needs Stripe and is off on Tyne's self-hosted instance (production's .env not checked).",
-      "hash": "2f7373232eebacb0"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-branding",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
-      "symbol": "fluxer.com",
-      "reason": "Reviewed in source (tyne-chat/tyne#1018): shown only with premium commerce, which needs Stripe and is off on Tyne's self-hosted instance (production's .env not checked).",
-      "hash": "bc680d009a9ae773"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-branding",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "fluxer.com",
       "reason": "Reviewed in source (tyne-chat/tyne#1018): needs an official, non-self-hosted instance with FCM or iOS. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the age range screen is still offered only when declaredAgeReportingSupportedProvider holds, which needs officialInstance and not self-hosted.",
@@ -1658,86 +1642,6 @@
         "73df8ea592c94976",
         "d58f582b1f04b26d"
       ]
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_bar.dart",
-      "symbol": "storePlutoniumOwnedByOtherAccount",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "3dbb2bf42737db44"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_bar.dart",
-      "symbol": "storePlutoniumAlreadySubscribed",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "3dbb2bf42737db44"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/hero_highlights.dart",
-      "symbol": "storePlutoniumHighlightsLead",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "7e92b3d5e278dcb6"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_marketing.dart",
-      "symbol": "storePlutoniumTagFootnote",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "c1ae8082ee4752ad"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
-      "symbol": "premiumClaimAccountToPurchase",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "7cfc75c382603cd9"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
-      "symbol": "premiumVerifyEmailToPurchase",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "7cfc75c382603cd9"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
-      "symbol": "storePlutoniumAlreadySubscribed",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "7cfc75c382603cd9"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
-      "symbol": "userSettingsNavFluxerPlutonium",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "7cfc75c382603cd9"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
-      "symbol": "storePlutoniumOwnedByOtherAccount",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "92e62615dc25cd80"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/premium/store/store_page.dart",
-      "symbol": "storePlutoniumDonatePrompt",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "6e571879e985ce7e"
     },
     {
       "linter": "safety",
