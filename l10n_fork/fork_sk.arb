@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Vyžadovať PIN alebo {method} na otvorenie aplikácie Tyne",
     "stageJoinClientUnsupportedTyne": "K tomuto pódiu sa cez toto pripojenie zatiaľ nemôžete pridať. Reštartujte Tyne a skúste to znova.",
     "messageA11yAccount": "Účet: {name}",
-    "personaRemoveTagPair": "Odobrať pár značiek"
+    "personaRemoveTagPair": "Odobrať pár značiek",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne ukladá každú obľúbenú položku ako súbor do tohto telefónu a aktualizuje kópie, keď obľúbené pridáte alebo odstránite. Ak pôvodný súbor obľúbenej položky už nie je k dispozícii, môžete ho obnoviť z tejto kópie.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne ukladá každú obľúbenú položku ako súbor do priečinka, ktorý si vyberiete, a aktualizuje ho, keď obľúbené pridáte alebo odstránite. Ak pôvodný súbor obľúbenej položky už nie je k dispozícii, môžete ho obnoviť z tejto kópie.",
+    "favoriteItemsImportNewerTyne": "Tento archív vytvorila novšia verzia aplikácie Tyne. Aktualizujte aplikáciu a skúste to znova.",
+    "favoriteItemsImportUnreadableTyne": "Tento súbor sa nedá prečítať. Vyberte archív obľúbených z aplikácie Tyne (.zip) alebo zoznam odkazov (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne nemohol uložiť kópie do tohto telefónu. Skúste to znova.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne nemôže nájsť priečinok. Znova pripojte disk alebo vyberte iný priečinok.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nemá povolenie zapisovať do tohto priečinka. Vyberte iný priečinok alebo zmeňte jeho povolenia."
 }

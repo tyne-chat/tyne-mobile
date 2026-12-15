@@ -1570,4 +1570,32 @@ class ForkLocalizationsBg extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Премахване на двойката тагове';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne запазва всеки любим елемент като файл на този телефон и обновява копията, когато добавяш или премахваш любими. Ако оригиналният файл на любим елемент вече не е наличен, можеш да го възстановиш от това копие.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne запазва всеки любим елемент като файл в папка по твой избор и обновява папката, когато добавяш или премахваш любими. Ако оригиналният файл на любим елемент вече не е наличен, можеш да го възстановиш от това копие.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Този архив е създаден с по-нова версия на Tyne. Обнови приложението и опитай отново.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Този файл не може да бъде прочетен. Избери архив с любими от Tyne (.zip) или списък с връзки (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne не успя да запази копия на този телефон. Опитай отново.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne не може да намери папката. Свържи отново диска или избери друга папка.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne няма право да записва в тази папка. Избери друга папка или промени разрешенията ѝ.';
 }

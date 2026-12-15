@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Патрабаваць PIN-код або {method} для адкрыцця Tyne",
     "stageJoinClientUnsupportedTyne": "Да гэтай трыбуны пакуль нельга далучыцца праз гэтае злучэнне. Перазапусціце Tyne і паспрабуйце яшчэ раз.",
     "messageA11yAccount": "Уліковы запіс: {name}",
-    "personaRemoveTagPair": "Выдаліць пару тэгаў"
+    "personaRemoveTagPair": "Выдаліць пару тэгаў",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne захоўвае кожны элемент абранага як файл на гэтым тэлефоне і абнаўляе копіі, калі вы дадаеце або прыбіраеце абранае. Калі арыгінальны файл элемента больш недаступны, яго можна аднавіць з гэтай копіі.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne захоўвае кожны элемент абранага як файл у выбранай вамі папцы і абнаўляе папку, калі вы дадаеце або прыбіраеце абранае. Калі арыгінальны файл элемента больш недаступны, яго можна аднавіць з гэтай копіі.",
+    "favoriteItemsImportNewerTyne": "Гэты архіў створаны навейшай версіяй Tyne. Абнавіце праграму і паспрабуйце яшчэ раз.",
+    "favoriteItemsImportUnreadableTyne": "Не атрымліваецца прачытаць гэты файл. Выберыце архіў абранага Tyne (.zip) або спіс спасылак (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne не ўдалося захаваць копіі на гэтым тэлефоне. Паспрабуйце яшчэ раз.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne не можа знайсці папку. Падключыце дыск зноў або выберыце іншую папку.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne не мае дазволу запісваць у гэтую папку. Выберыце іншую папку або змяніце яе дазволы."
 }

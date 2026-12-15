@@ -1543,4 +1543,32 @@ class ForkLocalizationsTr extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Etiket çiftini kaldır';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne her favoriyi bu telefona dosya olarak kaydeder ve favori ekleyip kaldırdığında kopyaları günceller. Bir favorinin orijinal dosyası artık kullanılamıyorsa onu bu kopyadan geri yükleyebilirsin.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne her favoriyi seçtiğin bir klasöre dosya olarak kaydeder ve favori ekleyip kaldırdığında klasörü günceller. Bir favorinin orijinal dosyası artık kullanılamıyorsa onu bu kopyadan geri yükleyebilirsin.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Bu arşiv Tyne\'ın daha yeni bir sürümüyle oluşturuldu. Uygulamayı güncelleyip tekrar dene.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Bu dosya okunamıyor. Bir Tyne favori arşivi (.zip) veya bağlantı listesi (.txt) seç.';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne kopyaları bu telefona kaydedemedi. Tekrar dene.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne klasörü bulamıyor. Sürücüyü yeniden bağla veya başka bir klasör seç.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne\'ın bu klasöre yazma izni yok. Başka bir klasör seç veya izinlerini değiştir.';
 }

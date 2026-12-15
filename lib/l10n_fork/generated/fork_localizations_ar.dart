@@ -1600,4 +1600,32 @@ class ForkLocalizationsAr extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'إزالة زوج العلامات';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'يحفظ Tyne كل مفضلة كملف على هذا الهاتف، ويحدّث النسخ عندما تضيف مفضلات أو تزيلها. إذا لم يعد الملف الأصلي لمفضلة متاحًا، يمكنك استعادته من هذه النسخة.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'يحفظ Tyne كل مفضلة كملف في مجلد تختاره، ويحدّث المجلد عندما تضيف مفضلات أو تزيلها. إذا لم يعد الملف الأصلي لمفضلة متاحًا، يمكنك استعادته من هذه النسخة.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'أُنشئ هذا الأرشيف بإصدار أحدث من Tyne. حدّث التطبيق وحاول مرة أخرى.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'تتعذّر قراءة هذا الملف. اختر أرشيف مفضلة من Tyne (.zip) أو قائمة روابط (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'تعذّر على Tyne حفظ النسخ على هذا الهاتف. حاول مرة أخرى.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'لا يستطيع Tyne العثور على المجلد. أعد توصيل القرص أو اختر مجلدًا آخر.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'لا يملك Tyne إذنًا بالكتابة في هذا المجلد. اختر مجلدًا آخر أو غيّر أذوناته.';
 }

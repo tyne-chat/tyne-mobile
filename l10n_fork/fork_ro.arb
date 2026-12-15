@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Solicită un PIN sau {method} pentru a deschide Tyne",
     "stageJoinClientUnsupportedTyne": "Încă nu te poți alătura acestei scene de pe această conexiune. Repornește Tyne și încearcă din nou.",
     "messageA11yAccount": "Cont: {name}",
-    "personaRemoveTagPair": "Elimină perechea de etichete"
+    "personaRemoveTagPair": "Elimină perechea de etichete",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne salvează fiecare favorit ca fișier pe acest telefon și actualizează copiile când adaugi sau elimini favorite. Dacă fișierul original al unui favorit nu mai este disponibil, îl poți restaura din această copie.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne salvează fiecare favorit ca fișier într-un dosar ales de tine și actualizează dosarul când adaugi sau elimini favorite. Dacă fișierul original al unui favorit nu mai este disponibil, îl poți restaura din această copie.",
+    "favoriteItemsImportNewerTyne": "Această arhivă a fost creată de o versiune mai nouă de Tyne. Actualizează aplicația și încearcă din nou.",
+    "favoriteItemsImportUnreadableTyne": "Fișierul nu poate fi citit. Alege o arhivă de favorite Tyne (.zip) sau o listă de linkuri (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne nu a putut salva copiile pe acest telefon. Încearcă din nou.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne nu găsește dosarul. Reconectează unitatea sau alege alt dosar.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nu are permisiunea de a scrie în acest dosar. Alege alt dosar sau modifică-i permisiunile."
 }

@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Yêu cầu mã PIN hoặc {method} để mở Tyne",
     "stageJoinClientUnsupportedTyne": "Chưa thể tham gia sân khấu này từ kết nối hiện tại. Hãy khởi động lại Tyne rồi thử lại.",
     "messageA11yAccount": "Tài khoản: {name}",
-    "personaRemoveTagPair": "Xóa cặp thẻ"
+    "personaRemoveTagPair": "Xóa cặp thẻ",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne lưu mỗi mục yêu thích thành một tệp trên điện thoại này và cập nhật các bản sao khi bạn thêm hoặc xóa mục yêu thích. Nếu tệp gốc của một mục yêu thích không còn nữa, bạn có thể khôi phục từ bản sao này.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne lưu mỗi mục yêu thích thành một tệp trong thư mục bạn chọn và cập nhật thư mục khi bạn thêm hoặc xóa mục yêu thích. Nếu tệp gốc của một mục yêu thích không còn nữa, bạn có thể khôi phục từ bản sao này.",
+    "favoriteItemsImportNewerTyne": "Tệp lưu trữ này được tạo bởi phiên bản Tyne mới hơn. Hãy cập nhật ứng dụng và thử lại.",
+    "favoriteItemsImportUnreadableTyne": "Không thể đọc tệp này. Hãy chọn tệp lưu trữ mục yêu thích của Tyne (.zip) hoặc danh sách liên kết (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne không thể lưu bản sao trên điện thoại này. Hãy thử lại.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne không tìm thấy thư mục. Hãy kết nối lại ổ đĩa hoặc chọn thư mục khác.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne không có quyền ghi vào thư mục này. Hãy chọn thư mục khác hoặc thay đổi quyền của nó."
 }
