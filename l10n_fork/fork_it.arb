@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Richiedi un PIN o {method} per aprire Tyne",
     "stageJoinClientUnsupportedTyne": "Non puoi ancora entrare in questo Stage da questa connessione. Riavvia Tyne e riprova.",
     "messageA11yAccount": "Account: {name}",
-    "personaRemoveTagPair": "Rimuovi coppia di tag"
+    "personaRemoveTagPair": "Rimuovi coppia di tag",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne salva ogni preferito come file su questo telefono e aggiorna le copie quando aggiungi o rimuovi preferiti. Se il file originale di un preferito non è più disponibile, puoi ripristinarlo da questa copia.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne salva ogni preferito come file in una cartella a tua scelta e aggiorna la cartella quando aggiungi o rimuovi preferiti. Se il file originale di un preferito non è più disponibile, puoi ripristinarlo da questa copia.",
+    "favoriteItemsImportNewerTyne": "Questo archivio è stato creato con una versione più recente di Tyne. Aggiorna l'app e riprova.",
+    "favoriteItemsImportUnreadableTyne": "Impossibile leggere il file. Scegli un archivio di preferiti di Tyne (.zip) o un elenco di link (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne non è riuscito a salvare le copie su questo telefono. Riprova.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne non trova la cartella. Ricollega l'unità o scegli un'altra cartella.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne non ha il permesso di scrivere in questa cartella. Scegli un'altra cartella o cambiane i permessi."
 }

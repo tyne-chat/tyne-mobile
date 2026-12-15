@@ -1589,4 +1589,32 @@ class ForkLocalizationsBe extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Выдаліць пару тэгаў';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne захоўвае кожны элемент абранага як файл на гэтым тэлефоне і абнаўляе копіі, калі вы дадаеце або прыбіраеце абранае. Калі арыгінальны файл элемента больш недаступны, яго можна аднавіць з гэтай копіі.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne захоўвае кожны элемент абранага як файл у выбранай вамі папцы і абнаўляе папку, калі вы дадаеце або прыбіраеце абранае. Калі арыгінальны файл элемента больш недаступны, яго можна аднавіць з гэтай копіі.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Гэты архіў створаны навейшай версіяй Tyne. Абнавіце праграму і паспрабуйце яшчэ раз.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Не атрымліваецца прачытаць гэты файл. Выберыце архіў абранага Tyne (.zip) або спіс спасылак (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne не ўдалося захаваць копіі на гэтым тэлефоне. Паспрабуйце яшчэ раз.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne не можа знайсці папку. Падключыце дыск зноў або выберыце іншую папку.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne не мае дазволу запісваць у гэтую папку. Выберыце іншую папку або змяніце яе дазволы.';
 }

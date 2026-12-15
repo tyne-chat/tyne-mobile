@@ -19,6 +19,10 @@ import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class FavoritesCopiesSection extends ConsumerWidget {
   const FavoritesCopiesSection({super.key});
 
@@ -82,11 +86,11 @@ String _description(FluxerLocalizations l10n, FavoritesCopiesState state) {
   final bool showsIntro = state.enabled || state.config.folder == null;
   if (state.phone) {
     return showsIntro
-        ? l10n.favoriteItemsKeepCopiesTextPhone
+        ? l10n.fork.favoriteItemsKeepCopiesTextPhoneTyne
         : l10n.favoriteItemsCopiesTurnedOffPhone;
   }
   return showsIntro
-      ? l10n.favoriteItemsKeepCopiesText
+      ? l10n.fork.favoriteItemsKeepCopiesTextTyne
       : l10n.favoriteItemsCopiesTurnedOff;
 }
 

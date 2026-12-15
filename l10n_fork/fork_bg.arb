@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Изискване на ПИН код или {method} за отваряне на Tyne",
     "stageJoinClientUnsupportedTyne": "Все още не можеш да се присъединиш към тази сцена през тази връзка. Рестартирай Tyne и опитай отново.",
     "messageA11yAccount": "Акаунт: {name}",
-    "personaRemoveTagPair": "Премахване на двойката тагове"
+    "personaRemoveTagPair": "Премахване на двойката тагове",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne запазва всеки любим елемент като файл на този телефон и обновява копията, когато добавяш или премахваш любими. Ако оригиналният файл на любим елемент вече не е наличен, можеш да го възстановиш от това копие.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne запазва всеки любим елемент като файл в папка по твой избор и обновява папката, когато добавяш или премахваш любими. Ако оригиналният файл на любим елемент вече не е наличен, можеш да го възстановиш от това копие.",
+    "favoriteItemsImportNewerTyne": "Този архив е създаден с по-нова версия на Tyne. Обнови приложението и опитай отново.",
+    "favoriteItemsImportUnreadableTyne": "Този файл не може да бъде прочетен. Избери архив с любими от Tyne (.zip) или списък с връзки (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne не успя да запази копия на този телефон. Опитай отново.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne не може да намери папката. Свържи отново диска или избери друга папка.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne няма право да записва в тази папка. Избери друга папка или промени разрешенията ѝ."
 }

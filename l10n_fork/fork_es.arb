@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Pedir un PIN o {method} para abrir Tyne",
     "stageJoinClientUnsupportedTyne": "Todavía no puedes unirte a este escenario desde esta conexión. Reinicia Tyne e inténtalo de nuevo.",
     "messageA11yAccount": "Cuenta: {name}",
-    "personaRemoveTagPair": "Quitar par de etiquetas"
+    "personaRemoveTagPair": "Quitar par de etiquetas",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne guarda cada favorito como un archivo en este teléfono y actualiza las copias cuando añades o quitas favoritos. Si el archivo original de un favorito ya no está disponible, puedes restaurarlo desde esta copia.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne guarda cada favorito como un archivo en la carpeta que elijas y la actualiza cuando añades o quitas favoritos. Si el archivo original de un favorito ya no está disponible, puedes restaurarlo desde esta copia.",
+    "favoriteItemsImportNewerTyne": "Este archivo comprimido se creó con una versión más reciente de Tyne. Actualiza la aplicación e inténtalo de nuevo.",
+    "favoriteItemsImportUnreadableTyne": "No se puede leer ese archivo. Elige un archivo comprimido de favoritos de Tyne (.zip) o una lista de enlaces (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne no ha podido guardar las copias en este teléfono. Inténtalo de nuevo.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne no encuentra la carpeta. Vuelve a conectar la unidad o elige otra carpeta.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne no tiene permiso para escribir en esta carpeta. Elige otra carpeta o cambia sus permisos."
 }
