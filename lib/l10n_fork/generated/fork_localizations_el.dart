@@ -1569,4 +1569,32 @@ class ForkLocalizationsEl extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Αφαίρεση ζεύγους ετικετών';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Το Tyne αποθηκεύει κάθε αγαπημένο ως αρχείο σε αυτό το τηλέφωνο και ενημερώνει τα αντίγραφα όταν προσθέτετε ή αφαιρείτε αγαπημένα. Αν το αρχικό αρχείο ενός αγαπημένου δεν είναι πλέον διαθέσιμο, μπορείτε να το επαναφέρετε από αυτό το αντίγραφο.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Το Tyne αποθηκεύει κάθε αγαπημένο ως αρχείο σε έναν φάκελο της επιλογής σας και ενημερώνει τον φάκελο όταν προσθέτετε ή αφαιρείτε αγαπημένα. Αν το αρχικό αρχείο ενός αγαπημένου δεν είναι πλέον διαθέσιμο, μπορείτε να το επαναφέρετε από αυτό το αντίγραφο.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Αυτό το αρχείο συμπίεσης δημιουργήθηκε από νεότερη έκδοση του Tyne. Ενημερώστε την εφαρμογή και δοκιμάστε ξανά.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Αυτό το αρχείο δεν διαβάζεται. Επιλέξτε ένα αρχείο συμπίεσης αγαπημένων του Tyne (.zip) ή μια λίστα συνδέσμων (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Το Tyne δεν μπόρεσε να αποθηκεύσει αντίγραφα σε αυτό το τηλέφωνο. Δοκιμάστε ξανά.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Το Tyne δεν βρίσκει τον φάκελο. Συνδέστε ξανά τη μονάδα ή επιλέξτε άλλο φάκελο.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Το Tyne δεν επιτρέπεται να γράψει σε αυτόν τον φάκελο. Επιλέξτε άλλο φάκελο ή αλλάξτε τα δικαιώματά του.';
 }

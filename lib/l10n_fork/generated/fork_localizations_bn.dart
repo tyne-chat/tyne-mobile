@@ -1551,4 +1551,32 @@ class ForkLocalizationsBn extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'ট্যাগ জোড়া সরান';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne প্রতিটি ফেভারিট এই ফোনে ফাইল হিসেবে সেভ করে, আর আপনি ফেভারিট যোগ বা সরালে কপিগুলো আপডেট করে। কোনো ফেভারিটের মূল ফাইল আর পাওয়া না গেলে আপনি এই কপি থেকে সেটি ফিরিয়ে আনতে পারেন।';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne প্রতিটি ফেভারিট আপনার বেছে নেওয়া একটি ফোল্ডারে ফাইল হিসেবে সেভ করে, আর আপনি ফেভারিট যোগ বা সরালে ফোল্ডারটি আপডেট করে। কোনো ফেভারিটের মূল ফাইল আর পাওয়া না গেলে আপনি এই কপি থেকে সেটি ফিরিয়ে আনতে পারেন।';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'এই আর্কাইভটি Tyne-এর নতুন সংস্করণে তৈরি। অ্যাপ আপডেট করে আবার চেষ্টা করুন।';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'ফাইলটি পড়া যাচ্ছে না। Tyne-এর ফেভারিট আর্কাইভ (.zip) বা লিংকের তালিকা (.txt) বেছে নিন।';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne এই ফোনে কপি সেভ করতে পারেনি। আবার চেষ্টা করুন।';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne ফোল্ডারটি খুঁজে পাচ্ছে না। ড্রাইভটি আবার যুক্ত করুন বা অন্য ফোল্ডার বেছে নিন।';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'এই ফোল্ডারে লেখার অনুমতি Tyne-এর নেই। অন্য ফোল্ডার বেছে নিন বা এর অনুমতি বদলান।';
 }

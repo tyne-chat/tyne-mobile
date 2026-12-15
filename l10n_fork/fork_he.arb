@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "דרישת קוד PIN או {method} לפתיחת Tyne",
     "stageJoinClientUnsupportedTyne": "עדיין אי אפשר להצטרף לבמה הזו מהחיבור הזה. הפעל מחדש את Tyne ונסה שוב.",
     "messageA11yAccount": "חשבון: {name}",
-    "personaRemoveTagPair": "הסרת זוג תגיות"
+    "personaRemoveTagPair": "הסרת זוג תגיות",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne שומרת כל מועדף כקובץ בטלפון הזה ומעדכנת את העותקים כשמוסיפים או מסירים מועדפים. אם הקובץ המקורי של מועדף כבר לא זמין, אפשר לשחזר אותו מהעותק הזה.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne שומרת כל מועדף כקובץ בתיקייה שבוחרים ומעדכנת את התיקייה כשמוסיפים או מסירים מועדפים. אם הקובץ המקורי של מועדף כבר לא זמין, אפשר לשחזר אותו מהעותק הזה.",
+    "favoriteItemsImportNewerTyne": "הארכיון הזה נוצר בגרסה חדשה יותר של Tyne. יש לעדכן את האפליקציה ולנסות שוב.",
+    "favoriteItemsImportUnreadableTyne": "לא ניתן לקרוא את הקובץ. יש לבחור ארכיון מועדפים של Tyne (.zip) או רשימת קישורים (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne לא הצליחה לשמור עותקים בטלפון הזה. יש לנסות שוב.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne לא מוצאת את התיקייה. יש לחבר מחדש את הכונן או לבחור תיקייה אחרת.",
+    "favoriteItemsCopiesNoPermissionTyne": "ל-Tyne אין הרשאה לכתוב בתיקייה הזו. יש לבחור תיקייה אחרת או לשנות את ההרשאות שלה."
 }
