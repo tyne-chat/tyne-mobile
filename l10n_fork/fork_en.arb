@@ -2056,5 +2056,33 @@
     "personaRemoveTagPair": "Remove tag pair",
     "@personaRemoveTagPair": {
         "description": "Screen reader name of the button that removes a tag pair in the persona editor (tyne-chat/tyne#1117). Same wording as the web app's."
+    },
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.",
+    "@favoriteItemsKeepCopiesTextPhoneTyne": {
+        "description": "Description of the switch that keeps copies of favorites on this phone, also shown in the settings search. Replaces upstream's favoriteItemsKeepCopiesTextPhone, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
+    },
+    "favoriteItemsKeepCopiesTextTyne": "Tyne saves every favorite as a file in a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.",
+    "@favoriteItemsKeepCopiesTextTyne": {
+        "description": "Description of the switch that keeps copies of favorites on this computer, also shown in the settings search. Replaces upstream's favoriteItemsKeepCopiesText, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
+    },
+    "favoriteItemsImportNewerTyne": "This archive was made by a newer version of Tyne. Update the app and try again.",
+    "@favoriteItemsImportNewerTyne": {
+        "description": "Toast when the favorites archive has a newer format version. Replaces upstream's favoriteItemsImportNewer, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
+    },
+    "favoriteItemsImportUnreadableTyne": "That file can't be read. Choose a Tyne favorites archive (.zip) or a list of links (.txt).",
+    "@favoriteItemsImportUnreadableTyne": {
+        "description": "Toast when the chosen import file is not a favorites archive. Replaces upstream's favoriteItemsImportUnreadable, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
+    },
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne couldn't save copies on this phone. Try again.",
+    "@favoriteItemsCopiesSaveFailedPhoneTyne": {
+        "description": "Error when copies of favorites can't be saved on a phone for another reason. Replaces upstream's favoriteItemsCopiesSaveFailedPhone, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
+    },
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne can't find the folder. Reconnect the drive or choose another folder.",
+    "@favoriteItemsCopiesMissingFolderTyne": {
+        "description": "Error when the folder for copies of favorites is gone, for example an unplugged drive. Replaces upstream's favoriteItemsCopiesMissingFolder, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
+    },
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne isn't allowed to write to this folder. Choose another folder or change its permissions.",
+    "@favoriteItemsCopiesNoPermissionTyne": {
+        "description": "Error when the folder for copies of favorites cannot be written to. Replaces upstream's favoriteItemsCopiesNoPermission, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
     }
 }

@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Demana un PIN o {method} per obrir Tyne",
     "stageJoinClientUnsupportedTyne": "Encara no pots entrar a aquest escenari des d’aquesta connexió. Reinicia Tyne i torna-ho a provar.",
     "messageA11yAccount": "Compte: {name}",
-    "personaRemoveTagPair": "Elimina el parell d’etiquetes"
+    "personaRemoveTagPair": "Elimina el parell d’etiquetes",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne desa cada preferit com a fitxer en aquest telèfon i actualitza les còpies quan afegeixes o treus preferits. Si el fitxer original d'un preferit ja no està disponible, el pots restaurar des d'aquesta còpia.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne desa cada preferit com a fitxer en una carpeta que triïs i l'actualitza quan afegeixes o treus preferits. Si el fitxer original d'un preferit ja no està disponible, el pots restaurar des d'aquesta còpia.",
+    "favoriteItemsImportNewerTyne": "Aquest arxiu es va crear amb una versió més recent de Tyne. Actualitza l'aplicació i torna-ho a provar.",
+    "favoriteItemsImportUnreadableTyne": "No es pot llegir aquest fitxer. Tria un arxiu de preferits de Tyne (.zip) o una llista d'enllaços (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne no ha pogut desar les còpies en aquest telèfon. Torna-ho a provar.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne no troba la carpeta. Torna a connectar la unitat o tria una altra carpeta.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne no té permís per escriure en aquesta carpeta. Tria una altra carpeta o canvia'n els permisos."
 }
