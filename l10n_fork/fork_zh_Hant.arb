@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "開啟 Tyne 時需要輸入 PIN 或使用 {method}",
     "stageJoinClientUnsupportedTyne": "目前無法透過此連線加入這個舞台。請重新啟動 Tyne 後再試一次。",
     "messageA11yAccount": "帳號：{name}",
-    "personaRemoveTagPair": "移除標籤組"
+    "personaRemoveTagPair": "移除標籤組",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne 會將每個最愛以檔案形式儲存到這支手機，並在您新增或移除最愛時更新這些副本。如果某個最愛的原始檔案已無法使用，您可以從這份副本還原。",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne 會將每個最愛以檔案形式儲存到您選擇的資料夾，並在您新增或移除最愛時更新該資料夾。如果某個最愛的原始檔案已無法使用，您可以從這份副本還原。",
+    "favoriteItemsImportNewerTyne": "這個壓縮檔由較新版本的 Tyne 建立。請更新應用程式後再試一次。",
+    "favoriteItemsImportUnreadableTyne": "無法讀取該檔案。請選擇 Tyne 最愛壓縮檔 (.zip) 或連結清單 (.txt)。",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne 無法將副本儲存到這支手機。請再試一次。",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne 找不到資料夾。請重新連接磁碟機或選擇其他資料夾。",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne 沒有寫入此資料夾的權限。請選擇其他資料夾或變更其權限。"
 }
