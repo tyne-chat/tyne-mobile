@@ -20,17 +20,11 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
-import 'package:fluxer_app/features/chat/data/channel_search_history_repository.dart';
-import 'package:fluxer_app/features/chat/data/channel_search_query_parser.dart';
-import 'package:fluxer_app/features/chat/data/message_search_repository.dart';
-import 'package:fluxer_app/features/chat/domain/channel_search_chip_filters.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/favorite_gif_first_time_prompt_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/details_drawer_overlay.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/header_search_field.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/upload_drop_overlay.dart';
 import 'package:fluxer_app/features/chat/providers/channel/details_drawer_provider.dart';
-import 'package:fluxer_app/features/chat/providers/channel/details_providers.dart';
 import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_gifs_provider.dart';
@@ -38,6 +32,13 @@ import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controlle
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
 import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_commands_providers.dart';
+import 'package:fluxer_app/features/search/data/history_repository.dart';
+import 'package:fluxer_app/features/search/domain/query.dart';
+import 'package:fluxer_app/features/search/domain/results_state.dart';
+import 'package:fluxer_app/features/search/presentation/widgets/header/token_field.dart';
+import 'package:fluxer_app/features/search/providers/repositories_provider.dart';
+import 'package:fluxer_app/features/search/providers/results_provider.dart';
+import 'package:fluxer_app/features/search/utils/context_key.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
@@ -98,30 +99,19 @@ class _RecordingFavoriteGifs extends FavoriteGifs {
   }
 }
 
-class _SuspendingChannelSearch extends ChannelSearch {
-  _SuspendingChannelSearch(this.completer);
+class _SuspendingSearchResults extends SearchResults {
+  _SuspendingSearchResults(this.completer);
 
   final Completer<void> completer;
 
   @override
-  ChannelSearchState build(String channelId, String? guildId) =>
-      ChannelSearchState(
+  SearchResultsState build(String channelId, String? guildId) =>
+      SearchResultsState(
         query: MessageSearchQuery(channelId: channelId, guildId: guildId),
       );
 
   @override
-  Future<void> search({
-    MessageSearchQuery? query,
-    String? rawQuery,
-    String? text,
-    ChannelSearchParseHints? hints,
-    ChannelSearchParseContext? context,
-    MessageSearchScopeFilter? scope,
-    MessageSearchSortFilter? sort,
-    String? authorId,
-    Set<MessageSearchContentFilter>? contentTypes,
-    ChannelSearchChipFilters chipFilters = const ChannelSearchChipFilters(),
-  }) async {
+  Future<void> search({MessageSearchQuery? query, String? rawQuery}) async {
     await completer.future;
   }
 }
@@ -285,18 +275,19 @@ void main() {
       final Completer<FileUploadValidationResult> uploadCompleter =
           Completer<FileUploadValidationResult>();
       final db.FluxerDatabase mockDb = openTestDatabase();
-      final ChannelSearchHistoryRepository historyRepo =
-          ChannelSearchHistoryRepository(await SharedPreferences.getInstance());
+      final SearchHistoryRepository historyRepo = SearchHistoryRepository(
+        await SharedPreferences.getInstance(),
+      );
 
       final ProviderContainer container = ProviderContainer(
         overrides: coreTestProviderOverrides(
           database: mockDb,
           extra: <Override>[
-            channelSearchProvider(
+            searchResultsProvider(
               'ch-search-1',
               null,
-            ).overrideWith(() => _SuspendingChannelSearch(searchCompleter)),
-            channelSearchHistoryRepositoryProvider.overrideWith(
+            ).overrideWith(() => _SuspendingSearchResults(searchCompleter)),
+            searchHistoryRepositoryProvider.overrideWith(
               (Ref ref) => historyRepo,
             ),
             cloudUploadControllerProvider(
@@ -311,7 +302,7 @@ void main() {
       addTearDown(container.dispose);
 
       // Ensure FutureProvider is resolved before submit.
-      await container.read(channelSearchHistoryRepositoryProvider.future);
+      await container.read(searchHistoryRepositoryProvider.future);
 
       final ValueNotifier<bool> mountSearch = ValueNotifier<bool>(true);
       addTearDown(mountSearch.dispose);
@@ -373,9 +364,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(
-        historyRepo.readForContext(
-          channelSearchContextKey(channelId: 'ch-search-1'),
-        ),
+        historyRepo.readForContext(searchContextKey(channelId: 'ch-search-1')),
         hasLength(1),
       );
 

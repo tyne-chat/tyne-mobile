@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/features/dm/data/dm_repository.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
-import 'package:fluxer_app/features/quick_switcher/utils/quick_switcher_navigation.dart';
+import 'package:fluxer_app/features/quick_switcher/utils/fork_dm_navigation.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
