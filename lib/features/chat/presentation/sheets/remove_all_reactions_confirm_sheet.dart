@@ -12,6 +12,10 @@ Future<bool?> showRemoveAllReactionsConfirmSheet(
   required String messageId,
 }) {
   final l10n = FluxerLocalizations.of(context);
+  // Fork: read before the sheet opens: the caller (a message row or a search
+  // result) can unmount while it is open, and its WidgetRef with it
+  // (tyne-chat/tyne#946).
+  final ChatViewModel chat = ref.read(chatViewModelProvider.notifier);
   return FluxerConfirmSheet.show(
     context,
     title: l10n.chatMessageRemoveAllReactionsConfirmTitle,
@@ -19,11 +23,7 @@ Future<bool?> showRemoveAllReactionsConfirmSheet(
     confirmLabel: l10n.chatMessageRemoveAllReactions,
     isDanger: true,
     onConfirm: () {
-      unawaited(
-        ref
-            .read(chatViewModelProvider.notifier)
-            .removeAllReactionsOnMessage(messageId),
-      );
+      unawaited(chat.removeAllReactionsOnMessage(messageId));
     },
   );
 }
