@@ -1566,6 +1566,34 @@ class ForkLocalizationsPt extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Remover par de tags';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'O Tyne guarda cada favorito como um ficheiro neste telemóvel e atualiza as cópias quando adicionas ou removes favoritos. Se o ficheiro original de um favorito já não estiver disponível, podes restaurá-lo a partir desta cópia.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'O Tyne guarda cada favorito como um ficheiro numa pasta à tua escolha e atualiza a pasta quando adicionas ou removes favoritos. Se o ficheiro original de um favorito já não estiver disponível, podes restaurá-lo a partir desta cópia.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Este ficheiro comprimido foi criado por uma versão mais recente do Tyne. Atualiza a aplicação e tenta novamente.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Não foi possível ler esse ficheiro. Escolhe um ficheiro comprimido de favoritos do Tyne (.zip) ou uma lista de links (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'O Tyne não conseguiu guardar as cópias neste telemóvel. Tenta novamente.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'O Tyne não encontra a pasta. Volta a ligar a unidade ou escolhe outra pasta.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'O Tyne não tem permissão para escrever nesta pasta. Escolhe outra pasta ou altera as permissões dela.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3130,4 +3158,32 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
 
   @override
   String get personaRemoveTagPair => 'Remover par de tags';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'O Tyne salva cada favorito como um arquivo neste celular e atualiza as cópias quando você adiciona ou remove favoritos. Se o arquivo original de um favorito não estiver mais disponível, você pode restaurá-lo a partir desta cópia.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'O Tyne salva cada favorito como um arquivo em uma pasta que você escolher e atualiza a pasta quando você adiciona ou remove favoritos. Se o arquivo original de um favorito não estiver mais disponível, você pode restaurá-lo a partir desta cópia.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Este arquivo compactado foi criado por uma versão mais nova do Tyne. Atualize o app e tente novamente.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Não foi possível ler esse arquivo. Escolha um arquivo compactado de favoritos do Tyne (.zip) ou uma lista de links (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'O Tyne não conseguiu salvar as cópias neste celular. Tente novamente.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'O Tyne não encontra a pasta. Reconecte a unidade ou escolha outra pasta.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'O Tyne não tem permissão para gravar nesta pasta. Escolha outra pasta ou altere as permissões dela.';
 }

@@ -21,6 +21,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/constants.dart' show LimitKeys;
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 const Duration _kProgressToastDuration = Duration(days: 1);
 const List<String> _kImportExtensions = <String>['zip', 'txt'];
 const String _kExportFolderPrefix = 'fluxer-favorites-';
@@ -394,8 +398,8 @@ Future<void> importFavoritesWith(
       ..toast(
         error is FavoritesArchiveError &&
                 error.reason == FavoritesArchiveErrorReason.newerVersion
-            ? l10n.favoriteItemsImportNewer
-            : l10n.favoriteItemsImportUnreadable,
+            ? l10n.fork.favoriteItemsImportNewerTyne
+            : l10n.fork.favoriteItemsImportUnreadableTyne,
         error: true,
       );
   } finally {
