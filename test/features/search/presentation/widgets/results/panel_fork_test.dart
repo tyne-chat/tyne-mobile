@@ -1,6 +1,6 @@
-// Fork: tyne-chat/tyne#946 — regression tests for ChannelSearchResultsPanel
-// Scope and Sort modal sheets when the panel unmounts before the user picks an
-// option from the sheet.
+// Fork: tyne-chat/tyne#946 — regression tests for the search results' Scope
+// and Sort menus when the panel unmounts before the user picks an option from
+// the sheet.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
@@ -9,28 +9,29 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
-import 'package:fluxer_app/features/chat/data/channel_search_query_parser.dart';
-import 'package:fluxer_app/features/chat/data/message_search_repository.dart';
-import 'package:fluxer_app/features/chat/domain/channel_search_chip_filters.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/search_results_panel.dart';
-import 'package:fluxer_app/features/chat/providers/channel/details_providers.dart';
-import 'package:fluxer_app/features/chat/providers/channel/header_search_provider.dart';
-import 'package:fluxer_app/features/chat/utils/search/channel_search_utils.dart';
+import 'package:fluxer_app/features/search/domain/query.dart';
+import 'package:fluxer_app/features/search/domain/results_state.dart';
+import 'package:fluxer_app/features/search/domain/scope_filter.dart';
+import 'package:fluxer_app/features/search/domain/sort_filter.dart';
+import 'package:fluxer_app/features/search/presentation/widgets/results/panel.dart';
+import 'package:fluxer_app/features/search/providers/header_provider.dart';
+import 'package:fluxer_app/features/search/providers/results_provider.dart';
+import 'package:fluxer_app/features/search/utils/labels.dart';
 import 'package:fluxer_app/material_ui.dart';
 
-import '../../../../../../helpers/core_test_provider_overrides.dart';
-import '../../../../../../helpers/input_modality_override.dart';
-import '../../../../../../helpers/open_test_database.dart';
-import '../../../../../../helpers/test_l10n.dart';
+import '../../../../../helpers/core_test_provider_overrides.dart';
+import '../../../../../helpers/input_modality_override.dart';
+import '../../../../../helpers/open_test_database.dart';
+import '../../../../../helpers/test_l10n.dart';
 
-class _RecordingChannelSearch extends ChannelSearch {
-  _RecordingChannelSearch(this.searchedQueries);
+class _RecordingSearchResults extends SearchResults {
+  _RecordingSearchResults(this.searchedQueries);
 
   final List<MessageSearchQuery> searchedQueries;
 
   @override
-  ChannelSearchState build(String channelId, String? guildId) {
-    return ChannelSearchState(
+  SearchResultsState build(String channelId, String? guildId) {
+    return SearchResultsState(
       query: MessageSearchQuery.build(
         channelId: channelId,
         guildId: guildId,
@@ -41,18 +42,7 @@ class _RecordingChannelSearch extends ChannelSearch {
   }
 
   @override
-  Future<void> search({
-    MessageSearchQuery? query,
-    String? rawQuery,
-    String? text,
-    ChannelSearchParseHints? hints,
-    ChannelSearchParseContext? context,
-    MessageSearchScopeFilter? scope,
-    MessageSearchSortFilter? sort,
-    String? authorId,
-    Set<MessageSearchContentFilter>? contentTypes,
-    ChannelSearchChipFilters chipFilters = const ChannelSearchChipFilters(),
-  }) async {
+  Future<void> search({MessageSearchQuery? query, String? rawQuery}) async {
     if (query != null) {
       searchedQueries.add(query);
       state = state.copyWith(query: query);
@@ -62,7 +52,7 @@ class _RecordingChannelSearch extends ChannelSearch {
 
 void main() {
   testWidgets(
-    'selecting Scope or Sort in ChannelSearchResultsPanel bottom sheets updates search state without StateError after the panel unmounts',
+    'selecting Scope or Sort in the search results panel sheets updates search state without StateError after the panel unmounts',
     (WidgetTester tester) async {
       final db.FluxerDatabase database = openTestDatabase();
       final List<MessageSearchQuery> searchedQueries = <MessageSearchQuery>[];
@@ -74,10 +64,10 @@ void main() {
           database: database,
           extra: [
             inputModalityOverride(touch: true),
-            channelSearchProvider(
+            searchResultsProvider(
               'c1',
               'g1',
-            ).overrideWith(() => _RecordingChannelSearch(searchedQueries)),
+            ).overrideWith(() => _RecordingSearchResults(searchedQueries)),
           ],
         ),
       );
@@ -118,10 +108,12 @@ void main() {
 
       // 1. Open Scope bottom sheet, unmount panel while sheet is open, select
       // `allGuilds`, and verify no StateError and search triggered!
-      final String currentScopeLabel = channelSearchScopeLabel(
-        testL10n,
-        MessageSearchScopeFilter.current,
-        isGuildChannel: true,
+      final String currentScopeLabel = testL10n.channelSearchScopeStatus(
+        searchScopeLabel(
+          testL10n,
+          MessageSearchScopeFilter.current,
+          isGuildChannel: true,
+        ),
       );
       await tester.tap(find.bySemanticsLabel(currentScopeLabel));
       await tester.pumpAndSettle();
@@ -129,7 +121,7 @@ void main() {
       mountPanel.value = false;
       await tester.pump();
 
-      final String allGuildsLabel = channelSearchScopeLabel(
+      final String allGuildsLabel = searchScopeLabel(
         testL10n,
         MessageSearchScopeFilter.allGuilds,
         isGuildChannel: true,
@@ -154,14 +146,18 @@ void main() {
       await tester.pump();
 
       await tester.tap(
-        find.bySemanticsLabel(testL10n.channelDetailsSearchSortBy),
+        find.bySemanticsLabel(
+          testL10n.channelSearchSortStatus(
+            searchSortLabel(testL10n, MessageSearchSortFilter.newest),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
       mountPanel.value = false;
       await tester.pump();
 
-      final String oldestLabel = channelSearchSortLabel(
+      final String oldestLabel = searchSortLabel(
         testL10n,
         MessageSearchSortFilter.oldest,
       );
