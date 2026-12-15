@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Pieprasīt PIN kodu vai {method}, lai atvērtu Tyne",
     "stageJoinClientUnsupportedTyne": "Šai skatuvei ar šo savienojumu pagaidām nevar pievienoties. Restartējiet Tyne un mēģiniet vēlreiz.",
     "messageA11yAccount": "Konts: {name}",
-    "personaRemoveTagPair": "Noņemt birku pāri"
+    "personaRemoveTagPair": "Noņemt birku pāri",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne saglabā katru izlases vienumu kā failu šajā tālrunī un atjaunina kopijas, kad pievienojat vai noņemat izlases vienumus. Ja izlases vienuma oriģinālais fails vairs nav pieejams, to var atjaunot no šīs kopijas.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne saglabā katru izlases vienumu kā failu jūsu izvēlētā mapē un atjaunina mapi, kad pievienojat vai noņemat izlases vienumus. Ja izlases vienuma oriģinālais fails vairs nav pieejams, to var atjaunot no šīs kopijas.",
+    "favoriteItemsImportNewerTyne": "Šis arhīvs izveidots ar jaunāku Tyne versiju. Atjauniniet lietotni un mēģiniet vēlreiz.",
+    "favoriteItemsImportUnreadableTyne": "Šo failu nevar nolasīt. Izvēlieties Tyne izlases arhīvu (.zip) vai saišu sarakstu (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne neizdevās saglabāt kopijas šajā tālrunī. Mēģiniet vēlreiz.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne nevar atrast mapi. Atkal pievienojiet disku vai izvēlieties citu mapi.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nav atļauts rakstīt šajā mapē. Izvēlieties citu mapi vai mainiet tās atļaujas."
 }

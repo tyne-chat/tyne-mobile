@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Zahtevaj kodo PIN ali {method} za odpiranje aplikacije Tyne",
     "stageJoinClientUnsupportedTyne": "Temu odru se prek te povezave še ni mogoče pridružiti. Znova zaženite Tyne in poskusite še enkrat.",
     "messageA11yAccount": "Račun: {name}",
-    "personaRemoveTagPair": "Odstrani par oznak"
+    "personaRemoveTagPair": "Odstrani par oznak",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne shrani vsak priljubljeni element kot datoteko v ta telefon in posodobi kopije, ko dodate ali odstranite priljubljene. Če izvirna datoteka priljubljenega elementa ni več na voljo, jo lahko obnovite iz te kopije.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne shrani vsak priljubljeni element kot datoteko v mapo, ki jo izberete, in posodobi mapo, ko dodate ali odstranite priljubljene. Če izvirna datoteka priljubljenega elementa ni več na voljo, jo lahko obnovite iz te kopije.",
+    "favoriteItemsImportNewerTyne": "Ta arhiv je ustvarila novejša različica aplikacije Tyne. Posodobite aplikacijo in poskusite znova.",
+    "favoriteItemsImportUnreadableTyne": "Te datoteke ni mogoče prebrati. Izberite arhiv priljubljenega iz aplikacije Tyne (.zip) ali seznam povezav (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne ni mogel shraniti kopij v ta telefon. Poskusite znova.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne ne najde mape. Znova priklopite pogon ali izberite drugo mapo.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nima dovoljenja za pisanje v to mapo. Izberite drugo mapo ali spremenite njena dovoljenja."
 }

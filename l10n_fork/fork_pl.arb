@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Wymagaj kodu PIN lub {method} do otwarcia Tyne",
     "stageJoinClientUnsupportedTyne": "Do tej sceny nie można jeszcze dołączyć przez to połączenie. Uruchom ponownie Tyne i spróbuj jeszcze raz.",
     "messageA11yAccount": "Konto: {name}",
-    "personaRemoveTagPair": "Usuń parę tagów"
+    "personaRemoveTagPair": "Usuń parę tagów",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne zapisuje każdy ulubiony element jako plik na tym telefonie i aktualizuje kopie, gdy dodajesz lub usuwasz ulubione. Jeśli oryginalny plik ulubionego elementu nie jest już dostępny, możesz go przywrócić z tej kopii.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne zapisuje każdy ulubiony element jako plik w wybranym przez Ciebie folderze i aktualizuje folder, gdy dodajesz lub usuwasz ulubione. Jeśli oryginalny plik ulubionego elementu nie jest już dostępny, możesz go przywrócić z tej kopii.",
+    "favoriteItemsImportNewerTyne": "To archiwum utworzyła nowsza wersja Tyne. Zaktualizuj aplikację i spróbuj ponownie.",
+    "favoriteItemsImportUnreadableTyne": "Nie można odczytać tego pliku. Wybierz archiwum ulubionych Tyne (.zip) lub listę linków (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne nie mógł zapisać kopii na tym telefonie. Spróbuj ponownie.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne nie może znaleźć folderu. Podłącz ponownie dysk lub wybierz inny folder.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nie ma uprawnień do zapisu w tym folderze. Wybierz inny folder lub zmień jego uprawnienia."
 }

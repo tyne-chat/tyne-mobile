@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Reikalauti PIN kodo arba {method} atidarant „Tyne“",
     "stageJoinClientUnsupportedTyne": "Prie šios scenos per šį ryšį kol kas prisijungti negalima. Paleiskite „Tyne“ iš naujo ir bandykite dar kartą.",
     "messageA11yAccount": "Paskyra: {name}",
-    "personaRemoveTagPair": "Pašalinti žymų porą"
+    "personaRemoveTagPair": "Pašalinti žymų porą",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne kiekvieną mėgstamą elementą įrašo kaip failą šiame telefone ir atnaujina kopijas, kai pridedate ar pašalinate mėgstamiausius. Jei mėgstamo elemento originalus failas nebepasiekiamas, galite jį atkurti iš šios kopijos.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne kiekvieną mėgstamą elementą įrašo kaip failą jūsų pasirinktame aplanke ir atnaujina aplanką, kai pridedate ar pašalinate mėgstamiausius. Jei mėgstamo elemento originalus failas nebepasiekiamas, galite jį atkurti iš šios kopijos.",
+    "favoriteItemsImportNewerTyne": "Šis archyvas sukurtas naujesne „Tyne“ versija. Atnaujinkite programą ir bandykite dar kartą.",
+    "favoriteItemsImportUnreadableTyne": "Šio failo nepavyksta perskaityti. Pasirinkite „Tyne“ mėgstamiausių archyvą (.zip) arba nuorodų sąrašą (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "„Tyne“ nepavyko įrašyti kopijų šiame telefone. Bandykite dar kartą.",
+    "favoriteItemsCopiesMissingFolderTyne": "„Tyne“ neranda aplanko. Vėl prijunkite diską arba pasirinkite kitą aplanką.",
+    "favoriteItemsCopiesNoPermissionTyne": "„Tyne“ neleidžiama rašyti į šį aplanką. Pasirinkite kitą aplanką arba pakeiskite jo leidimus."
 }

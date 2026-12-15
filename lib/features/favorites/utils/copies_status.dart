@@ -5,6 +5,10 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/relative_time.dart';
 import 'package:intl/intl.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 typedef FavoritesCopiesStatusText = ({String title, String detail, bool busy});
 
 typedef FavoritesCopiesFact = ({String label, String value});
@@ -27,14 +31,15 @@ String favoritesCopiesErrorText(
   if (phone) {
     return error == FavoritesCopiesError.diskFull
         ? l10n.favoriteItemsCopiesDiskFullPhone
-        : l10n.favoriteItemsCopiesSaveFailedPhone;
+        : l10n.fork.favoriteItemsCopiesSaveFailedPhoneTyne;
   }
   return switch (error) {
     FavoritesCopiesError.diskFull => l10n.favoriteItemsCopiesDiskFull,
-    FavoritesCopiesError.missingFolder => l10n.favoriteItemsCopiesMissingFolder,
+    FavoritesCopiesError.missingFolder =>
+      l10n.fork.favoriteItemsCopiesMissingFolderTyne,
     FavoritesCopiesError.otherAccount => l10n.favoriteItemsCopiesOtherAccount,
     FavoritesCopiesError.noPermission ||
-    null => l10n.favoriteItemsCopiesNoPermission,
+    null => l10n.fork.favoriteItemsCopiesNoPermissionTyne,
   };
 }
 

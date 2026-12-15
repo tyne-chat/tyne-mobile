@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Require a PIN or {method} to open Tyne",
     "stageJoinClientUnsupportedTyne": "This stage can't be joined from this connection yet. Restart Tyne and try again.",
     "messageA11yAccount": "Account: {name}",
-    "personaRemoveTagPair": "Remove tag pair"
+    "personaRemoveTagPair": "Remove tag pair",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne saves every favorite as a file in a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.",
+    "favoriteItemsImportNewerTyne": "This archive was made by a newer version of Tyne. Update the app and try again.",
+    "favoriteItemsImportUnreadableTyne": "That file can't be read. Choose a Tyne favorites archive (.zip) or a list of links (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne couldn't save copies on this phone. Try again.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne can't find the folder. Reconnect the drive or choose another folder.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne isn't allowed to write to this folder. Choose another folder or change its permissions."
 }

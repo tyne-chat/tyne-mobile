@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Tyne'ı açmak için PIN veya {method} iste",
     "stageJoinClientUnsupportedTyne": "Bu sahneye bu bağlantı üzerinden henüz katılınamıyor. Tyne'ı yeniden başlatıp tekrar deneyin.",
     "messageA11yAccount": "Hesap: {name}",
-    "personaRemoveTagPair": "Etiket çiftini kaldır"
+    "personaRemoveTagPair": "Etiket çiftini kaldır",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne her favoriyi bu telefona dosya olarak kaydeder ve favori ekleyip kaldırdığında kopyaları günceller. Bir favorinin orijinal dosyası artık kullanılamıyorsa onu bu kopyadan geri yükleyebilirsin.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne her favoriyi seçtiğin bir klasöre dosya olarak kaydeder ve favori ekleyip kaldırdığında klasörü günceller. Bir favorinin orijinal dosyası artık kullanılamıyorsa onu bu kopyadan geri yükleyebilirsin.",
+    "favoriteItemsImportNewerTyne": "Bu arşiv Tyne'ın daha yeni bir sürümüyle oluşturuldu. Uygulamayı güncelleyip tekrar dene.",
+    "favoriteItemsImportUnreadableTyne": "Bu dosya okunamıyor. Bir Tyne favori arşivi (.zip) veya bağlantı listesi (.txt) seç.",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne kopyaları bu telefona kaydedemedi. Tekrar dene.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne klasörü bulamıyor. Sürücüyü yeniden bağla veya başka bir klasör seç.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne'ın bu klasöre yazma izni yok. Başka bir klasör seç veya izinlerini değiştir."
 }

@@ -1585,4 +1585,32 @@ class ForkLocalizationsLt extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Pašalinti žymų porą';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne kiekvieną mėgstamą elementą įrašo kaip failą šiame telefone ir atnaujina kopijas, kai pridedate ar pašalinate mėgstamiausius. Jei mėgstamo elemento originalus failas nebepasiekiamas, galite jį atkurti iš šios kopijos.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne kiekvieną mėgstamą elementą įrašo kaip failą jūsų pasirinktame aplanke ir atnaujina aplanką, kai pridedate ar pašalinate mėgstamiausius. Jei mėgstamo elemento originalus failas nebepasiekiamas, galite jį atkurti iš šios kopijos.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Šis archyvas sukurtas naujesne „Tyne“ versija. Atnaujinkite programą ir bandykite dar kartą.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Šio failo nepavyksta perskaityti. Pasirinkite „Tyne“ mėgstamiausių archyvą (.zip) arba nuorodų sąrašą (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      '„Tyne“ nepavyko įrašyti kopijų šiame telefone. Bandykite dar kartą.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      '„Tyne“ neranda aplanko. Vėl prijunkite diską arba pasirinkite kitą aplanką.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      '„Tyne“ neleidžiama rašyti į šį aplanką. Pasirinkite kitą aplanką arba pakeiskite jo leidimus.';
 }

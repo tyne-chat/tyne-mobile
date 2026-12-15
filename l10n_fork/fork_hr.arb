@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Traži PIN ili {method} za otvaranje Tynea",
     "stageJoinClientUnsupportedTyne": "Ovoj se pozornici putem ove veze još ne možete pridružiti. Ponovno pokrenite Tyne i pokušajte opet.",
     "messageA11yAccount": "Račun: {name}",
-    "personaRemoveTagPair": "Ukloni par oznaka"
+    "personaRemoveTagPair": "Ukloni par oznaka",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne sprema svaki favorit kao datoteku na ovaj telefon i ažurira kopije kad dodajete ili uklanjate favorite. Ako izvorna datoteka favorita više nije dostupna, možete je vratiti iz ove kopije.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne sprema svaki favorit kao datoteku u mapu koju odaberete i ažurira mapu kad dodajete ili uklanjate favorite. Ako izvorna datoteka favorita više nije dostupna, možete je vratiti iz ove kopije.",
+    "favoriteItemsImportNewerTyne": "Ovu je arhivu izradila novija verzija aplikacije Tyne. Ažurirajte aplikaciju i pokušajte ponovno.",
+    "favoriteItemsImportUnreadableTyne": "Tu datoteku nije moguće pročitati. Odaberite arhivu favorita aplikacije Tyne (.zip) ili popis poveznica (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne nije mogao spremiti kopije na ovaj telefon. Pokušajte ponovno.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne ne može pronaći mapu. Ponovno spojite pogon ili odaberite drugu mapu.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nema dopuštenje pisati u ovu mapu. Odaberite drugu mapu ili promijenite njezina dopuštenja."
 }

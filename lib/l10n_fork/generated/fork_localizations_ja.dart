@@ -1499,4 +1499,32 @@ class ForkLocalizationsJa extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'タグのペアを削除';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne はすべてのお気に入りをファイルとしてこのスマートフォンに保存し、お気に入りを追加または削除するとコピーを更新します。お気に入りの元のファイルが利用できなくなった場合は、このコピーから復元できます。';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne はすべてのお気に入りをファイルとして選んだフォルダーに保存し、お気に入りを追加または削除するとフォルダーを更新します。お気に入りの元のファイルが利用できなくなった場合は、このコピーから復元できます。';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'このアーカイブは新しいバージョンの Tyne で作成されています。アプリを更新してもう一度お試しください。';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'このファイルを読み込めません。Tyne のお気に入りアーカイブ (.zip) またはリンクの一覧 (.txt) を選択してください。';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne はこのスマートフォンにコピーを保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne がフォルダーを見つけられません。ドライブを接続し直すか、別のフォルダーを選択してください。';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne にはこのフォルダーへの書き込み権限がありません。別のフォルダーを選択するか、権限を変更してください。';
 }
