@@ -47,6 +47,7 @@ import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
+import 'package:fluxer_app/shared/widgets/fork_pause_when_out_of_view.dart';
 
 /// Opens an account's persona gallery.
 class PersonaGallerySheet {
@@ -662,6 +663,14 @@ _PersonaLook _lookFor(Persona persona, PersonaGalleryOwner owner) {
 }
 
 /// What the gallery draws of one persona, worked out once per item.
+/// [image], paused while out of view when [url] is an animated picture, as
+/// `FluxerAvatar` does (tyne-chat/tyne#625): a gallery of animated personas
+/// would otherwise keep every one playing off screen (tyne-chat/tyne#1219).
+Widget _pausedOutOfView(String url, Widget image) =>
+    url.contains('animated=true')
+    ? ForkPauseWhenOutOfView(child: image)
+    : image;
+
 class _PersonaLook {
   _PersonaLook(this.persona, this.owner)
     : ownerUserId = owner.userId,
@@ -673,18 +682,13 @@ class _PersonaLook {
       ),
       bio = personaBioPlainText(persona.bio) {
     smallAvatarUrl =
-        personaAvatarUrl(
-          ownerUserId: owner.userId,
-          hash: persona.avatarHash,
-          animated: false,
-        ) ??
+        personaAvatarUrl(ownerUserId: owner.userId, hash: persona.avatarHash) ??
         owner.avatarUrl;
     largeAvatarUrl =
         personaAvatarUrl(
           ownerUserId: owner.userId,
           hash: persona.avatarHash,
           size: MediaProxySizes.avatarProfile,
-          animated: false,
         ) ??
         owner.avatarUrl ??
         FluxerMediaUrl.defaultAvatar(userId: owner.userId);
@@ -692,7 +696,6 @@ class _PersonaLook {
       ownerUserId: owner.userId,
       hash: persona.bannerHash,
       size: 480,
-      animated: false,
     );
     avatarColor = hasOwnAvatar ? persona.avatarColor : owner.avatarColor;
   }
@@ -964,11 +967,14 @@ class _PersonaCard extends StatelessWidget {
                           color: look.bannerFill(context),
                           child: bannerUrl == null
                               ? null
-                              : CachedNetworkImage(
-                                  imageUrl: bannerUrl,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) =>
-                                      const SizedBox.shrink(),
+                              : _pausedOutOfView(
+                                  bannerUrl,
+                                  CachedNetworkImage(
+                                    imageUrl: bannerUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) =>
+                                        const SizedBox.shrink(),
+                                  ),
                                 ),
                         ),
                       ),
@@ -1269,10 +1275,13 @@ class _AvatarTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(13),
                       child: imageUrl == null
                           ? letter
-                          : CachedNetworkImage(
-                              imageUrl: imageUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => letter,
+                          : _pausedOutOfView(
+                              imageUrl,
+                              CachedNetworkImage(
+                                imageUrl: imageUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => letter,
+                              ),
                             ),
                     ),
                   ),
