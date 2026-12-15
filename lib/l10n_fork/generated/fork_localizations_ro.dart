@@ -1585,4 +1585,32 @@ class ForkLocalizationsRo extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Elimină perechea de etichete';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne salvează fiecare favorit ca fișier pe acest telefon și actualizează copiile când adaugi sau elimini favorite. Dacă fișierul original al unui favorit nu mai este disponibil, îl poți restaura din această copie.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne salvează fiecare favorit ca fișier într-un dosar ales de tine și actualizează dosarul când adaugi sau elimini favorite. Dacă fișierul original al unui favorit nu mai este disponibil, îl poți restaura din această copie.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Această arhivă a fost creată de o versiune mai nouă de Tyne. Actualizează aplicația și încearcă din nou.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Fișierul nu poate fi citit. Alege o arhivă de favorite Tyne (.zip) sau o listă de linkuri (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne nu a putut salva copiile pe acest telefon. Încearcă din nou.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne nu găsește dosarul. Reconectează unitatea sau alege alt dosar.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne nu are permisiunea de a scrie în acest dosar. Alege alt dosar sau modifică-i permisiunile.';
 }

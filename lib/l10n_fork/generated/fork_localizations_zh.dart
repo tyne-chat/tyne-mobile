@@ -1485,6 +1485,33 @@ class ForkLocalizationsZh extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => '移除标签对';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne 会把每个收藏作为文件保存到这部手机上，并在你添加或移除收藏时更新这些副本。如果某个收藏的原始文件已不可用，你可以从这份副本恢复。';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne 会把每个收藏作为文件保存到你选择的文件夹中，并在你添加或移除收藏时更新该文件夹。如果某个收藏的原始文件已不可用，你可以从这份副本恢复。';
+
+  @override
+  String get favoriteItemsImportNewerTyne => '这个压缩包由更新版本的 Tyne 创建。请更新应用后重试。';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      '无法读取该文件。请选择 Tyne 收藏压缩包 (.zip) 或链接列表 (.txt)。';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne 无法将副本保存到这部手机上。请重试。';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne 找不到该文件夹。请重新连接驱动器或选择其他文件夹。';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne 无权写入此文件夹。请选择其他文件夹或更改其权限。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2969,4 +2996,32 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
 
   @override
   String get personaRemoveTagPair => '移除標籤組';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne 會將每個最愛以檔案形式儲存到這支手機，並在您新增或移除最愛時更新這些副本。如果某個最愛的原始檔案已無法使用，您可以從這份副本還原。';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne 會將每個最愛以檔案形式儲存到您選擇的資料夾，並在您新增或移除最愛時更新該資料夾。如果某個最愛的原始檔案已無法使用，您可以從這份副本還原。';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      '這個壓縮檔由較新版本的 Tyne 建立。請更新應用程式後再試一次。';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      '無法讀取該檔案。請選擇 Tyne 最愛壓縮檔 (.zip) 或連結清單 (.txt)。';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne 無法將副本儲存到這支手機。請再試一次。';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne 找不到資料夾。請重新連接磁碟機或選擇其他資料夾。';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne 沒有寫入此資料夾的權限。請選擇其他資料夾或變更其權限。';
 }

@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Kräv en PIN-kod eller {method} för att öppna Tyne",
     "stageJoinClientUnsupportedTyne": "Det går inte att gå med i den här scenen från den här anslutningen än. Starta om Tyne och försök igen.",
     "messageA11yAccount": "Konto: {name}",
-    "personaRemoveTagPair": "Ta bort taggpar"
+    "personaRemoveTagPair": "Ta bort taggpar",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne sparar varje favorit som en fil på den här telefonen och uppdaterar kopiorna när du lägger till eller tar bort favoriter. Om originalfilen till en favorit inte längre är tillgänglig kan du återställa den från den här kopian.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne sparar varje favorit som en fil i en mapp du väljer och uppdaterar mappen när du lägger till eller tar bort favoriter. Om originalfilen till en favorit inte längre är tillgänglig kan du återställa den från den här kopian.",
+    "favoriteItemsImportNewerTyne": "Det här arkivet skapades av en nyare version av Tyne. Uppdatera appen och försök igen.",
+    "favoriteItemsImportUnreadableTyne": "Filen kan inte läsas. Välj ett favoritarkiv från Tyne (.zip) eller en lista med länkar (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne kunde inte spara kopior på den här telefonen. Försök igen.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne hittar inte mappen. Anslut enheten igen eller välj en annan mapp.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne får inte skriva till den här mappen. Välj en annan mapp eller ändra behörigheterna."
 }
