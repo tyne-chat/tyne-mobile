@@ -768,11 +768,7 @@ class _UserPersonaSettingsState extends ConsumerState<UserPersonaSettings> {
     final String? rawPreviewAvatar = activePersona?.avatarHash;
     final String? previewAvatar =
         (rawPreviewAvatar != null && rawPreviewAvatar.isNotEmpty)
-        ? personaAvatarUrl(
-            ownerUserId: currentUser?.id,
-            hash: rawPreviewAvatar,
-            animated: false,
-          )
+        ? personaAvatarUrl(ownerUserId: currentUser?.id, hash: rawPreviewAvatar)
         : userAvatar;
     final String tagText = _tagTextController.text.trim();
     final String? tagIcon = _pendingTagIcon;
