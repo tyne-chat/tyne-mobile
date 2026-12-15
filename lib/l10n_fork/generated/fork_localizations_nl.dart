@@ -1554,4 +1554,32 @@ class ForkLocalizationsNl extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Tagpaar verwijderen';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne bewaart elke favoriet als bestand op deze telefoon en werkt de kopieën bij als je favorieten toevoegt of verwijdert. Als het originele bestand van een favoriet niet meer beschikbaar is, kun je het herstellen vanuit deze kopie.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne bewaart elke favoriet als bestand in een map die je kiest en werkt de map bij als je favorieten toevoegt of verwijdert. Als het originele bestand van een favoriet niet meer beschikbaar is, kun je het herstellen vanuit deze kopie.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Dit archief is gemaakt met een nieuwere versie van Tyne. Werk de app bij en probeer het opnieuw.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Dat bestand kan niet worden gelezen. Kies een Tyne-favorietenarchief (.zip) of een lijst met links (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne kon geen kopieën op deze telefoon opslaan. Probeer het opnieuw.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne kan de map niet vinden. Sluit de schijf opnieuw aan of kies een andere map.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne mag niet naar deze map schrijven. Kies een andere map of wijzig de rechten.';
 }

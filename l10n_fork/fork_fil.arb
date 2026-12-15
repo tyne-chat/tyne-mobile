@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Mangailangan ng PIN o {method} para mabuksan ang Tyne",
     "stageJoinClientUnsupportedTyne": "Hindi pa puwedeng sumali sa stage na ito mula sa koneksyong ito. I-restart ang Tyne at subukan ulit.",
     "messageA11yAccount": "Pangunahing account: {name}",
-    "personaRemoveTagPair": "Alisin ang pares ng tag"
+    "personaRemoveTagPair": "Alisin ang pares ng tag",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Sine-save ng Tyne ang bawat favorite bilang file sa phone na ito at ina-update ang mga kopya kapag nagdagdag o nag-alis ka ng favorite. Kung hindi na available ang orihinal na file ng isang favorite, maaari mo itong i-restore mula sa kopyang ito.",
+    "favoriteItemsKeepCopiesTextTyne": "Sine-save ng Tyne ang bawat favorite bilang file sa folder na pipiliin mo at ina-update ang folder kapag nagdagdag o nag-alis ka ng favorite. Kung hindi na available ang orihinal na file ng isang favorite, maaari mo itong i-restore mula sa kopyang ito.",
+    "favoriteItemsImportNewerTyne": "Ginawa ang archive na ito ng mas bagong bersyon ng Tyne. I-update ang app at subukan ulit.",
+    "favoriteItemsImportUnreadableTyne": "Hindi mabasa ang file na iyan. Pumili ng archive ng mga favorite ng Tyne (.zip) o listahan ng mga link (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Hindi ma-save ng Tyne ang mga kopya sa phone na ito. Subukan ulit.",
+    "favoriteItemsCopiesMissingFolderTyne": "Hindi mahanap ng Tyne ang folder. Ikonekta ulit ang drive o pumili ng ibang folder.",
+    "favoriteItemsCopiesNoPermissionTyne": "Walang pahintulot ang Tyne na magsulat sa folder na ito. Pumili ng ibang folder o baguhin ang mga pahintulot nito."
 }

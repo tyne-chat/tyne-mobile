@@ -1549,4 +1549,32 @@ class ForkLocalizationsHi extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'टैग जोड़ी हटाएँ';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne हर पसंदीदा को इस फ़ोन पर फ़ाइल के रूप में सेव करता है और जब आप पसंदीदा जोड़ते या हटाते हैं तो कॉपियाँ अपडेट करता है। अगर किसी पसंदीदा की मूल फ़ाइल अब उपलब्ध नहीं है, तो आप इस कॉपी से उसे वापस ला सकते हैं।';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne हर पसंदीदा को आपके चुने फ़ोल्डर में फ़ाइल के रूप में सेव करता है और जब आप पसंदीदा जोड़ते या हटाते हैं तो फ़ोल्डर अपडेट करता है। अगर किसी पसंदीदा की मूल फ़ाइल अब उपलब्ध नहीं है, तो आप इस कॉपी से उसे वापस ला सकते हैं।';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'यह आर्काइव Tyne के नए वर्शन से बनाया गया है। ऐप अपडेट करें और फिर से कोशिश करें।';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'यह फ़ाइल पढ़ी नहीं जा सकती। Tyne का पसंदीदा आर्काइव (.zip) या लिंक की सूची (.txt) चुनें।';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne इस फ़ोन पर कॉपियाँ सेव नहीं कर पाया। फिर से कोशिश करें।';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne को फ़ोल्डर नहीं मिल रहा। ड्राइव फिर से जोड़ें या कोई दूसरा फ़ोल्डर चुनें।';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne को इस फ़ोल्डर में लिखने की अनुमति नहीं है। कोई दूसरा फ़ोल्डर चुनें या इसकी अनुमतियाँ बदलें।';
 }

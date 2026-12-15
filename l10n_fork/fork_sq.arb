@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Kërko PIN ose {method} për të hapur Tyne",
     "stageJoinClientUnsupportedTyne": "Në këtë skenë nuk mund të hysh ende nga kjo lidhje. Rinis Tyne dhe provo sërish.",
     "messageA11yAccount": "Llogaria: {name}",
-    "personaRemoveTagPair": "Hiq çiftin e etiketave"
+    "personaRemoveTagPair": "Hiq çiftin e etiketave",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne ruan çdo të preferuar si skedar në këtë telefon dhe i përditëson kopjet kur shton ose heq të preferuara. Nëse skedari origjinal i një të preferuari nuk është më i disponueshëm, mund ta rikthesh nga kjo kopje.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne ruan çdo të preferuar si skedar në një dosje që zgjedh ti dhe e përditëson dosjen kur shton ose heq të preferuara. Nëse skedari origjinal i një të preferuari nuk është më i disponueshëm, mund ta rikthesh nga kjo kopje.",
+    "favoriteItemsImportNewerTyne": "Ky arkiv u krijua nga një version më i ri i Tyne. Përditëso aplikacionin dhe provo përsëri.",
+    "favoriteItemsImportUnreadableTyne": "Ky skedar nuk lexohet. Zgjidh një arkiv të preferuarash Tyne (.zip) ose një listë lidhjesh (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne nuk arriti t'i ruajë kopjet në këtë telefon. Provo përsëri.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne nuk e gjen dosjen. Lidhe sërish diskun ose zgjidh një dosje tjetër.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nuk ka leje të shkruajë në këtë dosje. Zgjidh një dosje tjetër ose ndrysho lejet e saj."
 }

@@ -1498,4 +1498,32 @@ class ForkLocalizationsKo extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => '태그 쌍 제거';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne은 모든 즐겨찾기를 이 휴대폰에 파일로 저장하고, 즐겨찾기를 추가하거나 삭제할 때 사본을 업데이트합니다. 즐겨찾기의 원본 파일을 더 이상 사용할 수 없으면 이 사본에서 복원할 수 있습니다.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne은 모든 즐겨찾기를 선택한 폴더에 파일로 저장하고, 즐겨찾기를 추가하거나 삭제할 때 폴더를 업데이트합니다. 즐겨찾기의 원본 파일을 더 이상 사용할 수 없으면 이 사본에서 복원할 수 있습니다.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      '이 압축 파일은 더 새로운 버전의 Tyne으로 만들어졌습니다. 앱을 업데이트한 후 다시 시도해 주세요.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      '이 파일을 읽을 수 없습니다. Tyne 즐겨찾기 압축 파일(.zip) 또는 링크 목록(.txt)을 선택하세요.';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne이 이 휴대폰에 사본을 저장하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne이 폴더를 찾을 수 없습니다. 드라이브를 다시 연결하거나 다른 폴더를 선택하세요.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne에 이 폴더에 쓸 권한이 없습니다. 다른 폴더를 선택하거나 권한을 변경하세요.';
 }

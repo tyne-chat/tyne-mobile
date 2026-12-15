@@ -1551,4 +1551,32 @@ class ForkLocalizationsArt extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'o weka e nimi lili tu';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'ilo Tyne li awen e ijo olin ale lon ilo ni. sina pana anu weka e ijo olin la ilo Tyne li ante e lipu awen. lipu open pi ijo olin li lon ala la sina ken kama jo sin e ona tan lipu awen ni.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'ilo Tyne li awen e ijo olin ale lon poki lipu pi wile sina. sina pana anu weka e ijo olin la ilo Tyne li ante e poki lipu. lipu open pi ijo olin li lon ala la sina ken kama jo sin e ona tan lipu awen ni.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'ilo Tyne sin li pali e poki lipu ni. o sin e ilo, o lukin sin.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'ilo li ken ala lukin e lipu ni. o kepeken poki pi ijo olin tan ilo Tyne (.zip) anu lipu pi nasin linja (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'ilo Tyne li ken ala awen e lipu awen lon ilo ni. o lukin sin.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'ilo Tyne li ken ala alasa e poki lipu. o pana sin e ilo awen, anu o kepeken poki lipu ante.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'ilo Tyne li ken ala sitelen lon poki lipu ni. o kepeken poki lipu ante, anu o ante e ken ona.';
 }
