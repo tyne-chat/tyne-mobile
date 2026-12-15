@@ -20,14 +20,6 @@
     {
       "linter": "safety",
       "rule": "chat-layout",
-      "file": "lib/features/chat/presentation/widgets/channel/search/channel_search_field.dart",
-      "enclosing": "_ChannelSearchFieldState.build",
-      "reason": "Checked in source (tyne-chat/tyne#946): leaf `LayoutBuilder` capping horizontal token-chip scroll width in the search input; never wraps `MessageList` or mutates state in builder.",
-      "hash": "58bde815be7e42dc"
-    },
-    {
-      "linter": "safety",
-      "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/messages/message_list_skeleton.dart",
       "enclosing": "MessageListSkeleton.build",
       "reason": "Checked in source (tyne-chat/tyne#946): pure leaf sizing `LayoutBuilder` rendering placeholder skeleton before `MessageList` mounts; never wraps `MessageList` or mutates state. Re-checked after upstream's 3c4ed00658, which only adds `container: true` to its `Semantics` (tyne-chat/tyne#1117).",
@@ -340,15 +332,9 @@
       "rule": "string-lint",
       "file": "lib/features/chat/providers/channel/details_providers.dart",
       "target": "argument errorMessage",
-      "count": 5,
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage strings without BuildContext/FluxerLocalizations.",
-      "hash": [
-        "43c1b6d9316896a0",
-        "9aedb67c01e6dbd9",
-        "c17c8b73217c0333",
-        "f204a6e5b19bc775",
-        "f633abe40ded13aa"
-      ]
+      "count": 1,
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage strings without BuildContext/FluxerLocalizations. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream 9dcbe5596c moved message search out of this file; one fallback ('Failed to load pinned messages') is left.",
+      "hash": "f633abe40ded13aa"
     },
     {
       "linter": "string",
@@ -537,8 +523,8 @@
       "enclosing": "gatewayConnection",
       "symbol": "connection.dispose",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): upstream 5c68df6678 only moved the identify flags to GatewayIdentifyFlagBits; GatewayConnection.dispose() and _closeTransport() in the SDK are unchanged.",
-      "hash": "a4d8cb98382cabfb"
+      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): upstream 5c68df6678 only moved the identify flags to GatewayIdentifyFlagBits; GatewayConnection.dispose() and _closeTransport() in the SDK are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites identify flag and ignored legacy events to the function; the onDispose line, GatewayConnection.dispose() and its guarded _closeTransport() in the SDK are unchanged.",
+      "hash": "512186fc9a3bef86"
     },
     {
       "linter": "safety",
@@ -757,8 +743,8 @@
       "enclosing": "GlobalShortcuts.build",
       "symbol": "_stopHook()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail.",
-      "hash": "c468175e7841044c"
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): _stopHook() still catches every error around _hook?.stop().",
+      "hash": "de2367baba3a9765"
     },
     {
       "linter": "safety",
@@ -903,8 +889,8 @@
       "file": "lib/core/providers/gateway/gateway_provider.dart",
       "symbol": "dispatcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the onDispose still calls GatewayEventDispatcher.dispose(), which awaits onFlushWriteBatchers; the write batchers still catch everything but a real SQLite error.",
-      "hash": "9683654cc81d72cc"
+      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the onDispose still calls GatewayEventDispatcher.dispose(), which awaits onFlushWriteBatchers; the write batchers still catch everything but a real SQLite error. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites and saved-message handlers to the function; the onDispose, GatewayEventDispatcher.dispose() and the four write batchers are unchanged since 0c6cb2610e.",
+      "hash": "ced3c33a296dc498"
     },
     {
       "linter": "safety",
@@ -1636,10 +1622,10 @@
       "file": "lib/features/settings/presentation/user_settings_nav.dart",
       "symbol": "userSettingsJoinFluxerLabs",
       "count": 3,
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): shown only on Fluxer's main instance (userSettingsShowJoinFluxerLabsNav).",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): shown only on Fluxer's main instance (userSettingsShowJoinFluxerLabsNav). Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): the item still shows only with showJoinFluxerLabs, which every caller takes from userSettingsShowJoinFluxerLabsNav (beta or canary builds on a Fluxer-hosted instance).",
       "hash": [
-        "2996c0dea2fe0db8",
         "73df8ea592c94976",
+        "8a5eadc95e725f8b",
         "d58f582b1f04b26d"
       ]
     },
@@ -1768,28 +1754,16 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/user_plutonium_settings.dart",
       "symbol": "premiumClaimAccountToPurchase",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "39979bc89a571dab"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance). Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream ecacda944f and eaabdd6ede reworked the page; it still shows only in the Plutonium section behind the same commerce gates.",
+      "hash": "f324eff1d5398c5e"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/user_plutonium_settings.dart",
       "symbol": "premiumVerifyEmailToPurchase",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "39979bc89a571dab"
-    },
-    {
-      "linter": "safety",
-      "rule": "upstream-brand-string",
-      "file": "lib/features/settings/presentation/widgets/user_plutonium_settings.dart",
-      "symbol": "userSettingsNavFluxerPlutonium",
-      "count": 2,
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": [
-        "39979bc89a571dab",
-        "8604dd58a14f4660"
-      ]
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance). Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream ecacda944f and eaabdd6ede reworked the page; it still shows only in the Plutonium section behind the same commerce gates.",
+      "hash": "f324eff1d5398c5e"
     },
     {
       "linter": "safety",
@@ -1820,16 +1794,16 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/utils/user_settings/nav_l10n.dart",
       "symbol": "userSettingsNavFluxerPlutonium",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance).",
-      "hash": "95961a3455f52f30"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): Fluxer's paid plan, gifts and store, shown only where the commerce UI is (premiumBillingNavVisibleProvider and premiumGiftBillingNavVisibleProvider need Fluxer's official instance). Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): still the Plutonium section's label, listed only where the billing nav is.",
+      "hash": "0492f1f22ab22fad"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/utils/user_settings/search_index.dart",
       "symbol": "notificationsPushRelayConsentLabel",
-      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged.",
-      "hash": "a6fc6188d2eddabd"
+      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites entries to the list; the push relay lines and their conditions are unchanged.",
+      "hash": "6a4db5e43af2d320"
     },
     {
       "linter": "safety",
@@ -2080,16 +2054,16 @@
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/messages/poll/card.dart",
       "enclosing": "_PollCardState.build",
-      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): leaf `LayoutBuilder` inside one poll card that picks the compact layout from its width; never wraps `MessageList` or mutates state in its builder.",
-      "hash": "160d8b26be81a5f8"
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): leaf `LayoutBuilder` inside one poll card that picks the compact layout from its width; never wraps `MessageList` or mutates state in its builder. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): still a leaf LayoutBuilder choosing the compact layout; upstream dc9083ab04 (anonymous polls) changed the card around it.",
+      "hash": "5ee8da7a4e98a308"
     },
     {
       "linter": "safety",
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/messages/poll/result_card.dart",
       "enclosing": "PollResultCard.build",
-      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): leaf `LayoutBuilder` inside one poll result card that stacks its button under the summary when narrow; never wraps `MessageList` or mutates state in its builder.",
-      "hash": "ca574bfa25fcadbe"
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): leaf `LayoutBuilder` inside one poll result card that stacks its button under the summary when narrow; never wraps `MessageList` or mutates state in its builder. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): still a leaf LayoutBuilder stacking the button when narrow.",
+      "hash": "2931bf18aa806725"
     },
     {
       "linter": "safety",
@@ -2098,6 +2072,105 @@
       "enclosing": "_PollAnswerRowState._buildSurface",
       "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): the AnimatedSize is built only when `still` (MediaQuery.disableAnimationsOf) is false, so its duration is never Duration.zero; under Reduced Motion the content is placed without it.",
       "hash": "238cf0d3570a0dd2"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/about.dart",
+      "symbol": "premiumPageAboutCompany",
+      "reason": "Reviewed in source (tyne-chat/tyne#1248): Fluxer's paid plan and its store page, shown only where the commerce UI is: the Plutonium section's store page needs isPremiumStorePageActive() and the billing nav (premiumBillingNavVisibleProvider), which needs Fluxer's official instance outside web checkout builds; Tyne's servers are never that instance, so Fluxer is the right name where it shows. PremiumStoreAbout shows only for info.official, and the text is about Fluxer the company.",
+      "hash": "4e8005e285716d00"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/about.dart",
+      "symbol": "premiumPageAboutFounderRole",
+      "reason": "Reviewed in source (tyne-chat/tyne#1248): Fluxer's paid plan and its store page, shown only where the commerce UI is: the Plutonium section's store page needs isPremiumStorePageActive() and the billing nav (premiumBillingNavVisibleProvider), which needs Fluxer's official instance outside web checkout builds; Tyne's servers are never that instance, so Fluxer is the right name where it shows. PremiumStoreAbout shows only for info.official, and the text is about Fluxer the company.",
+      "hash": "4e8005e285716d00"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/page.dart",
+      "symbol": "premiumClaimAccountToPurchase",
+      "reason": "Reviewed in source (tyne-chat/tyne#1248): Fluxer's paid plan and its store page, shown only where the commerce UI is: the Plutonium section's store page needs isPremiumStorePageActive() and the billing nav (premiumBillingNavVisibleProvider), which needs Fluxer's official instance outside web checkout builds; Tyne's servers are never that instance, so Fluxer is the right name where it shows.",
+      "hash": "102f6184b35516ac"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/page.dart",
+      "symbol": "premiumVerifyEmailToPurchase",
+      "reason": "Reviewed in source (tyne-chat/tyne#1248): Fluxer's paid plan and its store page, shown only where the commerce UI is: the Plutonium section's store page needs isPremiumStorePageActive() and the billing nav (premiumBillingNavVisibleProvider), which needs Fluxer's official instance outside web checkout builds; Tyne's servers are never that instance, so Fluxer is the right name where it shows.",
+      "hash": "102f6184b35516ac"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/page.dart",
+      "symbol": "storePlutoniumAlreadySubscribed",
+      "reason": "Reviewed in source (tyne-chat/tyne#1248): Fluxer's paid plan and its store page, shown only where the commerce UI is: the Plutonium section's store page needs isPremiumStorePageActive() and the billing nav (premiumBillingNavVisibleProvider), which needs Fluxer's official instance outside web checkout builds; Tyne's servers are never that instance, so Fluxer is the right name where it shows.",
+      "hash": "102f6184b35516ac"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/premium/store/page.dart",
+      "symbol": "storePlutoniumOwnedByOtherAccount",
+      "reason": "Reviewed in source (tyne-chat/tyne#1248): Fluxer's paid plan and its store page, shown only where the commerce UI is: the Plutonium section's store page needs isPremiumStorePageActive() and the billing nav (premiumBillingNavVisibleProvider), which needs Fluxer's official instance outside web checkout builds; Tyne's servers are never that instance, so Fluxer is the right name where it shows.",
+      "hash": "92e62615dc25cd80"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/utils/commerce/premium_page_copy.dart",
+      "symbol": "storePlutoniumOwnedByOtherAccount",
+      "reason": "Reviewed in source (tyne-chat/tyne#1248): Fluxer's paid plan and its store page, shown only where the commerce UI is: the Plutonium section's store page needs isPremiumStorePageActive() and the billing nav (premiumBillingNavVisibleProvider), which needs Fluxer's official instance outside web checkout builds; Tyne's servers are never that instance, so Fluxer is the right name where it shows. premiumStoreBlockMessage() is read only by PremiumStorePage.",
+      "hash": "1ab9649c9ee1c406"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/utils/commerce/premium_page_copy.dart",
+      "symbol": "storePlutoniumAlreadySubscribed",
+      "reason": "Reviewed in source (tyne-chat/tyne#1248): Fluxer's paid plan and its store page, shown only where the commerce UI is: the Plutonium section's store page needs isPremiumStorePageActive() and the billing nav (premiumBillingNavVisibleProvider), which needs Fluxer's official instance outside web checkout builds; Tyne's servers are never that instance, so Fluxer is the right name where it shows. premiumStoreBlockMessage() is read only by PremiumStorePage.",
+      "hash": "1ab9649c9ee1c406"
+    },
+    {
+      "linter": "safety",
+      "rule": "unmounted-listener",
+      "file": "lib/features/chat/presentation/widgets/messages/poll/card.dart",
+      "enclosing": "_PollCardState._syncResultsRefresh",
+      "reason": "Checked in source (tyne-chat/tyne#1248, upstream dc9083ab04): the Timer.periodic is the _resultsRefresh field, which _syncResultsRefresh cancels before replacing and dispose() cancels before super.dispose(), so its callback never runs unmounted.",
+      "hash": "38cdc286ac290d5b"
+    },
+    {
+      "linter": "safety",
+      "rule": "unmounted-listener",
+      "file": "lib/features/input/presentation/keybind_scope.dart",
+      "enclosing": "_KeybindScopeState.initState",
+      "reason": "Checked in source (tyne-chat/tyne#1248): a ref.listenManual subscription of a ConsumerState, which Riverpod closes when the state is disposed, so the callback never runs unmounted.",
+      "hash": "6ccafb3f9a087c4f"
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/favorites/providers/copies_provider.dart",
+      "enclosing": "FavoritesCopiesNotifier.build",
+      "symbol": "copier.dispose()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source (tyne-chat/tyne#1248, upstream c7fc3d2818): FavoritesCopier.dispose() cancels two timers and awaits _flushManifest(), which catches every error from the manifest write, so the dropped future cannot fail.",
+      "hash": "38b585c706d42896"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/search/presentation/sheets/message_actions.dart",
+      "enclosing": "showSearchMessageActions",
+      "target": "ref",
+      "count": 4,
+      "reason": "Checked in source (tyne-chat/tyne#1248, upstream 9dcbe5596c): the result tile's ref in the onDelete, onMarkAsUnread and onRemoveAllReactions callbacks. dispatchMessageAction calls the last two synchronously, right after the context.mounted check on the tile's context (the same ConsumerWidget element as ref), and onDelete through _runAfterModalSettles, which checks context.mounted first. What runs after an await reads its providers before it: _deleteSearchResultMessage and showRemoveAllReactionsConfirmSheet (fork fixes, tyne-chat/tyne#946). The quick reaction and emoji picker callbacks, which run while a sheet is open, check context.mounted themselves.",
+      "hash": "0ee2a9d83f9d605c"
     }
   ]
 }
