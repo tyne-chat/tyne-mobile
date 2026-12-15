@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "طلب رمز PIN أو {method} لفتح Tyne",
     "stageJoinClientUnsupportedTyne": "لا يمكن الانضمام إلى قناة المسرح هذه من هذا الاتصال بعد. أعد تشغيل Tyne وحاول مرة أخرى.",
     "messageA11yAccount": "الحساب: {name}",
-    "personaRemoveTagPair": "إزالة زوج العلامات"
+    "personaRemoveTagPair": "إزالة زوج العلامات",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "يحفظ Tyne كل مفضلة كملف على هذا الهاتف، ويحدّث النسخ عندما تضيف مفضلات أو تزيلها. إذا لم يعد الملف الأصلي لمفضلة متاحًا، يمكنك استعادته من هذه النسخة.",
+    "favoriteItemsKeepCopiesTextTyne": "يحفظ Tyne كل مفضلة كملف في مجلد تختاره، ويحدّث المجلد عندما تضيف مفضلات أو تزيلها. إذا لم يعد الملف الأصلي لمفضلة متاحًا، يمكنك استعادته من هذه النسخة.",
+    "favoriteItemsImportNewerTyne": "أُنشئ هذا الأرشيف بإصدار أحدث من Tyne. حدّث التطبيق وحاول مرة أخرى.",
+    "favoriteItemsImportUnreadableTyne": "تتعذّر قراءة هذا الملف. اختر أرشيف مفضلة من Tyne (.zip) أو قائمة روابط (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "تعذّر على Tyne حفظ النسخ على هذا الهاتف. حاول مرة أخرى.",
+    "favoriteItemsCopiesMissingFolderTyne": "لا يستطيع Tyne العثور على المجلد. أعد توصيل القرص أو اختر مجلدًا آخر.",
+    "favoriteItemsCopiesNoPermissionTyne": "لا يملك Tyne إذنًا بالكتابة في هذا المجلد. اختر مجلدًا آخر أو غيّر أذوناته."
 }

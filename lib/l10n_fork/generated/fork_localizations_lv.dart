@@ -1568,4 +1568,32 @@ class ForkLocalizationsLv extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Noņemt birku pāri';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne saglabā katru izlases vienumu kā failu šajā tālrunī un atjaunina kopijas, kad pievienojat vai noņemat izlases vienumus. Ja izlases vienuma oriģinālais fails vairs nav pieejams, to var atjaunot no šīs kopijas.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne saglabā katru izlases vienumu kā failu jūsu izvēlētā mapē un atjaunina mapi, kad pievienojat vai noņemat izlases vienumus. Ja izlases vienuma oriģinālais fails vairs nav pieejams, to var atjaunot no šīs kopijas.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Šis arhīvs izveidots ar jaunāku Tyne versiju. Atjauniniet lietotni un mēģiniet vēlreiz.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Šo failu nevar nolasīt. Izvēlieties Tyne izlases arhīvu (.zip) vai saišu sarakstu (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne neizdevās saglabāt kopijas šajā tālrunī. Mēģiniet vēlreiz.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne nevar atrast mapi. Atkal pievienojiet disku vai izvēlieties citu mapi.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne nav atļauts rakstīt šajā mapē. Izvēlieties citu mapi vai mainiet tās atļaujas.';
 }

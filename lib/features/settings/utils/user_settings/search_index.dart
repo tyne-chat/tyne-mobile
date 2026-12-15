@@ -576,8 +576,8 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     ),
     description: _l(
       (l10n) => isFluxerMobileOs
-          ? l10n.favoriteItemsKeepCopiesTextPhone
-          : l10n.favoriteItemsKeepCopiesText,
+          ? l10n.fork.favoriteItemsKeepCopiesTextPhoneTyne
+          : l10n.fork.favoriteItemsKeepCopiesTextTyne,
     ),
     keywords: [
       _l(

@@ -1550,4 +1550,32 @@ class ForkLocalizationsNb extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Fjern tag-par';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne lagrer hver favoritt som en fil på denne telefonen, og oppdaterer kopiene når du legger til eller fjerner favoritter. Hvis originalfilen til en favoritt ikke lenger er tilgjengelig, kan du gjenopprette den fra denne kopien.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne lagrer hver favoritt som en fil i en mappe du velger, og oppdaterer mappen når du legger til eller fjerner favoritter. Hvis originalfilen til en favoritt ikke lenger er tilgjengelig, kan du gjenopprette den fra denne kopien.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Dette arkivet ble laget med en nyere versjon av Tyne. Oppdater appen og prøv igjen.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Filen kan ikke leses. Velg et favorittarkiv fra Tyne (.zip) eller en liste med lenker (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne kunne ikke lagre kopier på denne telefonen. Prøv igjen.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne finner ikke mappen. Koble til disken igjen eller velg en annen mappe.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne har ikke lov til å skrive til denne mappen. Velg en annen mappe eller endre tillatelsene.';
 }

@@ -1533,4 +1533,32 @@ class ForkLocalizationsId extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Hapus pasangan tag';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne menyimpan setiap favorit sebagai file di ponsel ini dan memperbarui salinannya saat kamu menambahkan atau menghapus favorit. Jika file asli sebuah favorit sudah tidak tersedia, kamu dapat memulihkannya dari salinan ini.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne menyimpan setiap favorit sebagai file di folder pilihanmu dan memperbarui folder itu saat kamu menambahkan atau menghapus favorit. Jika file asli sebuah favorit sudah tidak tersedia, kamu dapat memulihkannya dari salinan ini.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Arsip ini dibuat oleh versi Tyne yang lebih baru. Perbarui aplikasi dan coba lagi.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'File itu tidak dapat dibaca. Pilih arsip favorit Tyne (.zip) atau daftar tautan (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne tidak dapat menyimpan salinan di ponsel ini. Coba lagi.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne tidak dapat menemukan folder. Sambungkan kembali drive atau pilih folder lain.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne tidak diizinkan menulis ke folder ini. Pilih folder lain atau ubah izinnya.';
 }

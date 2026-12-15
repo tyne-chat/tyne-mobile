@@ -1584,4 +1584,32 @@ class ForkLocalizationsSl extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Odstrani par oznak';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne shrani vsak priljubljeni element kot datoteko v ta telefon in posodobi kopije, ko dodate ali odstranite priljubljene. Če izvirna datoteka priljubljenega elementa ni več na voljo, jo lahko obnovite iz te kopije.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne shrani vsak priljubljeni element kot datoteko v mapo, ki jo izberete, in posodobi mapo, ko dodate ali odstranite priljubljene. Če izvirna datoteka priljubljenega elementa ni več na voljo, jo lahko obnovite iz te kopije.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Ta arhiv je ustvarila novejša različica aplikacije Tyne. Posodobite aplikacijo in poskusite znova.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Te datoteke ni mogoče prebrati. Izberite arhiv priljubljenega iz aplikacije Tyne (.zip) ali seznam povezav (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne ni mogel shraniti kopij v ta telefon. Poskusite znova.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne ne najde mape. Znova priklopite pogon ali izberite drugo mapo.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne nima dovoljenja za pisanje v to mapo. Izberite drugo mapo ali spremenite njena dovoljenja.';
 }
