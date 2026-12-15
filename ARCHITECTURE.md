@@ -217,8 +217,9 @@ its media service from any engine (tyne-chat/tyne#210).
   terms and privacy policy as a fallback only once the instance's `.well-known` says so
   (tyne-chat/tyne#1021-#1023).
 - **Updater** (`core/updater`), **inline timestamps** (picker sheet, composer chips, message pills),
-  **quick switcher** additions (persistent recents, notes, threads, the floating button), and the
-  fork's translation catalogues (`l10n_fork/`, used as `l10n.fork.<key>`).
+  **quick switcher** additions (persistent recents, personal notes, names behind an emoji ranked as
+  plain names, one list of every category by rank, the floating button), and the fork's translation
+  catalogues (`l10n_fork/`, used as `l10n.fork.<key>`).
 - **Starts without a screen** (tyne-chat/tyne#210): the push engine, upstream's
   `BackgroundFlutterEngine` since tyne-chat/tyne#1082, leaves audio_service out; release builds keep
   plugins' class names, which its list needed until upstream's `208c471341` (`android/AGENTS.md`,
