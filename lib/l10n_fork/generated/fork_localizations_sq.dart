@@ -1553,4 +1553,32 @@ class ForkLocalizationsSq extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Hiq çiftin e etiketave';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne ruan çdo të preferuar si skedar në këtë telefon dhe i përditëson kopjet kur shton ose heq të preferuara. Nëse skedari origjinal i një të preferuari nuk është më i disponueshëm, mund ta rikthesh nga kjo kopje.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne ruan çdo të preferuar si skedar në një dosje që zgjedh ti dhe e përditëson dosjen kur shton ose heq të preferuara. Nëse skedari origjinal i një të preferuari nuk është më i disponueshëm, mund ta rikthesh nga kjo kopje.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Ky arkiv u krijua nga një version më i ri i Tyne. Përditëso aplikacionin dhe provo përsëri.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Ky skedar nuk lexohet. Zgjidh një arkiv të preferuarash Tyne (.zip) ose një listë lidhjesh (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne nuk arriti t\'i ruajë kopjet në këtë telefon. Provo përsëri.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne nuk e gjen dosjen. Lidhe sërish diskun ose zgjidh një dosje tjetër.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne nuk ka leje të shkruajë në këtë dosje. Zgjidh një dosje tjetër ose ndrysho lejet e saj.';
 }

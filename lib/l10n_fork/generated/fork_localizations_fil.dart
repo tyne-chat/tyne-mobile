@@ -1567,4 +1567,32 @@ class ForkLocalizationsFil extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Alisin ang pares ng tag';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Sine-save ng Tyne ang bawat favorite bilang file sa phone na ito at ina-update ang mga kopya kapag nagdagdag o nag-alis ka ng favorite. Kung hindi na available ang orihinal na file ng isang favorite, maaari mo itong i-restore mula sa kopyang ito.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Sine-save ng Tyne ang bawat favorite bilang file sa folder na pipiliin mo at ina-update ang folder kapag nagdagdag o nag-alis ka ng favorite. Kung hindi na available ang orihinal na file ng isang favorite, maaari mo itong i-restore mula sa kopyang ito.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Ginawa ang archive na ito ng mas bagong bersyon ng Tyne. I-update ang app at subukan ulit.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Hindi mabasa ang file na iyan. Pumili ng archive ng mga favorite ng Tyne (.zip) o listahan ng mga link (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Hindi ma-save ng Tyne ang mga kopya sa phone na ito. Subukan ulit.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Hindi mahanap ng Tyne ang folder. Ikonekta ulit ang drive o pumili ng ibang folder.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Walang pahintulot ang Tyne na magsulat sa folder na ito. Pumili ng ibang folder o baguhin ang mga pahintulot nito.';
 }

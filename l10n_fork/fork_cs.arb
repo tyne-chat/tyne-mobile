@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Vyžadovat PIN nebo {method} pro otevření aplikace Tyne",
     "stageJoinClientUnsupportedTyne": "K tomuto pódiu se z tohoto připojení zatím nelze připojit. Restartujte aplikaci Tyne a zkuste to znovu.",
     "messageA11yAccount": "Účet: {name}",
-    "personaRemoveTagPair": "Odebrat pár značek"
+    "personaRemoveTagPair": "Odebrat pár značek",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne ukládá každou oblíbenou položku jako soubor do tohoto telefonu a aktualizuje kopie, když oblíbené přidáte nebo odeberete. Pokud původní soubor oblíbené položky už není k dispozici, můžete ho obnovit z této kopie.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne ukládá každou oblíbenou položku jako soubor do vámi zvolené složky a aktualizuje ji, když oblíbené přidáte nebo odeberete. Pokud původní soubor oblíbené položky už není k dispozici, můžete ho obnovit z této kopie.",
+    "favoriteItemsImportNewerTyne": "Tento archiv vytvořila novější verze aplikace Tyne. Aktualizujte aplikaci a zkuste to znovu.",
+    "favoriteItemsImportUnreadableTyne": "Tento soubor nelze přečíst. Vyberte archiv oblíbených z aplikace Tyne (.zip) nebo seznam odkazů (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne nemohl uložit kopie do tohoto telefonu. Zkuste to znovu.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne nemůže najít složku. Znovu připojte disk nebo vyberte jinou složku.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nemá oprávnění zapisovat do této složky. Vyberte jinou složku nebo změňte její oprávnění."
 }

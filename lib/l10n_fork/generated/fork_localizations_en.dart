@@ -1539,6 +1539,34 @@ class ForkLocalizationsEn extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Remove tag pair';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne saves every favorite as a file in a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'This archive was made by a newer version of Tyne. Update the app and try again.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'That file can\'t be read. Choose a Tyne favorites archive (.zip) or a list of links (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne couldn\'t save copies on this phone. Try again.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne can\'t find the folder. Reconnect the drive or choose another folder.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne isn\'t allowed to write to this folder. Choose another folder or change its permissions.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3076,6 +3104,34 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
 
   @override
   String get personaRemoveTagPair => 'Remove tag pair';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne saves every favourite as a file on this phone and updates the copies when you add or remove favourites. If the original file of a favourite is no longer available, you can restore it from this copy.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne saves every favourite as a file in a folder you choose and updates the folder when you add or remove favourites. If the original file of a favourite is no longer available, you can restore it from this copy.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'This archive was made by a newer version of Tyne. Update the app and try again.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'That file can\'t be read. Choose a Tyne favourites archive (.zip) or a list of links (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne couldn\'t save copies on this phone. Try again.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne can\'t find the folder. Reconnect the drive or choose another folder.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne isn\'t allowed to write to this folder. Choose another folder or change its permissions.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4613,4 +4669,32 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
 
   @override
   String get personaRemoveTagPair => 'Remove tag pair';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne saves every favorite as a file in a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'This archive was made by a newer version of Tyne. Update the app and try again.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'That file can\'t be read. Choose a Tyne favorites archive (.zip) or a list of links (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne couldn\'t save copies on this phone. Try again.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne can\'t find the folder. Reconnect the drive or choose another folder.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne isn\'t allowed to write to this folder. Choose another folder or change its permissions.';
 }
