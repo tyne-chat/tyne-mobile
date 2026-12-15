@@ -338,12 +338,17 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
+    // Fork: the second Back closes the drawer and stays in the chat, which keeps
+    // taking Back, where upstream leaves for the community's channel list and
+    // hands Back to Android there (the fork's Discord-like phone navigation,
+    // `shell_back_resolver.dart`).
+    expect(container.read(currentRevealSideProvider), RevealSide.main);
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
-      '/channels/guild',
+      '/channels/guild/channel',
     );
     expect(platform.pops, isEmpty);
-    expect(platform.frameworkHandlesBack.last, isFalse);
+    expect(platform.frameworkHandlesBack.last, isTrue);
   });
 
   testWidgets('the dm list keeps blocking back outside android', (
