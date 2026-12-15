@@ -31,6 +31,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/constants.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: fork imports stay below upstream's.
+import 'package:fluxer_app/features/chat/data/message_repository.dart';
+
 Future<void> showSearchMessageActions(
   BuildContext context,
   WidgetRef ref, {
@@ -97,8 +101,13 @@ Future<void> showSearchMessageActions(
     quickReactionChannelId: message.channelId,
     quickReactionGuildId: guildId,
     onQuickReaction: canReact
-        ? (QuickReactionItem item) =>
-              toggleSystemMessageQuickReaction(ref, message, item)
+        ? (QuickReactionItem item) {
+            // Fork: tapped while the sheet is open; the tile under it, and its
+            // WidgetRef, may be gone by then (tyne-chat/tyne#946).
+            if (context.mounted) {
+              toggleSystemMessageQuickReaction(ref, message, item);
+            }
+          }
         : null,
     hostRef: ref,
   );
@@ -164,8 +173,13 @@ Future<void> showSearchMessageActions(
                   ExpressionPickerTab.emojis,
                 ],
                 usageHistory: EmojiUsageHistory.reaction,
-                onEmojiSelected: (FluxerSelectedEmoji emoji) =>
-                    toggleSystemMessageReactionFromEmoji(ref, message, emoji),
+                onEmojiSelected: (FluxerSelectedEmoji emoji) {
+                  // Fork: picked while the picker is open; the tile under it,
+                  // and its WidgetRef, may be gone by then (tyne-chat/tyne#946).
+                  if (context.mounted) {
+                    toggleSystemMessageReactionFromEmoji(ref, message, emoji);
+                  }
+                },
               ),
             )
           : null,
@@ -191,6 +205,11 @@ Future<void> _deleteSearchResultMessage(
   required VoidCallback onDeleted,
 }) async {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+  // Fork: read before the confirmation's await, as the chat's own delete does:
+  // the result's tile can unmount while the sheet is open, and its WidgetRef
+  // with it, which dropped the delete without a word (tyne-chat/tyne#946).
+  final ChatViewModel chat = ref.read(chatViewModelProvider.notifier);
+  final MessageRepository repository = ref.read(messageRepositoryProvider);
   final bool? confirmed = await FluxerConfirmSheet.show(
     context,
     title: l10n.chatMessageDeleteConfirmTitle,
@@ -206,11 +225,12 @@ Future<void> _deleteSearchResultMessage(
   }
   try {
     if (sameChannel) {
-      await ref.read(chatViewModelProvider.notifier).deleteMessage(message.id);
+      await chat.deleteMessage(message.id);
     } else {
-      await ref
-          .read(messageRepositoryProvider)
-          .deleteMessage(channelId: message.channelId, messageId: message.id);
+      await repository.deleteMessage(
+        channelId: message.channelId,
+        messageId: message.id,
+      );
     }
     onDeleted();
   } on Object catch (error) {

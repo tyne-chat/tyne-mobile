@@ -184,6 +184,9 @@ Future<void> _download(
   if (!context.mounted) {
     return;
   }
+  // Fork: read before the download's await; the menu's host can unmount
+  // meanwhile, and its WidgetRef with it (tyne-chat/tyne#946).
+  final Toast toasts = ref.read(toastProvider.notifier);
   try {
     if (item.kind == sdk.FavoriteKind.audio) {
       await downloadChatAttachmentFile(
@@ -200,13 +203,11 @@ Future<void> _download(
       filename: item.filename.isEmpty ? item.name : item.filename,
     );
   } on Object {
-    ref
-        .read(toastProvider.notifier)
-        .show(
-          FluxerToast(
-            message: l10n.favoriteItemsDownloadFailed,
-            variant: FluxerToastVariant.danger,
-          ),
-        );
+    toasts.show(
+      FluxerToast(
+        message: l10n.favoriteItemsDownloadFailed,
+        variant: FluxerToastVariant.danger,
+      ),
+    );
   }
 }
