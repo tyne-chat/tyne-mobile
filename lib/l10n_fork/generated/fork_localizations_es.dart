@@ -1563,6 +1563,34 @@ class ForkLocalizationsEs extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Quitar par de etiquetas';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne guarda cada favorito como un archivo en este teléfono y actualiza las copias cuando añades o quitas favoritos. Si el archivo original de un favorito ya no está disponible, puedes restaurarlo desde esta copia.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne guarda cada favorito como un archivo en la carpeta que elijas y la actualiza cuando añades o quitas favoritos. Si el archivo original de un favorito ya no está disponible, puedes restaurarlo desde esta copia.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Este archivo comprimido se creó con una versión más reciente de Tyne. Actualiza la aplicación e inténtalo de nuevo.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'No se puede leer ese archivo. Elige un archivo comprimido de favoritos de Tyne (.zip) o una lista de enlaces (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne no ha podido guardar las copias en este teléfono. Inténtalo de nuevo.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne no encuentra la carpeta. Vuelve a conectar la unidad o elige otra carpeta.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne no tiene permiso para escribir en esta carpeta. Elige otra carpeta o cambia sus permisos.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3123,4 +3151,32 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
 
   @override
   String get personaRemoveTagPair => 'Quitar par de etiquetas';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne guarda cada favorito como un archivo en este teléfono y actualiza las copias cuando agregas o quitas favoritos. Si el archivo original de un favorito ya no está disponible, puedes restaurarlo desde esta copia.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne guarda cada favorito como un archivo en la carpeta que elijas y la actualiza cuando agregas o quitas favoritos. Si el archivo original de un favorito ya no está disponible, puedes restaurarlo desde esta copia.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Este archivo comprimido se creó con una versión más reciente de Tyne. Actualiza la aplicación e inténtalo de nuevo.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'No se puede leer ese archivo. Elige un archivo comprimido de favoritos de Tyne (.zip) o una lista de enlaces (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne no pudo guardar las copias en este teléfono. Inténtalo de nuevo.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne no encuentra la carpeta. Vuelve a conectar la unidad o elige otra carpeta.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne no tiene permiso para escribir en esta carpeta. Elige otra carpeta o cambia sus permisos.';
 }

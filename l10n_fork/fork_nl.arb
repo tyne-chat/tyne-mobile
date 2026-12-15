@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Pincode of {method} vereisen om Tyne te openen",
     "stageJoinClientUnsupportedTyne": "Je kunt via deze verbinding nog niet deelnemen aan dit podium. Start Tyne opnieuw en probeer het nog eens.",
     "messageA11yAccount": "Account: {name}",
-    "personaRemoveTagPair": "Tagpaar verwijderen"
+    "personaRemoveTagPair": "Tagpaar verwijderen",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne bewaart elke favoriet als bestand op deze telefoon en werkt de kopieën bij als je favorieten toevoegt of verwijdert. Als het originele bestand van een favoriet niet meer beschikbaar is, kun je het herstellen vanuit deze kopie.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne bewaart elke favoriet als bestand in een map die je kiest en werkt de map bij als je favorieten toevoegt of verwijdert. Als het originele bestand van een favoriet niet meer beschikbaar is, kun je het herstellen vanuit deze kopie.",
+    "favoriteItemsImportNewerTyne": "Dit archief is gemaakt met een nieuwere versie van Tyne. Werk de app bij en probeer het opnieuw.",
+    "favoriteItemsImportUnreadableTyne": "Dat bestand kan niet worden gelezen. Kies een Tyne-favorietenarchief (.zip) of een lijst met links (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne kon geen kopieën op deze telefoon opslaan. Probeer het opnieuw.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne kan de map niet vinden. Sluit de schijf opnieuw aan of kies een andere map.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne mag niet naar deze map schrijven. Kies een andere map of wijzig de rechten."
 }

@@ -1556,4 +1556,32 @@ class ForkLocalizationsFi extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Poista tunnistepari';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne tallentaa jokaisen suosikin tiedostona tähän puhelimeen ja päivittää kopiot, kun lisäät tai poistat suosikkeja. Jos suosikin alkuperäinen tiedosto ei ole enää saatavilla, voit palauttaa sen tästä kopiosta.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne tallentaa jokaisen suosikin tiedostona valitsemaasi kansioon ja päivittää kansion, kun lisäät tai poistat suosikkeja. Jos suosikin alkuperäinen tiedosto ei ole enää saatavilla, voit palauttaa sen tästä kopiosta.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Tämä arkisto on tehty Tyne-sovelluksen uudemmalla versiolla. Päivitä sovellus ja yritä uudelleen.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Tiedostoa ei voi lukea. Valitse Tyne-sovelluksen suosikkiarkisto (.zip) tai linkkiluettelo (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne ei voinut tallentaa kopioita tähän puhelimeen. Yritä uudelleen.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne ei löydä kansiota. Kytke asema uudelleen tai valitse toinen kansio.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne-sovelluksella ei ole lupaa kirjoittaa tähän kansioon. Valitse toinen kansio tai muuta sen oikeuksia.';
 }
