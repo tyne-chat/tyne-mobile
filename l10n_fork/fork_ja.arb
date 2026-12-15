@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Tyne を開くときに PIN または {method} を要求",
     "stageJoinClientUnsupportedTyne": "この接続からはまだこのステージに参加できません。Tyne を再起動して、もう一度お試しください。",
     "messageA11yAccount": "アカウント: {name}",
-    "personaRemoveTagPair": "タグのペアを削除"
+    "personaRemoveTagPair": "タグのペアを削除",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne はすべてのお気に入りをファイルとしてこのスマートフォンに保存し、お気に入りを追加または削除するとコピーを更新します。お気に入りの元のファイルが利用できなくなった場合は、このコピーから復元できます。",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne はすべてのお気に入りをファイルとして選んだフォルダーに保存し、お気に入りを追加または削除するとフォルダーを更新します。お気に入りの元のファイルが利用できなくなった場合は、このコピーから復元できます。",
+    "favoriteItemsImportNewerTyne": "このアーカイブは新しいバージョンの Tyne で作成されています。アプリを更新してもう一度お試しください。",
+    "favoriteItemsImportUnreadableTyne": "このファイルを読み込めません。Tyne のお気に入りアーカイブ (.zip) またはリンクの一覧 (.txt) を選択してください。",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne はこのスマートフォンにコピーを保存できませんでした。もう一度お試しください。",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne がフォルダーを見つけられません。ドライブを接続し直すか、別のフォルダーを選択してください。",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne にはこのフォルダーへの書き込み権限がありません。別のフォルダーを選択するか、権限を変更してください。"
 }

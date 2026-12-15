@@ -116,8 +116,7 @@ abstract class ForkLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -125,9 +124,7 @@ abstract class ForkLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2602,6 +2599,48 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'Remove tag pair'**
   String get personaRemoveTagPair;
+
+  /// Description of the switch that keeps copies of favorites on this phone, also shown in the settings search. Replaces upstream's favoriteItemsKeepCopiesTextPhone, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.'**
+  String get favoriteItemsKeepCopiesTextPhoneTyne;
+
+  /// Description of the switch that keeps copies of favorites on this computer, also shown in the settings search. Replaces upstream's favoriteItemsKeepCopiesText, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne saves every favorite as a file in a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.'**
+  String get favoriteItemsKeepCopiesTextTyne;
+
+  /// Toast when the favorites archive has a newer format version. Replaces upstream's favoriteItemsImportNewer, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'This archive was made by a newer version of Tyne. Update the app and try again.'**
+  String get favoriteItemsImportNewerTyne;
+
+  /// Toast when the chosen import file is not a favorites archive. Replaces upstream's favoriteItemsImportUnreadable, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'That file can\'t be read. Choose a Tyne favorites archive (.zip) or a list of links (.txt).'**
+  String get favoriteItemsImportUnreadableTyne;
+
+  /// Error when copies of favorites can't be saved on a phone for another reason. Replaces upstream's favoriteItemsCopiesSaveFailedPhone, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne couldn\'t save copies on this phone. Try again.'**
+  String get favoriteItemsCopiesSaveFailedPhoneTyne;
+
+  /// Error when the folder for copies of favorites is gone, for example an unplugged drive. Replaces upstream's favoriteItemsCopiesMissingFolder, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne can\'t find the folder. Reconnect the drive or choose another folder.'**
+  String get favoriteItemsCopiesMissingFolderTyne;
+
+  /// Error when the folder for copies of favorites cannot be written to. Replaces upstream's favoriteItemsCopiesNoPermission, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne isn\'t allowed to write to this folder. Choose another folder or change its permissions.'**
+  String get favoriteItemsCopiesNoPermissionTyne;
 }
 
 class _ForkLocalizationsDelegate
