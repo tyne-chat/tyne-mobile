@@ -1585,4 +1585,32 @@ class ForkLocalizationsCs extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Odebrat pár značek';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne ukládá každou oblíbenou položku jako soubor do tohoto telefonu a aktualizuje kopie, když oblíbené přidáte nebo odeberete. Pokud původní soubor oblíbené položky už není k dispozici, můžete ho obnovit z této kopie.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne ukládá každou oblíbenou položku jako soubor do vámi zvolené složky a aktualizuje ji, když oblíbené přidáte nebo odeberete. Pokud původní soubor oblíbené položky už není k dispozici, můžete ho obnovit z této kopie.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Tento archiv vytvořila novější verze aplikace Tyne. Aktualizujte aplikaci a zkuste to znovu.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Tento soubor nelze přečíst. Vyberte archiv oblíbených z aplikace Tyne (.zip) nebo seznam odkazů (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne nemohl uložit kopie do tohoto telefonu. Zkuste to znovu.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne nemůže najít složku. Znovu připojte disk nebo vyberte jinou složku.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne nemá oprávnění zapisovat do této složky. Vyberte jinou složku nebo změňte její oprávnění.';
 }

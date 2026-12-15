@@ -21,6 +21,10 @@ import 'package:riverpod/src/framework.dart' show Override;
 import '../../../helpers/test_l10n.dart';
 import '../support/favorite_fixtures.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: fork imports stay below upstream's.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class _Fetcher extends FavoritesFileFetcher {
   @override
   Future<bool> downloadTo(FavoriteItemWire wire, String target) async {
@@ -155,6 +159,7 @@ void main() {
       read: () async => Uint8List.fromList(<int>[0x50, 0x4b, 1, 2, 3]),
       progressToast: false,
     );
-    expect(_toast(container), testL10n.favoriteItemsImportUnreadable);
+    // Fork: Tyne's own wording names Tyne, not Fluxer (tyne-chat/tyne#1067).
+    expect(_toast(container), testL10n.fork.favoriteItemsImportUnreadableTyne);
   });
 }

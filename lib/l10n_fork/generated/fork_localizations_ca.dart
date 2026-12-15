@@ -1585,4 +1585,32 @@ class ForkLocalizationsCa extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Elimina el parell d’etiquetes';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne desa cada preferit com a fitxer en aquest telèfon i actualitza les còpies quan afegeixes o treus preferits. Si el fitxer original d\'un preferit ja no està disponible, el pots restaurar des d\'aquesta còpia.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne desa cada preferit com a fitxer en una carpeta que triïs i l\'actualitza quan afegeixes o treus preferits. Si el fitxer original d\'un preferit ja no està disponible, el pots restaurar des d\'aquesta còpia.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Aquest arxiu es va crear amb una versió més recent de Tyne. Actualitza l\'aplicació i torna-ho a provar.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'No es pot llegir aquest fitxer. Tria un arxiu de preferits de Tyne (.zip) o una llista d\'enllaços (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne no ha pogut desar les còpies en aquest telèfon. Torna-ho a provar.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne no troba la carpeta. Torna a connectar la unitat o tria una altra carpeta.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne no té permís per escriure en aquesta carpeta. Tria una altra carpeta o canvia\'n els permisos.';
 }
