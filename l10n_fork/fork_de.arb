@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "PIN oder {method} zum Öffnen von Tyne verlangen",
     "stageJoinClientUnsupportedTyne": "Über diese Verbindung kannst du dieser Stage noch nicht beitreten. Starte Tyne neu und versuche es erneut.",
     "messageA11yAccount": "Account: {name}",
-    "personaRemoveTagPair": "Tag-Paar entfernen"
+    "personaRemoveTagPair": "Tag-Paar entfernen",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne speichert jeden Favoriten als Datei auf diesem Telefon und aktualisiert die Kopien, wenn du Favoriten hinzufügst oder entfernst. Ist die Originaldatei eines Favoriten nicht mehr verfügbar, kannst du sie aus dieser Kopie wiederherstellen.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne speichert jeden Favoriten als Datei in einem Ordner deiner Wahl und aktualisiert den Ordner, wenn du Favoriten hinzufügst oder entfernst. Ist die Originaldatei eines Favoriten nicht mehr verfügbar, kannst du sie aus dieser Kopie wiederherstellen.",
+    "favoriteItemsImportNewerTyne": "Dieses Archiv wurde mit einer neueren Version von Tyne erstellt. Aktualisiere die App und versuche es erneut.",
+    "favoriteItemsImportUnreadableTyne": "Diese Datei kann nicht gelesen werden. Wähle ein Tyne-Favoritenarchiv (.zip) oder eine Liste von Links (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne konnte keine Kopien auf diesem Telefon speichern. Versuche es erneut.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne findet den Ordner nicht. Schließe das Laufwerk wieder an oder wähle einen anderen Ordner.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne darf in diesen Ordner nicht schreiben. Wähle einen anderen Ordner oder ändere seine Berechtigungen."
 }

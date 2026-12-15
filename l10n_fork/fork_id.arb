@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Wajibkan PIN atau {method} untuk membuka Tyne",
     "stageJoinClientUnsupportedTyne": "Belum bisa bergabung ke panggung ini dari koneksi ini. Mulai ulang Tyne dan coba lagi.",
     "messageA11yAccount": "Akun: {name}",
-    "personaRemoveTagPair": "Hapus pasangan tag"
+    "personaRemoveTagPair": "Hapus pasangan tag",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne menyimpan setiap favorit sebagai file di ponsel ini dan memperbarui salinannya saat kamu menambahkan atau menghapus favorit. Jika file asli sebuah favorit sudah tidak tersedia, kamu dapat memulihkannya dari salinan ini.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne menyimpan setiap favorit sebagai file di folder pilihanmu dan memperbarui folder itu saat kamu menambahkan atau menghapus favorit. Jika file asli sebuah favorit sudah tidak tersedia, kamu dapat memulihkannya dari salinan ini.",
+    "favoriteItemsImportNewerTyne": "Arsip ini dibuat oleh versi Tyne yang lebih baru. Perbarui aplikasi dan coba lagi.",
+    "favoriteItemsImportUnreadableTyne": "File itu tidak dapat dibaca. Pilih arsip favorit Tyne (.zip) atau daftar tautan (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne tidak dapat menyimpan salinan di ponsel ini. Coba lagi.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne tidak dapat menemukan folder. Sambungkan kembali drive atau pilih folder lain.",
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne tidak diizinkan menulis ke folder ini. Pilih folder lain atau ubah izinnya."
 }

@@ -1559,4 +1559,32 @@ class ForkLocalizationsHu extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Címkepár eltávolítása';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'A Tyne minden kedvencet fájlként ment erre a telefonra, és frissíti a másolatokat, amikor kedvenceket adsz hozzá vagy távolítasz el. Ha egy kedvenc eredeti fájlja már nem érhető el, visszaállíthatod ebből a másolatból.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'A Tyne minden kedvencet fájlként ment egy általad választott mappába, és frissíti a mappát, amikor kedvenceket adsz hozzá vagy távolítasz el. Ha egy kedvenc eredeti fájlja már nem érhető el, visszaállíthatod ebből a másolatból.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Ezt az archívumot a Tyne egy újabb verziója készítette. Frissítsd az alkalmazást, és próbáld újra.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'A fájl nem olvasható. Válassz egy Tyne kedvencarchívumot (.zip) vagy egy linklistát (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'A Tyne nem tudta menteni a másolatokat erre a telefonra. Próbáld újra.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'A Tyne nem találja a mappát. Csatlakoztasd újra a meghajtót, vagy válassz másik mappát.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'A Tyne nem írhat ebbe a mappába. Válassz másik mappát, vagy módosítsd az engedélyeit.';
 }
