@@ -4,6 +4,10 @@ import 'package:fluxer_app/features/favorites/utils/copies_status.dart';
 
 import '../../../helpers/test_l10n.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: fork imports stay below upstream's.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 void main() {
   test('phones say phone in the heading and status', () {
     const FavoritesCopiesState phone = FavoritesCopiesState(
@@ -40,7 +44,8 @@ void main() {
     ]) {
       expect(
         favoritesCopiesErrorText(testL10n, error, phone: true),
-        testL10n.favoriteItemsCopiesSaveFailedPhone,
+        // Fork: Tyne's own wording names Tyne, not Fluxer (tyne-chat/tyne#1067).
+        testL10n.fork.favoriteItemsCopiesSaveFailedPhoneTyne,
       );
     }
   });

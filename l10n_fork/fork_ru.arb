@@ -402,5 +402,12 @@
     "appLockRowDescriptionWithBiometricTyne": "Запрашивать PIN-код или {method} для открытия Tyne",
     "stageJoinClientUnsupportedTyne": "К этой трибуне пока нельзя подключиться через это соединение. Перезапустите Tyne и попробуйте ещё раз.",
     "messageA11yAccount": "Аккаунт: {name}",
-    "personaRemoveTagPair": "Удалить пару тегов"
+    "personaRemoveTagPair": "Удалить пару тегов",
+    "favoriteItemsKeepCopiesTextPhoneTyne": "Tyne сохраняет каждый элемент избранного как файл на этом телефоне и обновляет копии, когда вы добавляете или удаляете избранное. Если исходный файл элемента больше недоступен, его можно восстановить из этой копии.",
+    "favoriteItemsKeepCopiesTextTyne": "Tyne сохраняет каждый элемент избранного как файл в выбранной вами папке и обновляет папку, когда вы добавляете или удаляете избранное. Если исходный файл элемента больше недоступен, его можно восстановить из этой копии.",
+    "favoriteItemsImportNewerTyne": "Этот архив создан более новой версией Tyne. Обновите приложение и повторите попытку.",
+    "favoriteItemsImportUnreadableTyne": "Не удаётся прочитать этот файл. Выберите архив избранного Tyne (.zip) или список ссылок (.txt).",
+    "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne не удалось сохранить копии на этом телефоне. Повторите попытку.",
+    "favoriteItemsCopiesMissingFolderTyne": "Tyne не может найти папку. Подключите диск снова или выберите другую папку.",
+    "favoriteItemsCopiesNoPermissionTyne": "У Tyne нет прав на запись в эту папку. Выберите другую папку или измените её права доступа."
 }

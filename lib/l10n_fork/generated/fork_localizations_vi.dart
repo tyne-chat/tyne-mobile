@@ -1531,4 +1531,32 @@ class ForkLocalizationsVi extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'Xóa cặp thẻ';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne lưu mỗi mục yêu thích thành một tệp trên điện thoại này và cập nhật các bản sao khi bạn thêm hoặc xóa mục yêu thích. Nếu tệp gốc của một mục yêu thích không còn nữa, bạn có thể khôi phục từ bản sao này.';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne lưu mỗi mục yêu thích thành một tệp trong thư mục bạn chọn và cập nhật thư mục khi bạn thêm hoặc xóa mục yêu thích. Nếu tệp gốc của một mục yêu thích không còn nữa, bạn có thể khôi phục từ bản sao này.';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'Tệp lưu trữ này được tạo bởi phiên bản Tyne mới hơn. Hãy cập nhật ứng dụng và thử lại.';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'Không thể đọc tệp này. Hãy chọn tệp lưu trữ mục yêu thích của Tyne (.zip) hoặc danh sách liên kết (.txt).';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne không thể lưu bản sao trên điện thoại này. Hãy thử lại.';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne không tìm thấy thư mục. Hãy kết nối lại ổ đĩa hoặc chọn thư mục khác.';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne không có quyền ghi vào thư mục này. Hãy chọn thư mục khác hoặc thay đổi quyền của nó.';
 }

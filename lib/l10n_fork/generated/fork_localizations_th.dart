@@ -1520,4 +1520,32 @@ class ForkLocalizationsTh extends ForkLocalizations {
 
   @override
   String get personaRemoveTagPair => 'ลบคู่แท็ก';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhoneTyne =>
+      'Tyne บันทึกรายการโปรดแต่ละรายการเป็นไฟล์ในโทรศัพท์เครื่องนี้ และอัปเดตสำเนาเมื่อคุณเพิ่มหรือนำรายการโปรดออก หากไฟล์ต้นฉบับของรายการโปรดไม่พร้อมใช้งานแล้ว คุณกู้คืนได้จากสำเนานี้';
+
+  @override
+  String get favoriteItemsKeepCopiesTextTyne =>
+      'Tyne บันทึกรายการโปรดแต่ละรายการเป็นไฟล์ในโฟลเดอร์ที่คุณเลือก และอัปเดตโฟลเดอร์เมื่อคุณเพิ่มหรือนำรายการโปรดออก หากไฟล์ต้นฉบับของรายการโปรดไม่พร้อมใช้งานแล้ว คุณกู้คืนได้จากสำเนานี้';
+
+  @override
+  String get favoriteItemsImportNewerTyne =>
+      'ไฟล์เก็บถาวรนี้สร้างโดย Tyne เวอร์ชันใหม่กว่า โปรดอัปเดตแอปแล้วลองอีกครั้ง';
+
+  @override
+  String get favoriteItemsImportUnreadableTyne =>
+      'อ่านไฟล์นี้ไม่ได้ เลือกไฟล์เก็บถาวรรายการโปรดของ Tyne (.zip) หรือรายการลิงก์ (.txt)';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhoneTyne =>
+      'Tyne บันทึกสำเนาลงในโทรศัพท์เครื่องนี้ไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get favoriteItemsCopiesMissingFolderTyne =>
+      'Tyne หาโฟลเดอร์ไม่พบ เชื่อมต่อไดรฟ์อีกครั้งหรือเลือกโฟลเดอร์อื่น';
+
+  @override
+  String get favoriteItemsCopiesNoPermissionTyne =>
+      'Tyne ไม่ได้รับอนุญาตให้เขียนลงโฟลเดอร์นี้ เลือกโฟลเดอร์อื่นหรือเปลี่ยนสิทธิ์ของโฟลเดอร์';
 }
