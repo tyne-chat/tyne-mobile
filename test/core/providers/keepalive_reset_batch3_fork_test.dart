@@ -28,8 +28,9 @@ import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/quick_switcher/data/quick_switcher_repository.dart';
-import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_state.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/recent_channel_visit.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/unread_channel.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_providers.dart';
@@ -203,6 +204,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       container.read(quickSwitcherProvider.notifier).open(testL10n);
+      expect(container.read(quickSwitcherProvider).results, isEmpty);
+      // This open()'s warm-up reads the database too; let it finish, before
+      // the container is disposed, and check that it brings nothing back.
+      await pumpEventQueue();
       expect(container.read(quickSwitcherProvider).results, isEmpty);
     },
   );
