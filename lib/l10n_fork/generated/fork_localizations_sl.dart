@@ -1612,4 +1612,18 @@ class ForkLocalizationsSl extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne nima dovoljenja za pisanje v to mapo. Izberite drugo mapo ali spremenite njena dovoljenja.';
+
+  @override
+  String get backupCodesGenerateNew => 'Ustvari nove kode';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Pridobi nov nabor rezervnih kod za obnovitev računa. Stare kode prenehajo delovati.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Znova ustvari rezervne kode';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'S tem obstoječe rezervne kode postanejo neveljavne in ustvarijo se nove.';
 }

@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "לא ניתן לקרוא את הקובץ. יש לבחור ארכיון מועדפים של Tyne (.zip) או רשימת קישורים (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne לא הצליחה לשמור עותקים בטלפון הזה. יש לנסות שוב.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne לא מוצאת את התיקייה. יש לחבר מחדש את הכונן או לבחור תיקייה אחרת.",
-    "favoriteItemsCopiesNoPermissionTyne": "ל-Tyne אין הרשאה לכתוב בתיקייה הזו. יש לבחור תיקייה אחרת או לשנות את ההרשאות שלה."
+    "favoriteItemsCopiesNoPermissionTyne": "ל-Tyne אין הרשאה לכתוב בתיקייה הזו. יש לבחור תיקייה אחרת או לשנות את ההרשאות שלה.",
+    "backupCodesGenerateNew": "יצירת קודים חדשים",
+    "backupCodesGenerateNewDescription": "קבלת סט חדש של קודי גיבוי לשחזור החשבון. הקודים הישנים יפסיקו לעבוד.",
+    "backupCodesRegenerateTitle": "יצירה מחדש של קודי גיבוי",
+    "backupCodesRegenerateDescription": "פעולה זו תבטל את קודי הגיבוי הקיימים שלך ותיצור קודים חדשים."
 }

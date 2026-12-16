@@ -1527,4 +1527,18 @@ class ForkLocalizationsJa extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne にはこのフォルダーへの書き込み権限がありません。別のフォルダーを選択するか、権限を変更してください。';
+
+  @override
+  String get backupCodesGenerateNew => '新しいコードを生成';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'アカウント復旧用のバックアップコードを新しく発行します。古いコードは使えなくなります。';
+
+  @override
+  String get backupCodesRegenerateTitle => 'バックアップコードを再生成';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      '既存のバックアップコードは無効になり、新しいコードが生成されます。';
 }
