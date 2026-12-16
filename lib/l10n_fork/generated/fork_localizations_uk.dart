@@ -1619,4 +1619,18 @@ class ForkLocalizationsUk extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne не має дозволу записувати в цю теку. Виберіть іншу теку або змініть її дозволи.';
+
+  @override
+  String get backupCodesGenerateNew => 'Згенерувати нові коди';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Отримайте новий набір резервних кодів для відновлення облікового запису. Старі коди перестануть працювати.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Згенерувати резервні коди повторно';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Це анулює ваші наявні резервні коди та згенерує нові.';
 }

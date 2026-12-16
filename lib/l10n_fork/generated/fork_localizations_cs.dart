@@ -1613,4 +1613,18 @@ class ForkLocalizationsCs extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne nemá oprávnění zapisovat do této složky. Vyberte jinou složku nebo změňte její oprávnění.';
+
+  @override
+  String get backupCodesGenerateNew => 'Vygenerovat nové kódy';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Získejte novou sadu záložních kódů pro obnovení účtu. Staré kódy přestanou fungovat.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Znovu vygenerovat záložní kódy';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Tímto zneplatníte stávající záložní kódy a vygenerujete nové.';
 }
