@@ -501,6 +501,11 @@ class _ChatInlineVideoPlayerState extends ConsumerState<ChatInlineVideoPlayer> {
   }
 
   void _showControlsTemporarily() {
+    // Fork: callers come here after awaiting the player, and the video can
+    // scroll away meanwhile; ref.read below would throw (tyne-chat/tyne#1254).
+    if (!mounted) {
+      return;
+    }
     if (!_showControls && mounted) {
       setState(() {
         _showControls = true;
