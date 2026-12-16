@@ -51,6 +51,15 @@ typedef AsyncRefEmit =
 /// `mounted:`, `context:`), links them too, and every construction must pass
 /// closures returning one owner's handles, or it is reported. Known gap: an
 /// extension in another file on a forwarder or holder is not linked.
+///
+/// A call after an `await` to a getter or method of the same class, mixin or
+/// extension whose body reads a tracked ref before its own first await
+/// (directly or through another such member) counts as a read of that ref at
+/// the call site, unless a `mounted` guard of the same owner dominates the
+/// call; a tear-off is not a call (tyne-chat/tyne#1254). Known gaps: members
+/// of other classes, inherited members, calls between a class and its
+/// extensions, setters, and classes that hold no ref of their own are not
+/// followed.
 void runAsyncRefPass(DartFileIR ir, AsyncRefEmit emit) {
   final CompilationUnit? unit = ir.activeUnit;
   final LineInfo? lineInfo = ir.activeLineInfo;
@@ -340,6 +349,12 @@ class _RefScope {
   /// field's handles, so they share [_forwardOwner] (tyne-chat/tyne#1229).
   final Set<String> forwardedHandles;
 
+  /// Getters and methods of the class this scope belongs to whose body reads
+  /// one of its refs, directly or through another such member, by name
+  /// (tyne-chat/tyne#1254). Filled when the class is entered; see
+  /// [lookupRefMember].
+  final Map<String, _RefMember> refMembers = <String, _RefMember>{};
+
   final Set<Element> _trackedElements = <Element>{};
   final Set<Element> _blockedElements = <Element>{};
   final Set<String> _trackedNames = <String>{};
@@ -509,6 +524,10 @@ class _RefScope {
     _blockedNames.add(name);
     return null;
   }
+
+  /// The member [name] of the enclosing class that reads a ref, if any.
+  _RefMember? lookupRefMember(String name) =>
+      refMembers[name] ?? parent?.lookupRefMember(name);
 
   bool isTrackedElement(Element? el) {
     if (el == null) {
@@ -755,6 +774,32 @@ class _RefScope {
   }
 }
 
+/// A getter or method that reads a ref of its class when it runs: calling it
+/// after an `await` reads that ref there (tyne-chat/tyne#1254).
+class _RefMember {
+  const _RefMember({
+    required this.owner,
+    required this.refName,
+    required this.isGetter,
+  });
+
+  /// The owner key of the ref it reads, as a direct read would have.
+  final String? owner;
+
+  /// The ref's name as written in the member (`_ref`, `ref`).
+  final String refName;
+  final bool isGetter;
+}
+
+/// A read that the probe of a member body would have reported.
+class _ProbeHit {
+  const _ProbeHit(this.node, this.refName, this.owner);
+
+  final AstNode node;
+  final String refName;
+  final String? owner;
+}
+
 bool _looksLikeWidgetRefParam(FormalParameter param) =>
     _isWidgetRefTypeAnnotation(param.type);
 
@@ -807,6 +852,10 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
   _RefScope _scope = _RefScope();
   final Set<String> _reportedKeys = <String>{};
 
+  /// While a member body is probed for ref reads ([_probeMember]), what it
+  /// would report goes here instead of out.
+  List<_ProbeHit>? _probeHits;
+
   @override
   void visitCompilationUnit(CompilationUnit node) {
     _consumerStateClassNames.clear();
@@ -841,6 +890,7 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
     Set<String> refFields,
     void Function() body, {
     Set<String> forwardedHandles = const <String>{},
+    NodeList<ClassMember>? members,
   }) {
     final _RefScope prevScope = _scope;
     _scope = _scope.child(
@@ -852,6 +902,9 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
       _enclosingStack.add(name);
     }
     try {
+      if (members != null) {
+        _collectRefMembers(members);
+      }
       body();
     } finally {
       if (name != null) {
@@ -877,6 +930,9 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
   /// its `ref`, so the closures it is built with must return the `ref`,
   /// `mounted` and `context` (when given) of one owner (tyne-chat/tyne#1229).
   void _checkHandleHolderConstruction(Expression node) {
+    if (_probeHits != null) {
+      return;
+    }
     final ArgumentList args;
     final String type;
     final ConstructorElement? ctor;
@@ -989,6 +1045,7 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
       forwardedHandles: body is BlockClassBody && !isConsumer
           ? _collectForwardedHandles(body.members)
           : const <String>{},
+      members: body is BlockClassBody ? body.members : null,
     );
   }
 
@@ -1010,6 +1067,7 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
       forwardedHandles: body is BlockClassBody && !isConsumer
           ? _collectForwardedHandles(body.members)
           : const <String>{},
+      members: body is BlockClassBody ? body.members : null,
     );
   }
 
@@ -1040,6 +1098,7 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
       forwardedHandles: !isConsumer && onNamedType != null
           ? _forwardingClassHandles[onNamedType.name.lexeme] ?? const <String>{}
           : const <String>{},
+      members: body is BlockClassBody ? body.members : null,
     );
   }
 
@@ -1111,14 +1170,26 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
     ).runBody(body);
   }
 
-  void _reportUnsafeRef(AstNode node, String refName) {
+  void _reportUnsafeRef(
+    AstNode node,
+    String refName, {
+    String? owner,
+    String? via,
+  }) {
+    final List<_ProbeHit>? probeHits = _probeHits;
+    if (probeHits != null) {
+      probeHits.add(_ProbeHit(node, refName, owner));
+      return;
+    }
     final CharacterLocation loc = lineInfo.getLocation(node.offset);
     final String key = '${loc.lineNumber}:${loc.columnNumber}:$refName';
     if (!_reportedKeys.add(key)) {
       return;
     }
-    final String msg =
-        "WidgetRef '$refName' used across an async gap without a mounted check";
+    final String msg = via == null
+        ? "WidgetRef '$refName' used across an async gap without a mounted check"
+        : "WidgetRef '$refName' used across an async gap without a mounted "
+              "check, through '$via'";
     final String enclosing = _currentEnclosing;
     final String formatted =
         '${ir.sourceUnit.file}:${loc.lineNumber}:${loc.columnNumber}: '
@@ -1132,10 +1203,245 @@ class _AsyncRefPassRunner extends RecursiveAstVisitor<void> {
       formatted: formatted,
       ignoreKinds: _kIgnoreKinds,
       enclosing: enclosing,
-      symbol: refName,
+      symbol: via ?? refName,
       target: refName,
     );
   }
+
+  /// Finds the getters and methods of the class just entered whose body reads
+  /// one of its refs when it runs, and records them in the class's scope
+  /// (tyne-chat/tyne#1254). Each member body is probed as if it ran after an
+  /// `await`; a read it would report there, of a ref that is not its own
+  /// parameter or local, makes the member a ref reader. Members that call one
+  /// count too, found again until nothing changes. Only classes with a ref of
+  /// their own (a `ConsumerState`, a `WidgetRef` field or getter, forwarded
+  /// handles) are probed.
+  void _collectRefMembers(NodeList<ClassMember> members) {
+    final _RefScope classScope = _scope;
+    if (!classScope.isConsumerStateHost &&
+        classScope.instanceRefFields.isEmpty &&
+        classScope.forwardedHandles.isEmpty) {
+      return;
+    }
+    final List<MethodDeclaration> candidates = <MethodDeclaration>[
+      for (final ClassMember m in members)
+        if (m is MethodDeclaration &&
+            !m.isStatic &&
+            !m.isSetter &&
+            !m.isOperator &&
+            m.body is! EmptyFunctionBody &&
+            m.body is! NativeFunctionBody &&
+            m.body.star == null &&
+            !_kHandleNames.contains(m.name.lexeme) &&
+            !classScope.instanceRefFields.contains(m.name.lexeme))
+          m,
+    ];
+    bool changed = true;
+    while (changed) {
+      changed = false;
+      for (final MethodDeclaration m in candidates) {
+        final String name = m.name.lexeme;
+        if (classScope.refMembers.containsKey(name)) {
+          continue;
+        }
+        final _RefMember? found = _probeMember(m, classScope);
+        if (found != null) {
+          classScope.refMembers[name] = found;
+          changed = true;
+        }
+      }
+    }
+  }
+
+  _RefMember? _probeMember(MethodDeclaration m, _RefScope classScope) {
+    final List<_ProbeHit> hits = <_ProbeHit>[];
+    final List<_ProbeHit>? prevHits = _probeHits;
+    final _RefScope prevScope = _scope;
+    final _RefScope memberScope = classScope.child()
+      ..trackParameters(m.parameters);
+    _probeHits = hits;
+    _scope = memberScope;
+    try {
+      _CfgAsyncBodyAnalyzer(
+        this,
+        memberScope,
+        isAsyncStar: false,
+      ).runBody(m.body, initialEntry: const _FlowState(sawAwait: true));
+    } finally {
+      _probeHits = prevHits;
+      _scope = prevScope;
+    }
+    // An async member runs synchronously only up to its first `await`; a read
+    // after that is its own gap, which the member's own analysis reports.
+    final int limit = _isAsyncBody(m.body)
+        ? _firstAwaitOffset(m.body)
+        : m.body.end;
+    final Set<String> locals = _declaredLocalNames(m);
+    _ProbeHit? first;
+    for (final _ProbeHit hit in hits) {
+      if (hit.node.offset >= limit || _rootIsLocal(hit.node, locals)) {
+        continue;
+      }
+      if (first == null || hit.node.offset < first.node.offset) {
+        first = hit;
+      }
+    }
+    if (first == null) {
+      return null;
+    }
+    return _RefMember(
+      owner: first.owner,
+      refName: first.refName,
+      isGetter: m.isGetter,
+    );
+  }
+}
+
+const Set<String> _kHandleNames = <String>{'ref', 'context', 'mounted'};
+
+/// Where the first `await` (or `await for`) of [body] starts, outside nested
+/// functions; the end of [body] when it has none.
+int _firstAwaitOffset(FunctionBody body) {
+  final _FirstAwaitFinder finder = _FirstAwaitFinder(body.end);
+  body.visitChildren(finder);
+  return finder.offset;
+}
+
+class _FirstAwaitFinder extends RecursiveAstVisitor<void> {
+  _FirstAwaitFinder(this.offset);
+
+  int offset;
+
+  void _note(AstNode node) {
+    if (node.offset < offset) {
+      offset = node.offset;
+    }
+  }
+
+  @override
+  void visitFunctionExpression(FunctionExpression node) {}
+
+  @override
+  void visitAwaitExpression(AwaitExpression node) {
+    _note(node);
+    super.visitAwaitExpression(node);
+  }
+
+  @override
+  void visitForStatement(ForStatement node) {
+    if (node.awaitKeyword != null) {
+      _note(node);
+    }
+    super.visitForStatement(node);
+  }
+
+  @override
+  void visitForElement(ForElement node) {
+    if (node.awaitKeyword != null) {
+      _note(node);
+    }
+    super.visitForElement(node);
+  }
+}
+
+/// The names [m] declares for itself (parameters, locals, loop and catch
+/// variables, local functions), for reads the analyzer could not resolve.
+Set<String> _declaredLocalNames(MethodDeclaration m) {
+  final _LocalNameCollector collector = _LocalNameCollector();
+  m.parameters?.accept(collector);
+  m.body.accept(collector);
+  return collector.names;
+}
+
+class _LocalNameCollector extends RecursiveAstVisitor<void> {
+  final Set<String> names = <String>{};
+
+  @override
+  void visitFormalParameterList(FormalParameterList node) {
+    for (final FormalParameter p in node.parameters) {
+      final Token? name = p.name;
+      if (name != null) {
+        names.add(name.lexeme);
+      }
+    }
+    super.visitFormalParameterList(node);
+  }
+
+  @override
+  void visitVariableDeclaration(VariableDeclaration node) {
+    names.add(node.name.lexeme);
+    super.visitVariableDeclaration(node);
+  }
+
+  @override
+  void visitDeclaredIdentifier(DeclaredIdentifier node) {
+    names.add(node.name.lexeme);
+    super.visitDeclaredIdentifier(node);
+  }
+
+  @override
+  void visitDeclaredVariablePattern(DeclaredVariablePattern node) {
+    names.add(node.name.lexeme);
+    super.visitDeclaredVariablePattern(node);
+  }
+
+  @override
+  void visitCatchClause(CatchClause node) {
+    final CatchClauseParameter? e = node.exceptionParameter;
+    final CatchClauseParameter? st = node.stackTraceParameter;
+    if (e != null) {
+      names.add(e.name.lexeme);
+    }
+    if (st != null) {
+      names.add(st.name.lexeme);
+    }
+    super.visitCatchClause(node);
+  }
+
+  @override
+  void visitFunctionDeclarationStatement(FunctionDeclarationStatement node) {
+    names.add(node.functionDeclaration.name.lexeme);
+    super.visitFunctionDeclarationStatement(node);
+  }
+}
+
+/// Whether the read at [node] starts from a parameter or local of the member
+/// being probed (`ref.read` with `ref` a parameter), not from the instance.
+bool _rootIsLocal(AstNode node, Set<String> locals) {
+  final SimpleIdentifier? root = _rootIdentifier(node);
+  if (root == null) {
+    return false;
+  }
+  final Element? el = root.element;
+  if (el is LocalVariableElement ||
+      el is FormalParameterElement ||
+      el is LocalFunctionElement) {
+    return true;
+  }
+  return el == null && locals.contains(root.name);
+}
+
+SimpleIdentifier? _rootIdentifier(AstNode node) {
+  final AstNode n = node is Expression ? _unwrapParens(node) : node;
+  if (n is SimpleIdentifier) {
+    return n;
+  }
+  if (n is PrefixedIdentifier) {
+    return n.prefix;
+  }
+  if (n is PropertyAccess) {
+    final Expression? target = n.target;
+    return target == null ? null : _rootIdentifier(target);
+  }
+  if (n is MethodInvocation) {
+    final Expression? target = n.target;
+    return target == null ? null : _rootIdentifier(target);
+  }
+  if (n is IndexExpression) {
+    final Expression? target = n.target;
+    return target == null ? null : _rootIdentifier(target);
+  }
+  return null;
 }
 
 /// Finds handle-holder constructions in an async body, which the runner's
@@ -1211,11 +1517,51 @@ class _CfgAsyncBodyAnalyzer {
     }
   }
 
-  void _reportIfNeeded(AstNode node, String refName) {
+  void _reportIfNeeded(
+    AstNode node,
+    String refName, {
+    String? owner,
+    String? via,
+  }) {
     if (_suppressEmit) {
       return;
     }
-    runner._reportUnsafeRef(node, refName);
+    final String? probeOwner = runner._probeHits == null || owner != null
+        ? owner
+        : node is SimpleIdentifier
+        ? _scope.ownerKeyForIdentifier(node)
+        : node is Expression
+        ? _scope.ownerKeyForExpression(node)
+        : null;
+    runner._reportUnsafeRef(node, refName, owner: probeOwner, via: via);
+  }
+
+  /// A read of a ref through a getter or method of the class that reads it
+  /// ([_RefScope.refMembers], tyne-chat/tyne#1254): `_history` after an
+  /// `await`, when its body reads `_ref`.
+  void _checkRefMemberCall(
+    SimpleIdentifier name,
+    _FlowState entry, {
+    required bool getter,
+  }) {
+    final _RefMember? member = _scope.lookupRefMember(name.name);
+    if (member == null || member.isGetter != getter) {
+      return;
+    }
+    final Element? el = name.element;
+    if (el is LocalVariableElement ||
+        el is FormalParameterElement ||
+        el is LocalFunctionElement) {
+      return;
+    }
+    if (!entry.isOwnerGuarded(member.owner)) {
+      _reportIfNeeded(
+        name,
+        member.refName,
+        owner: member.owner,
+        via: name.name,
+      );
+    }
   }
 
   _FlowOutcome _execStatement(Statement stmt, _FlowState? entry) {
@@ -2054,9 +2400,12 @@ class _CfgAsyncBodyAnalyzer {
     }
 
     if (e is SimpleIdentifier) {
-      if (_scope.isTrackedIdentifier(e) &&
-          !entry.isOwnerGuarded(_scope.ownerKeyForIdentifier(e))) {
-        _reportIfNeeded(e, e.name);
+      if (_scope.isTrackedIdentifier(e)) {
+        if (!entry.isOwnerGuarded(_scope.ownerKeyForIdentifier(e))) {
+          _reportIfNeeded(e, e.name);
+        }
+      } else {
+        _checkRefMemberCall(e, entry, getter: true);
       }
       return entry;
     }
@@ -2097,6 +2446,10 @@ class _CfgAsyncBodyAnalyzer {
         }
         return cur;
       }
+      if (target is ThisExpression) {
+        _checkRefMemberCall(e.propertyName, entry, getter: true);
+        return entry;
+      }
       if (target != null) {
         return _evalExpression(target, entry);
       }
@@ -2132,6 +2485,9 @@ class _CfgAsyncBodyAnalyzer {
             !cur.isOwnerGuarded(targetOwner)) {
           _reportIfNeeded(target, target.toSource());
         }
+        if (target is ThisExpression) {
+          _checkRefMemberCall(e.methodName, cur, getter: false);
+        }
         return cur;
       }
       for (final Argument arg in e.argumentList.arguments) {
@@ -2139,6 +2495,9 @@ class _CfgAsyncBodyAnalyzer {
             ? arg.argumentExpression
             : arg as Expression;
         cur = _evalExpression(argExpr, cur) ?? cur;
+      }
+      if (!e.isCascaded) {
+        _checkRefMemberCall(e.methodName, cur, getter: false);
       }
       return cur;
     }
