@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Šio failo nepavyksta perskaityti. Pasirinkite „Tyne“ mėgstamiausių archyvą (.zip) arba nuorodų sąrašą (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "„Tyne“ nepavyko įrašyti kopijų šiame telefone. Bandykite dar kartą.",
     "favoriteItemsCopiesMissingFolderTyne": "„Tyne“ neranda aplanko. Vėl prijunkite diską arba pasirinkite kitą aplanką.",
-    "favoriteItemsCopiesNoPermissionTyne": "„Tyne“ neleidžiama rašyti į šį aplanką. Pasirinkite kitą aplanką arba pakeiskite jo leidimus."
+    "favoriteItemsCopiesNoPermissionTyne": "„Tyne“ neleidžiama rašyti į šį aplanką. Pasirinkite kitą aplanką arba pakeiskite jo leidimus.",
+    "backupCodesGenerateNew": "Generuoti naujus kodus",
+    "backupCodesGenerateNewDescription": "Gaukite naują atsarginių kodų rinkinį paskyrai atkurti. Senieji kodai nustos veikti.",
+    "backupCodesRegenerateTitle": "Sugeneruoti atsarginius kodus iš naujo",
+    "backupCodesRegenerateDescription": "Tai panaikins esamus atsarginius kodus ir sugeneruos naujus."
 }

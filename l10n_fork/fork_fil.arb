@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Hindi mabasa ang file na iyan. Pumili ng archive ng mga favorite ng Tyne (.zip) o listahan ng mga link (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Hindi ma-save ng Tyne ang mga kopya sa phone na ito. Subukan ulit.",
     "favoriteItemsCopiesMissingFolderTyne": "Hindi mahanap ng Tyne ang folder. Ikonekta ulit ang drive o pumili ng ibang folder.",
-    "favoriteItemsCopiesNoPermissionTyne": "Walang pahintulot ang Tyne na magsulat sa folder na ito. Pumili ng ibang folder o baguhin ang mga pahintulot nito."
+    "favoriteItemsCopiesNoPermissionTyne": "Walang pahintulot ang Tyne na magsulat sa folder na ito. Pumili ng ibang folder o baguhin ang mga pahintulot nito.",
+    "backupCodesGenerateNew": "Gumawa ng mga bagong code",
+    "backupCodesGenerateNewDescription": "Kumuha ng bagong set ng mga backup code para sa pag-recover ng account. Hindi na gagana ang mga luma mong code.",
+    "backupCodesRegenerateTitle": "Gumawa ulit ng mga backup code",
+    "backupCodesRegenerateDescription": "Hindi na gagana ang kasalukuyan mong mga backup code at gagawa ng mga bago."
 }

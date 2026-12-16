@@ -1579,4 +1579,18 @@ class ForkLocalizationsBn extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'এই ফোল্ডারে লেখার অনুমতি Tyne-এর নেই। অন্য ফোল্ডার বেছে নিন বা এর অনুমতি বদলান।';
+
+  @override
+  String get backupCodesGenerateNew => 'নতুন কোড তৈরি করুন';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'অ্যাকাউন্ট পুনরুদ্ধারের জন্য নতুন এক সেট ব্যাকআপ কোড নিন। আপনার পুরোনো কোডগুলো আর কাজ করবে না।';
+
+  @override
+  String get backupCodesRegenerateTitle => 'ব্যাকআপ কোড নতুন করে তৈরি করুন';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'এটি আপনার বর্তমান ব্যাকআপ কোডগুলো অকেজো করে নতুন কোড তৈরি করবে।';
 }

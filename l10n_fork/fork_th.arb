@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "อ่านไฟล์นี้ไม่ได้ เลือกไฟล์เก็บถาวรรายการโปรดของ Tyne (.zip) หรือรายการลิงก์ (.txt)",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne บันทึกสำเนาลงในโทรศัพท์เครื่องนี้ไม่ได้ โปรดลองอีกครั้ง",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne หาโฟลเดอร์ไม่พบ เชื่อมต่อไดรฟ์อีกครั้งหรือเลือกโฟลเดอร์อื่น",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne ไม่ได้รับอนุญาตให้เขียนลงโฟลเดอร์นี้ เลือกโฟลเดอร์อื่นหรือเปลี่ยนสิทธิ์ของโฟลเดอร์"
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne ไม่ได้รับอนุญาตให้เขียนลงโฟลเดอร์นี้ เลือกโฟลเดอร์อื่นหรือเปลี่ยนสิทธิ์ของโฟลเดอร์",
+    "backupCodesGenerateNew": "สร้างรหัสใหม่",
+    "backupCodesGenerateNewDescription": "รับรหัสสำรองชุดใหม่สำหรับกู้คืนบัญชี รหัสเดิมของคุณจะใช้ไม่ได้อีก",
+    "backupCodesRegenerateTitle": "สร้างรหัสสำรองใหม่",
+    "backupCodesRegenerateDescription": "การดำเนินการนี้จะทำให้รหัสสำรองที่คุณมีอยู่เป็นโมฆะและสร้างรหัสใหม่ขึ้นมา"
 }

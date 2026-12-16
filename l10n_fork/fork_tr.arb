@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Bu dosya okunamıyor. Bir Tyne favori arşivi (.zip) veya bağlantı listesi (.txt) seç.",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne kopyaları bu telefona kaydedemedi. Tekrar dene.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne klasörü bulamıyor. Sürücüyü yeniden bağla veya başka bir klasör seç.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne'ın bu klasöre yazma izni yok. Başka bir klasör seç veya izinlerini değiştir."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne'ın bu klasöre yazma izni yok. Başka bir klasör seç veya izinlerini değiştir.",
+    "backupCodesGenerateNew": "Yeni kodlar oluştur",
+    "backupCodesGenerateNewDescription": "Hesap kurtarma için yeni bir yedek kod seti al. Eski kodların artık çalışmaz.",
+    "backupCodesRegenerateTitle": "Yedek kodları yeniden oluştur",
+    "backupCodesRegenerateDescription": "Bu işlem mevcut yedek kodlarını geçersiz kılar ve yenilerini oluşturur."
 }

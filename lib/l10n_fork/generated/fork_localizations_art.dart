@@ -1579,4 +1579,18 @@ class ForkLocalizationsArt extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'ilo Tyne li ken ala sitelen lon poki lipu ni. o kepeken poki lipu ante, anu o ante e ken ona.';
+
+  @override
+  String get backupCodesGenerateNew => 'o pali e nanpa sin';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'o kama jo e kulupu sin pi nanpa awen. ona li ken pana sin e lipu jan sina tawa sina. nanpa awen sina pi tenpo pini li pali ala.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'o pali sin e nanpa awen';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'nanpa awen sina pi tenpo ni li pali ala. sina kama jo e nanpa awen sin.';
 }

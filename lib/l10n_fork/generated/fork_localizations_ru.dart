@@ -1617,4 +1617,19 @@ class ForkLocalizationsRu extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'У Tyne нет прав на запись в эту папку. Выберите другую папку или измените её права доступа.';
+
+  @override
+  String get backupCodesGenerateNew => 'Создать новые коды';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Получите новый набор резервных кодов для восстановления аккаунта. Старые коды перестанут работать.';
+
+  @override
+  String get backupCodesRegenerateTitle =>
+      'Сгенерировать резервные коды заново';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Это сделает недействительными ваши текущие резервные коды и сгенерирует новые.';
 }

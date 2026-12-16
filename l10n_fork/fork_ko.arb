@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "이 파일을 읽을 수 없습니다. Tyne 즐겨찾기 압축 파일(.zip) 또는 링크 목록(.txt)을 선택하세요.",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne이 이 휴대폰에 사본을 저장하지 못했습니다. 다시 시도하세요.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne이 폴더를 찾을 수 없습니다. 드라이브를 다시 연결하거나 다른 폴더를 선택하세요.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne에 이 폴더에 쓸 권한이 없습니다. 다른 폴더를 선택하거나 권한을 변경하세요."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne에 이 폴더에 쓸 권한이 없습니다. 다른 폴더를 선택하거나 권한을 변경하세요.",
+    "backupCodesGenerateNew": "새 코드 생성",
+    "backupCodesGenerateNewDescription": "계정 복구용 백업 코드를 새로 받습니다. 이전 코드는 더 이상 작동하지 않습니다.",
+    "backupCodesRegenerateTitle": "백업 코드 재생성",
+    "backupCodesRegenerateDescription": "기존 백업 코드는 무효화되고 새로운 코드가 생성됩니다."
 }
