@@ -203,6 +203,11 @@ class ComposerAttachmentFlow {
   }
 
   Future<void> _addPickedFiles(List<ComposerUploadFile> files) async {
+    // Fork: callers pass what a file picker returned, and the composer can
+    // close while it is open, its ref with it (tyne-chat/tyne#1254).
+    if (!mounted) {
+      return;
+    }
     final String channelId = ref.read(
       chatViewModelProvider.select((s) => s.channelId),
     );
