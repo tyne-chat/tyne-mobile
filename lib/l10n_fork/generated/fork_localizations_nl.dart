@@ -1582,4 +1582,18 @@ class ForkLocalizationsNl extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne mag niet naar deze map schrijven. Kies een andere map of wijzig de rechten.';
+
+  @override
+  String get backupCodesGenerateNew => 'Nieuwe codes genereren';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Krijg een nieuwe set back-upcodes voor accountherstel. Je oude codes werken dan niet meer.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Back-upcodes opnieuw genereren';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Hiermee worden je bestaande back-upcodes ongeldig gemaakt en nieuwe gegenereerd.';
 }

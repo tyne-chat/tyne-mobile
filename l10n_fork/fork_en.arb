@@ -2084,5 +2084,21 @@
     "favoriteItemsCopiesNoPermissionTyne": "Tyne isn't allowed to write to this folder. Choose another folder or change its permissions.",
     "@favoriteItemsCopiesNoPermissionTyne": {
         "description": "Error when the folder for copies of favorites cannot be written to. Replaces upstream's favoriteItemsCopiesNoPermission, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
+    },
+    "backupCodesGenerateNew": "Generate new codes",
+    "@backupCodesGenerateNew": {
+        "description": "Button in Security & login that replaces the account's backup codes with a new set and shows them once. Same wording as the web app."
+    },
+    "backupCodesGenerateNewDescription": "Get a new set of backup codes for account recovery. Your old codes stop working.",
+    "@backupCodesGenerateNewDescription": {
+        "description": "Description of the Backup codes row in Security & login. Saved codes cannot be shown again, only replaced by a new set. Same wording as the web app."
+    },
+    "backupCodesRegenerateTitle": "Regenerate backup codes",
+    "@backupCodesRegenerateTitle": {
+        "description": "Title of the confirmation before the account's backup codes are replaced by a new set. Same wording as the web app."
+    },
+    "backupCodesRegenerateDescription": "This will invalidate your existing backup codes and generate new ones.",
+    "@backupCodesRegenerateDescription": {
+        "description": "Body of the confirmation before the account's backup codes are replaced by a new set. Same wording as the web app."
     }
 }

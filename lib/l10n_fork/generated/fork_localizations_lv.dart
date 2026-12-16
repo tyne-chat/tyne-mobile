@@ -1596,4 +1596,18 @@ class ForkLocalizationsLv extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne nav atļauts rakstīt šajā mapē. Izvēlieties citu mapi vai mainiet tās atļaujas.';
+
+  @override
+  String get backupCodesGenerateNew => 'Ģenerēt jaunus kodus';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Saņem jaunu rezerves kodu kopu konta atkopšanai. Vecie kodi vairs nedarbosies.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Ģenerēt jaunus rezerves kodus';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Tavi esošie rezerves kodi kļūs nederīgi, un tiks izveidoti jauni.';
 }

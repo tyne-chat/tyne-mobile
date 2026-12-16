@@ -1526,4 +1526,18 @@ class ForkLocalizationsKo extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne에 이 폴더에 쓸 권한이 없습니다. 다른 폴더를 선택하거나 권한을 변경하세요.';
+
+  @override
+  String get backupCodesGenerateNew => '새 코드 생성';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      '계정 복구용 백업 코드를 새로 받습니다. 이전 코드는 더 이상 작동하지 않습니다.';
+
+  @override
+  String get backupCodesRegenerateTitle => '백업 코드 재생성';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      '기존 백업 코드는 무효화되고 새로운 코드가 생성됩니다.';
 }

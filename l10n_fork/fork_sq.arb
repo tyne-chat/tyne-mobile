@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Ky skedar nuk lexohet. Zgjidh një arkiv të preferuarash Tyne (.zip) ose një listë lidhjesh (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne nuk arriti t'i ruajë kopjet në këtë telefon. Provo përsëri.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne nuk e gjen dosjen. Lidhe sërish diskun ose zgjidh një dosje tjetër.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne nuk ka leje të shkruajë në këtë dosje. Zgjidh një dosje tjetër ose ndrysho lejet e saj."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nuk ka leje të shkruajë në këtë dosje. Zgjidh një dosje tjetër ose ndrysho lejet e saj.",
+    "backupCodesGenerateNew": "Gjenero kode të reja",
+    "backupCodesGenerateNewDescription": "Merr një grup të ri kodesh rezervë për rikthimin e llogarisë. Kodet e vjetra nuk do të funksionojnë më.",
+    "backupCodesRegenerateTitle": "Rigjenero kodet rezervë",
+    "backupCodesRegenerateDescription": "Kjo do t'i bëjë të pavlefshme kodet e tua aktuale rezervë dhe do të krijojë të reja."
 }
