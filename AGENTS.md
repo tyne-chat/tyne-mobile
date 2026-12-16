@@ -125,12 +125,13 @@ Enforced statically by `tool/fork_lint.dart` (`safety` and `async-ref` passes, p
   in `initState` and dispose through those fields.
 - **Guard deferred callbacks and post-`await` reads** (`unmounted-listener` covers timers, listeners
   and `.then`/`.catchError`/`.whenComplete` with dominant `mounted` flow; `async-ref` tracks resolved
-  `WidgetRef` across CFG flow including `try`/`catch`, loops, reassignments and deferred closures;
-  `use_build_context_synchronously` covers `BuildContext`): check `mounted` / `context.mounted` /
-  `ref.context.mounted` or pre-capture `ref.container` before `await`. In a plain class, `mounted`
-  guards `ref` when both getters forward one final field (`_ctx.ref`, `_ctx.mounted`), or call
-  closures from named constructor parameters (`ref: () => ref, mounted: () => mounted`), which every
-  construction must take from one State.
+  `WidgetRef` across CFG flow including `try`/`catch`, loops, reassignments, deferred closures and
+  getters or methods of the same class that read it (known gap: other classes', inherited and
+  extension members, tyne-chat/tyne#1254); `use_build_context_synchronously` covers `BuildContext`):
+  check `mounted` / `context.mounted` / `ref.context.mounted` or pre-capture `ref.container` before
+  `await`. In a plain class, `mounted` guards `ref` when both getters forward one final field
+  (`_ctx.ref`, `_ctx.mounted`), or call closures from named constructor parameters
+  (`ref: () => ref, mounted: () => mounted`), which every construction must take from one State.
 - **Reset mutable fields in `@Riverpod(keepAlive: true)` `build()`** (`keepalive-reset` checks
   dominant resets along `build()`/same-class `this`-helper/loop/`switch` return paths and skips
   pure monotonic `++`/`+= 1` generation/epoch fences read only in `==`/`!=`/`identical` checks
