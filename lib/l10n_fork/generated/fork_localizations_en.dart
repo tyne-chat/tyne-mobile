@@ -1567,6 +1567,20 @@ class ForkLocalizationsEn extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne isn\'t allowed to write to this folder. Choose another folder or change its permissions.';
+
+  @override
+  String get backupCodesGenerateNew => 'Generate new codes';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Get a new set of backup codes for account recovery. Your old codes stop working.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Regenerate backup codes';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'This will invalidate your existing backup codes and generate new ones.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3132,6 +3146,20 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne isn\'t allowed to write to this folder. Choose another folder or change its permissions.';
+
+  @override
+  String get backupCodesGenerateNew => 'Generate new codes';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Get a new set of backup codes for account recovery. Your old codes stop working.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Regenerate backup codes';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'This will invalidate your existing backup codes and generate new ones.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4697,4 +4725,18 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne isn\'t allowed to write to this folder. Choose another folder or change its permissions.';
+
+  @override
+  String get backupCodesGenerateNew => 'Generate new codes';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Get a new set of backup codes for account recovery. Your old codes stop working.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Regenerate backup codes';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'This will invalidate your existing backup codes and generate new ones.';
 }

@@ -1614,4 +1614,18 @@ class ForkLocalizationsPl extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne nie ma uprawnień do zapisu w tym folderze. Wybierz inny folder lub zmień jego uprawnienia.';
+
+  @override
+  String get backupCodesGenerateNew => 'Wygeneruj nowe kody';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Otrzymaj nowy zestaw kodów zapasowych do odzyskiwania konta. Stare kody przestaną działać.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Wygeneruj ponownie kody zapasowe';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Spowoduje to unieważnienie dotychczasowych kodów zapasowych i wygenerowanie nowych.';
 }

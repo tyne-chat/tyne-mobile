@@ -1581,4 +1581,18 @@ class ForkLocalizationsSq extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne nuk ka leje të shkruajë në këtë dosje. Zgjidh një dosje tjetër ose ndrysho lejet e saj.';
+
+  @override
+  String get backupCodesGenerateNew => 'Gjenero kode të reja';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Merr një grup të ri kodesh rezervë për rikthimin e llogarisë. Kodet e vjetra nuk do të funksionojnë më.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Rigjenero kodet rezervë';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Kjo do t\'i bëjë të pavlefshme kodet e tua aktuale rezervë dhe do të krijojë të reja.';
 }
