@@ -76,6 +76,11 @@ class DateOfBirthField extends StatelessWidget {
       lastDate: now,
       initialDatePickerMode: DatePickerMode.year,
     );
+    // Fork: the screen can close while the picker is open; onChanged calls
+    // the register screen's setState and reads its ref (tyne-chat/tyne#1254).
+    if (!context.mounted) {
+      return;
+    }
     if (picked != null) {
       _setDate(picked);
     }
