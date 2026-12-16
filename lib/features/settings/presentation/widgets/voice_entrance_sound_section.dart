@@ -38,6 +38,11 @@ class _VoiceEntranceSoundSectionState
   }
 
   void _toast(String message, FluxerToastVariant variant) {
+    // Fork: the catch blocks toast after an awaited upload or update, and the
+    // section can close meanwhile, its ref with it (tyne-chat/tyne#1254).
+    if (!mounted) {
+      return;
+    }
     ref
         .read(toastProvider.notifier)
         .show(FluxerToast(message: message, variant: variant));
