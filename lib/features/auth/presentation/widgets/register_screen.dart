@@ -126,6 +126,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       lastDate: now,
       initialDatePickerMode: DatePickerMode.year,
     );
+    // Fork: the screen can close while the picker is open; _setDateOfBirth
+    // calls setState and reads ref (tyne-chat/tyne#1254).
+    if (!mounted) {
+      return;
+    }
     if (picked != null) {
       _setDateOfBirth(picked);
     }
