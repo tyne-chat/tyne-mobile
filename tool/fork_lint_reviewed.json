@@ -2171,6 +2171,31 @@
       "count": 4,
       "reason": "Checked in source (tyne-chat/tyne#1248, upstream 9dcbe5596c): the result tile's ref in the onDelete, onMarkAsUnread and onRemoveAllReactions callbacks. dispatchMessageAction calls the last two synchronously, right after the context.mounted check on the tile's context (the same ConsumerWidget element as ref), and onDelete through _runAfterModalSettles, which checks context.mounted first. What runs after an await reads its providers before it: _deleteSearchResultMessage and showRemoveAllReactionsConfirmSheet (fork fixes, tyne-chat/tyne#946). The quick reaction and emoji picker callbacks, which run while a sheet is open, check context.mounted themselves.",
       "hash": "0ee2a9d83f9d605c"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/chat/presentation/widgets/composer/autocomplete_field_state.dart",
+      "enclosing": "ComposerAutocompleteFieldState._renderMentionRows",
+      "target": "ref",
+      "count": 2,
+      "reason": "Checked in source (tyne-chat/tyne#1254): the reads through _filterManageableCommandMembers and _channelPermissionBits each come after a `generation != _syncGeneration` return that follows every await before them, and dispose() bumps _syncGeneration (fork, tyne-chat/tyne#955), so a field that is gone returns before either call. The pass does not read generation fences as mounted checks.",
+      "hash": "6493b6072b3e977d"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/notifications/presentation/widgets/mentions_body.dart",
+      "enclosing": "_NotificationsMentionsBodyState._replyToMessage",
+      "target": "ref",
+      "reason": "Checked in source (tyne-chat/tyne#1254): the read through _jumpToMessage follows `if (!outerContext.mounted) return;`, and the only caller, the onReply callback built in _buildMentionTile, passes this State's own context, so that check is this State's mounted.",
+      "hash": "ac3e028b610cc67e"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/search/presentation/widgets/header/controller.dart",
+      "enclosing": "HeaderSearchFieldController._clearHistory",
+      "target": "_ref",
+      "reason": "Checked in source (tyne-chat/tyne#1254, upstream 9dcbe5596c): reopen reads _ref after `!_host.mounted` returns, and the only construction, `HeaderSearchFieldController(ref, this)` in _ChannelHeaderSearchFieldState (token_field.dart), passes that State as _host and its ref as _ref, so _host.mounted guards _ref. The pass links a ref to a mounted only through forwarding getters.",
+      "hash": "06e955dfd4cd3cbe"
     }
   ]
 }
