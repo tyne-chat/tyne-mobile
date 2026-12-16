@@ -805,6 +805,10 @@ class _GuildRolesSettingsWidgetState
       }
     }
     setState(() => _isSaving = true);
+    // Fork: read once before the requests' awaits: the page can close
+    // meanwhile, and its ref with it; the catch below then stopped the
+    // remaining requests without a word (tyne-chat/tyne#1254).
+    final GuildRoleSettingsRepository repository = _repository;
     try {
       if (_pendingRoleOrder != null) {
         final List<String> submittable = createSubmittableGuildRoleOrderIds(
@@ -813,7 +817,7 @@ class _GuildRolesSettingsWidgetState
           isRoleLocked: isRoleLocked,
         );
         if (submittable.isNotEmpty) {
-          await _repository.updateRolePositions(
+          await repository.updateRolePositions(
             guildId: widget.guildId,
             items: createGuildRoleOrderPayload(
               guildId: widget.guildId,
@@ -829,7 +833,7 @@ class _GuildRolesSettingsWidgetState
           isRoleLocked: isRoleLocked,
         );
         if (submittable.isNotEmpty) {
-          await _repository.updateRoleHoistPositions(
+          await repository.updateRoleHoistPositions(
             guildId: widget.guildId,
             items: createGuildRoleHoistOrderPayload(
               guildId: widget.guildId,
@@ -844,7 +848,7 @@ class _GuildRolesSettingsWidgetState
           continue;
         }
         final GuildRoleUpdate update = entry.value;
-        await _repository.updateRole(
+        await repository.updateRole(
           guildId: widget.guildId,
           roleId: entry.key,
           name: update.name,
@@ -920,15 +924,19 @@ class _GuildRolesSettingsWidgetState
       _roleCountBeforeCreate =
           ref.read(guildRolesByIdProvider(widget.guildId)).value?.length ?? 0;
     });
+    // Fork: read once before the requests' awaits: the page can close
+    // meanwhile, and its ref with it; the catch below then stopped the
+    // remaining requests without a word (tyne-chat/tyne#1254).
+    final GuildRoleSettingsRepository repository = _repository;
     try {
-      final GuildRoleResponse created = await _repository.createRole(
+      final GuildRoleResponse created = await repository.createRole(
         guildId: widget.guildId,
         name: name,
         color: source.color,
         permissions: source.permissions & currentUserPermissions,
         iconSourceRoleId: source.hasIcon ? source.id : null,
       );
-      await _repository.updateRole(
+      await repository.updateRole(
         guildId: widget.guildId,
         roleId: created.id,
         hoist: source.hoist,
@@ -959,7 +967,7 @@ class _GuildRolesSettingsWidgetState
       );
       if (submittable.isNotEmpty) {
         try {
-          await _repository.updateRolePositions(
+          await repository.updateRolePositions(
             guildId: widget.guildId,
             items: createGuildRoleOrderPayload(
               guildId: widget.guildId,
