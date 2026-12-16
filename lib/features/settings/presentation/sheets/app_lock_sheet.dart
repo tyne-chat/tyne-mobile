@@ -80,6 +80,9 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
   }
 
   Future<void> _setOrChangePin(AppLockState lock) async {
+    // Fork: read before the sheets' awaits; the controller is keepAlive, so
+    // the PIN is saved even if this sheet closed meanwhile (tyne-chat/tyne#1254).
+    final AppLockController controller = _controller;
     if (lock.enabled) {
       final bool verified = await _showPinVerifySheet();
       if (!verified || !mounted) {
@@ -88,7 +91,7 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
     }
     final String? pin = await _showPinSetupSheet();
     if (pin != null) {
-      await _controller.setPin(pin);
+      await controller.setPin(pin);
     }
   }
 
