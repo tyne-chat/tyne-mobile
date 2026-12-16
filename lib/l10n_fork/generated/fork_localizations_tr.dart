@@ -1571,4 +1571,18 @@ class ForkLocalizationsTr extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne\'ın bu klasöre yazma izni yok. Başka bir klasör seç veya izinlerini değiştir.';
+
+  @override
+  String get backupCodesGenerateNew => 'Yeni kodlar oluştur';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Hesap kurtarma için yeni bir yedek kod seti al. Eski kodların artık çalışmaz.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Yedek kodları yeniden oluştur';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Bu işlem mevcut yedek kodlarını geçersiz kılar ve yenilerini oluşturur.';
 }

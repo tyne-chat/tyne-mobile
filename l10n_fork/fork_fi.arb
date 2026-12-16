@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Tiedostoa ei voi lukea. Valitse Tyne-sovelluksen suosikkiarkisto (.zip) tai linkkiluettelo (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne ei voinut tallentaa kopioita tähän puhelimeen. Yritä uudelleen.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne ei löydä kansiota. Kytke asema uudelleen tai valitse toinen kansio.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne-sovelluksella ei ole lupaa kirjoittaa tähän kansioon. Valitse toinen kansio tai muuta sen oikeuksia."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne-sovelluksella ei ole lupaa kirjoittaa tähän kansioon. Valitse toinen kansio tai muuta sen oikeuksia.",
+    "backupCodesGenerateNew": "Luo uudet koodit",
+    "backupCodesGenerateNewDescription": "Hanki uudet varakoodit tilin palauttamista varten. Vanhat koodisi lakkaavat toimimasta.",
+    "backupCodesRegenerateTitle": "Luo uudet varakoodit",
+    "backupCodesRegenerateDescription": "Tämä mitätöi nykyiset varakoodisi ja luo uudet."
 }

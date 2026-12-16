@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Không thể đọc tệp này. Hãy chọn tệp lưu trữ mục yêu thích của Tyne (.zip) hoặc danh sách liên kết (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne không thể lưu bản sao trên điện thoại này. Hãy thử lại.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne không tìm thấy thư mục. Hãy kết nối lại ổ đĩa hoặc chọn thư mục khác.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne không có quyền ghi vào thư mục này. Hãy chọn thư mục khác hoặc thay đổi quyền của nó."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne không có quyền ghi vào thư mục này. Hãy chọn thư mục khác hoặc thay đổi quyền của nó.",
+    "backupCodesGenerateNew": "Tạo mã mới",
+    "backupCodesGenerateNewDescription": "Nhận bộ mã dự phòng mới để khôi phục tài khoản. Các mã cũ của bạn sẽ ngừng hoạt động.",
+    "backupCodesRegenerateTitle": "Tạo lại mã dự phòng",
+    "backupCodesRegenerateDescription": "Thao tác này sẽ vô hiệu hóa các mã dự phòng hiện có và tạo mã mới."
 }

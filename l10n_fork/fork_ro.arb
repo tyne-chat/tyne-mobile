@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Fișierul nu poate fi citit. Alege o arhivă de favorite Tyne (.zip) sau o listă de linkuri (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne nu a putut salva copiile pe acest telefon. Încearcă din nou.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne nu găsește dosarul. Reconectează unitatea sau alege alt dosar.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne nu are permisiunea de a scrie în acest dosar. Alege alt dosar sau modifică-i permisiunile."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nu are permisiunea de a scrie în acest dosar. Alege alt dosar sau modifică-i permisiunile.",
+    "backupCodesGenerateNew": "Generează coduri noi",
+    "backupCodesGenerateNewDescription": "Primește un set nou de coduri de rezervă pentru recuperarea contului. Codurile vechi nu vor mai funcționa.",
+    "backupCodesRegenerateTitle": "Regenerează codurile de rezervă",
+    "backupCodesRegenerateDescription": "Aceasta va invalida codurile de rezervă existente și va genera altele noi."
 }
