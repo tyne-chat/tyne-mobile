@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Не атрымліваецца прачытаць гэты файл. Выберыце архіў абранага Tyne (.zip) або спіс спасылак (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne не ўдалося захаваць копіі на гэтым тэлефоне. Паспрабуйце яшчэ раз.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne не можа знайсці папку. Падключыце дыск зноў або выберыце іншую папку.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne не мае дазволу запісваць у гэтую папку. Выберыце іншую папку або змяніце яе дазволы."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne не мае дазволу запісваць у гэтую папку. Выберыце іншую папку або змяніце яе дазволы.",
+    "backupCodesGenerateNew": "Стварыць новыя коды",
+    "backupCodesGenerateNewDescription": "Атрымайце новы набор рэзервовых кодаў для аднаўлення ўліковага запісу. Старыя коды перастануць працаваць.",
+    "backupCodesRegenerateTitle": "Стварыць рэзервовыя коды нанава",
+    "backupCodesRegenerateDescription": "Вашы цяперашнія рэзервовыя коды перастануць дзейнічаць, і будуць створаны новыя."
 }

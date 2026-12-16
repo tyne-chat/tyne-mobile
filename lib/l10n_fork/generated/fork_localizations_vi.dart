@@ -1559,4 +1559,18 @@ class ForkLocalizationsVi extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne không có quyền ghi vào thư mục này. Hãy chọn thư mục khác hoặc thay đổi quyền của nó.';
+
+  @override
+  String get backupCodesGenerateNew => 'Tạo mã mới';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Nhận bộ mã dự phòng mới để khôi phục tài khoản. Các mã cũ của bạn sẽ ngừng hoạt động.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Tạo lại mã dự phòng';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Thao tác này sẽ vô hiệu hóa các mã dự phòng hiện có và tạo mã mới.';
 }

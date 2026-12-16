@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Ce fichier est illisible. Choisissez une archive de favoris Tyne (.zip) ou une liste de liens (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne n'a pas pu enregistrer les copies sur ce téléphone. Réessayez.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne ne trouve pas le dossier. Reconnectez le disque ou choisissez un autre dossier.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne n'a pas le droit d'écrire dans ce dossier. Choisissez un autre dossier ou modifiez ses autorisations."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne n'a pas le droit d'écrire dans ce dossier. Choisissez un autre dossier ou modifiez ses autorisations.",
+    "backupCodesGenerateNew": "Générer de nouveaux codes",
+    "backupCodesGenerateNewDescription": "Obtenez un nouveau jeu de codes de secours pour récupérer votre compte. Vos anciens codes cesseront de fonctionner.",
+    "backupCodesRegenerateTitle": "Régénérer les codes de secours",
+    "backupCodesRegenerateDescription": "Cela invalidera vos codes de secours actuels et en générera de nouveaux."
 }

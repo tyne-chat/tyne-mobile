@@ -36,6 +36,7 @@ import 'package:gal/gal.dart';
 // ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/recovery_kit/presentation/recovery_kit_backup_codes_fork.dart';
 import 'package:fluxer_app/features/settings/utils/replacement_session.dart';
 
 class RecoveryKitSheet extends ConsumerStatefulWidget {
@@ -338,8 +339,12 @@ class _RecoveryKitSheetState extends ConsumerState<RecoveryKitSheet> {
     final bool mfaEnabled = ref.watch(
       userSettingsViewModelProvider.select((s) => s.mfaEnabled),
     );
+    // Fork: backup codes are stored as hashes and cannot be fetched again, so
+    // the kit cannot include them.
     final bool canIncludeBackupCodes =
-        mfaEnabled && widget.kit.reason != RecoveryKitReason.recovered;
+        forkRecoveryKitCanIncludeBackupCodes &&
+        mfaEnabled &&
+        widget.kit.reason != RecoveryKitReason.recovered;
     final List<String> keyGroups = widget.kit.recoveryKey.split(
       recoveryKeySeparator,
     );

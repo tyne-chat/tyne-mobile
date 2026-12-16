@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "تتعذّر قراءة هذا الملف. اختر أرشيف مفضلة من Tyne (.zip) أو قائمة روابط (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "تعذّر على Tyne حفظ النسخ على هذا الهاتف. حاول مرة أخرى.",
     "favoriteItemsCopiesMissingFolderTyne": "لا يستطيع Tyne العثور على المجلد. أعد توصيل القرص أو اختر مجلدًا آخر.",
-    "favoriteItemsCopiesNoPermissionTyne": "لا يملك Tyne إذنًا بالكتابة في هذا المجلد. اختر مجلدًا آخر أو غيّر أذوناته."
+    "favoriteItemsCopiesNoPermissionTyne": "لا يملك Tyne إذنًا بالكتابة في هذا المجلد. اختر مجلدًا آخر أو غيّر أذوناته.",
+    "backupCodesGenerateNew": "إنشاء رموز جديدة",
+    "backupCodesGenerateNewDescription": "احصل على مجموعة جديدة من الرموز الاحتياطية لاستعادة الحساب. ستتوقف رموزك القديمة عن العمل.",
+    "backupCodesRegenerateTitle": "إنشاء رموز احتياطية جديدة",
+    "backupCodesRegenerateDescription": "سيؤدي هذا إلى إبطال رموزك الاحتياطية الحالية وإنشاء رموز جديدة."
 }
