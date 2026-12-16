@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Nie można odczytać tego pliku. Wybierz archiwum ulubionych Tyne (.zip) lub listę linków (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne nie mógł zapisać kopii na tym telefonie. Spróbuj ponownie.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne nie może znaleźć folderu. Podłącz ponownie dysk lub wybierz inny folder.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne nie ma uprawnień do zapisu w tym folderze. Wybierz inny folder lub zmień jego uprawnienia."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nie ma uprawnień do zapisu w tym folderze. Wybierz inny folder lub zmień jego uprawnienia.",
+    "backupCodesGenerateNew": "Wygeneruj nowe kody",
+    "backupCodesGenerateNewDescription": "Otrzymaj nowy zestaw kodów zapasowych do odzyskiwania konta. Stare kody przestaną działać.",
+    "backupCodesRegenerateTitle": "Wygeneruj ponownie kody zapasowe",
+    "backupCodesRegenerateDescription": "Spowoduje to unieważnienie dotychczasowych kodów zapasowych i wygenerowanie nowych."
 }

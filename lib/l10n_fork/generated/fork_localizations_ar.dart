@@ -1628,4 +1628,18 @@ class ForkLocalizationsAr extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'لا يملك Tyne إذنًا بالكتابة في هذا المجلد. اختر مجلدًا آخر أو غيّر أذوناته.';
+
+  @override
+  String get backupCodesGenerateNew => 'إنشاء رموز جديدة';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'احصل على مجموعة جديدة من الرموز الاحتياطية لاستعادة الحساب. ستتوقف رموزك القديمة عن العمل.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'إنشاء رموز احتياطية جديدة';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'سيؤدي هذا إلى إبطال رموزك الاحتياطية الحالية وإنشاء رموز جديدة.';
 }

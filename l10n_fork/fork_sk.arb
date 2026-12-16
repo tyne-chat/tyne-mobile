@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Tento súbor sa nedá prečítať. Vyberte archív obľúbených z aplikácie Tyne (.zip) alebo zoznam odkazov (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne nemohol uložiť kópie do tohto telefónu. Skúste to znova.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne nemôže nájsť priečinok. Znova pripojte disk alebo vyberte iný priečinok.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne nemá povolenie zapisovať do tohto priečinka. Vyberte iný priečinok alebo zmeňte jeho povolenia."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nemá povolenie zapisovať do tohto priečinka. Vyberte iný priečinok alebo zmeňte jeho povolenia.",
+    "backupCodesGenerateNew": "Vygenerovať nové kódy",
+    "backupCodesGenerateNewDescription": "Získaj novú sadu záložných kódov na obnovenie účtu. Staré kódy prestanú fungovať.",
+    "backupCodesRegenerateTitle": "Vygenerovať nové záložné kódy",
+    "backupCodesRegenerateDescription": "Tvoje existujúce záložné kódy prestanú platiť a vygenerujú sa nové."
 }

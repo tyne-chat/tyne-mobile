@@ -1613,4 +1613,19 @@ class ForkLocalizationsCa extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne no té permís per escriure en aquesta carpeta. Tria una altra carpeta o canvia\'n els permisos.';
+
+  @override
+  String get backupCodesGenerateNew => 'Genera codis nous';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Obtén un joc nou de codis de seguretat per recuperar el compte. Els codis antics deixen de funcionar.';
+
+  @override
+  String get backupCodesRegenerateTitle =>
+      'Torna a generar els codis de seguretat';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Això invalidarà els codis de seguretat actuals i en generarà de nous.';
 }

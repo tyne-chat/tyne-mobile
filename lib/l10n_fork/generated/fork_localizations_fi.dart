@@ -1584,4 +1584,18 @@ class ForkLocalizationsFi extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne-sovelluksella ei ole lupaa kirjoittaa tähän kansioon. Valitse toinen kansio tai muuta sen oikeuksia.';
+
+  @override
+  String get backupCodesGenerateNew => 'Luo uudet koodit';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Hanki uudet varakoodit tilin palauttamista varten. Vanhat koodisi lakkaavat toimimasta.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Luo uudet varakoodit';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Tämä mitätöi nykyiset varakoodisi ja luo uudet.';
 }

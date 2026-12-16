@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Не удаётся прочитать этот файл. Выберите архив избранного Tyne (.zip) или список ссылок (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne не удалось сохранить копии на этом телефоне. Повторите попытку.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne не может найти папку. Подключите диск снова или выберите другую папку.",
-    "favoriteItemsCopiesNoPermissionTyne": "У Tyne нет прав на запись в эту папку. Выберите другую папку или измените её права доступа."
+    "favoriteItemsCopiesNoPermissionTyne": "У Tyne нет прав на запись в эту папку. Выберите другую папку или измените её права доступа.",
+    "backupCodesGenerateNew": "Создать новые коды",
+    "backupCodesGenerateNewDescription": "Получите новый набор резервных кодов для восстановления аккаунта. Старые коды перестанут работать.",
+    "backupCodesRegenerateTitle": "Сгенерировать резервные коды заново",
+    "backupCodesRegenerateDescription": "Это сделает недействительными ваши текущие резервные коды и сгенерирует новые."
 }

@@ -1591,6 +1591,20 @@ class ForkLocalizationsEs extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne no tiene permiso para escribir en esta carpeta. Elige otra carpeta o cambia sus permisos.';
+
+  @override
+  String get backupCodesGenerateNew => 'Generar códigos nuevos';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Obtén un nuevo conjunto de códigos de respaldo para recuperar la cuenta. Tus códigos anteriores dejarán de funcionar.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Regenerar códigos de respaldo';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Esto invalidará tus códigos de respaldo existentes y generará otros nuevos.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3179,4 +3193,18 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne no tiene permiso para escribir en esta carpeta. Elige otra carpeta o cambia sus permisos.';
+
+  @override
+  String get backupCodesGenerateNew => 'Generar códigos nuevos';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Obtén un nuevo conjunto de códigos de respaldo para recuperar tu cuenta. Tus códigos anteriores dejarán de funcionar.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Regenerar códigos de respaldo';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Esto invalidará tus códigos de respaldo existentes y generará otros nuevos.';
 }

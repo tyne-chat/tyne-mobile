@@ -1613,4 +1613,19 @@ class ForkLocalizationsLt extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       '„Tyne“ neleidžiama rašyti į šį aplanką. Pasirinkite kitą aplanką arba pakeiskite jo leidimus.';
+
+  @override
+  String get backupCodesGenerateNew => 'Generuoti naujus kodus';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Gaukite naują atsarginių kodų rinkinį paskyrai atkurti. Senieji kodai nustos veikti.';
+
+  @override
+  String get backupCodesRegenerateTitle =>
+      'Sugeneruoti atsarginius kodus iš naujo';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Tai panaikins esamus atsarginius kodus ir sugeneruos naujus.';
 }
