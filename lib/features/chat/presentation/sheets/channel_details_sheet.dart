@@ -449,6 +449,11 @@ class _ChannelDetailsSheetState extends ConsumerState<ChannelDetailsSheet> {
     String message, {
     FluxerToastVariant variant = FluxerToastVariant.success,
   }) {
+    // Fork: callers toast after awaiting a request, and the sheet can close
+    // meanwhile, its ref with it (tyne-chat/tyne#1254).
+    if (!mounted) {
+      return;
+    }
     ref
         .read(toastProvider.notifier)
         .show(FluxerToast(message: message, variant: variant));
