@@ -194,6 +194,14 @@ jobs:
       - name: Enable native assets
         run: flutter config --enable-native-assets
 
+      # The build hook of cnativeapi (upstream's fde41ca535 of 2026-12-14) runs `pkg-config
+      # --cflags gtk+-3.0 x11 xi` whenever the app's native assets build, as in `flutter test`
+      # and `dart run`; upstream's CI installs the same before its tests (dart-analyze.yml).
+      - name: Install GTK, X11 and Xi headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-dev libx11-dev libxi-dev pkg-config
+
       # Gradle's downloads, and the Android runtime jar that Robolectric fetches from Maven
       # Central by itself at test time (~/.m2), kept from night to night: the gate's Kotlin
       # tests would otherwise download them on every run, and a rate limit there (HTTP 429)
