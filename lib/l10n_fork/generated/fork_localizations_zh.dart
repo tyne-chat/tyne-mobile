@@ -1512,6 +1512,18 @@ class ForkLocalizationsZh extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne 无权写入此文件夹。请选择其他文件夹或更改其权限。';
+
+  @override
+  String get backupCodesGenerateNew => '生成新的备份码';
+
+  @override
+  String get backupCodesGenerateNewDescription => '获取一组新的备份码，用于找回账号。旧的备份码将失效。';
+
+  @override
+  String get backupCodesRegenerateTitle => '重新生成备份码';
+
+  @override
+  String get backupCodesRegenerateDescription => '这会使你现有的备份码失效，并生成新的备份码。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3024,4 +3036,16 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne 沒有寫入此資料夾的權限。請選擇其他資料夾或變更其權限。';
+
+  @override
+  String get backupCodesGenerateNew => '產生新的備用碼';
+
+  @override
+  String get backupCodesGenerateNewDescription => '取得一組新的備用碼，用於復原帳號。舊的備用碼將會失效。';
+
+  @override
+  String get backupCodesRegenerateTitle => '重新產生備用碼';
+
+  @override
+  String get backupCodesRegenerateDescription => '這會讓您現有的備用碼失效，並產生新的備用碼。';
 }

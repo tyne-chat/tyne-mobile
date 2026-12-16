@@ -1597,4 +1597,18 @@ class ForkLocalizationsEl extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Το Tyne δεν επιτρέπεται να γράψει σε αυτόν τον φάκελο. Επιλέξτε άλλο φάκελο ή αλλάξτε τα δικαιώματά του.';
+
+  @override
+  String get backupCodesGenerateNew => 'Δημιουργία νέων κωδικών';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Λάβετε ένα νέο σύνολο εφεδρικών κωδικών για την ανάκτηση του λογαριασμού. Οι παλιοί κωδικοί σας παύουν να λειτουργούν.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Δημιουργία νέων εφεδρικών κωδικών';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Αυτό θα ακυρώσει τους υπάρχοντες εφεδρικούς κωδικούς σας και θα δημιουργήσει νέους.';
 }
