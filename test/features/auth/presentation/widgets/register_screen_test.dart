@@ -635,3 +635,16 @@ InstanceConfigSnapshot _snapshot({
     ),
   );
 }
+
+// Fork: upstream's helpers that register_screen_fork_test.dart uses, named here so they stay private
+// and are not copied.
+// ignore: unreachable_from_main // Fork: used by register_screen_fork_test.dart.
+typedef ForkUpstreamHelpers = ({
+  ProviderContainer Function(InstanceConfigSnapshot snapshot) containerFor,
+  InstanceConfigSnapshot Function({bool selfHosted}) snapshot,
+});
+// ignore: unreachable_from_main // Fork: used by register_screen_fork_test.dart.
+const ForkUpstreamHelpers forkUpstream = (
+  containerFor: _containerFor,
+  snapshot: _snapshot,
+);
