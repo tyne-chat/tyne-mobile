@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "No se puede leer ese archivo. Elige un archivo comprimido de favoritos de Tyne (.zip) o una lista de enlaces (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne no ha podido guardar las copias en este teléfono. Inténtalo de nuevo.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne no encuentra la carpeta. Vuelve a conectar la unidad o elige otra carpeta.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne no tiene permiso para escribir en esta carpeta. Elige otra carpeta o cambia sus permisos."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne no tiene permiso para escribir en esta carpeta. Elige otra carpeta o cambia sus permisos.",
+    "backupCodesGenerateNew": "Generar códigos nuevos",
+    "backupCodesGenerateNewDescription": "Obtén un nuevo conjunto de códigos de respaldo para recuperar la cuenta. Tus códigos anteriores dejarán de funcionar.",
+    "backupCodesRegenerateTitle": "Regenerar códigos de respaldo",
+    "backupCodesRegenerateDescription": "Esto invalidará tus códigos de respaldo existentes y generará otros nuevos."
 }

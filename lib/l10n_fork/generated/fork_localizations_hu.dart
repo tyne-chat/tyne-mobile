@@ -1587,4 +1587,18 @@ class ForkLocalizationsHu extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'A Tyne nem írhat ebbe a mappába. Válassz másik mappát, vagy módosítsd az engedélyeit.';
+
+  @override
+  String get backupCodesGenerateNew => 'Új kódok generálása';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Kérj új biztonsági kódokat a fiók helyreállításához. A régi kódjaid ezután nem működnek.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Biztonsági kódok újragenerálása';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Ezzel érvényteleníted a meglévő biztonsági kódjaidat, és újakat generálsz.';
 }

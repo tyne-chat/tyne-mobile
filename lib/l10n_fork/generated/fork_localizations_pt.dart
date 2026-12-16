@@ -1594,6 +1594,20 @@ class ForkLocalizationsPt extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'O Tyne não tem permissão para escrever nesta pasta. Escolhe outra pasta ou altera as permissões dela.';
+
+  @override
+  String get backupCodesGenerateNew => 'Gerar novos códigos';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Obtém um novo conjunto de códigos de segurança para recuperar a conta. Os códigos antigos deixam de funcionar.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Gerar novos códigos de segurança';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Isto invalida os teus códigos de segurança atuais e gera novos.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3186,4 +3200,18 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'O Tyne não tem permissão para gravar nesta pasta. Escolha outra pasta ou altere as permissões dela.';
+
+  @override
+  String get backupCodesGenerateNew => 'Gerar novos códigos';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Receba um novo conjunto de códigos de recuperação para recuperar sua conta. Seus códigos antigos deixarão de funcionar.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Gerar novos códigos de recuperação';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Isso invalidará seus códigos de recuperação atuais e gerará novos.';
 }
