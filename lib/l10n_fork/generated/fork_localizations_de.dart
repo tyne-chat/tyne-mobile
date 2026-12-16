@@ -1592,4 +1592,18 @@ class ForkLocalizationsDe extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne darf in diesen Ordner nicht schreiben. Wähle einen anderen Ordner oder ändere seine Berechtigungen.';
+
+  @override
+  String get backupCodesGenerateNew => 'Neue Codes generieren';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Erhalte neue Backup-Codes zur Wiederherstellung deines Accounts. Deine alten Codes funktionieren dann nicht mehr.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Backup-Codes neu generieren';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Dadurch werden deine bestehenden Backup-Codes ungültig und neue generiert.';
 }

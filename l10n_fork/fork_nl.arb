@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Dat bestand kan niet worden gelezen. Kies een Tyne-favorietenarchief (.zip) of een lijst met links (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne kon geen kopieën op deze telefoon opslaan. Probeer het opnieuw.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne kan de map niet vinden. Sluit de schijf opnieuw aan of kies een andere map.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne mag niet naar deze map schrijven. Kies een andere map of wijzig de rechten."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne mag niet naar deze map schrijven. Kies een andere map of wijzig de rechten.",
+    "backupCodesGenerateNew": "Nieuwe codes genereren",
+    "backupCodesGenerateNewDescription": "Krijg een nieuwe set back-upcodes voor accountherstel. Je oude codes werken dan niet meer.",
+    "backupCodesRegenerateTitle": "Back-upcodes opnieuw genereren",
+    "backupCodesRegenerateDescription": "Hiermee worden je bestaande back-upcodes ongeldig gemaakt en nieuwe gegenereerd."
 }

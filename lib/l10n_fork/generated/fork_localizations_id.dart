@@ -1561,4 +1561,18 @@ class ForkLocalizationsId extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne tidak diizinkan menulis ke folder ini. Pilih folder lain atau ubah izinnya.';
+
+  @override
+  String get backupCodesGenerateNew => 'Buat kode baru';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Dapatkan set kode cadangan baru untuk pemulihan akun. Kode lamamu tidak akan berfungsi lagi.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Buat ulang kode cadangan';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Ini akan membatalkan kode cadanganmu yang ada dan membuat kode baru.';
 }

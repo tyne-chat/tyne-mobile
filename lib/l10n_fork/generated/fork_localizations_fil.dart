@@ -1595,4 +1595,18 @@ class ForkLocalizationsFil extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Walang pahintulot ang Tyne na magsulat sa folder na ito. Pumili ng ibang folder o baguhin ang mga pahintulot nito.';
+
+  @override
+  String get backupCodesGenerateNew => 'Gumawa ng mga bagong code';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Kumuha ng bagong set ng mga backup code para sa pag-recover ng account. Hindi na gagana ang mga luma mong code.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Gumawa ulit ng mga backup code';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Hindi na gagana ang kasalukuyan mong mga backup code at gagawa ng mga bago.';
 }
