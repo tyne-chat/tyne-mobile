@@ -1548,4 +1548,18 @@ class ForkLocalizationsTh extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne ไม่ได้รับอนุญาตให้เขียนลงโฟลเดอร์นี้ เลือกโฟลเดอร์อื่นหรือเปลี่ยนสิทธิ์ของโฟลเดอร์';
+
+  @override
+  String get backupCodesGenerateNew => 'สร้างรหัสใหม่';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'รับรหัสสำรองชุดใหม่สำหรับกู้คืนบัญชี รหัสเดิมของคุณจะใช้ไม่ได้อีก';
+
+  @override
+  String get backupCodesRegenerateTitle => 'สร้างรหัสสำรองใหม่';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'การดำเนินการนี้จะทำให้รหัสสำรองที่คุณมีอยู่เป็นโมฆะและสร้างรหัสใหม่ขึ้นมา';
 }

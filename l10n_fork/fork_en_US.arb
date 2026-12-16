@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "That file can't be read. Choose a Tyne favorites archive (.zip) or a list of links (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne couldn't save copies on this phone. Try again.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne can't find the folder. Reconnect the drive or choose another folder.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne isn't allowed to write to this folder. Choose another folder or change its permissions."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne isn't allowed to write to this folder. Choose another folder or change its permissions.",
+    "backupCodesGenerateNew": "Generate new codes",
+    "backupCodesGenerateNewDescription": "Get a new set of backup codes for account recovery. Your old codes stop working.",
+    "backupCodesRegenerateTitle": "Regenerate backup codes",
+    "backupCodesRegenerateDescription": "This will invalidate your existing backup codes and generate new ones."
 }

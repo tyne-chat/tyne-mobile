@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "File itu tidak dapat dibaca. Pilih arsip favorit Tyne (.zip) atau daftar tautan (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne tidak dapat menyimpan salinan di ponsel ini. Coba lagi.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne tidak dapat menemukan folder. Sambungkan kembali drive atau pilih folder lain.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne tidak diizinkan menulis ke folder ini. Pilih folder lain atau ubah izinnya."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne tidak diizinkan menulis ke folder ini. Pilih folder lain atau ubah izinnya.",
+    "backupCodesGenerateNew": "Buat kode baru",
+    "backupCodesGenerateNewDescription": "Dapatkan set kode cadangan baru untuk pemulihan akun. Kode lamamu tidak akan berfungsi lagi.",
+    "backupCodesRegenerateTitle": "Buat ulang kode cadangan",
+    "backupCodesRegenerateDescription": "Ini akan membatalkan kode cadanganmu yang ada dan membuat kode baru."
 }

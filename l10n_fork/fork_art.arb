@@ -410,5 +410,9 @@
     "favoriteItemsImportUnreadableTyne": "ilo li ken ala lukin e lipu ni. o kepeken poki pi ijo olin tan ilo Tyne (.zip) anu lipu pi nasin linja (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "ilo Tyne li ken ala awen e lipu awen lon ilo ni. o lukin sin.",
     "favoriteItemsCopiesMissingFolderTyne": "ilo Tyne li ken ala alasa e poki lipu. o pana sin e ilo awen, anu o kepeken poki lipu ante.",
-    "favoriteItemsCopiesNoPermissionTyne": "ilo Tyne li ken ala sitelen lon poki lipu ni. o kepeken poki lipu ante, anu o ante e ken ona."
+    "favoriteItemsCopiesNoPermissionTyne": "ilo Tyne li ken ala sitelen lon poki lipu ni. o kepeken poki lipu ante, anu o ante e ken ona.",
+    "backupCodesGenerateNew": "o pali e nanpa sin",
+    "backupCodesGenerateNewDescription": "o kama jo e kulupu sin pi nanpa awen. ona li ken pana sin e lipu jan sina tawa sina. nanpa awen sina pi tenpo pini li pali ala.",
+    "backupCodesRegenerateTitle": "o pali sin e nanpa awen",
+    "backupCodesRegenerateDescription": "nanpa awen sina pi tenpo ni li pali ala. sina kama jo e nanpa awen sin."
 }

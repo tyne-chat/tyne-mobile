@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+// ignore: unused_import // Fork: forkDisableTotpMfa replaces disableTotpMfa below.
 import 'package:fluxer_app/features/settings/data/disable_totp_mfa.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
@@ -13,6 +14,10 @@ import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/features/settings/data/disable_totp_mfa_fork.dart';
 
 class TotpDisableSheet extends ConsumerStatefulWidget {
   const TotpDisableSheet({super.key});
@@ -59,7 +64,10 @@ class _TotpDisableSheetState extends ConsumerState<TotpDisableSheet> {
     // (tyne-chat/tyne#946).
     final ProviderContainer container = ref.container;
     try {
-      await disableTotpMfa(dio: container.read(fluxerDioProvider), code: code);
+      await forkDisableTotpMfa(
+        dio: container.read(fluxerDioProvider),
+        code: code,
+      );
 
       container
           .read(toastProvider.notifier)
