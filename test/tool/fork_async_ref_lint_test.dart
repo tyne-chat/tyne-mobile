@@ -854,4 +854,162 @@ Future<void> breakAcrossFinally(WidgetRef ref, bool cond) async {
       ]);
     },
   );
+
+  test(
+    'follows reads through getters and methods of the same class in async_ref_member_reads.dart.fixture (tyne-chat/tyne#1254)',
+    () async {
+      final String fixtureSource = File(
+        'tool/fork_lint/fixtures/async_ref_member_reads.dart.fixture',
+      ).readAsStringSync();
+      final List<String> problems = await lintAsyncRefSource(
+        'lib/__fork_lint_virtual__/async_ref_member_reads_fixture.dart',
+        fixtureSource,
+        null,
+      );
+      const String path =
+          'lib/__fork_lint_virtual__/async_ref_member_reads_fixture.dart';
+      const String gap = 'used across an async gap without a mounted check';
+      expect(problems, <String>[
+        "$path:38:5: [async-ref] WidgetRef '_ref' $gap, through '_history' (_Submitter.run)",
+        "$path:38:26: [async-ref] WidgetRef '_ref' $gap, through '_scope' (_Submitter.run)",
+        "$path:52:5: [async-ref] WidgetRef '_ref' $gap, through '_record' (_Submitter.runThroughMethod)",
+        "$path:58:5: [async-ref] WidgetRef '_ref' $gap, through '_scopeTwice' (_Submitter.runThroughChain)",
+        "$path:64:10: [async-ref] WidgetRef '_ref' $gap, through '_history' (_Submitter.runThroughThis)",
+        "$path:102:5: [async-ref] WidgetRef 'ref' $gap, through '_history' (_HistoryPanelState.clearLater)",
+      ]);
+    },
+  );
+
+  test(
+    'member reads: try, loops, deferred closures, async members, own parameters, shadowing, cascades (tyne-chat/tyne#1254)',
+    () async {
+      final List<String> problems = await _lint('''
+class Submitter {
+  Submitter(this._ref, this._host);
+
+  final WidgetRef _ref;
+  final Host _host;
+
+  List<String> get _history => _ref.read(historyProvider);
+
+  void clearAll() {
+    _ref.read(historyProvider).clear();
+  }
+
+  Future<void> _load() async {
+    _ref.read(loadProvider);
+    await later();
+  }
+
+  Future<void> _loadAfterOwnAwait() async {
+    await later();
+    if (!_ref.context.mounted) return;
+    _ref.read(loadProvider);
+  }
+
+  void _useOwn(WidgetRef ref) {
+    ref.read(loadProvider);
+  }
+
+  Future<void> inTry() async {
+    try {
+      await later();
+    } catch (_) {
+      _history.clear();
+    }
+  }
+
+  Future<void> inLoop(List<int> ids) async {
+    for (final int id in ids) {
+      _history.add(id.toString());
+      await later();
+    }
+  }
+
+  Future<void> deferred() async {
+    await later();
+    Future<void>.microtask(() => _history.clear());
+  }
+
+  Future<void> asyncMembers() async {
+    await later();
+    await _load();
+    await _loadAfterOwnAwait();
+  }
+
+  Future<void> ownParameter(WidgetRef other) async {
+    await later();
+    if (!other.context.mounted) return;
+    _useOwn(other);
+  }
+
+  Future<void> shadowed() async {
+    await later();
+    final List<String> _history = <String>[];
+    _history.clear();
+  }
+
+  Future<void> cascadeOnAnother(Submitter other) async {
+    await later();
+    other..clearAll();
+  }
+
+  // `_host.mounted` does not guard `_ref`, as for a direct read.
+  Future<void> hostMounted() async {
+    await later();
+    if (!_host.mounted) return;
+    _history.clear();
+  }
+
+  Future<void> beforeAwait() async {
+    _history.clear();
+    clearAll();
+    await later();
+  }
+}
+''');
+      const String gap = 'used across an async gap without a mounted check';
+      expect(problems, <String>[
+        "lib/example.dart:32:7: [async-ref] WidgetRef '_ref' $gap, through '_history' (Submitter.inTry)",
+        "lib/example.dart:38:7: [async-ref] WidgetRef '_ref' $gap, through '_history' (Submitter.inLoop)",
+        "lib/example.dart:45:34: [async-ref] WidgetRef '_ref' $gap, through '_history' (Submitter.deferred)",
+        "lib/example.dart:50:11: [async-ref] WidgetRef '_ref' $gap, through '_load' (Submitter.asyncMembers)",
+        "lib/example.dart:75:5: [async-ref] WidgetRef '_ref' $gap, through '_history' (Submitter.hostMounted)",
+      ]);
+    },
+  );
+
+  test(
+    'member reads are followed from syntax alone when types do not resolve (tyne-chat/tyne#1254)',
+    () async {
+      final List<String> problems = await _lint(
+        '''
+class Submitter {
+  Submitter(this._ref);
+
+  final WidgetRef _ref;
+
+  List<String> get _history => _ref.read(historyProvider);
+
+  Future<void> run() async {
+    await later();
+    _history.clear();
+  }
+
+  Future<void> fixed() async {
+    final List<String> history = _history;
+    await later();
+    history.clear();
+  }
+}
+''',
+        null,
+        null,
+        false,
+      );
+      expect(problems, <String>[
+        "lib/example.dart:10:5: [async-ref] WidgetRef '_ref' used across an async gap without a mounted check, through '_history' (Submitter.run)",
+      ]);
+    },
+  );
 }
