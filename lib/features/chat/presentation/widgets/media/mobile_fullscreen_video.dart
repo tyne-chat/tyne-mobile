@@ -381,6 +381,11 @@ class _ChatMobileFullscreenVideoPageState
   }
 
   void _scheduleHudHide() {
+    // Fork: callers come here after awaiting the player, and the page can
+    // close meanwhile; ref.read below would throw (tyne-chat/tyne#1254).
+    if (!mounted) {
+      return;
+    }
     _hudHideTimer?.cancel();
     if (!_isPlaying || ref.read(screenReaderActiveProvider)) {
       return;
