@@ -2641,6 +2641,30 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'Tyne isn\'t allowed to write to this folder. Choose another folder or change its permissions.'**
   String get favoriteItemsCopiesNoPermissionTyne;
+
+  /// Button in Security & login that replaces the account's backup codes with a new set and shows them once. Same wording as the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate new codes'**
+  String get backupCodesGenerateNew;
+
+  /// Description of the Backup codes row in Security & login. Saved codes cannot be shown again, only replaced by a new set. Same wording as the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a new set of backup codes for account recovery. Your old codes stop working.'**
+  String get backupCodesGenerateNewDescription;
+
+  /// Title of the confirmation before the account's backup codes are replaced by a new set. Same wording as the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate backup codes'**
+  String get backupCodesRegenerateTitle;
+
+  /// Body of the confirmation before the account's backup codes are replaced by a new set. Same wording as the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'This will invalidate your existing backup codes and generate new ones.'**
+  String get backupCodesRegenerateDescription;
 }
 
 class _ForkLocalizationsDelegate

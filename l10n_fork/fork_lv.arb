@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Šo failu nevar nolasīt. Izvēlieties Tyne izlases arhīvu (.zip) vai saišu sarakstu (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne neizdevās saglabāt kopijas šajā tālrunī. Mēģiniet vēlreiz.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne nevar atrast mapi. Atkal pievienojiet disku vai izvēlieties citu mapi.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne nav atļauts rakstīt šajā mapē. Izvēlieties citu mapi vai mainiet tās atļaujas."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nav atļauts rakstīt šajā mapē. Izvēlieties citu mapi vai mainiet tās atļaujas.",
+    "backupCodesGenerateNew": "Ģenerēt jaunus kodus",
+    "backupCodesGenerateNewDescription": "Saņem jaunu rezerves kodu kopu konta atkopšanai. Vecie kodi vairs nedarbosies.",
+    "backupCodesRegenerateTitle": "Ģenerēt jaunus rezerves kodus",
+    "backupCodesRegenerateDescription": "Tavi esošie rezerves kodi kļūs nederīgi, un tiks izveidoti jauni."
 }

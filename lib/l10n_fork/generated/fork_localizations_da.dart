@@ -1576,4 +1576,18 @@ class ForkLocalizationsDa extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne har ikke lov til at skrive i denne mappe. Vælg en anden mappe, eller ret dens tilladelser.';
+
+  @override
+  String get backupCodesGenerateNew => 'Generer nye koder';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Få et nyt sæt backupkoder til gendannelse af kontoen. Dine gamle koder holder op med at virke.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Generer nye backupkoder';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Dette vil gøre dine eksisterende backupkoder ugyldige og generere nye.';
 }

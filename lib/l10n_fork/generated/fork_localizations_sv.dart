@@ -1580,4 +1580,18 @@ class ForkLocalizationsSv extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne får inte skriva till den här mappen. Välj en annan mapp eller ändra behörigheterna.';
+
+  @override
+  String get backupCodesGenerateNew => 'Generera nya koder';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Få en ny uppsättning reservkoder för kontoåterställning. Dina gamla koder slutar fungera.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Generera nya reservkoder';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Dina befintliga reservkoder slutar gälla och nya skapas.';
 }

@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "ফাইলটি পড়া যাচ্ছে না। Tyne-এর ফেভারিট আর্কাইভ (.zip) বা লিংকের তালিকা (.txt) বেছে নিন।",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne এই ফোনে কপি সেভ করতে পারেনি। আবার চেষ্টা করুন।",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne ফোল্ডারটি খুঁজে পাচ্ছে না। ড্রাইভটি আবার যুক্ত করুন বা অন্য ফোল্ডার বেছে নিন।",
-    "favoriteItemsCopiesNoPermissionTyne": "এই ফোল্ডারে লেখার অনুমতি Tyne-এর নেই। অন্য ফোল্ডার বেছে নিন বা এর অনুমতি বদলান।"
+    "favoriteItemsCopiesNoPermissionTyne": "এই ফোল্ডারে লেখার অনুমতি Tyne-এর নেই। অন্য ফোল্ডার বেছে নিন বা এর অনুমতি বদলান।",
+    "backupCodesGenerateNew": "নতুন কোড তৈরি করুন",
+    "backupCodesGenerateNewDescription": "অ্যাকাউন্ট পুনরুদ্ধারের জন্য নতুন এক সেট ব্যাকআপ কোড নিন। আপনার পুরোনো কোডগুলো আর কাজ করবে না।",
+    "backupCodesRegenerateTitle": "ব্যাকআপ কোড নতুন করে তৈরি করুন",
+    "backupCodesRegenerateDescription": "এটি আপনার বর্তমান ব্যাকআপ কোডগুলো অকেজো করে নতুন কোড তৈরি করবে।"
 }
