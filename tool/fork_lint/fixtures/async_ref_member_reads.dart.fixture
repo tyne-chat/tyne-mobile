@@ -1,0 +1,116 @@
+// Fixture for `async-ref` reads made through a getter or method of the class
+// (tyne-chat/tyne#1254), reduced from upstream's HeaderSearchSubmitter before
+// the fork's fix (`git show 1978fc7722^:lib/features/search/presentation/widgets/header/submitter.dart`):
+// it keeps the field's WidgetRef and reads it through getters after the
+// search's await, so a field that closed during the search lost the entry.
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final Provider<List<String>> _historyProvider = Provider<List<String>>(
+  (Ref ref) => <String>[],
+);
+final Provider<int> _scopeProvider = Provider<int>((Ref ref) => 0);
+
+Future<void> _search() => Future<void>.delayed(Duration.zero);
+
+class _Submitter {
+  _Submitter(this._ref);
+
+  final WidgetRef _ref;
+
+  List<String> get _history => _ref.read(_historyProvider);
+
+  int get _scope => _ref.read(_scopeProvider);
+
+  int get _scopeTwice => _scope * 2;
+
+  String get _label => 'search';
+
+  void _record(String text) {
+    _history.add(text);
+  }
+
+  // UNSAFE: the getters read `_ref` after the search's await (upstream's bug).
+  Future<void> run(String text) async {
+    await _search();
+    _history.add('$text $_scope');
+  }
+
+  // SAFE: read before the await (the fork's fix).
+  Future<void> runFixed(String text) async {
+    final List<String> history = _history;
+    final int scope = _scope;
+    await _search();
+    history.add('$text $scope');
+  }
+
+  // UNSAFE: a method that reads the ref, called after the await.
+  Future<void> runThroughMethod(String text) async {
+    await _search();
+    _record(text);
+  }
+
+  // UNSAFE: a getter that reads the ref through another getter.
+  Future<void> runThroughChain() async {
+    await _search();
+    _scopeTwice.isEven;
+  }
+
+  // UNSAFE: `this.`-qualified.
+  Future<void> runThroughThis() async {
+    await _search();
+    this._history.clear();
+  }
+
+  // SAFE: the getter reads no ref.
+  Future<void> runPlainGetter() async {
+    await _search();
+    _label.length;
+  }
+
+  // SAFE: guarded by the ref's own context.
+  Future<void> runGuarded(String text) async {
+    await _search();
+    if (!_ref.context.mounted) {
+      return;
+    }
+    _record(text);
+  }
+
+  // SAFE: a tear-off is not a call.
+  Future<void Function(String)> runTearOff() async {
+    await _search();
+    return _record;
+  }
+}
+
+class _HistoryPanel extends ConsumerStatefulWidget {
+  const _HistoryPanel();
+
+  @override
+  ConsumerState<_HistoryPanel> createState() => _HistoryPanelState();
+}
+
+class _HistoryPanelState extends ConsumerState<_HistoryPanel> {
+  List<String> get _history => ref.read(_historyProvider);
+
+  // UNSAFE: a State's getter over `ref` after an await.
+  Future<void> clearLater() async {
+    await _search();
+    _history.clear();
+  }
+
+  // SAFE: after `mounted`.
+  Future<void> clearWhenMounted() async {
+    await _search();
+    if (!mounted) {
+      return;
+    }
+    _history.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
