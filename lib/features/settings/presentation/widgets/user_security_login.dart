@@ -45,6 +45,11 @@ import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/shared/utils/relative_time.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/features/settings/presentation/sheets/backup_codes_regenerate_fork.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 const int _kMaxPasskeys = 10;
 
 class UserSecurityLogin extends ConsumerStatefulWidget {
@@ -339,16 +344,16 @@ class _UserSecurityLoginState extends ConsumerState<UserSecurityLogin> {
         if (s.hasTotpMfa)
           _responsiveRow(
             label: l10n.securityTfaBackupCodes,
-            detail: l10n.securityTfaBackupCodesDescription,
-            actionLabel: l10n.securityTfaViewCodes,
-            onAction: () => BackupCodesSheet.showView(context, ref),
+            detail: l10n.fork.backupCodesGenerateNewDescription,
+            actionLabel: l10n.fork.backupCodesGenerateNew,
+            onAction: () => forkRegenerateBackupCodes(context, ref),
             child: Text(
-              l10n.securityTfaBackupCodesDescription,
+              l10n.fork.backupCodesGenerateNewDescription,
               style: context.textStyles.bodySmall,
             ),
             button: FluxerButton.secondary(
-              onPressedAsync: () => BackupCodesSheet.showView(context, ref),
-              label: l10n.securityTfaViewCodes,
+              onPressedAsync: () => forkRegenerateBackupCodes(context, ref),
+              label: l10n.fork.backupCodesGenerateNew,
               size: FluxerButtonSize.small,
             ),
           ),

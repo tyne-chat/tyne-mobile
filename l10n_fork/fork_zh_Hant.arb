@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "無法讀取該檔案。請選擇 Tyne 最愛壓縮檔 (.zip) 或連結清單 (.txt)。",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne 無法將副本儲存到這支手機。請再試一次。",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne 找不到資料夾。請重新連接磁碟機或選擇其他資料夾。",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne 沒有寫入此資料夾的權限。請選擇其他資料夾或變更其權限。"
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne 沒有寫入此資料夾的權限。請選擇其他資料夾或變更其權限。",
+    "backupCodesGenerateNew": "產生新的備用碼",
+    "backupCodesGenerateNewDescription": "取得一組新的備用碼，用於復原帳號。舊的備用碼將會失效。",
+    "backupCodesRegenerateTitle": "重新產生備用碼",
+    "backupCodesRegenerateDescription": "這會讓您現有的備用碼失效，並產生新的備用碼。"
 }

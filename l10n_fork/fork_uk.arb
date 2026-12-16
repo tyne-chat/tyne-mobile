@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Не вдається прочитати цей файл. Виберіть архів вибраного Tyne (.zip) або список посилань (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne не вдалося зберегти копії на цьому телефоні. Спробуйте ще раз.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne не може знайти теку. Знову під'єднайте диск або виберіть іншу теку.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne не має дозволу записувати в цю теку. Виберіть іншу теку або змініть її дозволи."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne не має дозволу записувати в цю теку. Виберіть іншу теку або змініть її дозволи.",
+    "backupCodesGenerateNew": "Згенерувати нові коди",
+    "backupCodesGenerateNewDescription": "Отримайте новий набір резервних кодів для відновлення облікового запису. Старі коди перестануть працювати.",
+    "backupCodesRegenerateTitle": "Згенерувати резервні коди повторно",
+    "backupCodesRegenerateDescription": "Це анулює ваші наявні резервні коди та згенерує нові."
 }

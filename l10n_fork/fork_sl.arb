@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Te datoteke ni mogoče prebrati. Izberite arhiv priljubljenega iz aplikacije Tyne (.zip) ali seznam povezav (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne ni mogel shraniti kopij v ta telefon. Poskusite znova.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne ne najde mape. Znova priklopite pogon ali izberite drugo mapo.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne nima dovoljenja za pisanje v to mapo. Izberite drugo mapo ali spremenite njena dovoljenja."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne nima dovoljenja za pisanje v to mapo. Izberite drugo mapo ali spremenite njena dovoljenja.",
+    "backupCodesGenerateNew": "Ustvari nove kode",
+    "backupCodesGenerateNewDescription": "Pridobi nov nabor rezervnih kod za obnovitev računa. Stare kode prenehajo delovati.",
+    "backupCodesRegenerateTitle": "Znova ustvari rezervne kode",
+    "backupCodesRegenerateDescription": "S tem obstoječe rezervne kode postanejo neveljavne in ustvarijo se nove."
 }

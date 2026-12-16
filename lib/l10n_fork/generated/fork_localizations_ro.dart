@@ -1613,4 +1613,18 @@ class ForkLocalizationsRo extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne nu are permisiunea de a scrie în acest dosar. Alege alt dosar sau modifică-i permisiunile.';
+
+  @override
+  String get backupCodesGenerateNew => 'Generează coduri noi';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'Primește un set nou de coduri de rezervă pentru recuperarea contului. Codurile vechi nu vor mai funcționa.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'Regenerează codurile de rezervă';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'Aceasta va invalida codurile de rezervă existente și va genera altele noi.';
 }
