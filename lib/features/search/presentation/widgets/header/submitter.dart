@@ -85,6 +85,10 @@ class HeaderSearchSubmitter {
   );
 
   Future<SearchParseContext> _parseContext(String text) async {
+    // Fork: built before the awaits, while the field and its WidgetRef are
+    // still there; its resolveUserByTag reads _resolvedUserTags when called,
+    // so it sees the tags resolved below (tyne-chat/tyne#1254).
+    final SearchParseContext context = _syncParseContext;
     final List<String> tags = searchUserFilterValues(text);
     try {
       final String? guildId = _host.guildId;
@@ -97,7 +101,7 @@ class HeaderSearchSubmitter {
     } on Object {
       _resolvedUserTags = const <String, String>{};
     }
-    return _syncParseContext;
+    return context;
   }
 
   MessageSearchQuery _build(
