@@ -1577,4 +1577,18 @@ class ForkLocalizationsHi extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'Tyne को इस फ़ोल्डर में लिखने की अनुमति नहीं है। कोई दूसरा फ़ोल्डर चुनें या इसकी अनुमतियाँ बदलें।';
+
+  @override
+  String get backupCodesGenerateNew => 'नए कोड जनरेट करें';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'अकाउंट रिकवरी के लिए बैकअप कोड का नया सेट पाएँ। आपके पुराने कोड काम करना बंद कर देंगे।';
+
+  @override
+  String get backupCodesRegenerateTitle => 'बैकअप कोड फिर से जनरेट करें';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'इससे आपके मौजूदा बैकअप कोड अमान्य हो जाएँगे और नए कोड जनरेट होंगे।';
 }

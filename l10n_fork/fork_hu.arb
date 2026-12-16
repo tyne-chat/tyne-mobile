@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "A fájl nem olvasható. Válassz egy Tyne kedvencarchívumot (.zip) vagy egy linklistát (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "A Tyne nem tudta menteni a másolatokat erre a telefonra. Próbáld újra.",
     "favoriteItemsCopiesMissingFolderTyne": "A Tyne nem találja a mappát. Csatlakoztasd újra a meghajtót, vagy válassz másik mappát.",
-    "favoriteItemsCopiesNoPermissionTyne": "A Tyne nem írhat ebbe a mappába. Válassz másik mappát, vagy módosítsd az engedélyeit."
+    "favoriteItemsCopiesNoPermissionTyne": "A Tyne nem írhat ebbe a mappába. Válassz másik mappát, vagy módosítsd az engedélyeit.",
+    "backupCodesGenerateNew": "Új kódok generálása",
+    "backupCodesGenerateNewDescription": "Kérj új biztonsági kódokat a fiók helyreállításához. A régi kódjaid ezután nem működnek.",
+    "backupCodesRegenerateTitle": "Biztonsági kódok újragenerálása",
+    "backupCodesRegenerateDescription": "Ezzel érvényteleníted a meglévő biztonsági kódjaidat, és újakat generálsz."
 }

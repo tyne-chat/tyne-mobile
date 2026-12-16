@@ -1578,4 +1578,18 @@ class ForkLocalizationsHe extends ForkLocalizations {
   @override
   String get favoriteItemsCopiesNoPermissionTyne =>
       'ל-Tyne אין הרשאה לכתוב בתיקייה הזו. יש לבחור תיקייה אחרת או לשנות את ההרשאות שלה.';
+
+  @override
+  String get backupCodesGenerateNew => 'יצירת קודים חדשים';
+
+  @override
+  String get backupCodesGenerateNewDescription =>
+      'קבלת סט חדש של קודי גיבוי לשחזור החשבון. הקודים הישנים יפסיקו לעבוד.';
+
+  @override
+  String get backupCodesRegenerateTitle => 'יצירה מחדש של קודי גיבוי';
+
+  @override
+  String get backupCodesRegenerateDescription =>
+      'פעולה זו תבטל את קודי הגיבוי הקיימים שלך ותיצור קודים חדשים.';
 }

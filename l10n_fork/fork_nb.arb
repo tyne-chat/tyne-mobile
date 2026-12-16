@@ -409,5 +409,9 @@
     "favoriteItemsImportUnreadableTyne": "Filen kan ikke leses. Velg et favorittarkiv fra Tyne (.zip) eller en liste med lenker (.txt).",
     "favoriteItemsCopiesSaveFailedPhoneTyne": "Tyne kunne ikke lagre kopier på denne telefonen. Prøv igjen.",
     "favoriteItemsCopiesMissingFolderTyne": "Tyne finner ikke mappen. Koble til disken igjen eller velg en annen mappe.",
-    "favoriteItemsCopiesNoPermissionTyne": "Tyne har ikke lov til å skrive til denne mappen. Velg en annen mappe eller endre tillatelsene."
+    "favoriteItemsCopiesNoPermissionTyne": "Tyne har ikke lov til å skrive til denne mappen. Velg en annen mappe eller endre tillatelsene.",
+    "backupCodesGenerateNew": "Generer nye koder",
+    "backupCodesGenerateNewDescription": "Få et nytt sett reservekoder for å gjenopprette kontoen. De gamle kodene slutter å virke.",
+    "backupCodesRegenerateTitle": "Generer nye reservekoder",
+    "backupCodesRegenerateDescription": "Dette vil ugyldiggjøre de eksisterende reservekodene dine og generere nye."
 }
