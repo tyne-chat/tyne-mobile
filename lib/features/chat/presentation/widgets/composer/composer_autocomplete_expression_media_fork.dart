@@ -196,6 +196,11 @@ extension _ForkExpressionMedia on ComposerAutocompleteFieldState {
   }
 
   void _forkApplyExpressionSticker(StickerEntry sticker) {
+    // The row is tapped after the field's await; do nothing if the field has
+    // gone meanwhile (tyne-chat/tyne#1254).
+    if (!mounted) {
+      return;
+    }
     if (!_forkTakeExpressionQuery()) {
       _closeMenu();
       return;
@@ -204,6 +209,11 @@ extension _ForkExpressionMedia on ComposerAutocompleteFieldState {
   }
 
   void _forkApplyExpressionMeme(FavoriteMeme meme) {
+    // The row is tapped after the field's await; do nothing if the field has
+    // gone meanwhile (tyne-chat/tyne#1254).
+    if (!mounted) {
+      return;
+    }
     if (!_forkTakeExpressionQuery()) {
       _closeMenu();
       return;
