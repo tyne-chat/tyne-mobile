@@ -1614,4 +1614,14 @@ class ForkLocalizationsHu extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Módosítások elvetése';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'A nem mentett módosítások visszaállítva ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'A nem mentett módosítások visszaállítva ($time), az új képek nélkül.';
+  }
 }

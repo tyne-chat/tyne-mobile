@@ -1575,4 +1575,14 @@ class ForkLocalizationsTh extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'ทิ้งการเปลี่ยนแปลง';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'กู้คืนการเปลี่ยนแปลงที่ยังไม่ได้บันทึกแล้ว ($time)';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'กู้คืนการเปลี่ยนแปลงที่ยังไม่ได้บันทึกแล้ว ($time) ยกเว้นรูปภาพใหม่';
+  }
 }
