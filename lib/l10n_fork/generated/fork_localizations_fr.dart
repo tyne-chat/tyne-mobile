@@ -1634,4 +1634,14 @@ class ForkLocalizationsFr extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Abandonner les modifications';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Modifications non enregistrées restaurées ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Modifications non enregistrées restaurées ($time), sans les nouvelles images.';
+  }
 }

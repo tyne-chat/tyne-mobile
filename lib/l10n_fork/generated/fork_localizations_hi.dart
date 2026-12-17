@@ -1604,4 +1604,14 @@ class ForkLocalizationsHi extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'बदलाव छोड़ें';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'सेव न किए गए बदलाव वापस लाए गए ($time)।';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'सेव न किए गए बदलाव वापस लाए गए ($time), नई तस्वीरों के बिना।';
+  }
 }

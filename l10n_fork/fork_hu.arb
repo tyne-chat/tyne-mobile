@@ -417,5 +417,7 @@
     "discardChangesTitle": "Elveted a nem mentett módosításokat?",
     "discardChangesDescription": "A módosításaid nincsenek mentve. Elvetés után nem lehet visszahozni őket.",
     "discardChangesKeepEditing": "Szerkesztés folytatása",
-    "discardChangesConfirm": "Módosítások elvetése"
+    "discardChangesConfirm": "Módosítások elvetése",
+    "personaDraftRestored": "A nem mentett módosítások visszaállítva ({time}).",
+    "personaDraftRestoredWithoutPictures": "A nem mentett módosítások visszaállítva ({time}), az új képek nélkül."
 }

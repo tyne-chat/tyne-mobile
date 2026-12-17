@@ -417,5 +417,7 @@
     "discardChangesTitle": "सेव न किए गए बदलाव छोड़ दें?",
     "discardChangesDescription": "आपके बदलाव सेव नहीं हुए हैं। एक बार छोड़ने के बाद इन्हें वापस नहीं लाया जा सकता।",
     "discardChangesKeepEditing": "एडिट करते रहें",
-    "discardChangesConfirm": "बदलाव छोड़ें"
+    "discardChangesConfirm": "बदलाव छोड़ें",
+    "personaDraftRestored": "सेव न किए गए बदलाव वापस लाए गए ({time})।",
+    "personaDraftRestoredWithoutPictures": "सेव न किए गए बदलाव वापस लाए गए ({time}), नई तस्वीरों के बिना।"
 }

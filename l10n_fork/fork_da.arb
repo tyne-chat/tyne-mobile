@@ -417,5 +417,7 @@
     "discardChangesTitle": "Kassér ændringer, der ikke er gemt?",
     "discardChangesDescription": "Dine ændringer er ikke gemt. Når de er kasseret, kan de ikke hentes tilbage.",
     "discardChangesKeepEditing": "Fortsæt redigeringen",
-    "discardChangesConfirm": "Kassér ændringer"
+    "discardChangesConfirm": "Kassér ændringer",
+    "personaDraftRestored": "Ændringer, der ikke var gemt, er gendannet ({time}).",
+    "personaDraftRestoredWithoutPictures": "Ændringer, der ikke var gemt, er gendannet ({time}), uden de nye billeder."
 }
