@@ -417,5 +417,7 @@
     "discardChangesTitle": "Zahodit neuložené změny?",
     "discardChangesDescription": "Vaše změny nebyly uloženy. Po zahození je už nepůjde vrátit.",
     "discardChangesKeepEditing": "Pokračovat v úpravách",
-    "discardChangesConfirm": "Zahodit změny"
+    "discardChangesConfirm": "Zahodit změny",
+    "personaDraftRestored": "Neuložené změny byly obnoveny ({time}).",
+    "personaDraftRestoredWithoutPictures": "Neuložené změny byly obnoveny ({time}), bez nových obrázků."
 }

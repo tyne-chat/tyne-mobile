@@ -1641,4 +1641,14 @@ class ForkLocalizationsCa extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Descarta els canvis';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'S\'han recuperat els canvis sense desar ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'S\'han recuperat els canvis sense desar ($time), sense les imatges noves.';
+  }
 }

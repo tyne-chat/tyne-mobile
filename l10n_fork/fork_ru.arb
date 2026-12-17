@@ -417,5 +417,7 @@
     "discardChangesTitle": "Отменить несохранённые изменения?",
     "discardChangesDescription": "Ваши изменения не сохранены. После отмены вернуть их будет нельзя.",
     "discardChangesKeepEditing": "Продолжить редактирование",
-    "discardChangesConfirm": "Отменить изменения"
+    "discardChangesConfirm": "Отменить изменения",
+    "personaDraftRestored": "Несохранённые изменения восстановлены ({time}).",
+    "personaDraftRestoredWithoutPictures": "Несохранённые изменения восстановлены ({time}), без новых изображений."
 }

@@ -417,5 +417,7 @@
     "discardChangesTitle": "Odbaciti nespremljene promjene?",
     "discardChangesDescription": "Vaše promjene nisu spremljene. Nakon odbacivanja više ih nije moguće vratiti.",
     "discardChangesKeepEditing": "Nastavi uređivati",
-    "discardChangesConfirm": "Odbaci promjene"
+    "discardChangesConfirm": "Odbaci promjene",
+    "personaDraftRestored": "Nespremljene promjene su vraćene ({time}).",
+    "personaDraftRestoredWithoutPictures": "Nespremljene promjene su vraćene ({time}), bez novih slika."
 }

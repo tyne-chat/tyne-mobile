@@ -1588,4 +1588,14 @@ class ForkLocalizationsId extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Buang perubahan';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Perubahan yang belum disimpan dipulihkan ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Perubahan yang belum disimpan dipulihkan ($time), tanpa gambar baru.';
+  }
 }
