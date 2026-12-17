@@ -6,6 +6,10 @@ import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/settings/fork_discard_changes_sheet.dart';
+
 class FluxerSaveBar extends StatefulWidget {
   const FluxerSaveBar({
     required this.visible,
@@ -62,7 +66,8 @@ class _FluxerSaveBarState extends State<FluxerSaveBar> {
     final bool visible = widget.visible;
     final bool flashing = widget.flashing;
     final bool isSaving = widget.isSaving;
-    final VoidCallback onReset = widget.onReset;
+    // Fork: Reset asks first (tyne-chat/tyne#1258).
+    final VoidCallback onReset = forkConfirmedReset(context, widget.onReset);
     final VoidCallback onSave = widget.onSave;
     final String? label = widget.label;
     final colors = context.colors;

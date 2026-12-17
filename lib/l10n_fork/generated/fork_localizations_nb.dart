@@ -1592,4 +1592,17 @@ class ForkLocalizationsNb extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Dette vil ugyldiggjøre de eksisterende reservekodene dine og generere nye.';
+
+  @override
+  String get discardChangesTitle => 'Forkaste ulagrede endringer?';
+
+  @override
+  String get discardChangesDescription =>
+      'Endringene dine er ikke lagret. Når de er forkastet, kan de ikke hentes tilbake.';
+
+  @override
+  String get discardChangesKeepEditing => 'Fortsett å redigere';
+
+  @override
+  String get discardChangesConfirm => 'Forkast endringer';
 }

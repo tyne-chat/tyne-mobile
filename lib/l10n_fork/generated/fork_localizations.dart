@@ -2665,6 +2665,30 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'This will invalidate your existing backup codes and generate new ones.'**
   String get backupCodesRegenerateDescription;
+
+  /// Title of the confirmation shown when someone presses Reset on settings or a persona with unsaved changes, or Cancel on a changed persona copy. Same wording as the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unsaved changes?'**
+  String get discardChangesTitle;
+
+  /// Body of the confirmation shown before unsaved changes are thrown away. Same wording as the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes haven\'t been saved. Once discarded, they can\'t be brought back.'**
+  String get discardChangesDescription;
+
+  /// Button in the discard confirmation that closes it and keeps the unsaved changes. It is the default and sits at the bottom. Same wording as the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get discardChangesKeepEditing;
+
+  /// Red button in the discard confirmation that throws the unsaved changes away. Same wording as the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get discardChangesConfirm;
 }
 
 class _ForkLocalizationsDelegate
