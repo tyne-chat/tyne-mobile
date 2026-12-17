@@ -1536,6 +1536,16 @@ class ForkLocalizationsZh extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => '放弃更改';
+
+  @override
+  String personaDraftRestored(String time) {
+    return '已恢复未保存的更改（$time）。';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return '已恢复未保存的更改（$time），不含新图片。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3072,4 +3082,14 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
 
   @override
   String get discardChangesConfirm => '捨棄變更';
+
+  @override
+  String personaDraftRestored(String time) {
+    return '已還原未儲存的變更（$time）。';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return '已還原未儲存的變更（$time），不含新圖片。';
+  }
 }

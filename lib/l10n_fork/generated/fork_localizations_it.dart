@@ -1621,4 +1621,14 @@ class ForkLocalizationsIt extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Scarta modifiche';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Modifiche non salvate ripristinate ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Modifiche non salvate ripristinate ($time), senza le nuove immagini.';
+  }
 }

@@ -1622,4 +1622,14 @@ class ForkLocalizationsHr extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Odbaci promjene';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Nespremljene promjene su vraćene ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Nespremljene promjene su vraćene ($time), bez novih slika.';
+  }
 }
