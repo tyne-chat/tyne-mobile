@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Создать новые коды",
     "backupCodesGenerateNewDescription": "Получите новый набор резервных кодов для восстановления аккаунта. Старые коды перестанут работать.",
     "backupCodesRegenerateTitle": "Сгенерировать резервные коды заново",
-    "backupCodesRegenerateDescription": "Это сделает недействительными ваши текущие резервные коды и сгенерирует новые."
+    "backupCodesRegenerateDescription": "Это сделает недействительными ваши текущие резервные коды и сгенерирует новые.",
+    "discardChangesTitle": "Отменить несохранённые изменения?",
+    "discardChangesDescription": "Ваши изменения не сохранены. После отмены вернуть их будет нельзя.",
+    "discardChangesKeepEditing": "Продолжить редактирование",
+    "discardChangesConfirm": "Отменить изменения"
 }

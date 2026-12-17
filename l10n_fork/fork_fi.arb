@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Luo uudet koodit",
     "backupCodesGenerateNewDescription": "Hanki uudet varakoodit tilin palauttamista varten. Vanhat koodisi lakkaavat toimimasta.",
     "backupCodesRegenerateTitle": "Luo uudet varakoodit",
-    "backupCodesRegenerateDescription": "Tämä mitätöi nykyiset varakoodisi ja luo uudet."
+    "backupCodesRegenerateDescription": "Tämä mitätöi nykyiset varakoodisi ja luo uudet.",
+    "discardChangesTitle": "Hylätäänkö tallentamattomat muutokset?",
+    "discardChangesDescription": "Muutoksiasi ei ole tallennettu. Hylättyjä muutoksia ei voi palauttaa.",
+    "discardChangesKeepEditing": "Jatka muokkaamista",
+    "discardChangesConfirm": "Hylkää muutokset"
 }

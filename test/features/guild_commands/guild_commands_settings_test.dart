@@ -17,6 +17,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
+import '../../fork_support/discard_changes.dart';
 import '../../helpers/open_test_database.dart';
 import '../../helpers/pump_fluxer_app.dart';
 import 'guild_commands_test_support.dart';
@@ -157,7 +158,7 @@ void main() {
     expect(find.text('Edit /hug'), findsOneWidget);
 
     await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
+    await pressDiscardChanges(tester);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Edit /hug'), findsNothing);
@@ -183,7 +184,7 @@ void main() {
     ]);
 
     await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
+    await pressDiscardChanges(tester);
     expect(find.textContaining('Use lowercase letters'), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -207,7 +208,7 @@ void main() {
     expect(find.text('Edit /hug'), findsOneWidget);
 
     await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
+    await pressDiscardChanges(tester);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Edit /hug'), findsNothing);
@@ -377,7 +378,7 @@ void main() {
 
     await tester.ensureVisible(find.text('Reset'));
     await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
+    await pressDiscardChanges(tester);
 
     expect(find.text('Insert:'), findsNothing);
     expect(find.text('Script reference'), findsOneWidget);
@@ -432,7 +433,7 @@ void main() {
     );
 
     await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
+    await pressDiscardChanges(tester);
     expect(find.text('Remove counter'), findsNothing);
   });
 

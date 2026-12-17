@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Yeni kodlar oluştur",
     "backupCodesGenerateNewDescription": "Hesap kurtarma için yeni bir yedek kod seti al. Eski kodların artık çalışmaz.",
     "backupCodesRegenerateTitle": "Yedek kodları yeniden oluştur",
-    "backupCodesRegenerateDescription": "Bu işlem mevcut yedek kodlarını geçersiz kılar ve yenilerini oluşturur."
+    "backupCodesRegenerateDescription": "Bu işlem mevcut yedek kodlarını geçersiz kılar ve yenilerini oluşturur.",
+    "discardChangesTitle": "Kaydedilmemiş değişiklikler atılsın mı?",
+    "discardChangesDescription": "Değişikliklerin kaydedilmedi. Atıldıktan sonra geri getirilemezler.",
+    "discardChangesKeepEditing": "Düzenlemeye devam et",
+    "discardChangesConfirm": "Değişiklikleri at"
 }

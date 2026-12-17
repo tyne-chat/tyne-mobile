@@ -1612,4 +1612,17 @@ class ForkLocalizationsBg extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Това ще направи невалидни съществуващите ти резервни кодове и ще генерира нови.';
+
+  @override
+  String get discardChangesTitle => 'Да се отхвърлят ли незапазените промени?';
+
+  @override
+  String get discardChangesDescription =>
+      'Промените ти не са запазени. След като ги отхвърлиш, не могат да бъдат върнати.';
+
+  @override
+  String get discardChangesKeepEditing => 'Продължи редактирането';
+
+  @override
+  String get discardChangesConfirm => 'Отхвърли промените';
 }

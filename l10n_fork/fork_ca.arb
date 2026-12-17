@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Genera codis nous",
     "backupCodesGenerateNewDescription": "Obtén un joc nou de codis de seguretat per recuperar el compte. Els codis antics deixen de funcionar.",
     "backupCodesRegenerateTitle": "Torna a generar els codis de seguretat",
-    "backupCodesRegenerateDescription": "Això invalidarà els codis de seguretat actuals i en generarà de nous."
+    "backupCodesRegenerateDescription": "Això invalidarà els codis de seguretat actuals i en generarà de nous.",
+    "discardChangesTitle": "Vols descartar els canvis sense desar?",
+    "discardChangesDescription": "Els teus canvis no s'han desat. Un cop descartats, no es podran recuperar.",
+    "discardChangesKeepEditing": "Continua editant",
+    "discardChangesConfirm": "Descarta els canvis"
 }

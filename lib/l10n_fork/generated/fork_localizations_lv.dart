@@ -1610,4 +1610,17 @@ class ForkLocalizationsLv extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Tavi esošie rezerves kodi kļūs nederīgi, un tiks izveidoti jauni.';
+
+  @override
+  String get discardChangesTitle => 'Atmest nesaglabātās izmaiņas?';
+
+  @override
+  String get discardChangesDescription =>
+      'Tavas izmaiņas nav saglabātas. Pēc atmešanas tās vairs nevarēs atgūt.';
+
+  @override
+  String get discardChangesKeepEditing => 'Turpināt rediģēt';
+
+  @override
+  String get discardChangesConfirm => 'Atmest izmaiņas';
 }

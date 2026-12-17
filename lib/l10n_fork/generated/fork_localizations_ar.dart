@@ -1642,4 +1642,17 @@ class ForkLocalizationsAr extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'سيؤدي هذا إلى إبطال رموزك الاحتياطية الحالية وإنشاء رموز جديدة.';
+
+  @override
+  String get discardChangesTitle => 'تجاهل التغييرات غير المحفوظة؟';
+
+  @override
+  String get discardChangesDescription =>
+      'لم تُحفظ تغييراتك. بعد تجاهلها لا يمكن استعادتها.';
+
+  @override
+  String get discardChangesKeepEditing => 'متابعة التعديل';
+
+  @override
+  String get discardChangesConfirm => 'تجاهل التغييرات';
 }

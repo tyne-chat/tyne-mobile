@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Δημιουργία νέων κωδικών",
     "backupCodesGenerateNewDescription": "Λάβετε ένα νέο σύνολο εφεδρικών κωδικών για την ανάκτηση του λογαριασμού. Οι παλιοί κωδικοί σας παύουν να λειτουργούν.",
     "backupCodesRegenerateTitle": "Δημιουργία νέων εφεδρικών κωδικών",
-    "backupCodesRegenerateDescription": "Αυτό θα ακυρώσει τους υπάρχοντες εφεδρικούς κωδικούς σας και θα δημιουργήσει νέους."
+    "backupCodesRegenerateDescription": "Αυτό θα ακυρώσει τους υπάρχοντες εφεδρικούς κωδικούς σας και θα δημιουργήσει νέους.",
+    "discardChangesTitle": "Απόρριψη των μη αποθηκευμένων αλλαγών;",
+    "discardChangesDescription": "Οι αλλαγές σας δεν έχουν αποθηκευτεί. Μετά την απόρριψη δεν μπορούν να ανακτηθούν.",
+    "discardChangesKeepEditing": "Συνέχεια επεξεργασίας",
+    "discardChangesConfirm": "Απόρριψη αλλαγών"
 }
