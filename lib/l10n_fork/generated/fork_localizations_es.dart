@@ -1618,6 +1618,16 @@ class ForkLocalizationsEs extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Descartar cambios';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Se han recuperado los cambios sin guardar ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Se han recuperado los cambios sin guardar ($time), sin las imágenes nuevas.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3233,4 +3243,14 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
 
   @override
   String get discardChangesConfirm => 'Descartar cambios';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Se recuperaron los cambios sin guardar ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Se recuperaron los cambios sin guardar ($time), sin las imágenes nuevas.';
+  }
 }

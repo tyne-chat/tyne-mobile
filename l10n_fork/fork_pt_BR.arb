@@ -417,5 +417,7 @@
     "discardChangesTitle": "Descartar alterações não salvas?",
     "discardChangesDescription": "Suas alterações não foram salvas. Depois de descartadas, não será possível recuperá-las.",
     "discardChangesKeepEditing": "Continuar editando",
-    "discardChangesConfirm": "Descartar alterações"
+    "discardChangesConfirm": "Descartar alterações",
+    "personaDraftRestored": "Alterações não salvas restauradas ({time}).",
+    "personaDraftRestoredWithoutPictures": "Alterações não salvas restauradas ({time}), sem as novas imagens."
 }

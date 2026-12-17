@@ -417,5 +417,7 @@
     "discardChangesTitle": "放弃未保存的更改？",
     "discardChangesDescription": "你的更改尚未保存。放弃后将无法恢复。",
     "discardChangesKeepEditing": "继续编辑",
-    "discardChangesConfirm": "放弃更改"
+    "discardChangesConfirm": "放弃更改",
+    "personaDraftRestored": "已恢复未保存的更改（{time}）。",
+    "personaDraftRestoredWithoutPictures": "已恢复未保存的更改（{time}），不含新图片。"
 }
