@@ -1585,4 +1585,17 @@ class ForkLocalizationsTr extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Bu işlem mevcut yedek kodlarını geçersiz kılar ve yenilerini oluşturur.';
+
+  @override
+  String get discardChangesTitle => 'Kaydedilmemiş değişiklikler atılsın mı?';
+
+  @override
+  String get discardChangesDescription =>
+      'Değişikliklerin kaydedilmedi. Atıldıktan sonra geri getirilemezler.';
+
+  @override
+  String get discardChangesKeepEditing => 'Düzenlemeye devam et';
+
+  @override
+  String get discardChangesConfirm => 'Değişiklikleri at';
 }

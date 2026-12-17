@@ -1524,6 +1524,18 @@ class ForkLocalizationsZh extends ForkLocalizations {
 
   @override
   String get backupCodesRegenerateDescription => '这会使你现有的备份码失效，并生成新的备份码。';
+
+  @override
+  String get discardChangesTitle => '放弃未保存的更改？';
+
+  @override
+  String get discardChangesDescription => '你的更改尚未保存。放弃后将无法恢复。';
+
+  @override
+  String get discardChangesKeepEditing => '继续编辑';
+
+  @override
+  String get discardChangesConfirm => '放弃更改';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3048,4 +3060,16 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
 
   @override
   String get backupCodesRegenerateDescription => '這會讓您現有的備用碼失效，並產生新的備用碼。';
+
+  @override
+  String get discardChangesTitle => '要捨棄未儲存的變更嗎？';
+
+  @override
+  String get discardChangesDescription => '您的變更尚未儲存。捨棄後將無法復原。';
+
+  @override
+  String get discardChangesKeepEditing => '繼續編輯';
+
+  @override
+  String get discardChangesConfirm => '捨棄變更';
 }

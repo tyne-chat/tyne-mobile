@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Gerar novos códigos",
     "backupCodesGenerateNewDescription": "Obtém um novo conjunto de códigos de segurança para recuperar a conta. Os códigos antigos deixam de funcionar.",
     "backupCodesRegenerateTitle": "Gerar novos códigos de segurança",
-    "backupCodesRegenerateDescription": "Isto invalida os teus códigos de segurança atuais e gera novos."
+    "backupCodesRegenerateDescription": "Isto invalida os teus códigos de segurança atuais e gera novos.",
+    "discardChangesTitle": "Descartar alterações não guardadas?",
+    "discardChangesDescription": "As tuas alterações não foram guardadas. Depois de descartadas, não será possível recuperá-las.",
+    "discardChangesKeepEditing": "Continuar a editar",
+    "discardChangesConfirm": "Descartar alterações"
 }

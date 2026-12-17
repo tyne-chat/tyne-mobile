@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "生成新的备份码",
     "backupCodesGenerateNewDescription": "获取一组新的备份码，用于找回账号。旧的备份码将失效。",
     "backupCodesRegenerateTitle": "重新生成备份码",
-    "backupCodesRegenerateDescription": "这会使你现有的备份码失效，并生成新的备份码。"
+    "backupCodesRegenerateDescription": "这会使你现有的备份码失效，并生成新的备份码。",
+    "discardChangesTitle": "放弃未保存的更改？",
+    "discardChangesDescription": "你的更改尚未保存。放弃后将无法恢复。",
+    "discardChangesKeepEditing": "继续编辑",
+    "discardChangesConfirm": "放弃更改"
 }

@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "יצירת קודים חדשים",
     "backupCodesGenerateNewDescription": "קבלת סט חדש של קודי גיבוי לשחזור החשבון. הקודים הישנים יפסיקו לעבוד.",
     "backupCodesRegenerateTitle": "יצירה מחדש של קודי גיבוי",
-    "backupCodesRegenerateDescription": "פעולה זו תבטל את קודי הגיבוי הקיימים שלך ותיצור קודים חדשים."
+    "backupCodesRegenerateDescription": "פעולה זו תבטל את קודי הגיבוי הקיימים שלך ותיצור קודים חדשים.",
+    "discardChangesTitle": "לבטל את השינויים שלא נשמרו?",
+    "discardChangesDescription": "השינויים לא נשמרו. אחרי הביטול לא ניתן יהיה לשחזר אותם.",
+    "discardChangesKeepEditing": "להמשיך לערוך",
+    "discardChangesConfirm": "ביטול השינויים"
 }

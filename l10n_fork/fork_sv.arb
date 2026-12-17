@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Generera nya koder",
     "backupCodesGenerateNewDescription": "Få en ny uppsättning reservkoder för kontoåterställning. Dina gamla koder slutar fungera.",
     "backupCodesRegenerateTitle": "Generera nya reservkoder",
-    "backupCodesRegenerateDescription": "Dina befintliga reservkoder slutar gälla och nya skapas."
+    "backupCodesRegenerateDescription": "Dina befintliga reservkoder slutar gälla och nya skapas.",
+    "discardChangesTitle": "Kassera osparade ändringar?",
+    "discardChangesDescription": "Dina ändringar har inte sparats. När de har kasserats går de inte att få tillbaka.",
+    "discardChangesKeepEditing": "Fortsätt redigera",
+    "discardChangesConfirm": "Kassera ändringar"
 }
