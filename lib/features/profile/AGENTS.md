@@ -185,11 +185,12 @@ emojis start empty, since each belongs to one persona. The copy is unsaved from 
 typed in) in place of upstream's save bar, and neither a drag, Back nor a close button dismisses it. The
 name counts the API's limit in UTF-16 code units and is cut only between whole characters. Create sends the same POST as a new persona.
 
-**Unsaved edits** (tyne-chat/tyne#1258, #1267): Reset, and Cancel on a changed copy, ask first
+**Unsaved edits** (tyne-chat/tyne#1258, #1267, #1270): Reset, and Cancel on a changed copy, ask first
 (`ui/settings/fork_discard_changes_sheet.dart`). The form is kept on the device
 (`data/persona_edit_drafts.dart`: per account and persona, copy or new; 30 days; no pictures) 400 ms
 after a change, when the app leaves the foreground and in `dispose` (no `ref` there). A restore takes
-only the fields the draft changed. Save and Delete drop it; signing out forgets the account's.
+only the fields the draft changed. Save and Delete drop it; signing out forgets the account's. While
+unsaved, the editor marks its route in `forkUnsavedSheets` (`ARCHITECTURE.md`).
 
 ## Network calls
 
