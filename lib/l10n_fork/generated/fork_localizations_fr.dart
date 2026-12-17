@@ -1620,4 +1620,18 @@ class ForkLocalizationsFr extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Cela invalidera vos codes de secours actuels et en générera de nouveaux.';
+
+  @override
+  String get discardChangesTitle =>
+      'Abandonner les modifications non enregistrées ?';
+
+  @override
+  String get discardChangesDescription =>
+      'Vos modifications n\'ont pas été enregistrées. Une fois abandonnées, elles ne pourront plus être récupérées.';
+
+  @override
+  String get discardChangesKeepEditing => 'Continuer la modification';
+
+  @override
+  String get discardChangesConfirm => 'Abandonner les modifications';
 }

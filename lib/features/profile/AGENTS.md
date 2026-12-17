@@ -185,6 +185,9 @@ emojis start empty, since each belongs to one persona. The copy is unsaved from 
 typed in) in place of upstream's save bar, and neither a drag, Back nor a close button dismisses it. The
 name counts the API's limit in UTF-16 code units and is cut only between whole characters. Create sends the same POST as a new persona.
 
+**Unsaved edits** (tyne-chat/tyne#1258): Reset, and Cancel on a changed copy, ask first
+(`ui/settings/fork_discard_changes_sheet.dart`).
+
 ## Network calls
 
 - **Start-up:** `reloadSilently()` on providers being read for the first time doubles their first GET, and

@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "新しいコードを生成",
     "backupCodesGenerateNewDescription": "アカウント復旧用のバックアップコードを新しく発行します。古いコードは使えなくなります。",
     "backupCodesRegenerateTitle": "バックアップコードを再生成",
-    "backupCodesRegenerateDescription": "既存のバックアップコードは無効になり、新しいコードが生成されます。"
+    "backupCodesRegenerateDescription": "既存のバックアップコードは無効になり、新しいコードが生成されます。",
+    "discardChangesTitle": "保存されていない変更を破棄しますか？",
+    "discardChangesDescription": "変更はまだ保存されていません。破棄すると元に戻せません。",
+    "discardChangesKeepEditing": "編集を続ける",
+    "discardChangesConfirm": "変更を破棄"
 }

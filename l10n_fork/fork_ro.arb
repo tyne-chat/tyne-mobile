@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Generează coduri noi",
     "backupCodesGenerateNewDescription": "Primește un set nou de coduri de rezervă pentru recuperarea contului. Codurile vechi nu vor mai funcționa.",
     "backupCodesRegenerateTitle": "Regenerează codurile de rezervă",
-    "backupCodesRegenerateDescription": "Aceasta va invalida codurile de rezervă existente și va genera altele noi."
+    "backupCodesRegenerateDescription": "Aceasta va invalida codurile de rezervă existente și va genera altele noi.",
+    "discardChangesTitle": "Renunți la modificările nesalvate?",
+    "discardChangesDescription": "Modificările tale nu au fost salvate. După ce renunți la ele, nu mai pot fi recuperate.",
+    "discardChangesKeepEditing": "Continuă editarea",
+    "discardChangesConfirm": "Renunță la modificări"
 }

@@ -414,5 +414,9 @@
     "backupCodesGenerateNew": "o pali e nanpa sin",
     "backupCodesGenerateNewDescription": "o kama jo e kulupu sin pi nanpa awen. ona li ken pana sin e lipu jan sina tawa sina. nanpa awen sina pi tenpo pini li pali ala.",
     "backupCodesRegenerateTitle": "o pali sin e nanpa awen",
-    "backupCodesRegenerateDescription": "nanpa awen sina pi tenpo ni li pali ala. sina kama jo e nanpa awen sin."
+    "backupCodesRegenerateDescription": "nanpa awen sina pi tenpo ni li pali ala. sina kama jo e nanpa awen sin.",
+    "discardChangesTitle": "sina wile ala wile weka e ante pi awen ala?",
+    "discardChangesDescription": "ante sina li awen ala. sina weka e ona la, ona li ken ala kama sin.",
+    "discardChangesKeepEditing": "o awen ante",
+    "discardChangesConfirm": "o weka e ante"
 }
