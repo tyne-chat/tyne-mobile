@@ -1586,4 +1586,14 @@ class ForkLocalizationsVi extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Hủy thay đổi';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Đã khôi phục các thay đổi chưa lưu ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Đã khôi phục các thay đổi chưa lưu ($time), trừ các ảnh mới.';
+  }
 }

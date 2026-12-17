@@ -1598,4 +1598,14 @@ class ForkLocalizationsTr extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Değişiklikleri at';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Kaydedilmemiş değişiklikler geri yüklendi ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Kaydedilmemiş değişiklikler geri yüklendi ($time), yeni resimler hariç.';
+  }
 }

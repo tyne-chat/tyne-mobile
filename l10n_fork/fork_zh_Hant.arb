@@ -417,5 +417,7 @@
     "discardChangesTitle": "要捨棄未儲存的變更嗎？",
     "discardChangesDescription": "您的變更尚未儲存。捨棄後將無法復原。",
     "discardChangesKeepEditing": "繼續編輯",
-    "discardChangesConfirm": "捨棄變更"
+    "discardChangesConfirm": "捨棄變更",
+    "personaDraftRestored": "已還原未儲存的變更（{time}）。",
+    "personaDraftRestoredWithoutPictures": "已還原未儲存的變更（{time}），不含新圖片。"
 }

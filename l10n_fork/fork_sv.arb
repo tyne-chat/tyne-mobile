@@ -417,5 +417,7 @@
     "discardChangesTitle": "Kassera osparade ändringar?",
     "discardChangesDescription": "Dina ändringar har inte sparats. När de har kasserats går de inte att få tillbaka.",
     "discardChangesKeepEditing": "Fortsätt redigera",
-    "discardChangesConfirm": "Kassera ändringar"
+    "discardChangesConfirm": "Kassera ändringar",
+    "personaDraftRestored": "Osparade ändringar har återställts ({time}).",
+    "personaDraftRestoredWithoutPictures": "Osparade ändringar har återställts ({time}), utan de nya bilderna."
 }

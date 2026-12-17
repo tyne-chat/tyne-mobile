@@ -417,5 +417,7 @@
     "discardChangesTitle": "Απόρριψη των μη αποθηκευμένων αλλαγών;",
     "discardChangesDescription": "Οι αλλαγές σας δεν έχουν αποθηκευτεί. Μετά την απόρριψη δεν μπορούν να ανακτηθούν.",
     "discardChangesKeepEditing": "Συνέχεια επεξεργασίας",
-    "discardChangesConfirm": "Απόρριψη αλλαγών"
+    "discardChangesConfirm": "Απόρριψη αλλαγών",
+    "personaDraftRestored": "Οι μη αποθηκευμένες αλλαγές επανήλθαν ({time}).",
+    "personaDraftRestoredWithoutPictures": "Οι μη αποθηκευμένες αλλαγές επανήλθαν ({time}), χωρίς τις νέες εικόνες."
 }
