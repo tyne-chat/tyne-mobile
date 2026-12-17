@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/profile/presentation/sheets/edit_persona_she
 import 'package:fluxer_app/features/profile/providers/persona_groups_provider.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_app/features/ui/bottom_sheet/fork_unsaved_sheets.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_input.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_save_bar.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -426,5 +427,25 @@ void main() {
       expect(await stored('copy:p1'), isNull);
       expect(api.requests, isEmpty);
     });
+  });
+
+  testWidgets('the sheet is marked while it holds unsaved edits', (
+    tester,
+  ) async {
+    await pumpEditorHost(tester);
+    await openEditor(tester);
+    expect(forkUnsavedSheets.isEmpty, isTrue);
+
+    await type(tester, 'About me', 'New bio');
+    expect(forkUnsavedSheets.isEmpty, isFalse);
+
+    await tapText(tester, 'Reset');
+    await pressDiscardChanges(tester);
+    expect(forkUnsavedSheets.isEmpty, isTrue);
+
+    await type(tester, 'About me', 'Again');
+    expect(forkUnsavedSheets.isEmpty, isFalse);
+    await closeEditorUnasked(tester);
+    expect(forkUnsavedSheets.isEmpty, isTrue);
   });
 }
