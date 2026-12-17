@@ -2689,6 +2689,18 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'Discard changes'**
   String get discardChangesConfirm;
+
+  /// Persona editor's bar after it brought back edits that were not saved before the editor closed. time says when they were last edited, such as 'Today at 3:12 PM'. Same wording as the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored unsaved changes ({time}).'**
+  String personaDraftRestored(String time);
+
+  /// Persona editor's bar after it brought back edits that were not saved, except newly picked avatar or banner pictures, which are not kept. time says when they were last edited, such as 'Today at 3:12 PM'. Same wording as the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored unsaved changes ({time}), without the new pictures.'**
+  String personaDraftRestoredWithoutPictures(String time);
 }
 
 class _ForkLocalizationsDelegate

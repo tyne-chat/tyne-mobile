@@ -417,5 +417,7 @@
     "discardChangesTitle": "저장되지 않은 변경 사항을 버릴까요?",
     "discardChangesDescription": "변경 사항이 저장되지 않았습니다. 버린 변경 사항은 되돌릴 수 없습니다.",
     "discardChangesKeepEditing": "계속 편집",
-    "discardChangesConfirm": "변경 사항 버리기"
+    "discardChangesConfirm": "변경 사항 버리기",
+    "personaDraftRestored": "저장되지 않은 변경 사항을 복원했습니다({time}).",
+    "personaDraftRestoredWithoutPictures": "저장되지 않은 변경 사항을 복원했습니다({time}). 새 이미지는 제외됩니다."
 }

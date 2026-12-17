@@ -1594,6 +1594,16 @@ class ForkLocalizationsEn extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Discard changes';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Restored unsaved changes ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Restored unsaved changes ($time), without the new pictures.';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3186,6 +3196,16 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
 
   @override
   String get discardChangesConfirm => 'Discard changes';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Restored unsaved changes ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Restored unsaved changes ($time), without the new pictures.';
+  }
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4778,4 +4798,14 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
 
   @override
   String get discardChangesConfirm => 'Discard changes';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Restored unsaved changes ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Restored unsaved changes ($time), without the new pictures.';
+  }
 }

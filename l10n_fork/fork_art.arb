@@ -418,5 +418,7 @@
     "discardChangesTitle": "sina wile ala wile weka e ante pi awen ala?",
     "discardChangesDescription": "ante sina li awen ala. sina weka e ona la, ona li ken ala kama sin.",
     "discardChangesKeepEditing": "o awen ante",
-    "discardChangesConfirm": "o weka e ante"
+    "discardChangesConfirm": "o weka e ante",
+    "personaDraftRestored": "ante pi awen ala li kama sin ({time}).",
+    "personaDraftRestoredWithoutPictures": "ante pi awen ala li kama sin ({time}). sitelen sin li kama ala sin."
 }

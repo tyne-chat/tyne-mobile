@@ -417,5 +417,7 @@
     "discardChangesTitle": "Forkaste ulagrede endringer?",
     "discardChangesDescription": "Endringene dine er ikke lagret. Når de er forkastet, kan de ikke hentes tilbake.",
     "discardChangesKeepEditing": "Fortsett å redigere",
-    "discardChangesConfirm": "Forkast endringer"
+    "discardChangesConfirm": "Forkast endringer",
+    "personaDraftRestored": "Ulagrede endringer er gjenopprettet ({time}).",
+    "personaDraftRestoredWithoutPictures": "Ulagrede endringer er gjenopprettet ({time}), uten de nye bildene."
 }

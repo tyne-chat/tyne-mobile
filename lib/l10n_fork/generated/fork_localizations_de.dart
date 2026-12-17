@@ -1619,4 +1619,14 @@ class ForkLocalizationsDe extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Änderungen verwerfen';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Ungespeicherte Änderungen wiederhergestellt ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Ungespeicherte Änderungen wiederhergestellt ($time), ohne die neuen Bilder.';
+  }
 }

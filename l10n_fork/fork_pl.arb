@@ -417,5 +417,7 @@
     "discardChangesTitle": "Odrzucić niezapisane zmiany?",
     "discardChangesDescription": "Twoje zmiany nie zostały zapisane. Po odrzuceniu nie da się ich przywrócić.",
     "discardChangesKeepEditing": "Kontynuuj edycję",
-    "discardChangesConfirm": "Odrzuć zmiany"
+    "discardChangesConfirm": "Odrzuć zmiany",
+    "personaDraftRestored": "Przywrócono niezapisane zmiany ({time}).",
+    "personaDraftRestoredWithoutPictures": "Przywrócono niezapisane zmiany ({time}), bez nowych obrazów."
 }

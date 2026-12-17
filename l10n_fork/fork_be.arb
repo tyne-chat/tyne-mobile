@@ -417,5 +417,7 @@
     "discardChangesTitle": "Адкінуць незахаваныя змены?",
     "discardChangesDescription": "Вашы змены не захаваны. Калі іх адкінуць, вярнуць іх будзе немагчыма.",
     "discardChangesKeepEditing": "Працягнуць рэдагаванне",
-    "discardChangesConfirm": "Адкінуць змены"
+    "discardChangesConfirm": "Адкінуць змены",
+    "personaDraftRestored": "Незахаваныя змены адноўлены ({time}).",
+    "personaDraftRestoredWithoutPictures": "Незахаваныя змены адноўлены ({time}), без новых выяў."
 }

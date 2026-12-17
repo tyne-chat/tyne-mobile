@@ -417,5 +417,7 @@
     "discardChangesTitle": "Želiš zavreči neshranjene spremembe?",
     "discardChangesDescription": "Tvoje spremembe niso shranjene. Ko jih zavržeš, jih ni več mogoče obnoviti.",
     "discardChangesKeepEditing": "Nadaljuj z urejanjem",
-    "discardChangesConfirm": "Zavrzi spremembe"
+    "discardChangesConfirm": "Zavrzi spremembe",
+    "personaDraftRestored": "Neshranjene spremembe so obnovljene ({time}).",
+    "personaDraftRestoredWithoutPictures": "Neshranjene spremembe so obnovljene ({time}), brez novih slik."
 }

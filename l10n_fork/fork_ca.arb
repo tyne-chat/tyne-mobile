@@ -417,5 +417,7 @@
     "discardChangesTitle": "Vols descartar els canvis sense desar?",
     "discardChangesDescription": "Els teus canvis no s'han desat. Un cop descartats, no es podran recuperar.",
     "discardChangesKeepEditing": "Continua editant",
-    "discardChangesConfirm": "Descarta els canvis"
+    "discardChangesConfirm": "Descarta els canvis",
+    "personaDraftRestored": "S'han recuperat els canvis sense desar ({time}).",
+    "personaDraftRestoredWithoutPictures": "S'han recuperat els canvis sense desar ({time}), sense les imatges noves."
 }

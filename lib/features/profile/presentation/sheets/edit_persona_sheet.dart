@@ -4,14 +4,18 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
+import 'package:fluxer_app/features/chat/utils/messages/timestamp_format.dart';
+import 'package:fluxer_app/features/profile/data/persona_edit_drafts.dart';
 import 'package:fluxer_app/features/profile/data/persona_image_upload.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_duplicate_name.dart';
@@ -29,6 +33,7 @@ import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/profile/providers/public_persona_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/image_crop_sheet.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/ui/settings/fork_discard_changes_sheet.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -177,6 +182,28 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
   final Set<String> _addedGroupIds = <String>{};
   final Set<String> _removedGroupIds = <String>{};
 
+  // The form's draft on this device (tyne-chat/tyne#1267): written a moment
+  // after each change, when the app leaves the foreground and when the editor
+  // closes, and dropped by Save, Delete, a confirmed Reset or a copy's
+  // confirmed Cancel. It brings the edits back after any other close.
+  static const Duration _draftWriteDelay = Duration(milliseconds: 400);
+  String? _draftAccountId;
+  late final String _draftKey;
+  // Nothing is written until the stored draft has been read: an editor that
+  // closed at once would otherwise remove a draft it never offered back.
+  bool _draftReady = false;
+  bool _draftDone = false;
+  bool _applyingDraft = false;
+  Timer? _draftTimer;
+  AppLifecycleListener? _draftLifecycle;
+  // The form as last seen changed, and when: selection moves and spaces at
+  // the ends of text are not edits.
+  Map<String, Object?>? _lastDraftForm;
+  DateTime? _editedAt;
+  // The draft the form was filled from, for the bar's notice until the next
+  // edit.
+  ({DateTime savedAt, bool withoutPictures})? _restoredDraft;
+
   void _onFieldChanged() {
     if (!mounted) {
       return;
@@ -185,12 +212,14 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
     if (widget.canDismissNotifier.value != canDismiss) {
       widget.canDismissNotifier.value = canDismiss;
     }
+    _onDraftFieldChanged();
     setState(() {});
   }
 
   @override
   void initState() {
     super.initState();
+    _startDraft();
     final PublicPersona? copyOf = widget.copyOf;
     if (copyOf != null) {
       _initCopyOf(copyOf);
@@ -456,6 +485,253 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
     return false;
   }
 
+  void _startDraft() {
+    _draftAccountId = accountUserIdOrNull(ref);
+    _draftKey = personaEditDraftKey(
+      personaId: widget.persona?.id,
+      copyOfId: widget.copyOf?.id,
+    );
+    _draftLifecycle = AppLifecycleListener(
+      onInactive: _writeDraft,
+      onHide: _writeDraft,
+      onPause: _writeDraft,
+    );
+    unawaited(_restoreDraft());
+  }
+
+  /// The form as the person left it, as plain JSON values. Newly picked
+  /// pictures are left out: they are not uploaded until Save.
+  Map<String, Object?> _formSnapshot() => <String, Object?>{
+    'name': _nameController.text,
+    'aliases': _aliases,
+    'pronouns': _pronounsController.text,
+    'bio': _bioController.text,
+    'tags': <Map<String, String>>[
+      for (final _TagPairControllers c in _tagControllers)
+        if (c.isNotEmpty)
+          <String, String>{'prefix': c.prefix, 'suffix': c.suffix},
+    ],
+    'signatureEmojis': <Map<String, dynamic>>[
+      for (final SignatureEmoji e in _signatureEmojis) e.toJson(),
+    ],
+    'avatarHash': _avatarHash,
+    'bannerHash': _bannerHash,
+    'color': _color,
+    'avatarColor': _avatarColor,
+    'visibility': _visibility,
+    'mentionableBy': _mentionableBy,
+    'autoTagDisabled': _autoTagDisabled,
+    'addedGroups': _addedGroupIds.toList()..sort(),
+    'removedGroups': _removedGroupIds.toList()..sort(),
+  };
+
+  /// The same fields as the editor opened, or as last saved.
+  Map<String, Object?> _baseSnapshot() => <String, Object?>{
+    'name': _initialName,
+    'aliases': _initialAliases,
+    'pronouns': _initialPronouns,
+    'bio': _initialBio,
+    'tags': <Map<String, String>>[
+      for (final ({String prefix, String suffix}) t in _initialTags)
+        if (t.prefix.isNotEmpty || t.suffix.isNotEmpty)
+          <String, String>{'prefix': t.prefix, 'suffix': t.suffix},
+    ],
+    'signatureEmojis': <Map<String, dynamic>>[
+      for (final SignatureEmoji e in _initialSignatureEmojis) e.toJson(),
+    ],
+    'avatarHash': _initialAvatarHash,
+    'bannerHash': _initialBannerHash,
+    'color': _initialColor,
+    'avatarColor': _initialAvatarColor,
+    'visibility': _initialVisibility,
+    'mentionableBy': _initialMentionableBy,
+    'autoTagDisabled': _initialAutoTagDisabled,
+    'addedGroups': const <String>[],
+    'removedGroups': const <String>[],
+  };
+
+  /// Fills the form from [form], a snapshot such as [_formSnapshot] gives.
+  void _applyForm(Map<String, Object?> form) {
+    String text(String key) => form[key] is String ? form[key]! as String : '';
+    List<Object?> list(String key) =>
+        form[key] is List ? form[key]! as List<Object?> : const <Object?>[];
+    String? textOrNull(String key) =>
+        form[key] is String ? form[key]! as String : null;
+    int? number(String key) => form[key] is int ? form[key]! as int : null;
+
+    _nameController.text = text('name');
+    _setAliasRows(<String>[
+      for (final Object? alias in list('aliases'))
+        if (alias is String) alias,
+    ]);
+    _pronounsController.text = text('pronouns');
+    _bioController.text = text('bio');
+    for (final _TagPairControllers c in _tagControllers) {
+      c.dispose();
+    }
+    _tagControllers.clear();
+    for (final Object? tag in list('tags')) {
+      if (tag is Map) {
+        _tagControllers.add(
+          _TagPairControllers(
+            prefix: tag['prefix'] is String ? tag['prefix']! as String : '',
+            suffix: tag['suffix'] is String ? tag['suffix']! as String : '',
+            onChanged: _onFieldChanged,
+          ),
+        );
+      }
+    }
+    if (_tagControllers.isEmpty) {
+      _tagControllers.add(
+        _TagPairControllers(prefix: '', suffix: '', onChanged: _onFieldChanged),
+      );
+    }
+    _signatureEmojis = <SignatureEmoji>[
+      for (final Object? e in list('signatureEmojis'))
+        if (e is Map && e['name'] is String)
+          SignatureEmoji.fromJson(Map<String, dynamic>.from(e)),
+    ];
+    setState(() {
+      _avatarHash = textOrNull('avatarHash');
+      _bannerHash = textOrNull('bannerHash');
+      _color = number('color');
+      _avatarColor = number('avatarColor');
+      _visibility = form['visibility'] is String
+          ? form['visibility']! as String
+          : _initialVisibility;
+      _mentionableBy = textOrNull('mentionableBy');
+      _autoTagDisabled = form['autoTagDisabled'] == true;
+      _addedGroupIds
+        ..clear()
+        ..addAll(list('addedGroups').whereType<String>());
+      _removedGroupIds
+        ..clear()
+        ..addAll(list('removedGroups').whereType<String>());
+    });
+  }
+
+  /// Offers back the draft this editor left, if any, unless the form already
+  /// changed: a field changed elsewhere since keeps its new value unless the
+  /// draft changed it too.
+  Future<void> _restoreDraft() async {
+    final String? accountId = _draftAccountId;
+    PersonaEditDraft? draft;
+    if (accountId != null) {
+      try {
+        draft = await readPersonaEditDraft(accountId, _draftKey);
+      } on Object catch (err) {
+        talker.warning('[EditPersonaSheet] Could not read the draft: $err');
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    _draftReady = true;
+    final Map<String, Object?> base = _baseSnapshot();
+    if (draft == null || !samePersonaEditValue(_formSnapshot(), base)) {
+      return;
+    }
+    final Map<String, Object?> merged = mergePersonaEditDraft(draft, base);
+    if (samePersonaEditValue(merged, base)) {
+      _removeDraft();
+      return;
+    }
+    _applyingDraft = true;
+    try {
+      _applyForm(merged);
+      _lastDraftForm = _formSnapshot();
+      _editedAt = draft.savedAt;
+      _restoredDraft = (
+        savedAt: draft.savedAt,
+        withoutPictures: draft.droppedPictures,
+      );
+      _onFieldChanged();
+    } finally {
+      _applyingDraft = false;
+    }
+  }
+
+  void _onDraftFieldChanged() {
+    if (_applyingDraft) {
+      return;
+    }
+    final Map<String, Object?> form = _formSnapshot();
+    if (samePersonaEditValue(form, _lastDraftForm ?? _baseSnapshot())) {
+      return;
+    }
+    _lastDraftForm = form;
+    _editedAt = clock.now();
+    _restoredDraft = null;
+    _draftTimer?.cancel();
+    _draftTimer = Timer(_draftWriteDelay, _writeDraft);
+  }
+
+  /// Stores the form as it is now, or removes the draft when nothing differs
+  /// from the persona. Reads no `ref` or `context`: [dispose] calls it.
+  void _writeDraft() {
+    _draftTimer?.cancel();
+    _draftTimer = null;
+    final String? accountId = _draftAccountId;
+    if (_draftDone || !_draftReady || accountId == null) {
+      return;
+    }
+    final Map<String, Object?> form = _formSnapshot();
+    final Map<String, Object?> base = _baseSnapshot();
+    if (samePersonaEditValue(form, base)) {
+      unawaited(removePersonaEditDraft(accountId, _draftKey));
+      return;
+    }
+    unawaited(
+      savePersonaEditDraft(
+        accountId,
+        _draftKey,
+        PersonaEditDraft(
+          form: form,
+          base: base,
+          savedAt: _editedAt ?? clock.now(),
+          droppedPictures: _pendingAvatar != null || _pendingBanner != null,
+        ),
+      ),
+    );
+  }
+
+  /// Drops the stored draft; later edits start a new one.
+  void _removeDraft() {
+    _draftTimer?.cancel();
+    _draftTimer = null;
+    _restoredDraft = null;
+    final String? accountId = _draftAccountId;
+    if (accountId != null) {
+      unawaited(removePersonaEditDraft(accountId, _draftKey));
+    }
+  }
+
+  /// Drops the draft for good, when the editor closes having saved, deleted
+  /// or discarded.
+  void _finishDraft() {
+    _removeDraft();
+    _draftDone = true;
+  }
+
+  /// The bar's text after a draft was brought back, until the next edit.
+  String? _restoredNoticeText(BuildContext context) {
+    final restored = _restoredDraft;
+    if (restored == null) {
+      return null;
+    }
+    final String time = formatMessageTimestamp(
+      restored.savedAt.toLocal(),
+      FluxerLocalizations.of(context),
+      Localizations.localeOf(context).toString(),
+      use12Hour: ref.watch(use12HourTimeFormatProvider),
+      now: clock.now(),
+    );
+    final l10n = FluxerLocalizations.of(context);
+    return restored.withoutPictures
+        ? l10n.fork.personaDraftRestoredWithoutPictures(time)
+        : l10n.fork.personaDraftRestored(time);
+  }
+
   /// Whether a copy differs from how it started, in its fields or its groups.
   bool get _copyChanged =>
       _personaFieldsChanged ||
@@ -470,6 +746,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
     if (!mounted) {
       return;
     }
+    _finishDraft();
     Navigator.of(context, rootNavigator: true).pop();
   }
 
@@ -509,6 +786,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
       _removedGroupIds.clear();
     });
     widget.canDismissNotifier.value = true;
+    _removeDraft();
   }
 
   /// The aliases as typed, tidied as the server stores them.
@@ -593,6 +871,8 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
 
   @override
   void dispose() {
+    _draftLifecycle?.dispose();
+    _writeDraft();
     _nameController.removeListener(_onFieldChanged);
     _pronounsController.removeListener(_onFieldChanged);
     _bioController.removeListener(_onFieldChanged);
@@ -1103,6 +1383,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
       if (!groupsSaved && widget.persona != null && !personaChanged) {
         return;
       }
+      _finishDraft();
       if (mounted && groupsSaved) {
         ref
             .read(toastProvider.notifier)
@@ -1235,6 +1516,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
         widget.canDismissNotifier.value = true;
         Navigator.of(context, rootNavigator: true).pop();
       }
+      _finishDraft();
     } on Object catch (err, st) {
       talker.error(
         '[EditPersonaSheet] Failed to delete persona: $err',
@@ -2018,6 +2300,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
       ],
     );
 
+    final String? restoredNotice = _restoredNoticeText(context);
     // The copy's bar is always up, so it takes its own space below the list:
     // over it, it would cover the field being typed in.
     if (copyOf != null) {
@@ -2025,7 +2308,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
         children: [
           Expanded(child: form),
           PersonaCopyBar(
-            label: l10n.fork.personaCopyOf(copyOf.name),
+            label: restoredNotice ?? l10n.fork.personaCopyOf(copyOf.name),
             isSaving: _isSaving,
             onCancel: () => unawaited(_cancelCopy()),
             onCreate: _save,
@@ -2038,6 +2321,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
       isSaving: _isSaving,
       onReset: _reset,
       onSave: _save,
+      saveBarLabel: restoredNotice,
       child: form,
     );
   }

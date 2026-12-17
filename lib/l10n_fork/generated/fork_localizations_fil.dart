@@ -1623,4 +1623,14 @@ class ForkLocalizationsFil extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'I-discard ang mga pagbabago';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Naibalik ang mga hindi na-save na pagbabago ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Naibalik ang mga hindi na-save na pagbabago ($time), maliban sa mga bagong larawan.';
+  }
 }

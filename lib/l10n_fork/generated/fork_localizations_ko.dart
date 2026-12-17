@@ -1553,4 +1553,14 @@ class ForkLocalizationsKo extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => '변경 사항 버리기';
+
+  @override
+  String personaDraftRestored(String time) {
+    return '저장되지 않은 변경 사항을 복원했습니다($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return '저장되지 않은 변경 사항을 복원했습니다($time). 새 이미지는 제외됩니다.';
+  }
 }

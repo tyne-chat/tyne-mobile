@@ -1655,4 +1655,14 @@ class ForkLocalizationsAr extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'تجاهل التغييرات';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'تمت استعادة التغييرات غير المحفوظة ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'تمت استعادة التغييرات غير المحفوظة ($time)، دون الصور الجديدة.';
+  }
 }

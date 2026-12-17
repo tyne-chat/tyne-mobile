@@ -1625,4 +1625,14 @@ class ForkLocalizationsBg extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Отхвърли промените';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Незапазените промени са възстановени ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Незапазените промени са възстановени ($time), без новите снимки.';
+  }
 }
