@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Generer nye koder",
     "backupCodesGenerateNewDescription": "Få et nyt sæt backupkoder til gendannelse af kontoen. Dine gamle koder holder op med at virke.",
     "backupCodesRegenerateTitle": "Generer nye backupkoder",
-    "backupCodesRegenerateDescription": "Dette vil gøre dine eksisterende backupkoder ugyldige og generere nye."
+    "backupCodesRegenerateDescription": "Dette vil gøre dine eksisterende backupkoder ugyldige og generere nye.",
+    "discardChangesTitle": "Kassér ændringer, der ikke er gemt?",
+    "discardChangesDescription": "Dine ændringer er ikke gemt. Når de er kasseret, kan de ikke hentes tilbage.",
+    "discardChangesKeepEditing": "Fortsæt redigeringen",
+    "discardChangesConfirm": "Kassér ændringer"
 }

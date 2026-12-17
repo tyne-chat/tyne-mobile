@@ -1596,4 +1596,17 @@ class ForkLocalizationsNl extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Hiermee worden je bestaande back-upcodes ongeldig gemaakt en nieuwe gegenereerd.';
+
+  @override
+  String get discardChangesTitle => 'Niet-opgeslagen wijzigingen verwerpen?';
+
+  @override
+  String get discardChangesDescription =>
+      'Je wijzigingen zijn niet opgeslagen. Eenmaal verworpen kun je ze niet meer terughalen.';
+
+  @override
+  String get discardChangesKeepEditing => 'Verder bewerken';
+
+  @override
+  String get discardChangesConfirm => 'Wijzigingen verwerpen';
 }

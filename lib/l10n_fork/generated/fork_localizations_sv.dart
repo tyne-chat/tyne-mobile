@@ -1594,4 +1594,17 @@ class ForkLocalizationsSv extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Dina befintliga reservkoder slutar gälla och nya skapas.';
+
+  @override
+  String get discardChangesTitle => 'Kassera osparade ändringar?';
+
+  @override
+  String get discardChangesDescription =>
+      'Dina ändringar har inte sparats. När de har kasserats går de inte att få tillbaka.';
+
+  @override
+  String get discardChangesKeepEditing => 'Fortsätt redigera';
+
+  @override
+  String get discardChangesConfirm => 'Kassera ändringar';
 }

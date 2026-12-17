@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "สร้างรหัสใหม่",
     "backupCodesGenerateNewDescription": "รับรหัสสำรองชุดใหม่สำหรับกู้คืนบัญชี รหัสเดิมของคุณจะใช้ไม่ได้อีก",
     "backupCodesRegenerateTitle": "สร้างรหัสสำรองใหม่",
-    "backupCodesRegenerateDescription": "การดำเนินการนี้จะทำให้รหัสสำรองที่คุณมีอยู่เป็นโมฆะและสร้างรหัสใหม่ขึ้นมา"
+    "backupCodesRegenerateDescription": "การดำเนินการนี้จะทำให้รหัสสำรองที่คุณมีอยู่เป็นโมฆะและสร้างรหัสใหม่ขึ้นมา",
+    "discardChangesTitle": "ทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกไหม",
+    "discardChangesDescription": "การเปลี่ยนแปลงของคุณยังไม่ได้บันทึก เมื่อทิ้งแล้วจะเรียกคืนไม่ได้",
+    "discardChangesKeepEditing": "แก้ไขต่อ",
+    "discardChangesConfirm": "ทิ้งการเปลี่ยนแปลง"
 }

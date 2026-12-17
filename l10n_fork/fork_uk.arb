@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Згенерувати нові коди",
     "backupCodesGenerateNewDescription": "Отримайте новий набір резервних кодів для відновлення облікового запису. Старі коди перестануть працювати.",
     "backupCodesRegenerateTitle": "Згенерувати резервні коди повторно",
-    "backupCodesRegenerateDescription": "Це анулює ваші наявні резервні коди та згенерує нові."
+    "backupCodesRegenerateDescription": "Це анулює ваші наявні резервні коди та згенерує нові.",
+    "discardChangesTitle": "Відкинути незбережені зміни?",
+    "discardChangesDescription": "Ваші зміни не збережено. Якщо їх відкинути, повернути їх буде неможливо.",
+    "discardChangesKeepEditing": "Продовжити редагування",
+    "discardChangesConfirm": "Відкинути зміни"
 }
