@@ -1598,4 +1598,17 @@ class ForkLocalizationsFi extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Tämä mitätöi nykyiset varakoodisi ja luo uudet.';
+
+  @override
+  String get discardChangesTitle => 'Hylätäänkö tallentamattomat muutokset?';
+
+  @override
+  String get discardChangesDescription =>
+      'Muutoksiasi ei ole tallennettu. Hylättyjä muutoksia ei voi palauttaa.';
+
+  @override
+  String get discardChangesKeepEditing => 'Jatka muokkaamista';
+
+  @override
+  String get discardChangesConfirm => 'Hylkää muutokset';
 }

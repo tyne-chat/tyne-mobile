@@ -1609,4 +1609,18 @@ class ForkLocalizationsFil extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Hindi na gagana ang kasalukuyan mong mga backup code at gagawa ng mga bago.';
+
+  @override
+  String get discardChangesTitle =>
+      'I-discard ang mga hindi na-save na pagbabago?';
+
+  @override
+  String get discardChangesDescription =>
+      'Hindi pa na-save ang mga pagbabago mo. Kapag na-discard, hindi na ito maibabalik.';
+
+  @override
+  String get discardChangesKeepEditing => 'Ituloy ang pag-edit';
+
+  @override
+  String get discardChangesConfirm => 'I-discard ang mga pagbabago';
 }
