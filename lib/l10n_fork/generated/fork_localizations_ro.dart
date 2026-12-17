@@ -1640,4 +1640,14 @@ class ForkLocalizationsRo extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Renunță la modificări';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Modificările nesalvate au fost restaurate ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Modificările nesalvate au fost restaurate ($time), fără imaginile noi.';
+  }
 }

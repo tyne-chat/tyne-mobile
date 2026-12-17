@@ -417,5 +417,7 @@
     "discardChangesTitle": "تجاهل التغييرات غير المحفوظة؟",
     "discardChangesDescription": "لم تُحفظ تغييراتك. بعد تجاهلها لا يمكن استعادتها.",
     "discardChangesKeepEditing": "متابعة التعديل",
-    "discardChangesConfirm": "تجاهل التغييرات"
+    "discardChangesConfirm": "تجاهل التغييرات",
+    "personaDraftRestored": "تمت استعادة التغييرات غير المحفوظة ({time}).",
+    "personaDraftRestoredWithoutPictures": "تمت استعادة التغييرات غير المحفوظة ({time})، دون الصور الجديدة."
 }

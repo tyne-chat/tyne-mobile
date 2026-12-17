@@ -1621,6 +1621,16 @@ class ForkLocalizationsPt extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Descartar alterações';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Alterações não guardadas restauradas ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Alterações não guardadas restauradas ($time), sem as novas imagens.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3240,4 +3250,14 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
 
   @override
   String get discardChangesConfirm => 'Descartar alterações';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Alterações não salvas restauradas ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Alterações não salvas restauradas ($time), sem as novas imagens.';
+  }
 }

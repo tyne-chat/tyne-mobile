@@ -1607,4 +1607,14 @@ class ForkLocalizationsSv extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Kassera ändringar';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Osparade ändringar har återställts ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Osparade ändringar har återställts ($time), utan de nya bilderna.';
+  }
 }
