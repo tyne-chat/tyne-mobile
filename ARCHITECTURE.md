@@ -247,6 +247,11 @@ Most are in `AGENTS.md`; the ones that most often surprise:
   (`fork_measure_start_on_resume.dart`). Upstream's animator-scale provider
   (`core/platform/android_animator_duration_scale.dart`) stays in error for such a process; that is
   left as is, because nothing we have seen still starts one (tyne-chat/tyne#210).
+- **Sheets with unsaved edits:** a sheet closes itself when the router's path changes, and a lost
+  connection sends the app to Reconnecting. A sheet holding edits marks its route in
+  `forkUnsavedSheets` (`features/ui/bottom_sheet/fork_unsaved_sheets.dart`) to stay and hold that
+  redirect, and clears the mark once saved, reset or closed; Reset goes through `forkConfirmedReset`
+  (tyne-chat/tyne#1258, #1270).
 - **Tests** go in fork-owned files; upstream's private helpers are named in a block appended to its test
   file, never copied.
 
