@@ -1608,4 +1608,14 @@ class ForkLocalizationsSq extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Hidh poshtë ndryshimet';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Ndryshimet e paruajtura u rikthyen ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Ndryshimet e paruajtura u rikthyen ($time), pa fotot e reja.';
+  }
 }

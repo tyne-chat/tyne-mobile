@@ -1553,4 +1553,14 @@ class ForkLocalizationsJa extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => '変更を破棄';
+
+  @override
+  String personaDraftRestored(String time) {
+    return '保存されていない変更を復元しました（$time）。';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return '保存されていない変更を復元しました（$time）。新しい画像は含まれません。';
+  }
 }

@@ -24,6 +24,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/profile/data/persona_edit_drafts.dart';
 import 'package:fluxer_app/features/profile/providers/persona_account_reset.dart';
 import 'package:fluxer_app/features/signal_bar/data/signal_bar_snapshot.dart';
 
@@ -195,6 +196,8 @@ class AccountManager extends _$AccountManager {
     resetPersonaStateForAccountChange(ref);
     // Fork: the signal bar's device copy goes with the account (tyne-chat/tyne#645).
     unawaited(ref.read(signalBarSnapshotStoreProvider).forget(userId));
+    // Fork: so do persona edits kept on the device (tyne-chat/tyne#1267).
+    unawaited(forgetPersonaEditDrafts(userId));
     await loadAccounts();
 
     if (state.accounts.isEmpty) {
@@ -282,6 +285,9 @@ class AccountManager extends _$AccountManager {
 
     await PushAccountLifecycle.forgetStoredAccount(ref, userId);
     await authRepository.removeStoredAccount(userId);
+    // Fork: unsaved persona edits kept on this device go with the account
+    // (tyne-chat/tyne#1267).
+    unawaited(forgetPersonaEditDrafts(userId));
     await loadAccounts();
     if (state.accounts.isEmpty) {
       await _turnOffAppLock();

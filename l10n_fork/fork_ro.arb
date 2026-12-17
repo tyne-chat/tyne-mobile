@@ -417,5 +417,7 @@
     "discardChangesTitle": "Renunți la modificările nesalvate?",
     "discardChangesDescription": "Modificările tale nu au fost salvate. După ce renunți la ele, nu mai pot fi recuperate.",
     "discardChangesKeepEditing": "Continuă editarea",
-    "discardChangesConfirm": "Renunță la modificări"
+    "discardChangesConfirm": "Renunță la modificări",
+    "personaDraftRestored": "Modificările nesalvate au fost restaurate ({time}).",
+    "personaDraftRestoredWithoutPictures": "Modificările nesalvate au fost restaurate ({time}), fără imaginile noi."
 }

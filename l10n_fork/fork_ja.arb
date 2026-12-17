@@ -417,5 +417,7 @@
     "discardChangesTitle": "保存されていない変更を破棄しますか？",
     "discardChangesDescription": "変更はまだ保存されていません。破棄すると元に戻せません。",
     "discardChangesKeepEditing": "編集を続ける",
-    "discardChangesConfirm": "変更を破棄"
+    "discardChangesConfirm": "変更を破棄",
+    "personaDraftRestored": "保存されていない変更を復元しました（{time}）。",
+    "personaDraftRestoredWithoutPictures": "保存されていない変更を復元しました（{time}）。新しい画像は含まれません。"
 }

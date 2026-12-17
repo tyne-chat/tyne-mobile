@@ -1605,4 +1605,14 @@ class ForkLocalizationsNb extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Forkast endringer';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Ulagrede endringer er gjenopprettet ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Ulagrede endringer er gjenopprettet ($time), uten de nye bildene.';
+  }
 }

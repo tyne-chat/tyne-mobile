@@ -417,5 +417,7 @@
     "discardChangesTitle": "Scartare le modifiche non salvate?",
     "discardChangesDescription": "Le tue modifiche non sono state salvate. Una volta scartate, non potranno essere recuperate.",
     "discardChangesKeepEditing": "Continua a modificare",
-    "discardChangesConfirm": "Scarta modifiche"
+    "discardChangesConfirm": "Scarta modifiche",
+    "personaDraftRestored": "Modifiche non salvate ripristinate ({time}).",
+    "personaDraftRestoredWithoutPictures": "Modifiche non salvate ripristinate ({time}), senza le nuove immagini."
 }

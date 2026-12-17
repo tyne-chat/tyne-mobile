@@ -1611,4 +1611,14 @@ class ForkLocalizationsFi extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Hylkää muutokset';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Tallentamattomat muutokset palautettiin ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Tallentamattomat muutokset palautettiin ($time), ilman uusia kuvia.';
+  }
 }
