@@ -1593,4 +1593,18 @@ class ForkLocalizationsArt extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'nanpa awen sina pi tenpo ni li pali ala. sina kama jo e nanpa awen sin.';
+
+  @override
+  String get discardChangesTitle =>
+      'sina wile ala wile weka e ante pi awen ala?';
+
+  @override
+  String get discardChangesDescription =>
+      'ante sina li awen ala. sina weka e ona la, ona li ken ala kama sin.';
+
+  @override
+  String get discardChangesKeepEditing => 'o awen ante';
+
+  @override
+  String get discardChangesConfirm => 'o weka e ante';
 }

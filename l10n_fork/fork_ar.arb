@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "إنشاء رموز جديدة",
     "backupCodesGenerateNewDescription": "احصل على مجموعة جديدة من الرموز الاحتياطية لاستعادة الحساب. ستتوقف رموزك القديمة عن العمل.",
     "backupCodesRegenerateTitle": "إنشاء رموز احتياطية جديدة",
-    "backupCodesRegenerateDescription": "سيؤدي هذا إلى إبطال رموزك الاحتياطية الحالية وإنشاء رموز جديدة."
+    "backupCodesRegenerateDescription": "سيؤدي هذا إلى إبطال رموزك الاحتياطية الحالية وإنشاء رموز جديدة.",
+    "discardChangesTitle": "تجاهل التغييرات غير المحفوظة؟",
+    "discardChangesDescription": "لم تُحفظ تغييراتك. بعد تجاهلها لا يمكن استعادتها.",
+    "discardChangesKeepEditing": "متابعة التعديل",
+    "discardChangesConfirm": "تجاهل التغييرات"
 }

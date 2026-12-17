@@ -1628,4 +1628,17 @@ class ForkLocalizationsPl extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Spowoduje to unieważnienie dotychczasowych kodów zapasowych i wygenerowanie nowych.';
+
+  @override
+  String get discardChangesTitle => 'Odrzucić niezapisane zmiany?';
+
+  @override
+  String get discardChangesDescription =>
+      'Twoje zmiany nie zostały zapisane. Po odrzuceniu nie da się ich przywrócić.';
+
+  @override
+  String get discardChangesKeepEditing => 'Kontynuuj edycję';
+
+  @override
+  String get discardChangesConfirm => 'Odrzuć zmiany';
 }

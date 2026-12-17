@@ -30,6 +30,7 @@ import 'package:fluxer_app/features/profile/providers/public_persona_provider.da
 import 'package:fluxer_app/features/settings/presentation/widgets/image_crop_sheet.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_app/features/ui/settings/fork_discard_changes_sheet.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
@@ -453,6 +454,23 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
     }
 
     return false;
+  }
+
+  /// Whether a copy differs from how it started, in its fields or its groups.
+  bool get _copyChanged =>
+      _personaFieldsChanged ||
+      _addedGroupIds.isNotEmpty ||
+      _removedGroupIds.isNotEmpty;
+
+  /// A copy's Cancel: asks first when the copy was changed (tyne-chat/tyne#1258).
+  Future<void> _cancelCopy() async {
+    if (_copyChanged && !await confirmDiscardChanges(context)) {
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context, rootNavigator: true).pop();
   }
 
   void _reset() {
@@ -2009,7 +2027,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
           PersonaCopyBar(
             label: l10n.fork.personaCopyOf(copyOf.name),
             isSaving: _isSaving,
-            onCancel: () => Navigator.of(context, rootNavigator: true).pop(),
+            onCancel: () => unawaited(_cancelCopy()),
             onCreate: _save,
           ),
         ],

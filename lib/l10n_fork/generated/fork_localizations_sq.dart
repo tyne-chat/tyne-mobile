@@ -1595,4 +1595,17 @@ class ForkLocalizationsSq extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Kjo do t\'i bëjë të pavlefshme kodet e tua aktuale rezervë dhe do të krijojë të reja.';
+
+  @override
+  String get discardChangesTitle => 'Të hidhen poshtë ndryshimet e paruajtura?';
+
+  @override
+  String get discardChangesDescription =>
+      'Ndryshimet e tua nuk janë ruajtur. Pasi të hidhen poshtë, nuk mund të rikthehen.';
+
+  @override
+  String get discardChangesKeepEditing => 'Vazhdo redaktimin';
+
+  @override
+  String get discardChangesConfirm => 'Hidh poshtë ndryshimet';
 }

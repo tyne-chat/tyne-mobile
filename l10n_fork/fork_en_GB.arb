@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Generate new codes",
     "backupCodesGenerateNewDescription": "Get a new set of backup codes for account recovery. Your old codes stop working.",
     "backupCodesRegenerateTitle": "Regenerate backup codes",
-    "backupCodesRegenerateDescription": "This will invalidate your existing backup codes and generate new ones."
+    "backupCodesRegenerateDescription": "This will invalidate your existing backup codes and generate new ones.",
+    "discardChangesTitle": "Discard unsaved changes?",
+    "discardChangesDescription": "Your changes haven't been saved. Once discarded, they can't be brought back.",
+    "discardChangesKeepEditing": "Keep editing",
+    "discardChangesConfirm": "Discard changes"
 }

@@ -2100,5 +2100,21 @@
     "backupCodesRegenerateDescription": "This will invalidate your existing backup codes and generate new ones.",
     "@backupCodesRegenerateDescription": {
         "description": "Body of the confirmation before the account's backup codes are replaced by a new set. Same wording as the web app."
+    },
+    "discardChangesTitle": "Discard unsaved changes?",
+    "@discardChangesTitle": {
+        "description": "Title of the confirmation shown when someone presses Reset on settings or a persona with unsaved changes, or Cancel on a changed persona copy. Same wording as the web app."
+    },
+    "discardChangesDescription": "Your changes haven't been saved. Once discarded, they can't be brought back.",
+    "@discardChangesDescription": {
+        "description": "Body of the confirmation shown before unsaved changes are thrown away. Same wording as the web app."
+    },
+    "discardChangesKeepEditing": "Keep editing",
+    "@discardChangesKeepEditing": {
+        "description": "Button in the discard confirmation that closes it and keeps the unsaved changes. It is the default and sits at the bottom. Same wording as the web app."
+    },
+    "discardChangesConfirm": "Discard changes",
+    "@discardChangesConfirm": {
+        "description": "Red button in the discard confirmation that throws the unsaved changes away. Same wording as the web app."
     }
 }
