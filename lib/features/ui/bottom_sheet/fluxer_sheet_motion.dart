@@ -5,6 +5,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/bottom_sheet/fork_unsaved_sheets.dart';
+
 const double kFluxerSheetOvershootBleed = 48;
 
 const Duration kFluxerSheetCloseDuration = Duration(milliseconds: 110);
@@ -273,6 +277,12 @@ class FluxerSheetRoute<T> extends ModalBottomSheetRoute<T>
     }
     final String path = _currentRouterPath(router);
     if (path.isEmpty || path == _routerPath) {
+      return;
+    }
+    // Fork: a sheet with unsaved edits stays over the new page
+    // (tyne-chat/tyne#1270).
+    if (forkUnsavedSheets.holds(this)) {
+      _routerPath = path;
       return;
     }
     _detachRouter();
