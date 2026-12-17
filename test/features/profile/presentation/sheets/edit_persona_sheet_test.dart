@@ -24,6 +24,7 @@ import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/image_utils.dart';
 
+import '../../../../fork_support/discard_changes.dart';
 import '../../../../helpers/pump_fluxer_app.dart';
 
 /// No persona groups, and no request for them (tyne-chat/tyne#829): these
@@ -267,7 +268,7 @@ void main() {
 
         // Tapping Reset reverts changes and hides SaveBar
         await tester.tap(find.text('Reset'));
-        await tester.pumpAndSettle();
+        await pressDiscardChanges(tester);
 
         expect(isSaveBarVisible(tester), isFalse);
       },
@@ -508,7 +509,7 @@ void main() {
 
         // Reset restores original state and hides SaveBar
         await tester.tap(find.text('Reset'));
-        await tester.pumpAndSettle();
+        await pressDiscardChanges(tester);
 
         expect(find.text('Add Emoji (2)'), findsOneWidget);
         expect(isSaveBarVisible(tester), isFalse);
@@ -646,7 +647,7 @@ void main() {
 
       await toggle(tester);
       await tester.tap(find.text('Reset'));
-      await tester.pumpAndSettle();
+      await pressDiscardChanges(tester);
       expect(isSaveBarVisible(tester), isFalse);
     });
 
@@ -796,6 +797,7 @@ void main() {
       await tapText(tester, 'Change banner');
       expect(isSaveBarVisible(tester), isTrue);
       await tapText(tester, 'Reset');
+      await pressDiscardChanges(tester);
 
       expect(isSaveBarVisible(tester), isFalse);
       expect(adapter.requests, isEmpty);
@@ -1014,6 +1016,22 @@ void main() {
       expect(adapter.requests, isEmpty);
     });
 
+    testWidgets('a changed copy asks before Cancel closes it', (tester) async {
+      final adapter = await openWithApi(tester, copyOf: lyra);
+      await tester.enterText(find.byType(TextField).at(3), 'she/her');
+      await tester.pumpAndSettle();
+
+      await tapText(tester, 'Cancel');
+      await tapText(tester, 'Keep editing');
+      expect(find.text('Copy of Lyra'), findsOneWidget);
+      expect(find.text('she/her'), findsOneWidget);
+
+      await tapText(tester, 'Cancel');
+      await pressDiscardChanges(tester);
+      expect(find.text('Copy of Lyra'), findsNothing);
+      expect(adapter.requests, isEmpty);
+    });
+
     testWidgets('Duplicate is off while the persona has unsaved changes', (
       tester,
     ) async {
@@ -1026,6 +1044,7 @@ void main() {
       expect(duplicateButton(tester).onPressed, isNull);
 
       await tapText(tester, 'Reset');
+      await pressDiscardChanges(tester);
       expect(duplicateButton(tester).onPressed, isNotNull);
     });
   });

@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Wygeneruj nowe kody",
     "backupCodesGenerateNewDescription": "Otrzymaj nowy zestaw kodów zapasowych do odzyskiwania konta. Stare kody przestaną działać.",
     "backupCodesRegenerateTitle": "Wygeneruj ponownie kody zapasowe",
-    "backupCodesRegenerateDescription": "Spowoduje to unieważnienie dotychczasowych kodów zapasowych i wygenerowanie nowych."
+    "backupCodesRegenerateDescription": "Spowoduje to unieważnienie dotychczasowych kodów zapasowych i wygenerowanie nowych.",
+    "discardChangesTitle": "Odrzucić niezapisane zmiany?",
+    "discardChangesDescription": "Twoje zmiany nie zostały zapisane. Po odrzuceniu nie da się ich przywrócić.",
+    "discardChangesKeepEditing": "Kontynuuj edycję",
+    "discardChangesConfirm": "Odrzuć zmiany"
 }

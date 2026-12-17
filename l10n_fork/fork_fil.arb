@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Gumawa ng mga bagong code",
     "backupCodesGenerateNewDescription": "Kumuha ng bagong set ng mga backup code para sa pag-recover ng account. Hindi na gagana ang mga luma mong code.",
     "backupCodesRegenerateTitle": "Gumawa ulit ng mga backup code",
-    "backupCodesRegenerateDescription": "Hindi na gagana ang kasalukuyan mong mga backup code at gagawa ng mga bago."
+    "backupCodesRegenerateDescription": "Hindi na gagana ang kasalukuyan mong mga backup code at gagawa ng mga bago.",
+    "discardChangesTitle": "I-discard ang mga hindi na-save na pagbabago?",
+    "discardChangesDescription": "Hindi pa na-save ang mga pagbabago mo. Kapag na-discard, hindi na ito maibabalik.",
+    "discardChangesKeepEditing": "Ituloy ang pag-edit",
+    "discardChangesConfirm": "I-discard ang mga pagbabago"
 }

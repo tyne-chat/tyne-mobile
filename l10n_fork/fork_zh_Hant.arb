@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "產生新的備用碼",
     "backupCodesGenerateNewDescription": "取得一組新的備用碼，用於復原帳號。舊的備用碼將會失效。",
     "backupCodesRegenerateTitle": "重新產生備用碼",
-    "backupCodesRegenerateDescription": "這會讓您現有的備用碼失效，並產生新的備用碼。"
+    "backupCodesRegenerateDescription": "這會讓您現有的備用碼失效，並產生新的備用碼。",
+    "discardChangesTitle": "要捨棄未儲存的變更嗎？",
+    "discardChangesDescription": "您的變更尚未儲存。捨棄後將無法復原。",
+    "discardChangesKeepEditing": "繼續編輯",
+    "discardChangesConfirm": "捨棄變更"
 }
