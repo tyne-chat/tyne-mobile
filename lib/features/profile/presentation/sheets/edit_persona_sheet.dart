@@ -35,6 +35,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/image_crop_she
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_app/features/ui/bottom_sheet/fork_unsaved_sheets.dart';
 import 'package:fluxer_app/features/ui/settings/fork_discard_changes_sheet.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -203,6 +204,9 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
   // The draft the form was filled from, for the bar's notice until the next
   // edit.
   ({DateTime savedAt, bool withoutPictures})? _restoredDraft;
+  // This editor's sheet, marked while it holds unsaved edits so that a route
+  // change or a failed connection does not close it (tyne-chat/tyne#1270).
+  ModalRoute<dynamic>? _sheetRoute;
 
   void _onFieldChanged() {
     if (!mounted) {
@@ -213,7 +217,21 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
       widget.canDismissNotifier.value = canDismiss;
     }
     _onDraftFieldChanged();
+    _markUnsavedSheet();
     setState(() {});
+  }
+
+  void _markUnsavedSheet() {
+    forkUnsavedSheets.mark(
+      _sheetRoute,
+      unsaved: widget.copyOf != null ? _copyChanged : _hasChanges,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sheetRoute = ModalRoute.of(context);
   }
 
   @override
@@ -787,6 +805,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
     });
     widget.canDismissNotifier.value = true;
     _removeDraft();
+    _markUnsavedSheet();
   }
 
   /// The aliases as typed, tidied as the server stores them.
@@ -873,6 +892,7 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
   void dispose() {
     _draftLifecycle?.dispose();
     _writeDraft();
+    forkUnsavedSheets.mark(_sheetRoute, unsaved: false);
     _nameController.removeListener(_onFieldChanged);
     _pronounsController.removeListener(_onFieldChanged);
     _bioController.removeListener(_onFieldChanged);
