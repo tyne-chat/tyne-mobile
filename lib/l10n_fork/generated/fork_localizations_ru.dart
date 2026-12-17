@@ -1632,4 +1632,17 @@ class ForkLocalizationsRu extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Это сделает недействительными ваши текущие резервные коды и сгенерирует новые.';
+
+  @override
+  String get discardChangesTitle => 'Отменить несохранённые изменения?';
+
+  @override
+  String get discardChangesDescription =>
+      'Ваши изменения не сохранены. После отмены вернуть их будет нельзя.';
+
+  @override
+  String get discardChangesKeepEditing => 'Продолжить редактирование';
+
+  @override
+  String get discardChangesConfirm => 'Отменить изменения';
 }

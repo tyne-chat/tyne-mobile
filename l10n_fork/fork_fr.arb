@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Générer de nouveaux codes",
     "backupCodesGenerateNewDescription": "Obtenez un nouveau jeu de codes de secours pour récupérer votre compte. Vos anciens codes cesseront de fonctionner.",
     "backupCodesRegenerateTitle": "Régénérer les codes de secours",
-    "backupCodesRegenerateDescription": "Cela invalidera vos codes de secours actuels et en générera de nouveaux."
+    "backupCodesRegenerateDescription": "Cela invalidera vos codes de secours actuels et en générera de nouveaux.",
+    "discardChangesTitle": "Abandonner les modifications non enregistrées ?",
+    "discardChangesDescription": "Vos modifications n'ont pas été enregistrées. Une fois abandonnées, elles ne pourront plus être récupérées.",
+    "discardChangesKeepEditing": "Continuer la modification",
+    "discardChangesConfirm": "Abandonner les modifications"
 }

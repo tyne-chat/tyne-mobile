@@ -1575,4 +1575,17 @@ class ForkLocalizationsId extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Ini akan membatalkan kode cadanganmu yang ada dan membuat kode baru.';
+
+  @override
+  String get discardChangesTitle => 'Buang perubahan yang belum disimpan?';
+
+  @override
+  String get discardChangesDescription =>
+      'Perubahanmu belum disimpan. Setelah dibuang, perubahan tidak bisa dikembalikan.';
+
+  @override
+  String get discardChangesKeepEditing => 'Lanjutkan mengedit';
+
+  @override
+  String get discardChangesConfirm => 'Buang perubahan';
 }

@@ -1628,4 +1628,17 @@ class ForkLocalizationsCa extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Això invalidarà els codis de seguretat actuals i en generarà de nous.';
+
+  @override
+  String get discardChangesTitle => 'Vols descartar els canvis sense desar?';
+
+  @override
+  String get discardChangesDescription =>
+      'Els teus canvis no s\'han desat. Un cop descartats, no es podran recuperar.';
+
+  @override
+  String get discardChangesKeepEditing => 'Continua editant';
+
+  @override
+  String get discardChangesConfirm => 'Descarta els canvis';
 }

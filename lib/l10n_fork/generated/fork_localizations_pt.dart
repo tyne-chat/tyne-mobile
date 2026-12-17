@@ -1608,6 +1608,19 @@ class ForkLocalizationsPt extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Isto invalida os teus códigos de segurança atuais e gera novos.';
+
+  @override
+  String get discardChangesTitle => 'Descartar alterações não guardadas?';
+
+  @override
+  String get discardChangesDescription =>
+      'As tuas alterações não foram guardadas. Depois de descartadas, não será possível recuperá-las.';
+
+  @override
+  String get discardChangesKeepEditing => 'Continuar a editar';
+
+  @override
+  String get discardChangesConfirm => 'Descartar alterações';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3214,4 +3227,17 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   @override
   String get backupCodesRegenerateDescription =>
       'Isso invalidará seus códigos de recuperação atuais e gerará novos.';
+
+  @override
+  String get discardChangesTitle => 'Descartar alterações não salvas?';
+
+  @override
+  String get discardChangesDescription =>
+      'Suas alterações não foram salvas. Depois de descartadas, não será possível recuperá-las.';
+
+  @override
+  String get discardChangesKeepEditing => 'Continuar editando';
+
+  @override
+  String get discardChangesConfirm => 'Descartar alterações';
 }

@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Генериране на нови кодове",
     "backupCodesGenerateNewDescription": "Получи нов набор резервни кодове за възстановяване на акаунта. Старите ти кодове спират да работят.",
     "backupCodesRegenerateTitle": "Генериране на нови резервни кодове",
-    "backupCodesRegenerateDescription": "Това ще направи невалидни съществуващите ти резервни кодове и ще генерира нови."
+    "backupCodesRegenerateDescription": "Това ще направи невалидни съществуващите ти резервни кодове и ще генерира нови.",
+    "discardChangesTitle": "Да се отхвърлят ли незапазените промени?",
+    "discardChangesDescription": "Промените ти не са запазени. След като ги отхвърлиш, не могат да бъдат върнати.",
+    "discardChangesKeepEditing": "Продължи редактирането",
+    "discardChangesConfirm": "Отхвърли промените"
 }

@@ -1562,4 +1562,17 @@ class ForkLocalizationsTh extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'การดำเนินการนี้จะทำให้รหัสสำรองที่คุณมีอยู่เป็นโมฆะและสร้างรหัสใหม่ขึ้นมา';
+
+  @override
+  String get discardChangesTitle => 'ทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกไหม';
+
+  @override
+  String get discardChangesDescription =>
+      'การเปลี่ยนแปลงของคุณยังไม่ได้บันทึก เมื่อทิ้งแล้วจะเรียกคืนไม่ได้';
+
+  @override
+  String get discardChangesKeepEditing => 'แก้ไขต่อ';
+
+  @override
+  String get discardChangesConfirm => 'ทิ้งการเปลี่ยนแปลง';
 }
