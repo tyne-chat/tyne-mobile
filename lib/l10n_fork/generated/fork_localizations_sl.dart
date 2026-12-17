@@ -1639,4 +1639,14 @@ class ForkLocalizationsSl extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Zavrzi spremembe';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Neshranjene spremembe so obnovljene ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Neshranjene spremembe so obnovljene ($time), brez novih slik.';
+  }
 }

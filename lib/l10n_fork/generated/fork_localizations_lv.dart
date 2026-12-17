@@ -1623,4 +1623,14 @@ class ForkLocalizationsLv extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Atmest izmaiņas';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Nesaglabātās izmaiņas atjaunotas ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Nesaglabātās izmaiņas atjaunotas ($time), bez jaunajiem attēliem.';
+  }
 }

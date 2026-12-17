@@ -417,5 +417,7 @@
     "discardChangesTitle": "לבטל את השינויים שלא נשמרו?",
     "discardChangesDescription": "השינויים לא נשמרו. אחרי הביטול לא ניתן יהיה לשחזר אותם.",
     "discardChangesKeepEditing": "להמשיך לערוך",
-    "discardChangesConfirm": "ביטול השינויים"
+    "discardChangesConfirm": "ביטול השינויים",
+    "personaDraftRestored": "השינויים שלא נשמרו שוחזרו ({time}).",
+    "personaDraftRestoredWithoutPictures": "השינויים שלא נשמרו שוחזרו ({time}), בלי התמונות החדשות."
 }
