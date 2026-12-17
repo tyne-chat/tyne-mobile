@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Generer nye koder",
     "backupCodesGenerateNewDescription": "Få et nytt sett reservekoder for å gjenopprette kontoen. De gamle kodene slutter å virke.",
     "backupCodesRegenerateTitle": "Generer nye reservekoder",
-    "backupCodesRegenerateDescription": "Dette vil ugyldiggjøre de eksisterende reservekodene dine og generere nye."
+    "backupCodesRegenerateDescription": "Dette vil ugyldiggjøre de eksisterende reservekodene dine og generere nye.",
+    "discardChangesTitle": "Forkaste ulagrede endringer?",
+    "discardChangesDescription": "Endringene dine er ikke lagret. Når de er forkastet, kan de ikke hentes tilbake.",
+    "discardChangesKeepEditing": "Fortsett å redigere",
+    "discardChangesConfirm": "Forkast endringer"
 }

@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Стварыць новыя коды",
     "backupCodesGenerateNewDescription": "Атрымайце новы набор рэзервовых кодаў для аднаўлення ўліковага запісу. Старыя коды перастануць працаваць.",
     "backupCodesRegenerateTitle": "Стварыць рэзервовыя коды нанава",
-    "backupCodesRegenerateDescription": "Вашы цяперашнія рэзервовыя коды перастануць дзейнічаць, і будуць створаны новыя."
+    "backupCodesRegenerateDescription": "Вашы цяперашнія рэзервовыя коды перастануць дзейнічаць, і будуць створаны новыя.",
+    "discardChangesTitle": "Адкінуць незахаваныя змены?",
+    "discardChangesDescription": "Вашы змены не захаваны. Калі іх адкінуць, вярнуць іх будзе немагчыма.",
+    "discardChangesKeepEditing": "Працягнуць рэдагаванне",
+    "discardChangesConfirm": "Адкінуць змены"
 }

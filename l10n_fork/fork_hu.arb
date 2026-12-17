@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Új kódok generálása",
     "backupCodesGenerateNewDescription": "Kérj új biztonsági kódokat a fiók helyreállításához. A régi kódjaid ezután nem működnek.",
     "backupCodesRegenerateTitle": "Biztonsági kódok újragenerálása",
-    "backupCodesRegenerateDescription": "Ezzel érvényteleníted a meglévő biztonsági kódjaidat, és újakat generálsz."
+    "backupCodesRegenerateDescription": "Ezzel érvényteleníted a meglévő biztonsági kódjaidat, és újakat generálsz.",
+    "discardChangesTitle": "Elveted a nem mentett módosításokat?",
+    "discardChangesDescription": "A módosításaid nincsenek mentve. Elvetés után nem lehet visszahozni őket.",
+    "discardChangesKeepEditing": "Szerkesztés folytatása",
+    "discardChangesConfirm": "Módosítások elvetése"
 }

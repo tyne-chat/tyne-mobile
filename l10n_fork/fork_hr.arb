@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Generiraj nove kodove",
     "backupCodesGenerateNewDescription": "Dobijte novi skup rezervnih kodova za oporavak računa. Stari kodovi prestat će raditi.",
     "backupCodesRegenerateTitle": "Ponovno generiraj rezervne kodove",
-    "backupCodesRegenerateDescription": "Ovo će poništiti vaše postojeće rezervne kodove i generirati nove."
+    "backupCodesRegenerateDescription": "Ovo će poništiti vaše postojeće rezervne kodove i generirati nove.",
+    "discardChangesTitle": "Odbaciti nespremljene promjene?",
+    "discardChangesDescription": "Vaše promjene nisu spremljene. Nakon odbacivanja više ih nije moguće vratiti.",
+    "discardChangesKeepEditing": "Nastavi uređivati",
+    "discardChangesConfirm": "Odbaci promjene"
 }

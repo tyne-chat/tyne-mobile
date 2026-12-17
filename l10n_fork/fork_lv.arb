@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Ģenerēt jaunus kodus",
     "backupCodesGenerateNewDescription": "Saņem jaunu rezerves kodu kopu konta atkopšanai. Vecie kodi vairs nedarbosies.",
     "backupCodesRegenerateTitle": "Ģenerēt jaunus rezerves kodus",
-    "backupCodesRegenerateDescription": "Tavi esošie rezerves kodi kļūs nederīgi, un tiks izveidoti jauni."
+    "backupCodesRegenerateDescription": "Tavi esošie rezerves kodi kļūs nederīgi, un tiks izveidoti jauni.",
+    "discardChangesTitle": "Atmest nesaglabātās izmaiņas?",
+    "discardChangesDescription": "Tavas izmaiņas nav saglabātas. Pēc atmešanas tās vairs nevarēs atgūt.",
+    "discardChangesKeepEditing": "Turpināt rediģēt",
+    "discardChangesConfirm": "Atmest izmaiņas"
 }

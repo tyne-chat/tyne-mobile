@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Nieuwe codes genereren",
     "backupCodesGenerateNewDescription": "Krijg een nieuwe set back-upcodes voor accountherstel. Je oude codes werken dan niet meer.",
     "backupCodesRegenerateTitle": "Back-upcodes opnieuw genereren",
-    "backupCodesRegenerateDescription": "Hiermee worden je bestaande back-upcodes ongeldig gemaakt en nieuwe gegenereerd."
+    "backupCodesRegenerateDescription": "Hiermee worden je bestaande back-upcodes ongeldig gemaakt en nieuwe gegenereerd.",
+    "discardChangesTitle": "Niet-opgeslagen wijzigingen verwerpen?",
+    "discardChangesDescription": "Je wijzigingen zijn niet opgeslagen. Eenmaal verworpen kun je ze niet meer terughalen.",
+    "discardChangesKeepEditing": "Verder bewerken",
+    "discardChangesConfirm": "Wijzigingen verwerpen"
 }

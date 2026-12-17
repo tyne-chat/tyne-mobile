@@ -1541,4 +1541,16 @@ class ForkLocalizationsJa extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       '既存のバックアップコードは無効になり、新しいコードが生成されます。';
+
+  @override
+  String get discardChangesTitle => '保存されていない変更を破棄しますか？';
+
+  @override
+  String get discardChangesDescription => '変更はまだ保存されていません。破棄すると元に戻せません。';
+
+  @override
+  String get discardChangesKeepEditing => '編集を続ける';
+
+  @override
+  String get discardChangesConfirm => '変更を破棄';
 }

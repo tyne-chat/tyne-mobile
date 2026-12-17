@@ -1591,4 +1591,17 @@ class ForkLocalizationsHi extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'इससे आपके मौजूदा बैकअप कोड अमान्य हो जाएँगे और नए कोड जनरेट होंगे।';
+
+  @override
+  String get discardChangesTitle => 'सेव न किए गए बदलाव छोड़ दें?';
+
+  @override
+  String get discardChangesDescription =>
+      'आपके बदलाव सेव नहीं हुए हैं। एक बार छोड़ने के बाद इन्हें वापस नहीं लाया जा सकता।';
+
+  @override
+  String get discardChangesKeepEditing => 'एडिट करते रहें';
+
+  @override
+  String get discardChangesConfirm => 'बदलाव छोड़ें';
 }

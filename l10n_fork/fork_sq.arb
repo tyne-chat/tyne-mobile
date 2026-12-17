@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Gjenero kode të reja",
     "backupCodesGenerateNewDescription": "Merr një grup të ri kodesh rezervë për rikthimin e llogarisë. Kodet e vjetra nuk do të funksionojnë më.",
     "backupCodesRegenerateTitle": "Rigjenero kodet rezervë",
-    "backupCodesRegenerateDescription": "Kjo do t'i bëjë të pavlefshme kodet e tua aktuale rezervë dhe do të krijojë të reja."
+    "backupCodesRegenerateDescription": "Kjo do t'i bëjë të pavlefshme kodet e tua aktuale rezervë dhe do të krijojë të reja.",
+    "discardChangesTitle": "Të hidhen poshtë ndryshimet e paruajtura?",
+    "discardChangesDescription": "Ndryshimet e tua nuk janë ruajtur. Pasi të hidhen poshtë, nuk mund të rikthehen.",
+    "discardChangesKeepEditing": "Vazhdo redaktimin",
+    "discardChangesConfirm": "Hidh poshtë ndryshimet"
 }

@@ -1573,4 +1573,17 @@ class ForkLocalizationsVi extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Thao tác này sẽ vô hiệu hóa các mã dự phòng hiện có và tạo mã mới.';
+
+  @override
+  String get discardChangesTitle => 'Hủy các thay đổi chưa lưu?';
+
+  @override
+  String get discardChangesDescription =>
+      'Thay đổi của bạn chưa được lưu. Sau khi hủy, bạn sẽ không thể khôi phục chúng.';
+
+  @override
+  String get discardChangesKeepEditing => 'Tiếp tục chỉnh sửa';
+
+  @override
+  String get discardChangesConfirm => 'Hủy thay đổi';
 }

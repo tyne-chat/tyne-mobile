@@ -1627,4 +1627,17 @@ class ForkLocalizationsSk extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Tvoje existujúce záložné kódy prestanú platiť a vygenerujú sa nové.';
+
+  @override
+  String get discardChangesTitle => 'Zahodiť neuložené zmeny?';
+
+  @override
+  String get discardChangesDescription =>
+      'Tvoje zmeny nie sú uložené. Po zahodení sa už nedajú vrátiť.';
+
+  @override
+  String get discardChangesKeepEditing => 'Pokračovať v úpravách';
+
+  @override
+  String get discardChangesConfirm => 'Zahodiť zmeny';
 }

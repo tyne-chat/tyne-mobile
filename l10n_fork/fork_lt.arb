@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Generuoti naujus kodus",
     "backupCodesGenerateNewDescription": "Gaukite naują atsarginių kodų rinkinį paskyrai atkurti. Senieji kodai nustos veikti.",
     "backupCodesRegenerateTitle": "Sugeneruoti atsarginius kodus iš naujo",
-    "backupCodesRegenerateDescription": "Tai panaikins esamus atsarginius kodus ir sugeneruos naujus."
+    "backupCodesRegenerateDescription": "Tai panaikins esamus atsarginius kodus ir sugeneruos naujus.",
+    "discardChangesTitle": "Atmesti neišsaugotus pakeitimus?",
+    "discardChangesDescription": "Jūsų pakeitimai neišsaugoti. Atmetus jų nebebus galima susigrąžinti.",
+    "discardChangesKeepEditing": "Toliau redaguoti",
+    "discardChangesConfirm": "Atmesti pakeitimus"
 }

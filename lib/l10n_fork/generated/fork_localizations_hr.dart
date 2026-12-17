@@ -1609,4 +1609,17 @@ class ForkLocalizationsHr extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Ovo će poništiti vaše postojeće rezervne kodove i generirati nove.';
+
+  @override
+  String get discardChangesTitle => 'Odbaciti nespremljene promjene?';
+
+  @override
+  String get discardChangesDescription =>
+      'Vaše promjene nisu spremljene. Nakon odbacivanja više ih nije moguće vratiti.';
+
+  @override
+  String get discardChangesKeepEditing => 'Nastavi uređivati';
+
+  @override
+  String get discardChangesConfirm => 'Odbaci promjene';
 }

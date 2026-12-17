@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Buat kode baru",
     "backupCodesGenerateNewDescription": "Dapatkan set kode cadangan baru untuk pemulihan akun. Kode lamamu tidak akan berfungsi lagi.",
     "backupCodesRegenerateTitle": "Buat ulang kode cadangan",
-    "backupCodesRegenerateDescription": "Ini akan membatalkan kode cadanganmu yang ada dan membuat kode baru."
+    "backupCodesRegenerateDescription": "Ini akan membatalkan kode cadanganmu yang ada dan membuat kode baru.",
+    "discardChangesTitle": "Buang perubahan yang belum disimpan?",
+    "discardChangesDescription": "Perubahanmu belum disimpan. Setelah dibuang, perubahan tidak bisa dikembalikan.",
+    "discardChangesKeepEditing": "Lanjutkan mengedit",
+    "discardChangesConfirm": "Buang perubahan"
 }

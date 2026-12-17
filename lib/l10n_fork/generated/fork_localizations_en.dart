@@ -1581,6 +1581,19 @@ class ForkLocalizationsEn extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'This will invalidate your existing backup codes and generate new ones.';
+
+  @override
+  String get discardChangesTitle => 'Discard unsaved changes?';
+
+  @override
+  String get discardChangesDescription =>
+      'Your changes haven\'t been saved. Once discarded, they can\'t be brought back.';
+
+  @override
+  String get discardChangesKeepEditing => 'Keep editing';
+
+  @override
+  String get discardChangesConfirm => 'Discard changes';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3160,6 +3173,19 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   @override
   String get backupCodesRegenerateDescription =>
       'This will invalidate your existing backup codes and generate new ones.';
+
+  @override
+  String get discardChangesTitle => 'Discard unsaved changes?';
+
+  @override
+  String get discardChangesDescription =>
+      'Your changes haven\'t been saved. Once discarded, they can\'t be brought back.';
+
+  @override
+  String get discardChangesKeepEditing => 'Keep editing';
+
+  @override
+  String get discardChangesConfirm => 'Discard changes';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4739,4 +4765,17 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   @override
   String get backupCodesRegenerateDescription =>
       'This will invalidate your existing backup codes and generate new ones.';
+
+  @override
+  String get discardChangesTitle => 'Discard unsaved changes?';
+
+  @override
+  String get discardChangesDescription =>
+      'Your changes haven\'t been saved. Once discarded, they can\'t be brought back.';
+
+  @override
+  String get discardChangesKeepEditing => 'Keep editing';
+
+  @override
+  String get discardChangesConfirm => 'Discard changes';
 }

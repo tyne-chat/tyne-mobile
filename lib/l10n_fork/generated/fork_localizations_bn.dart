@@ -1593,4 +1593,17 @@ class ForkLocalizationsBn extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'এটি আপনার বর্তমান ব্যাকআপ কোডগুলো অকেজো করে নতুন কোড তৈরি করবে।';
+
+  @override
+  String get discardChangesTitle => 'সেভ না করা পরিবর্তনগুলো বাদ দেবেন?';
+
+  @override
+  String get discardChangesDescription =>
+      'আপনার পরিবর্তনগুলো সেভ করা হয়নি। একবার বাদ দিলে সেগুলো আর ফিরিয়ে আনা যাবে না।';
+
+  @override
+  String get discardChangesKeepEditing => 'সম্পাদনা চালিয়ে যান';
+
+  @override
+  String get discardChangesConfirm => 'পরিবর্তন বাদ দিন';
 }

@@ -1631,4 +1631,17 @@ class ForkLocalizationsBe extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Вашы цяперашнія рэзервовыя коды перастануць дзейнічаць, і будуць створаны новыя.';
+
+  @override
+  String get discardChangesTitle => 'Адкінуць незахаваныя змены?';
+
+  @override
+  String get discardChangesDescription =>
+      'Вашы змены не захаваны. Калі іх адкінуць, вярнуць іх будзе немагчыма.';
+
+  @override
+  String get discardChangesKeepEditing => 'Працягнуць рэдагаванне';
+
+  @override
+  String get discardChangesConfirm => 'Адкінуць змены';
 }

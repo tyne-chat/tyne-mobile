@@ -1601,4 +1601,17 @@ class ForkLocalizationsHu extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Ezzel érvényteleníted a meglévő biztonsági kódjaidat, és újakat generálsz.';
+
+  @override
+  String get discardChangesTitle => 'Elveted a nem mentett módosításokat?';
+
+  @override
+  String get discardChangesDescription =>
+      'A módosításaid nincsenek mentve. Elvetés után nem lehet visszahozni őket.';
+
+  @override
+  String get discardChangesKeepEditing => 'Szerkesztés folytatása';
+
+  @override
+  String get discardChangesConfirm => 'Módosítások elvetése';
 }

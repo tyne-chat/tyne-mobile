@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Gerar novos códigos",
     "backupCodesGenerateNewDescription": "Receba um novo conjunto de códigos de recuperação para recuperar sua conta. Seus códigos antigos deixarão de funcionar.",
     "backupCodesRegenerateTitle": "Gerar novos códigos de recuperação",
-    "backupCodesRegenerateDescription": "Isso invalidará seus códigos de recuperação atuais e gerará novos."
+    "backupCodesRegenerateDescription": "Isso invalidará seus códigos de recuperação atuais e gerará novos.",
+    "discardChangesTitle": "Descartar alterações não salvas?",
+    "discardChangesDescription": "Suas alterações não foram salvas. Depois de descartadas, não será possível recuperá-las.",
+    "discardChangesKeepEditing": "Continuar editando",
+    "discardChangesConfirm": "Descartar alterações"
 }
