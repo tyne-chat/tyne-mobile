@@ -1628,4 +1628,17 @@ class ForkLocalizationsLt extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Tai panaikins esamus atsarginius kodus ir sugeneruos naujus.';
+
+  @override
+  String get discardChangesTitle => 'Atmesti neišsaugotus pakeitimus?';
+
+  @override
+  String get discardChangesDescription =>
+      'Jūsų pakeitimai neišsaugoti. Atmetus jų nebebus galima susigrąžinti.';
+
+  @override
+  String get discardChangesKeepEditing => 'Toliau redaguoti';
+
+  @override
+  String get discardChangesConfirm => 'Atmesti pakeitimus';
 }

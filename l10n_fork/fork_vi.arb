@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Tạo mã mới",
     "backupCodesGenerateNewDescription": "Nhận bộ mã dự phòng mới để khôi phục tài khoản. Các mã cũ của bạn sẽ ngừng hoạt động.",
     "backupCodesRegenerateTitle": "Tạo lại mã dự phòng",
-    "backupCodesRegenerateDescription": "Thao tác này sẽ vô hiệu hóa các mã dự phòng hiện có và tạo mã mới."
+    "backupCodesRegenerateDescription": "Thao tác này sẽ vô hiệu hóa các mã dự phòng hiện có và tạo mã mới.",
+    "discardChangesTitle": "Hủy các thay đổi chưa lưu?",
+    "discardChangesDescription": "Thay đổi của bạn chưa được lưu. Sau khi hủy, bạn sẽ không thể khôi phục chúng.",
+    "discardChangesKeepEditing": "Tiếp tục chỉnh sửa",
+    "discardChangesConfirm": "Hủy thay đổi"
 }
