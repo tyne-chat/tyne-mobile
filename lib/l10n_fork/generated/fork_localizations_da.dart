@@ -1590,4 +1590,17 @@ class ForkLocalizationsDa extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Dette vil gøre dine eksisterende backupkoder ugyldige og generere nye.';
+
+  @override
+  String get discardChangesTitle => 'Kassér ændringer, der ikke er gemt?';
+
+  @override
+  String get discardChangesDescription =>
+      'Dine ændringer er ikke gemt. Når de er kasseret, kan de ikke hentes tilbage.';
+
+  @override
+  String get discardChangesKeepEditing => 'Fortsæt redigeringen';
+
+  @override
+  String get discardChangesConfirm => 'Kassér ændringer';
 }

@@ -1540,4 +1540,17 @@ class ForkLocalizationsKo extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       '기존 백업 코드는 무효화되고 새로운 코드가 생성됩니다.';
+
+  @override
+  String get discardChangesTitle => '저장되지 않은 변경 사항을 버릴까요?';
+
+  @override
+  String get discardChangesDescription =>
+      '변경 사항이 저장되지 않았습니다. 버린 변경 사항은 되돌릴 수 없습니다.';
+
+  @override
+  String get discardChangesKeepEditing => '계속 편집';
+
+  @override
+  String get discardChangesConfirm => '변경 사항 버리기';
 }

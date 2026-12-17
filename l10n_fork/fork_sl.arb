@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Ustvari nove kode",
     "backupCodesGenerateNewDescription": "Pridobi nov nabor rezervnih kod za obnovitev računa. Stare kode prenehajo delovati.",
     "backupCodesRegenerateTitle": "Znova ustvari rezervne kode",
-    "backupCodesRegenerateDescription": "S tem obstoječe rezervne kode postanejo neveljavne in ustvarijo se nove."
+    "backupCodesRegenerateDescription": "S tem obstoječe rezervne kode postanejo neveljavne in ustvarijo se nove.",
+    "discardChangesTitle": "Želiš zavreči neshranjene spremembe?",
+    "discardChangesDescription": "Tvoje spremembe niso shranjene. Ko jih zavržeš, jih ni več mogoče obnoviti.",
+    "discardChangesKeepEditing": "Nadaljuj z urejanjem",
+    "discardChangesConfirm": "Zavrzi spremembe"
 }

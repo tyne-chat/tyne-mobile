@@ -1608,4 +1608,17 @@ class ForkLocalizationsIt extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Questa operazione invaliderà i codici di backup esistenti e ne genererà di nuovi.';
+
+  @override
+  String get discardChangesTitle => 'Scartare le modifiche non salvate?';
+
+  @override
+  String get discardChangesDescription =>
+      'Le tue modifiche non sono state salvate. Una volta scartate, non potranno essere recuperate.';
+
+  @override
+  String get discardChangesKeepEditing => 'Continua a modificare';
+
+  @override
+  String get discardChangesConfirm => 'Scarta modifiche';
 }
