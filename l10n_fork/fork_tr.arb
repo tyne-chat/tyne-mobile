@@ -417,5 +417,7 @@
     "discardChangesTitle": "Kaydedilmemiş değişiklikler atılsın mı?",
     "discardChangesDescription": "Değişikliklerin kaydedilmedi. Atıldıktan sonra geri getirilemezler.",
     "discardChangesKeepEditing": "Düzenlemeye devam et",
-    "discardChangesConfirm": "Değişiklikleri at"
+    "discardChangesConfirm": "Değişiklikleri at",
+    "personaDraftRestored": "Kaydedilmemiş değişiklikler geri yüklendi ({time}).",
+    "personaDraftRestoredWithoutPictures": "Kaydedilmemiş değişiklikler geri yüklendi ({time}), yeni resimler hariç."
 }

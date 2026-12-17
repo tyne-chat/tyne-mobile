@@ -1624,4 +1624,14 @@ class ForkLocalizationsEl extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Απόρριψη αλλαγών';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Οι μη αποθηκευμένες αλλαγές επανήλθαν ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Οι μη αποθηκευμένες αλλαγές επανήλθαν ($time), χωρίς τις νέες εικόνες.';
+  }
 }

@@ -417,5 +417,7 @@
     "discardChangesTitle": "Atmesti neišsaugotus pakeitimus?",
     "discardChangesDescription": "Jūsų pakeitimai neišsaugoti. Atmetus jų nebebus galima susigrąžinti.",
     "discardChangesKeepEditing": "Toliau redaguoti",
-    "discardChangesConfirm": "Atmesti pakeitimus"
+    "discardChangesConfirm": "Atmesti pakeitimus",
+    "personaDraftRestored": "Neišsaugoti pakeitimai atkurti ({time}).",
+    "personaDraftRestoredWithoutPictures": "Neišsaugoti pakeitimai atkurti ({time}), be naujų paveikslėlių."
 }

@@ -2116,5 +2116,23 @@
     "discardChangesConfirm": "Discard changes",
     "@discardChangesConfirm": {
         "description": "Red button in the discard confirmation that throws the unsaved changes away. Same wording as the web app."
+    },
+    "personaDraftRestored": "Restored unsaved changes ({time}).",
+    "@personaDraftRestored": {
+        "description": "Persona editor's bar after it brought back edits that were not saved before the editor closed. time says when they were last edited, such as 'Today at 3:12 PM'. Same wording as the web app.",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "personaDraftRestoredWithoutPictures": "Restored unsaved changes ({time}), without the new pictures.",
+    "@personaDraftRestoredWithoutPictures": {
+        "description": "Persona editor's bar after it brought back edits that were not saved, except newly picked avatar or banner pictures, which are not kept. time says when they were last edited, such as 'Today at 3:12 PM'. Same wording as the web app.",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
     }
 }

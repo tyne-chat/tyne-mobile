@@ -1646,4 +1646,14 @@ class ForkLocalizationsUk extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Відкинути зміни';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Незбережені зміни відновлено ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Незбережені зміни відновлено ($time), без нових зображень.';
+  }
 }

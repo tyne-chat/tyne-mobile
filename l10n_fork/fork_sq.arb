@@ -417,5 +417,7 @@
     "discardChangesTitle": "Të hidhen poshtë ndryshimet e paruajtura?",
     "discardChangesDescription": "Ndryshimet e tua nuk janë ruajtur. Pasi të hidhen poshtë, nuk mund të rikthehen.",
     "discardChangesKeepEditing": "Vazhdo redaktimin",
-    "discardChangesConfirm": "Hidh poshtë ndryshimet"
+    "discardChangesConfirm": "Hidh poshtë ndryshimet",
+    "personaDraftRestored": "Ndryshimet e paruajtura u rikthyen ({time}).",
+    "personaDraftRestoredWithoutPictures": "Ndryshimet e paruajtura u rikthyen ({time}), pa fotot e reja."
 }

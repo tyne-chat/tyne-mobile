@@ -1640,4 +1640,14 @@ class ForkLocalizationsSk extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Zahodiť zmeny';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Neuložené zmeny boli obnovené ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Neuložené zmeny boli obnovené ($time), bez nových obrázkov.';
+  }
 }

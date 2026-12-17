@@ -1641,4 +1641,14 @@ class ForkLocalizationsLt extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Atmesti pakeitimus';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Neišsaugoti pakeitimai atkurti ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Neišsaugoti pakeitimai atkurti ($time), be naujų paveikslėlių.';
+  }
 }
