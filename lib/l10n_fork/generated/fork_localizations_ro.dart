@@ -1627,4 +1627,17 @@ class ForkLocalizationsRo extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Aceasta va invalida codurile de rezervă existente și va genera altele noi.';
+
+  @override
+  String get discardChangesTitle => 'Renunți la modificările nesalvate?';
+
+  @override
+  String get discardChangesDescription =>
+      'Modificările tale nu au fost salvate. După ce renunți la ele, nu mai pot fi recuperate.';
+
+  @override
+  String get discardChangesKeepEditing => 'Continuă editarea';
+
+  @override
+  String get discardChangesConfirm => 'Renunță la modificări';
 }

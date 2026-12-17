@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Neue Codes generieren",
     "backupCodesGenerateNewDescription": "Erhalte neue Backup-Codes zur Wiederherstellung deines Accounts. Deine alten Codes funktionieren dann nicht mehr.",
     "backupCodesRegenerateTitle": "Backup-Codes neu generieren",
-    "backupCodesRegenerateDescription": "Dadurch werden deine bestehenden Backup-Codes ungültig und neue generiert."
+    "backupCodesRegenerateDescription": "Dadurch werden deine bestehenden Backup-Codes ungültig und neue generiert.",
+    "discardChangesTitle": "Ungespeicherte Änderungen verwerfen?",
+    "discardChangesDescription": "Deine Änderungen wurden nicht gespeichert. Einmal verworfen, lassen sie sich nicht wiederherstellen.",
+    "discardChangesKeepEditing": "Weiter bearbeiten",
+    "discardChangesConfirm": "Änderungen verwerfen"
 }

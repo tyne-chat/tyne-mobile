@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "नए कोड जनरेट करें",
     "backupCodesGenerateNewDescription": "अकाउंट रिकवरी के लिए बैकअप कोड का नया सेट पाएँ। आपके पुराने कोड काम करना बंद कर देंगे।",
     "backupCodesRegenerateTitle": "बैकअप कोड फिर से जनरेट करें",
-    "backupCodesRegenerateDescription": "इससे आपके मौजूदा बैकअप कोड अमान्य हो जाएँगे और नए कोड जनरेट होंगे।"
+    "backupCodesRegenerateDescription": "इससे आपके मौजूदा बैकअप कोड अमान्य हो जाएँगे और नए कोड जनरेट होंगे।",
+    "discardChangesTitle": "सेव न किए गए बदलाव छोड़ दें?",
+    "discardChangesDescription": "आपके बदलाव सेव नहीं हुए हैं। एक बार छोड़ने के बाद इन्हें वापस नहीं लाया जा सकता।",
+    "discardChangesKeepEditing": "एडिट करते रहें",
+    "discardChangesConfirm": "बदलाव छोड़ें"
 }

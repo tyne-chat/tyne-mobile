@@ -1633,4 +1633,17 @@ class ForkLocalizationsUk extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Це анулює ваші наявні резервні коди та згенерує нові.';
+
+  @override
+  String get discardChangesTitle => 'Відкинути незбережені зміни?';
+
+  @override
+  String get discardChangesDescription =>
+      'Ваші зміни не збережено. Якщо їх відкинути, повернути їх буде неможливо.';
+
+  @override
+  String get discardChangesKeepEditing => 'Продовжити редагування';
+
+  @override
+  String get discardChangesConfirm => 'Відкинути зміни';
 }

@@ -24,6 +24,7 @@ import 'package:fluxer_dart/export.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../fork_support/discard_changes.dart';
 import '../../../../helpers/pump_fluxer_app.dart';
 import '../../../../helpers/test_account_user_id.dart';
 import '../../../../helpers/test_l10n.dart';
@@ -362,7 +363,7 @@ void main() {
 
       // Tap Reset
       await tester.tap(find.text('Reset'));
-      await tester.pumpAndSettle();
+      await pressDiscardChanges(tester);
 
       expect(
         tester.widget<TextField>(displayTagField).controller?.text,

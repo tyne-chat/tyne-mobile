@@ -1592,4 +1592,17 @@ class ForkLocalizationsHe extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'פעולה זו תבטל את קודי הגיבוי הקיימים שלך ותיצור קודים חדשים.';
+
+  @override
+  String get discardChangesTitle => 'לבטל את השינויים שלא נשמרו?';
+
+  @override
+  String get discardChangesDescription =>
+      'השינויים לא נשמרו. אחרי הביטול לא ניתן יהיה לשחזר אותם.';
+
+  @override
+  String get discardChangesKeepEditing => 'להמשיך לערוך';
+
+  @override
+  String get discardChangesConfirm => 'ביטול השינויים';
 }

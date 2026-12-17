@@ -1611,4 +1611,17 @@ class ForkLocalizationsEl extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Αυτό θα ακυρώσει τους υπάρχοντες εφεδρικούς κωδικούς σας και θα δημιουργήσει νέους.';
+
+  @override
+  String get discardChangesTitle => 'Απόρριψη των μη αποθηκευμένων αλλαγών;';
+
+  @override
+  String get discardChangesDescription =>
+      'Οι αλλαγές σας δεν έχουν αποθηκευτεί. Μετά την απόρριψη δεν μπορούν να ανακτηθούν.';
+
+  @override
+  String get discardChangesKeepEditing => 'Συνέχεια επεξεργασίας';
+
+  @override
+  String get discardChangesConfirm => 'Απόρριψη αλλαγών';
 }

@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Genera nuovi codici",
     "backupCodesGenerateNewDescription": "Ottieni un nuovo set di codici di backup per recuperare l'account. I vecchi codici smetteranno di funzionare.",
     "backupCodesRegenerateTitle": "Rigenera codici di backup",
-    "backupCodesRegenerateDescription": "Questa operazione invaliderà i codici di backup esistenti e ne genererà di nuovi."
+    "backupCodesRegenerateDescription": "Questa operazione invaliderà i codici di backup esistenti e ne genererà di nuovi.",
+    "discardChangesTitle": "Scartare le modifiche non salvate?",
+    "discardChangesDescription": "Le tue modifiche non sono state salvate. Una volta scartate, non potranno essere recuperate.",
+    "discardChangesKeepEditing": "Continua a modificare",
+    "discardChangesConfirm": "Scarta modifiche"
 }

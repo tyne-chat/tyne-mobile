@@ -1605,6 +1605,19 @@ class ForkLocalizationsEs extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Esto invalidará tus códigos de respaldo existentes y generará otros nuevos.';
+
+  @override
+  String get discardChangesTitle => '¿Descartar los cambios sin guardar?';
+
+  @override
+  String get discardChangesDescription =>
+      'Tus cambios no se han guardado. Una vez descartados, no se podrán recuperar.';
+
+  @override
+  String get discardChangesKeepEditing => 'Seguir editando';
+
+  @override
+  String get discardChangesConfirm => 'Descartar cambios';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3207,4 +3220,17 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   @override
   String get backupCodesRegenerateDescription =>
       'Esto invalidará tus códigos de respaldo existentes y generará otros nuevos.';
+
+  @override
+  String get discardChangesTitle => '¿Descartar los cambios sin guardar?';
+
+  @override
+  String get discardChangesDescription =>
+      'Tus cambios no se guardaron. Una vez descartados, no se pueden recuperar.';
+
+  @override
+  String get discardChangesKeepEditing => 'Seguir editando';
+
+  @override
+  String get discardChangesConfirm => 'Descartar cambios';
 }

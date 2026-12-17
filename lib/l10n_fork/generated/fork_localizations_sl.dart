@@ -1626,4 +1626,17 @@ class ForkLocalizationsSl extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'S tem obstoječe rezervne kode postanejo neveljavne in ustvarijo se nove.';
+
+  @override
+  String get discardChangesTitle => 'Želiš zavreči neshranjene spremembe?';
+
+  @override
+  String get discardChangesDescription =>
+      'Tvoje spremembe niso shranjene. Ko jih zavržeš, jih ni več mogoče obnoviti.';
+
+  @override
+  String get discardChangesKeepEditing => 'Nadaljuj z urejanjem';
+
+  @override
+  String get discardChangesConfirm => 'Zavrzi spremembe';
 }

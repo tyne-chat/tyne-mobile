@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "Vygenerovat nové kódy",
     "backupCodesGenerateNewDescription": "Získejte novou sadu záložních kódů pro obnovení účtu. Staré kódy přestanou fungovat.",
     "backupCodesRegenerateTitle": "Znovu vygenerovat záložní kódy",
-    "backupCodesRegenerateDescription": "Tímto zneplatníte stávající záložní kódy a vygenerujete nové."
+    "backupCodesRegenerateDescription": "Tímto zneplatníte stávající záložní kódy a vygenerujete nové.",
+    "discardChangesTitle": "Zahodit neuložené změny?",
+    "discardChangesDescription": "Vaše změny nebyly uloženy. Po zahození je už nepůjde vrátit.",
+    "discardChangesKeepEditing": "Pokračovat v úpravách",
+    "discardChangesConfirm": "Zahodit změny"
 }

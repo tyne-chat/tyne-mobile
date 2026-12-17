@@ -1606,4 +1606,17 @@ class ForkLocalizationsDe extends ForkLocalizations {
   @override
   String get backupCodesRegenerateDescription =>
       'Dadurch werden deine bestehenden Backup-Codes ungültig und neue generiert.';
+
+  @override
+  String get discardChangesTitle => 'Ungespeicherte Änderungen verwerfen?';
+
+  @override
+  String get discardChangesDescription =>
+      'Deine Änderungen wurden nicht gespeichert. Einmal verworfen, lassen sie sich nicht wiederherstellen.';
+
+  @override
+  String get discardChangesKeepEditing => 'Weiter bearbeiten';
+
+  @override
+  String get discardChangesConfirm => 'Änderungen verwerfen';
 }
