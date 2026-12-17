@@ -417,5 +417,7 @@
     "discardChangesTitle": "Descartar alterações não guardadas?",
     "discardChangesDescription": "As tuas alterações não foram guardadas. Depois de descartadas, não será possível recuperá-las.",
     "discardChangesKeepEditing": "Continuar a editar",
-    "discardChangesConfirm": "Descartar alterações"
+    "discardChangesConfirm": "Descartar alterações",
+    "personaDraftRestored": "Alterações não guardadas restauradas ({time}).",
+    "personaDraftRestoredWithoutPictures": "Alterações não guardadas restauradas ({time}), sem as novas imagens."
 }

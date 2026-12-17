@@ -417,5 +417,7 @@
     "discardChangesTitle": "Discard unsaved changes?",
     "discardChangesDescription": "Your changes haven't been saved. Once discarded, they can't be brought back.",
     "discardChangesKeepEditing": "Keep editing",
-    "discardChangesConfirm": "Discard changes"
+    "discardChangesConfirm": "Discard changes",
+    "personaDraftRestored": "Restored unsaved changes ({time}).",
+    "personaDraftRestoredWithoutPictures": "Restored unsaved changes ({time}), without the new pictures."
 }
