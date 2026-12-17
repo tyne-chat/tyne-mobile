@@ -1606,4 +1606,14 @@ class ForkLocalizationsBn extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'পরিবর্তন বাদ দিন';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'সেভ না করা পরিবর্তনগুলো ফিরিয়ে আনা হয়েছে ($time)।';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'সেভ না করা পরিবর্তনগুলো ফিরিয়ে আনা হয়েছে ($time), নতুন ছবিগুলো ছাড়া।';
+  }
 }

@@ -417,5 +417,7 @@
     "discardChangesTitle": "Atmest nesaglabātās izmaiņas?",
     "discardChangesDescription": "Tavas izmaiņas nav saglabātas. Pēc atmešanas tās vairs nevarēs atgūt.",
     "discardChangesKeepEditing": "Turpināt rediģēt",
-    "discardChangesConfirm": "Atmest izmaiņas"
+    "discardChangesConfirm": "Atmest izmaiņas",
+    "personaDraftRestored": "Nesaglabātās izmaiņas atjaunotas ({time}).",
+    "personaDraftRestoredWithoutPictures": "Nesaglabātās izmaiņas atjaunotas ({time}), bez jaunajiem attēliem."
 }

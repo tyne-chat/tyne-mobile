@@ -417,5 +417,7 @@
     "discardChangesTitle": "Hủy các thay đổi chưa lưu?",
     "discardChangesDescription": "Thay đổi của bạn chưa được lưu. Sau khi hủy, bạn sẽ không thể khôi phục chúng.",
     "discardChangesKeepEditing": "Tiếp tục chỉnh sửa",
-    "discardChangesConfirm": "Hủy thay đổi"
+    "discardChangesConfirm": "Hủy thay đổi",
+    "personaDraftRestored": "Đã khôi phục các thay đổi chưa lưu ({time}).",
+    "personaDraftRestoredWithoutPictures": "Đã khôi phục các thay đổi chưa lưu ({time}), trừ các ảnh mới."
 }

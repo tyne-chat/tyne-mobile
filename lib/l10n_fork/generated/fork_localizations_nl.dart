@@ -1609,4 +1609,14 @@ class ForkLocalizationsNl extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Wijzigingen verwerpen';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Niet-opgeslagen wijzigingen teruggezet ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Niet-opgeslagen wijzigingen teruggezet ($time), zonder de nieuwe afbeeldingen.';
+  }
 }

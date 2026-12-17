@@ -417,5 +417,7 @@
     "discardChangesTitle": "ทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกไหม",
     "discardChangesDescription": "การเปลี่ยนแปลงของคุณยังไม่ได้บันทึก เมื่อทิ้งแล้วจะเรียกคืนไม่ได้",
     "discardChangesKeepEditing": "แก้ไขต่อ",
-    "discardChangesConfirm": "ทิ้งการเปลี่ยนแปลง"
+    "discardChangesConfirm": "ทิ้งการเปลี่ยนแปลง",
+    "personaDraftRestored": "กู้คืนการเปลี่ยนแปลงที่ยังไม่ได้บันทึกแล้ว ({time})",
+    "personaDraftRestoredWithoutPictures": "กู้คืนการเปลี่ยนแปลงที่ยังไม่ได้บันทึกแล้ว ({time}) ยกเว้นรูปภาพใหม่"
 }

@@ -417,5 +417,7 @@
     "discardChangesTitle": "Niet-opgeslagen wijzigingen verwerpen?",
     "discardChangesDescription": "Je wijzigingen zijn niet opgeslagen. Eenmaal verworpen kun je ze niet meer terughalen.",
     "discardChangesKeepEditing": "Verder bewerken",
-    "discardChangesConfirm": "Wijzigingen verwerpen"
+    "discardChangesConfirm": "Wijzigingen verwerpen",
+    "personaDraftRestored": "Niet-opgeslagen wijzigingen teruggezet ({time}).",
+    "personaDraftRestoredWithoutPictures": "Niet-opgeslagen wijzigingen teruggezet ({time}), zonder de nieuwe afbeeldingen."
 }

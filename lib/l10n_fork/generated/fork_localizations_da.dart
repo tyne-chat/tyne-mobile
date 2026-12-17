@@ -1603,4 +1603,14 @@ class ForkLocalizationsDa extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Kassér ændringer';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Ændringer, der ikke var gemt, er gendannet ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Ændringer, der ikke var gemt, er gendannet ($time), uden de nye billeder.';
+  }
 }

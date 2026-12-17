@@ -417,5 +417,7 @@
     "discardChangesTitle": "Да се отхвърлят ли незапазените промени?",
     "discardChangesDescription": "Промените ти не са запазени. След като ги отхвърлиш, не могат да бъдат върнати.",
     "discardChangesKeepEditing": "Продължи редактирането",
-    "discardChangesConfirm": "Отхвърли промените"
+    "discardChangesConfirm": "Отхвърли промените",
+    "personaDraftRestored": "Незапазените промени са възстановени ({time}).",
+    "personaDraftRestoredWithoutPictures": "Незапазените промени са възстановени ({time}), без новите снимки."
 }

@@ -417,5 +417,7 @@
     "discardChangesTitle": "Buang perubahan yang belum disimpan?",
     "discardChangesDescription": "Perubahanmu belum disimpan. Setelah dibuang, perubahan tidak bisa dikembalikan.",
     "discardChangesKeepEditing": "Lanjutkan mengedit",
-    "discardChangesConfirm": "Buang perubahan"
+    "discardChangesConfirm": "Buang perubahan",
+    "personaDraftRestored": "Perubahan yang belum disimpan dipulihkan ({time}).",
+    "personaDraftRestoredWithoutPictures": "Perubahan yang belum disimpan dipulihkan ({time}), tanpa gambar baru."
 }

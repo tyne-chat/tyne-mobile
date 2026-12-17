@@ -417,5 +417,7 @@
     "discardChangesTitle": "Відкинути незбережені зміни?",
     "discardChangesDescription": "Ваші зміни не збережено. Якщо їх відкинути, повернути їх буде неможливо.",
     "discardChangesKeepEditing": "Продовжити редагування",
-    "discardChangesConfirm": "Відкинути зміни"
+    "discardChangesConfirm": "Відкинути зміни",
+    "personaDraftRestored": "Незбережені зміни відновлено ({time}).",
+    "personaDraftRestoredWithoutPictures": "Незбережені зміни відновлено ({time}), без нових зображень."
 }

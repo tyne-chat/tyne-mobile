@@ -1641,4 +1641,14 @@ class ForkLocalizationsPl extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'Odrzuć zmiany';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'Przywrócono niezapisane zmiany ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'Przywrócono niezapisane zmiany ($time), bez nowych obrazów.';
+  }
 }

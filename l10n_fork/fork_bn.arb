@@ -417,5 +417,7 @@
     "discardChangesTitle": "সেভ না করা পরিবর্তনগুলো বাদ দেবেন?",
     "discardChangesDescription": "আপনার পরিবর্তনগুলো সেভ করা হয়নি। একবার বাদ দিলে সেগুলো আর ফিরিয়ে আনা যাবে না।",
     "discardChangesKeepEditing": "সম্পাদনা চালিয়ে যান",
-    "discardChangesConfirm": "পরিবর্তন বাদ দিন"
+    "discardChangesConfirm": "পরিবর্তন বাদ দিন",
+    "personaDraftRestored": "সেভ না করা পরিবর্তনগুলো ফিরিয়ে আনা হয়েছে ({time})।",
+    "personaDraftRestoredWithoutPictures": "সেভ না করা পরিবর্তনগুলো ফিরিয়ে আনা হয়েছে ({time}), নতুন ছবিগুলো ছাড়া।"
 }
