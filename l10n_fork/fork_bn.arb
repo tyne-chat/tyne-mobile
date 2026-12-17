@@ -413,5 +413,9 @@
     "backupCodesGenerateNew": "নতুন কোড তৈরি করুন",
     "backupCodesGenerateNewDescription": "অ্যাকাউন্ট পুনরুদ্ধারের জন্য নতুন এক সেট ব্যাকআপ কোড নিন। আপনার পুরোনো কোডগুলো আর কাজ করবে না।",
     "backupCodesRegenerateTitle": "ব্যাকআপ কোড নতুন করে তৈরি করুন",
-    "backupCodesRegenerateDescription": "এটি আপনার বর্তমান ব্যাকআপ কোডগুলো অকেজো করে নতুন কোড তৈরি করবে।"
+    "backupCodesRegenerateDescription": "এটি আপনার বর্তমান ব্যাকআপ কোডগুলো অকেজো করে নতুন কোড তৈরি করবে।",
+    "discardChangesTitle": "সেভ না করা পরিবর্তনগুলো বাদ দেবেন?",
+    "discardChangesDescription": "আপনার পরিবর্তনগুলো সেভ করা হয়নি। একবার বাদ দিলে সেগুলো আর ফিরিয়ে আনা যাবে না।",
+    "discardChangesKeepEditing": "সম্পাদনা চালিয়ে যান",
+    "discardChangesConfirm": "পরিবর্তন বাদ দিন"
 }

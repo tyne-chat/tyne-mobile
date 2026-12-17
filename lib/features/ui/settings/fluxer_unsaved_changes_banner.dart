@@ -6,6 +6,10 @@ import 'package:fluxer_app/features/ui/settings/fluxer_unsaved_changes_entry.dar
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/settings/fork_discard_changes_sheet.dart';
+
 class FluxerUnsavedChangesBanner extends StatefulWidget {
   const FluxerUnsavedChangesBanner({
     required this.entry,
@@ -43,6 +47,8 @@ class _FluxerUnsavedChangesBannerState
     final FluxerUnsavedChangesEntry entry = widget.entry;
     final bool flashing = widget.flashing;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    // Fork: Reset asks first (tyne-chat/tyne#1258).
+    final VoidCallback forkOnReset = forkConfirmedReset(context, entry.onReset);
     return Row(
       children: <Widget>[
         Expanded(
@@ -60,7 +66,7 @@ class _FluxerUnsavedChangesBannerState
         ),
         const SizedBox(width: 16),
         FluxerButton.secondary(
-          onPressed: entry.isSaving ? null : entry.onReset,
+          onPressed: entry.isSaving ? null : forkOnReset,
           label: l10n.uiReset,
           size: FluxerButtonSize.small,
           fitContent: true,
