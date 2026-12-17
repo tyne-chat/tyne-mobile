@@ -1605,4 +1605,14 @@ class ForkLocalizationsHe extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'ביטול השינויים';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'השינויים שלא נשמרו שוחזרו ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'השינויים שלא נשמרו שוחזרו ($time), בלי התמונות החדשות.';
+  }
 }

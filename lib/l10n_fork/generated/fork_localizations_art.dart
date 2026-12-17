@@ -1607,4 +1607,14 @@ class ForkLocalizationsArt extends ForkLocalizations {
 
   @override
   String get discardChangesConfirm => 'o weka e ante';
+
+  @override
+  String personaDraftRestored(String time) {
+    return 'ante pi awen ala li kama sin ($time).';
+  }
+
+  @override
+  String personaDraftRestoredWithoutPictures(String time) {
+    return 'ante pi awen ala li kama sin ($time). sitelen sin li kama ala sin.';
+  }
 }

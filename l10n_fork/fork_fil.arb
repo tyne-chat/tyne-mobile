@@ -417,5 +417,7 @@
     "discardChangesTitle": "I-discard ang mga hindi na-save na pagbabago?",
     "discardChangesDescription": "Hindi pa na-save ang mga pagbabago mo. Kapag na-discard, hindi na ito maibabalik.",
     "discardChangesKeepEditing": "Ituloy ang pag-edit",
-    "discardChangesConfirm": "I-discard ang mga pagbabago"
+    "discardChangesConfirm": "I-discard ang mga pagbabago",
+    "personaDraftRestored": "Naibalik ang mga hindi na-save na pagbabago ({time}).",
+    "personaDraftRestoredWithoutPictures": "Naibalik ang mga hindi na-save na pagbabago ({time}), maliban sa mga bagong larawan."
 }
