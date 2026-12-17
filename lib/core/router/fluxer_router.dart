@@ -81,6 +81,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/guild_commands/presentation/settings_commands_page.dart';
+import 'package:fluxer_app/features/ui/bottom_sheet/fork_unsaved_sheets.dart';
 
 export 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 
@@ -184,6 +185,8 @@ GoRouter fluxerRouter(Ref ref) {
       addAccountInstanceGuardProvider,
       (_, _) => refreshNotifier.notify(),
     );
+  // Fork: Reconnecting waits for unsaved edits (tyne-chat/tyne#1270).
+  forkRefreshRouterOnUnsavedSheets(ref, refreshNotifier.notify);
 
   void setShellPopupOverlay({required bool hasOverlay}) {
     ref
@@ -251,6 +254,14 @@ GoRouter fluxerRouter(Ref ref) {
 
       final isLoggingIn = location == '/login';
       final isOnReconnecting = location == '/reconnecting';
+      // Fork: a sheet with unsaved edits stays open, and Reconnecting waits
+      // for it (tyne-chat/tyne#1270).
+      if (isAuthenticated &&
+          isConnectionFailed &&
+          !isOnReconnecting &&
+          forkHoldsReconnecting()) {
+        return null;
+      }
 
       if (isAuthenticated && isConnectionFailed && !isOnReconnecting) {
         final String path = state.uri.path;
