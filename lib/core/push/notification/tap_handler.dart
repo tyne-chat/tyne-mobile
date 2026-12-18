@@ -18,6 +18,10 @@ import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/bottom_sheet/fork_unsaved_sheets.dart';
+
 part 'tap_handler.g.dart';
 
 enum PushNotificationTapSource { local, fcm }
@@ -71,6 +75,13 @@ class PushNotificationTapHandler extends _$PushNotificationTapHandler {
   }
 
   Future<void> _navigateToPath(String path, {String? targetUserId}) async {
+    // Fork: ask before a notification leaves unsaved edits
+    // (tyne-chat/tyne#1270).
+    if (forkAskBeforeLeavingUnsavedSheets(
+      () => unawaited(_navigateToPath(path, targetUserId: targetUserId)),
+    )) {
+      return;
+    }
     final String? currentUserId = ref.read(currentUserIdProvider);
     if (targetUserId != null &&
         targetUserId.isNotEmpty &&
