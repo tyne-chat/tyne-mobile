@@ -20,6 +20,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/export.dart' as sdk;
 
+// Fork imports.
+// ignore: directives_ordering // Fork: the fork's import stays below upstream's (tyne-chat/tyne#1279).
+import 'package:fluxer_app/features/favorites/presentation/widgets/display/audio_thumbnail_fork.dart';
+
 const ColorFilter _kGrayscale = ColorFilter.matrix(<double>[
   0.2126,
   0.7152,
@@ -133,6 +137,10 @@ class FavoriteThumbnail extends ConsumerWidget {
         );
       }
       return _LinkCard(item: item, iconSize: _kLinkIconSize);
+    }
+    // Fork: the cover or the waveform, not the music note (tyne-chat/tyne#1279).
+    if (item.kind == sdk.FavoriteKind.audio) {
+      return ForkFavoriteAudioThumbnail(item: item, box: box);
     }
     if (item.kind == sdk.FavoriteKind.audio) {
       return _GlyphCard(item: item, iconSize: _kCardIconSize, showName: true);
