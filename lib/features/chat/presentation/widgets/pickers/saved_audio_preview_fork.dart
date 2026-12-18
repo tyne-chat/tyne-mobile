@@ -67,17 +67,24 @@ String forkSavedAudioCoverUrl(String url, {int width = _kCoverWidth}) {
 }
 
 /// The file's format as a badge shows it: its extension, upper case, or the content type's subtype.
-String forkSavedAudioFormat(FavoriteMeme meme) {
-  final int dot = meme.filename.lastIndexOf('.');
-  if (dot > 0 && dot < meme.filename.length - 1) {
-    return meme.filename.substring(dot + 1).toUpperCase();
+String forkSavedAudioFormat(FavoriteMeme meme) =>
+    forkAudioFormatLabel(meme.filename, meme.contentType);
+
+/// The format of the file [filename] of [contentType] as a badge shows it: the file's extension,
+/// upper case, or else the content type's subtype. Also used by the Favorites tile
+/// (`audio_thumbnail_fork.dart`).
+String forkAudioFormatLabel(String filename, String contentType) {
+  final int dot = filename.lastIndexOf('.');
+  if (dot > 0 && dot < filename.length - 1) {
+    return filename.substring(dot + 1).toUpperCase();
   }
-  final int slash = meme.contentType.indexOf('/');
-  return (slash >= 0 ? meme.contentType.substring(slash + 1) : meme.contentType)
+  final int slash = contentType.indexOf('/');
+  return (slash >= 0 ? contentType.substring(slash + 1) : contentType)
       .toUpperCase();
 }
 
-String _formatLength(double seconds) {
+/// A length in seconds as `m:ss`.
+String forkFormatAudioLength(double seconds) {
   final int total = seconds.round();
   return '${total ~/ 60}:${(total % 60).toString().padLeft(2, '0')}';
 }
@@ -131,7 +138,7 @@ class ForkSavedAudioPreview extends StatelessWidget {
               _ForkAudioBadge(label: forkSavedAudioFormat(meme)),
               const Spacer(),
               if (meme.duration != null)
-                _ForkAudioBadge(label: _formatLength(meme.duration!)),
+                _ForkAudioBadge(label: forkFormatAudioLength(meme.duration!)),
             ],
           ),
         ),
@@ -174,7 +181,10 @@ class _ForkSavedAudioWaveformTile extends ConsumerWidget {
           Flexible(
             child: SizedBox(
               height: 32,
-              child: _ForkSavedAudioBars(points: points),
+              child: ForkAudioWaveformBars(
+                points: points,
+                color: Colors.white.withValues(alpha: 0.85),
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -184,7 +194,7 @@ class _ForkSavedAudioWaveformTile extends ConsumerWidget {
               if (meme.duration != null) ...[
                 Flexible(
                   child: Text(
-                    _formatLength(meme.duration!),
+                    forkFormatAudioLength(meme.duration!),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: detail.copyWith(fontWeight: FontWeight.w700),
@@ -210,15 +220,20 @@ class _ForkSavedAudioWaveformTile extends ConsumerWidget {
   }
 }
 
-/// The waveform's bars, or a flat line until it is loaded or when there is none.
-class _ForkSavedAudioBars extends StatelessWidget {
-  const _ForkSavedAudioBars({required this.points});
+/// The waveform's bars, or a flat line until it is loaded or when there is none. Also used by the
+/// Favorites tile (`audio_thumbnail_fork.dart`).
+class ForkAudioWaveformBars extends StatelessWidget {
+  const ForkAudioWaveformBars({
+    required this.points,
+    required this.color,
+    super.key,
+  });
 
   final List<int> points;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final Color color = Colors.white.withValues(alpha: 0.85);
     if (points.isEmpty) {
       return Center(
         child: Container(
