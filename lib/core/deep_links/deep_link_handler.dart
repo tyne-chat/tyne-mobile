@@ -28,6 +28,10 @@ import 'package:fluxer_app/shared/external_links/external_url_launcher.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/bottom_sheet/fork_unsaved_sheets.dart';
+
 part 'deep_link_handler.g.dart';
 
 final RegExp _userIdPattern = RegExp(r'^[0-9]{1,20}$');
@@ -243,6 +247,10 @@ class DeepLinkHandler extends _$DeepLinkHandler {
     if (!ready) {
       final String path = uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
       ref.read(pendingPushNotificationPathProvider.notifier).store(path);
+      return;
+    }
+    // Fork: ask before a link leaves unsaved edits (tyne-chat/tyne#1270).
+    if (forkAskBeforeLeavingUnsavedSheets(() => _processDeepLink(uri))) {
       return;
     }
     final router = ref.read(fluxerRouterProvider);
