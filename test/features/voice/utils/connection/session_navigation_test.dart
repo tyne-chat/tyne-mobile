@@ -353,3 +353,14 @@ Future<void> _pushSettingsStack(WidgetTester tester) async {
   await tester.pumpAndSettle();
   expect(find.text('section'), findsOneWidget);
 }
+
+// ignore: unreachable_from_main // Fork: used by session_navigation_fork_test.dart.
+typedef ForkUpstreamHelpers = ({
+  GoRouter Function() buildRouter,
+  List<Override> Function() voiceNavigationOverrides,
+});
+// ignore: unreachable_from_main // Fork: used by session_navigation_fork_test.dart.
+const ForkUpstreamHelpers forkUpstream = (
+  buildRouter: _buildRouter,
+  voiceNavigationOverrides: _voiceNavigationOverrides,
+);
