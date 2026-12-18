@@ -225,6 +225,8 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
     forkUnsavedSheets.mark(
       _sheetRoute,
       unsaved: widget.copyOf != null ? _copyChanged : _hasChanges,
+      // Discarded from a notification, a link or a call that asked first.
+      onDiscard: _finishDraft,
     );
   }
 

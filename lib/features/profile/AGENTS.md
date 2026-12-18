@@ -190,7 +190,8 @@ name counts the API's limit in UTF-16 code units and is cut only between whole c
 (`data/persona_edit_drafts.dart`: per account and persona, copy or new; 30 days; no pictures) 400 ms
 after a change, when the app leaves the foreground and in `dispose` (no `ref` there). A restore takes
 only the fields the draft changed. Save and Delete drop it; signing out forgets the account's. While
-unsaved, the editor marks its route in `forkUnsavedSheets` (`ARCHITECTURE.md`).
+unsaved, the editor marks its route in `forkUnsavedSheets` (`ARCHITECTURE.md`), with `_finishDraft`
+for when a link, notification or call that asked first discards the edits.
 
 ## Network calls
 
