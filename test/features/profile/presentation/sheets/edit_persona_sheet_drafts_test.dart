@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/settings/providers/view_models/user_settings
 import 'package:fluxer_app/features/ui/bottom_sheet/fork_unsaved_sheets.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_input.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_save_bar.dart';
+import 'package:fluxer_app/features/ui/settings/fork_discard_changes_sheet.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/image_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -447,5 +448,31 @@ void main() {
     expect(forkUnsavedSheets.isEmpty, isFalse);
     await closeEditorUnasked(tester);
     expect(forkUnsavedSheets.isEmpty, isTrue);
+  });
+
+  testWidgets('a notification asks first; Discard drops the edits and goes', (
+    tester,
+  ) async {
+    await pumpEditorHost(tester);
+    await openEditor(tester);
+    await type(tester, 'About me', 'New bio');
+    int left = 0;
+
+    expect(forkAskBeforeLeavingUnsavedSheets(() => left++), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.byType(ForkDiscardChangesBody), findsOneWidget);
+    await tapText(tester, 'Keep editing');
+    expect(left, 0);
+    expect(await fieldText(tester, 'About me'), 'New bio');
+    expect(await stored('persona:p1'), isNotNull);
+
+    expect(forkAskBeforeLeavingUnsavedSheets(() => left++), isTrue);
+    await pressDiscardChanges(tester);
+    expect(left, 1);
+    expect(find.byType(FluxerSaveBar), findsNothing);
+    expect(find.text('New bio'), findsNothing);
+    expect(await stored('persona:p1'), isNull);
+    expect(forkUnsavedSheets.isEmpty, isTrue);
+    expect(api.requests, isEmpty);
   });
 }

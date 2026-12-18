@@ -17,12 +17,24 @@ import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:go_router/go_router.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/bottom_sheet/fork_unsaved_sheets.dart';
+
 void navigateToActiveVoiceSession(
   BuildContext context, {
   required VoiceSessionState voice,
 }) {
   final String? channelId = voice.channelId;
   if (channelId == null || channelId.isEmpty) {
+    return;
+  }
+  // Fork: ask before the call leaves unsaved edits (tyne-chat/tyne#1270).
+  if (forkAskBeforeLeavingUnsavedSheets(() {
+    if (context.mounted) {
+      navigateToActiveVoiceSession(context, voice: voice);
+    }
+  })) {
     return;
   }
   popShellCoveringPages();
