@@ -251,7 +251,9 @@ Most are in `AGENTS.md`; the ones that most often surprise:
   connection sends the app to Reconnecting. A sheet holding edits marks its route in
   `forkUnsavedSheets` (`features/ui/bottom_sheet/fork_unsaved_sheets.dart`) to stay and hold that
   redirect, and clears the mark once saved, reset or closed; Reset goes through `forkConfirmedReset`
-  (tyne-chat/tyne#1258, #1270).
+  (tyne-chat/tyne#1258, #1270). Code that leaves from outside the sheet (deep links, notification
+  taps, opening a call) asks first with `forkAskBeforeLeavingUnsavedSheets`; a new such path should
+  too.
 - **Tests** go in fork-owned files; upstream's private helpers are named in a block appended to its test
   file, never copied.
 
