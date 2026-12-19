@@ -38,6 +38,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/data/persona_sent_emoji_usage.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_delivered_edit.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_edit_files.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_reaction_persona.dart';
@@ -592,9 +593,14 @@ class MessageEdits {
           _hasNewerContentEdit(messageId, mutationOrdinal)) {
         return;
       }
-      final List<Message>? nextMessages = _ctx.replaceById(
+      // Fork: the gateway's copy of this edit keeps its updates (tyne-chat/tyne#1286).
+      final Message forkUpdated = forkDeliveredEditToKeep(
         state.messages,
         updatedMessage,
+      );
+      final List<Message>? nextMessages = _ctx.replaceById(
+        state.messages,
+        forkUpdated,
       );
       state = state.copyWith(
         write: (
@@ -895,9 +901,14 @@ class MessageEdits {
             personaData: personaData,
             updatePersona: editMatch.shouldUpdatePersona,
           );
-      final List<Message>? nextMessages = _ctx.replaceById(
+      // Fork: the gateway's copy of this edit keeps its updates (tyne-chat/tyne#1286).
+      final Message forkUpdated = forkDeliveredEditToKeep(
         state.messages,
         updatedMessage,
+      );
+      final List<Message>? nextMessages = _ctx.replaceById(
+        state.messages,
+        forkUpdated,
       );
       state = state.copyWith(
         write: (
