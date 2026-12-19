@@ -9,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/api_attachment_metadata.dart';
+import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/open_test_database.dart';
@@ -83,6 +84,62 @@ class _EditAdapter implements HttpClientAdapter {
   @override
   void close({bool force = false}) {}
 }
+
+/// Answers every request with [answer].
+class _AnswerAdapter implements HttpClientAdapter {
+  _AnswerAdapter(this.answer);
+
+  final Map<String, Object?> answer;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    jsonEncode(answer),
+    200,
+    headers: <String, List<String>>{
+      Headers.contentTypeHeader: <String>['application/json'],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// Message 123 of mine, as the server sends it.
+Map<String, Object?> _mine({
+  required String content,
+  String? editedAt,
+  bool withEmbed = false,
+}) => <String, Object?>{
+  'id': '123',
+  'channel_id': 'chan-1',
+  'author': <String, Object?>{
+    'id': 'me',
+    'username': 'me',
+    'discriminator': '0001',
+    'global_name': null,
+    'avatar': null,
+    'avatar_color': null,
+    'flags': 0,
+  },
+  'type': 0,
+  'flags': 0,
+  'tts': false,
+  'content': content,
+  'timestamp': DateTime.utc(2026, 11).toIso8601String(),
+  'edited_timestamp': ?editedAt,
+  'pinned': false,
+  'mention_everyone': false,
+  'mentions': <Object?>[],
+  'mention_roles': <Object?>[],
+  'embeds': <Object?>[
+    if (withEmbed)
+      <String, Object?>{'type': 'link', 'url': content, 'title': 'Song'},
+  ],
+};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -233,4 +290,92 @@ void main() {
       expect(adapter.requestedQueryParams, {'persona_id': '0'});
     },
   );
+
+  // tyne-chat/tyne#1286: the server dispatches an edit's MESSAGE_UPDATE before
+  // it answers, and the embed of a link the edit added follows by update, so
+  // the gateway can store its copy of the edit, embed included, before the
+  // answer arrives. The answer must not overwrite it.
+  group('a late edit answer keeps the copy the gateway stored', () {
+    const String link = 'https://example.com/song';
+    // The milliseconds matter: the database keeps edit times to the second.
+    const String editedAt = '2026-12-19T00:00:00.123Z';
+
+    Future<(MessageRepository, Future<Message?> Function())> repository({
+      required Map<String, Object?> stored,
+    }) async {
+      final db = openTestDatabase();
+      await db.messageDao.upsertMessage(
+        Message.fromSdk(
+          MessageResponseSchema.fromJson(stored),
+          currentUserId: 'me',
+        ).toCompanion(),
+      );
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
+        ..httpClientAdapter = _AnswerAdapter(
+          _mine(content: link, editedAt: editedAt),
+        );
+      final client = FluxerClient(dio, baseUrl: 'https://api.fluxer.app/v1');
+      Future<Message?> read() async {
+        final row = await db.messageDao.getMessage('chan-1', '123');
+        return row == null ? null : Message.fromRow(row);
+      }
+
+      return (MessageRepository(client, dio, db, 'me'), read);
+    }
+
+    Future<Message> editWithFiles(MessageRepository repo) =>
+        repo.editMessageWithFiles(
+          channelId: 'chan-1',
+          messageId: '123',
+          content: link,
+          keptAttachmentIds: const <String>[],
+          attachmentMetadata: const <ApiAttachmentMetadata>[],
+        );
+
+    Future<Message> edit(MessageRepository repo) =>
+        repo.editMessage(channelId: 'chan-1', messageId: '123', content: link);
+
+    for (final (String name, Future<Message> Function(MessageRepository) save)
+        in <(String, Future<Message> Function(MessageRepository))>[
+          ('editMessage', edit),
+          ('editMessageWithFiles', editWithFiles),
+        ]) {
+      test('$name keeps the stored copy of the same edit, with the '
+          "answer's exact time", () async {
+        final (
+          MessageRepository repo,
+          Future<Message?> Function() read,
+        ) = await repository(
+          stored: _mine(content: link, editedAt: editedAt, withEmbed: true),
+        );
+
+        final Message saved = await save(repo);
+
+        expect(saved.embeds, hasLength(1));
+        expect(saved.editedTimestamp, DateTime.parse(editedAt));
+        expect((await read())!.embeds, hasLength(1));
+      });
+
+      test('$name stores the answer over a copy of an earlier edit', () async {
+        final (
+          MessageRepository repo,
+          Future<Message?> Function() read,
+        ) = await repository(
+          stored: _mine(content: 'hello', editedAt: '2026-12-18T23:59:59.000Z'),
+        );
+
+        final Message saved = await save(repo);
+
+        expect(saved.content, link);
+        expect((await read())!.content, link);
+        // Read back to the second, in local time, as the database keeps it.
+        expect(
+          (await read())!.editedTimestamp!.isAtSameMomentAs(
+            DateTime.utc(2026, 12, 19),
+          ),
+          isTrue,
+        );
+      });
+    }
+  });
 }
