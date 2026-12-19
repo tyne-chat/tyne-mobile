@@ -32,6 +32,7 @@ import 'dart:io';
 // ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/features/chat/domain/message_upload_send_cancelled_exception.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_delivered_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 
@@ -238,14 +239,25 @@ class Outbox {
     if (_ctx.forkTakeOutDetachedDelivery(optimisticMessageId)) {
       return;
     }
+    // Fork: a message deleted before its answer came stays deleted (tyne-chat/tyne#1287).
+    if (forkDropDeletedSendAnswer(
+      _ctx,
+      channelId: channelId,
+      optimisticMessageId: optimisticMessageId,
+      answer: sent,
+    )) {
+      return;
+    }
     final int optimisticIndex = state.messages.indexWhere(
       (Message m) => m.id == optimisticMessageId,
     );
+    // Fork: the gateway's copy, when it came first, keeps its updates (tyne-chat/tyne#1284).
+    final Message forkSent = forkDeliveredSendToKeep(state.messages, sent);
     final List<Message> nextMessages = _ctx.sender
         .replaceOptimisticWithDelivered(
           messages: state.messages,
           optimisticId: optimisticIndex == -1 ? null : optimisticMessageId,
-          delivered: sent.copyWith(
+          delivered: forkSent.copyWith(
             deliveryState: MessageDeliveryState.sent,
             sendError: null,
           ),

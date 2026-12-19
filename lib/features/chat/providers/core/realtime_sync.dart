@@ -743,6 +743,11 @@ class RealtimeSync {
     ++_ingressOrdinal;
     ++_windowSwapToken;
   }
+
+  // Fork: whether the gateway deleted the message lately, so a send's late
+  // answer does not bring it back (tyne-chat/tyne#1287).
+  bool forkWasRecentlyDeleted(String channelId, String messageId) =>
+      _recentlyDeletedIds.contains('$channelId:$messageId');
 }
 
 const int _kRecentlyDeletedIdLimit = 512;

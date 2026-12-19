@@ -1014,7 +1014,8 @@ class MessageRepository {
         if (!forkCanPersistExpectedSessionResponse()) {
           return Message.fromSdk(schema, currentUserId: _currentUserId);
         }
-        return await _persistSdkMessage(channelId: channelId, schema: schema);
+        // Fork: a copy the gateway stored first is kept (tyne-chat/tyne#1284).
+        return await _forkPersistCreatedMessage(channelId, schema);
       }
 
       final Message sent = await _postMessage(
@@ -1113,7 +1114,8 @@ class MessageRepository {
     if (!forkCanPersistExpectedSessionResponse()) {
       return Message.fromSdk(schema, currentUserId: _currentUserId);
     }
-    return await _persistSdkMessage(channelId: channelId, schema: schema);
+    // Fork: a copy the gateway stored first is kept (tyne-chat/tyne#1284).
+    return await _forkPersistCreatedMessage(channelId, schema);
   }
 
   Future<Message> _persistSdkMessage({
@@ -1194,14 +1196,16 @@ class MessageRepository {
         if (!forkCanPersistExpectedSessionResponse()) {
           return Message.fromSdk(schema, currentUserId: _currentUserId);
         }
-        return await _persistSdkMessage(channelId: channelId, schema: schema);
+        // Fork: the gateway's stored copy of this edit is kept (tyne-chat/tyne#1286).
+        return await _forkPersistEditedMessage(channelId, schema);
       }
       final MessageResponseSchema schema = await _client.channels.editMessage(
         channelId: channelId,
         messageId: messageId,
         content: content,
       );
-      return await _persistSdkMessage(channelId: channelId, schema: schema);
+      // Fork: the gateway's stored copy of this edit is kept (tyne-chat/tyne#1286).
+      return await _forkPersistEditedMessage(channelId, schema);
     } on DioException {
       rethrow;
     }
@@ -1329,7 +1333,8 @@ class MessageRepository {
       throw Exception('Empty response from editMessageWithFiles');
     }
     final MessageResponseSchema schema = MessageResponseSchema.fromJson(data);
-    return await _persistSdkMessage(channelId: channelId, schema: schema);
+    // The gateway's stored copy of this edit is kept (tyne-chat/tyne#1286).
+    return await _forkPersistEditedMessage(channelId, schema);
   }
 
   Future<Message> editMessagePersona({
@@ -1454,5 +1459,55 @@ class MessageRepository {
       message,
     ]);
     return persisted.first;
+  }
+
+  // Fork (tyne-chat/tyne#1284, `fork_delivered_send.dart`): the answer to a create is the message
+  // as created. A copy the gateway has already stored is never older, so it is kept rather than
+  // overwritten. A gateway write that lands while the answer is being stored can still be
+  // overwritten; the list keeps its copy, and the next fetch of the channel puts the stored one
+  // right. A transaction around the check and the write would close that gap, but it holds every
+  // other write back while the answer is stored (voice_message_recording_controller_fork_test,
+  // F-244).
+  Future<Message> _forkPersistCreatedMessage(
+    String channelId,
+    MessageResponseSchema schema,
+  ) async {
+    final db.Message? stored = await _db.messageDao.getMessage(
+      channelId,
+      schema.id,
+    );
+    if (stored != null) {
+      return await _withStoredPollResults(Message.fromRow(stored));
+    }
+    return await _persistSdkMessage(channelId: channelId, schema: schema);
+  }
+
+  // Fork (tyne-chat/tyne#1286, `fork_delivered_edit.dart`): the answer to a content edit is the
+  // message as edited. A copy of the same edit the gateway has already stored (the same content,
+  // edited at the same time) is never older, so it is kept rather than overwritten, with the same
+  // gap as `_forkPersistCreatedMessage`. The database keeps edit times to the second, so they are
+  // compared to the second, and the copy returned takes the answer's exact time back, which the
+  // list compares to the millisecond.
+  Future<Message> _forkPersistEditedMessage(
+    String channelId,
+    MessageResponseSchema schema,
+  ) async {
+    final db.Message? stored = await _db.messageDao.getMessage(
+      channelId,
+      schema.id,
+    );
+    final DateTime? editedAt = schema.editedTimestamp;
+    final DateTime? storedEditedAt = stored?.editedTimestamp;
+    if (stored != null &&
+        stored.content == schema.content &&
+        editedAt != null &&
+        storedEditedAt != null &&
+        storedEditedAt.millisecondsSinceEpoch ~/ 1000 ==
+            editedAt.millisecondsSinceEpoch ~/ 1000) {
+      return await _withStoredPollResults(
+        Message.fromRow(stored).copyWith(editedTimestamp: editedAt),
+      );
+    }
+    return await _persistSdkMessage(channelId: channelId, schema: schema);
   }
 }
