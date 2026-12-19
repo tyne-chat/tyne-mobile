@@ -562,10 +562,10 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
           mobileMaxHeight: mobileMaxHeight,
           mobileHeader:
               mobileComposer &&
-                  (forkSignalBarVisible ||
-                      slashParamBarVisible ||
+                  (slashParamBarVisible ||
                       replyTo != null ||
                       editingMessage != null ||
+                      forkSignalBarVisible ||
                       hasAttachments ||
                       hasPendingSticker ||
                       hasGiftOffer)
