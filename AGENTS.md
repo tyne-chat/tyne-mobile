@@ -55,7 +55,8 @@ Mechanical rules (enforced where possible by the placement/safety lints):
 - **Imports:** leave upstream imports untouched; add fork imports below under `// Fork imports.`
   before any `part` line (`// ignore: directives_ordering` / `// ignore_for_file: directives_ordering`
   only where the lint fires; keep unused upstream imports with `// ignore: unused_import // Fork: ...`,
-  never `ignore_for_file`).
+  never `ignore_for_file`). Never add an `export` to an upstream file of the app: import the file
+  where fork code needs it (tyne-chat/tyne#1297).
 - **Formatting & ignores:** every Dart file runs `dart format`. Do not wrap upstream widgets in
   providers/parents, push signatures over the line limit, comment inside upstream expressions, or
   turn statements into cascades on upstream lines. Every `// ignore:` states why above or inline.
@@ -206,7 +207,9 @@ the working tree, untracked files included:
 - every Dart file the fork added or changed is formatted (`dart format`);
 - files the fork added, and the fork's lines in upstream's files, have no analyzer diagnostics at
   all, infos included;
-- upstream's code is held to upstream's CI (formatted, no errors).
+- upstream's files the fork changed have no warnings on upstream's lines either: a fork change can
+  leave an import unused or code dead there (tyne-chat/tyne#1294);
+- the rest of upstream's code is held to upstream's CI (formatted, no errors).
 
 The nightly gate skips no test; never skip or weaken one to get a change through. Fork tests wait
 for the result, never a fixed pause in real time: `waitUntil`/`pumpUntil`
