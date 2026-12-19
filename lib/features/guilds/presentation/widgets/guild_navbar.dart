@@ -147,6 +147,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/fork_fluxer_hosted_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
