@@ -4,9 +4,6 @@ import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-// Fork imports.
-export 'package:fluxer_app/core/instance/runtime_config.dart';
-
 part 'runtime_config_provider.g.dart';
 
 @Riverpod(keepAlive: true)
