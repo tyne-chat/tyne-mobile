@@ -119,6 +119,7 @@ class _AttachmentAudioBody extends StatelessWidget {
     required this.attachment,
     required this.onTogglePlayback,
     required this.onDownload,
+    // ignore: unused_element_parameter // Fork: nothing builds upstream's card body now.
     this.favoriteButton,
   });
 
