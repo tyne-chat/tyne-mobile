@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 
 // Fork: Fluxer's own pages (its help center, feedback board and Fluxer Labs)
