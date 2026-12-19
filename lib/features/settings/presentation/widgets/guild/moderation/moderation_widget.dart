@@ -14,6 +14,7 @@ import 'package:fluxer_dart/export.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 
 const int _contentWarningTextMaxLength = 200;
