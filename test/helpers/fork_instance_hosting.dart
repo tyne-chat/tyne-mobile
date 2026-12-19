@@ -3,6 +3,7 @@
 // (tyne-chat/tyne#1021, #1022, #1023).
 
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
