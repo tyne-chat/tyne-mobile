@@ -23,6 +23,7 @@ import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/observability/fluxer_measure_dio.dart';
 import 'package:fluxer_app/core/observability/measure_http_policy.dart';
 import 'package:fluxer_app/core/providers/app_runtime_info_provider.dart';
+// ignore: unused_import // Fork: upstream's import, unused since the fork's changes.
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
