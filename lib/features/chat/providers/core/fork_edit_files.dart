@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/chat/domain/message_upload_send_cancelled_ex
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/publish_message_sheets.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_delivered_edit.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
@@ -138,9 +139,11 @@ class ForkEditFileSaves {
         await uploads.removeAttachment(file.id);
       }
       if (state.channelId == channelId) {
+        // The gateway's copy of this edit keeps its updates (tyne-chat/tyne#1286).
+        final Message kept = forkDeliveredEditToKeep(state.messages, saved);
         state = state.copyWith(
           write: (
-            messages: _ctx.replaceById(state.messages, saved) ?? state.messages,
+            messages: _ctx.replaceById(state.messages, kept) ?? state.messages,
             origin: MessagesOrigin.localMutation,
           ),
           errorMessage: null,
