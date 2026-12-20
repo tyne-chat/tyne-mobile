@@ -78,7 +78,7 @@ the persona and signal-bar events.
   `members` rows, and upstream never overwrites one, so a nickname or role change missed while the app was
   away stayed old. `fork_member_confirmation.dart` marks, per connection, which cached members the server
   has written since READY, as the web marks restored members (`GuildMembers.ts`). Every READY starts the
-  record over, and so does an account change (`resetPersonaStateForAccountChange`); after a READY that
+  record over, and each account has its own, with its database; after a READY that
   kept the cache, every cached member of its guilds is unconfirmed until READY's members, an event, a
   chunk, a profile or REST writes it. Then:
   - an embedded member (message, reaction, typing, voice) overwrites an unconfirmed row
