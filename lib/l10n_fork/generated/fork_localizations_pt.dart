@@ -1631,6 +1631,10 @@ class ForkLocalizationsPt extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Alterações não guardadas restauradas ($time), sem as novas imagens.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Abre canais e mensagens diretas em separadores e mantém várias contas com sessão iniciada ao mesmo tempo, no Tyne e noutras instâncias.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3260,4 +3264,8 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Alterações não salvas restauradas ($time), sem as novas imagens.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Abra canais e mensagens diretas em abas e mantenha várias contas conectadas ao mesmo tempo, no Tyne e em outras instâncias.';
 }

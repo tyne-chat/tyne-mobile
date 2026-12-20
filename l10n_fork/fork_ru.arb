@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Продолжить редактирование",
     "discardChangesConfirm": "Отменить изменения",
     "personaDraftRestored": "Несохранённые изменения восстановлены ({time}).",
-    "personaDraftRestoredWithoutPictures": "Несохранённые изменения восстановлены ({time}), без новых изображений."
+    "personaDraftRestoredWithoutPictures": "Несохранённые изменения восстановлены ({time}), без новых изображений.",
+    "tabsSettingDescriptionTyne": "Открывайте каналы и личные сообщения во вкладках и оставайтесь в нескольких аккаунтах одновременно, в Tyne и на других экземплярах."
 }

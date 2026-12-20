@@ -1596,4 +1596,8 @@ class ForkLocalizationsVi extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Đã khôi phục các thay đổi chưa lưu ($time), trừ các ảnh mới.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Mở kênh và DM trong các thẻ, và giữ đăng nhập nhiều tài khoản cùng lúc, trên Tyne và trên các máy chủ khác.';
 }

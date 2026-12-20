@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Continuar editando",
     "discardChangesConfirm": "Descartar alterações",
     "personaDraftRestored": "Alterações não salvas restauradas ({time}).",
-    "personaDraftRestoredWithoutPictures": "Alterações não salvas restauradas ({time}), sem as novas imagens."
+    "personaDraftRestoredWithoutPictures": "Alterações não salvas restauradas ({time}), sem as novas imagens.",
+    "tabsSettingDescriptionTyne": "Abra canais e mensagens diretas em abas e mantenha várias contas conectadas ao mesmo tempo, no Tyne e em outras instâncias."
 }
