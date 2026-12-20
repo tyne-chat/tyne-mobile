@@ -3,24 +3,24 @@
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/data/token_storage.dart';
 import 'package:fluxer_dart/export.dart';
 
-import '../../../helpers/open_test_database.dart';
+import '../../../helpers/open_test_device_database.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('AuthRepository', () {
-    late FluxerDatabase db;
+    late DeviceDatabase db;
     late MapAuthTokenStorage tokenStorage;
     late AuthRepository repository;
 
     setUp(() {
-      db = openTestDatabase();
+      db = openTestDeviceDatabase();
       tokenStorage = MapAuthTokenStorage();
       repository = AuthRepository(
         FluxerClient(Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))),
@@ -38,7 +38,7 @@ void main() {
           gatewayUrl: 'wss://gateway.fluxer.app',
           displayDomain: 'fluxer.app',
         );
-        await db.authSessionDao.saveSessionMetadata(
+        await db.accountDao.saveTestAccount(
           userId: 'user-1',
           instanceSnapshotJson: legacy.toJson(),
         );
