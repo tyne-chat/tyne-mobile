@@ -72,6 +72,7 @@ import 'package:fluxer_app/core/gateway/fork_gateway_parse_skip_log.dart';
 import 'package:fluxer_app/core/instance/fork_discovery_failure_report.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/observability/fork_measure_start_on_resume.dart';
+import 'package:fluxer_app/features/profile/data/persona_prefs.dart';
 import 'package:fluxer_app/features/signal_bar/data/signal_bar_snapshot.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -289,6 +290,8 @@ Future<void> _bootstrapFluxer(List<String> args) async {
       final Future<String?> launchPayload = _takeLaunchPayload();
       await settings.load();
       DiskImageCache.active?.limits = readDiskImageCacheLimits(settings);
+      // Fork: before a notification changes the open account (tyne-chat/tyne#1299).
+      await adoptUnnamedPersonaPrefs(device.accountDao.getActiveUserId);
       launchAccountId = await _resolveLaunchAccount(
         device,
         settings,
