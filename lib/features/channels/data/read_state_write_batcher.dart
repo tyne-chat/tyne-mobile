@@ -477,9 +477,7 @@ class ReadStateWriteBatcher {
     if (pending.intents.isEmpty) {
       return;
     }
-    final ReadState? persisted = await _database.readStateDao.getReadState(
-      channelId,
-    );
+    final ReadState? persisted = await _forkStoredBeforeFlush(channelId);
     final ReadStateEffectiveFields preview = simulateUnreadIntents(
       lastMessageId: persisted?.lastMessageId,
       mentionCount: persisted?.mentionCount ?? 0,
@@ -838,4 +836,25 @@ class _HeldReadStateOverlay {
 
   final String? lastMessageId;
   final int mentionCount;
+}
+
+/// Fork: the last flush of an account whose database is closing (tyne-chat/tyne#1299).
+extension ForkReadStateFlushOnClose on ReadStateWriteBatcher {
+  /// The stored row a flush starts from, or null when the closed database can no longer give it.
+  ///
+  /// An account is closed while the app runs: disposing its providers starts a last flush that
+  /// nothing awaits, and its database is closed right after. From the second waiting channel on,
+  /// this read then failed outside every `catch`: the error was reported as unhandled, and the
+  /// channels after it kept their timers, each to fail the same way. The write that follows logs
+  /// its own failure. The server sends the read states again when the account is next opened.
+  Future<ReadState?> _forkStoredBeforeFlush(String channelId) async {
+    try {
+      return await _database.readStateDao.getReadState(channelId);
+    } on Object {
+      if (!_disposed) {
+        rethrow;
+      }
+      return null;
+    }
+  }
 }
