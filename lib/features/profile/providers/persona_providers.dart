@@ -597,6 +597,10 @@ class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
       return;
     }
     final effectiveMode = mode ?? state.mode;
+    // The mode goes out only when this call changes it: echoing this device's
+    // mode overwrote the account's on every device with a default or stale one
+    // (tyne-chat/tyne#1140).
+    final bool modeChanged = mode != null && mode != state.mode;
     state = state.copyWith(
       mode: effectiveMode,
       activePersonaId: () => id != null && id.isNotEmpty ? id : null,
@@ -620,7 +624,9 @@ class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
             .updateSettings(
               activePersonaId: () => id != null && id.isNotEmpty ? id : null,
               isLatched: id != null && id.isNotEmpty && latch,
-              activePersonaMode: effectiveMode.toPrefString(),
+              activePersonaMode: modeChanged
+                  ? effectiveMode.toPrefString()
+                  : null,
             ),
       );
     } on Object catch (_) {}
@@ -648,11 +654,9 @@ class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
       unawaited(
         ref
             .read(personaSettingsProvider.notifier)
-            .updateSettings(
-              isLatched: false,
-              activePersonaId: () => null,
-              activePersonaMode: newMode.toPrefString(),
-            ),
+            // No mode: clearing the selection does not change it
+            // (tyne-chat/tyne#1140).
+            .updateSettings(isLatched: false, activePersonaId: () => null),
       );
     } on Object catch (_) {}
   }
