@@ -3,7 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fluxer_app/features/profile/data/persona_prefs.dart';
 
 /// Fork: the account's "React as several personas at once" setting
 /// (tyne-chat/tyne#86), as reaction code reads it: synchronously, and without
@@ -17,31 +17,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// without network still follows the account's choice. Until a value is known
 /// the setting counts as on, which is the server's default.
 class MultiPersonaReactionsNotifier extends Notifier<bool> {
-  static const String _prefKey = 'persona_multi_reactions';
+  String? _accountId;
 
-  // Set once the server's value (or the user's change) arrived, and counted up
-  // on every account change: a read of the remembered value that finishes
-  // later is out of date and must not win.
+  // Set once the server's value (or the user's change) arrived: a read of the
+  // remembered value that finishes later is out of date and must not win.
   bool _known = false;
-  int _generation = 0;
   Future<void> _writes = Future<void>.value();
 
   @override
   bool build() {
+    _accountId = personaPrefsAccountId(ref);
     _known = false;
-    _generation++;
-    unawaited(_readRemembered(_generation));
+    unawaited(_readRemembered());
     return true;
   }
 
-  Future<void> _readRemembered(int generation) async {
+  Future<void> _readRemembered() async {
     try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final bool? remembered = prefs.getBool(_prefKey);
-      if (remembered != null &&
-          ref.mounted &&
-          !_known &&
-          generation == _generation) {
+      final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
+      final bool? remembered = prefs?.getBool(PersonaPref.multiReactions);
+      if (remembered != null && ref.mounted && !_known) {
         state = remembered;
       }
     } on Object catch (_) {
@@ -53,25 +48,15 @@ class MultiPersonaReactionsNotifier extends Notifier<bool> {
   void syncFromSettings({required bool enabled}) {
     _known = true;
     state = enabled;
-    unawaited(
-      _write((SharedPreferences prefs) => prefs.setBool(_prefKey, enabled)),
-    );
+    unawaited(_remember(enabled: enabled));
   }
 
-  /// Forgets the value when the account changes.
-  Future<void> reset() {
-    _known = false;
-    _generation++;
-    state = true;
-    return _write((SharedPreferences prefs) => prefs.remove(_prefKey));
-  }
-
-  // One after the other, so a reset followed by the next account's value
-  // cannot end with the value removed.
-  Future<void> _write(Future<bool> Function(SharedPreferences prefs) write) {
+  // One after the other, so the last value is the one kept.
+  Future<void> _remember({required bool enabled}) {
     return _writes = _writes.then((_) async {
       try {
-        await write(await SharedPreferences.getInstance());
+        final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
+        await prefs?.setBool(PersonaPref.multiReactions, value: enabled);
       } on Object catch (_) {
         // Remembering is best effort.
       }

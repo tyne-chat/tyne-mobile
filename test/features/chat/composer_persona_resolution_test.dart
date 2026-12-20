@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
+import 'package:fluxer_app/features/profile/data/persona_prefs.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
@@ -19,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/open_test_database.dart';
+import '../../helpers/test_account_user_id.dart';
 
 class _MockDioAdapter implements HttpClientAdapter {
   @override
@@ -383,7 +385,7 @@ void main() {
       tester,
     ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
-        'persona_list_had_personas': true,
+        PersonaPref.hadPersonas.keyFor(kTestAccountUserId): true,
       });
       final _PersonaServer server = _PersonaServer()
         ..holdList = Completer<void>();
@@ -408,7 +410,7 @@ void main() {
       'personas, and "Send as" sends it once as the account',
       (tester) async {
         SharedPreferences.setMockInitialValues(<String, Object>{
-          'persona_list_had_personas': true,
+          PersonaPref.hadPersonas.keyFor(kTestAccountUserId): true,
         });
         final _PersonaServer server = _PersonaServer()..listStatus = 429;
         final WidgetRef ref = await pumpScope(tester, server);
@@ -474,7 +476,7 @@ void main() {
       'clears send-as-account override if an async retry returns early before consuming it (F-280)',
       (tester) async {
         SharedPreferences.setMockInitialValues(<String, Object>{
-          'persona_list_had_personas': true,
+          PersonaPref.hadPersonas.keyFor(kTestAccountUserId): true,
         });
         final _PersonaServer server = _PersonaServer()..listStatus = 429;
         final WidgetRef ref = await pumpScope(tester, server);
@@ -545,8 +547,8 @@ void main() {
       'with the account selected, an untagged message goes out at once',
       (tester) async {
         SharedPreferences.setMockInitialValues(<String, Object>{
-          'persona_list_had_personas': true,
-          'persona_list_tags': '[{"prefix":"B:"}]',
+          PersonaPref.hadPersonas.keyFor(kTestAccountUserId): true,
+          PersonaPref.tags.keyFor(kTestAccountUserId): '[{"prefix":"B:"}]',
         });
         final _PersonaServer server = _PersonaServer()
           ..listStatus = 429
@@ -572,8 +574,8 @@ void main() {
       'with the account selected, a message with one of its tags is held',
       (tester) async {
         SharedPreferences.setMockInitialValues(<String, Object>{
-          'persona_list_had_personas': true,
-          'persona_list_tags': '[{"prefix":"B:"}]',
+          PersonaPref.hadPersonas.keyFor(kTestAccountUserId): true,
+          PersonaPref.tags.keyFor(kTestAccountUserId): '[{"prefix":"B:"}]',
         });
         final _PersonaServer server = _PersonaServer()
           ..listStatus = 429
@@ -600,7 +602,7 @@ void main() {
       tester,
     ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
-        'persona_list_had_personas': true,
+        PersonaPref.hadPersonas.keyFor(kTestAccountUserId): true,
       });
       final _PersonaServer server = _PersonaServer()
         ..holdList = Completer<void>();
@@ -626,7 +628,7 @@ void main() {
       'with personas chosen per channel, waits for the channel selections',
       (tester) async {
         SharedPreferences.setMockInitialValues(<String, Object>{
-          'persona_list_had_personas': true,
+          PersonaPref.hadPersonas.keyFor(kTestAccountUserId): true,
         });
         final _PersonaServer server = _PersonaServer()
           ..scope = 'channel'

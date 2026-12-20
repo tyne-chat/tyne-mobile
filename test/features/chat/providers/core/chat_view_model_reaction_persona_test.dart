@@ -34,11 +34,6 @@ class _FakeMyPersonasNotifier extends MyPersonasNotifier {
   void setPersonas(List<Persona> personas) {
     state = AsyncData(personas);
   }
-
-  @override
-  void reset() {
-    state = const AsyncValue.data([]);
-  }
 }
 
 void main() {
