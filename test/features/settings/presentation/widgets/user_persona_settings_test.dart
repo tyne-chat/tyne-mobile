@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/user_persona_s
 import 'package:fluxer_app/features/settings/providers/persona_settings_launch_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
+import 'package:fluxer_app/features/ui/settings/fluxer_settings_sheet.dart';
 import 'package:fluxer_app/features/ui/switch_group/fluxer_switch_group.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
@@ -423,6 +424,71 @@ void main() {
 
       await tester.tap(find.text('Last Used'));
       await tester.pumpAndSettle();
+    });
+
+    // tyne-chat/tyne#347: a tag changed on another device while the page was
+    // open counted as an edit here, so the page kept the old one and Save
+    // wrote it back.
+    group('a display tag changed elsewhere', () {
+      SystemDisplayTagNotifier tagNotifier(WidgetTester tester) =>
+          ProviderScope.containerOf(
+            tester.element(find.byType(UserPersonaSettings)),
+          ).read(systemDisplayTagProvider.notifier);
+      SystemDisplayTag storedTag(WidgetTester tester) =>
+          ProviderScope.containerOf(
+            tester.element(find.byType(UserPersonaSettings)),
+          ).read(systemDisplayTagProvider);
+      bool unsaved(WidgetTester tester) => tester
+          .widget<FluxerSettingsSheet>(find.byType(FluxerSettingsSheet))
+          .hasUnsavedChanges;
+      String fieldText(WidgetTester tester) =>
+          tester
+              .widget<TextField>(find.byType(TextField).first)
+              .controller
+              ?.text ??
+          '';
+
+      testWidgets('is shown when nothing was edited here', (tester) async {
+        await pumpSettings(
+          tester,
+          personas: allPersonas,
+          initialTag: const SystemDisplayTag(
+            text: '[OLD]',
+            iconUrl: '1a2b3c4d',
+          ),
+        );
+
+        await tagNotifier(tester).updateDisplayTag('[NEW]', '5e6f7a8b');
+        await tester.pumpAndSettle();
+
+        expect(fieldText(tester), '[NEW]');
+        expect(unsaved(tester), isFalse);
+      });
+
+      testWidgets('keeps an edit made here, and takes the field not edited', (
+        tester,
+      ) async {
+        await pumpSettings(
+          tester,
+          personas: allPersonas,
+          initialTag: const SystemDisplayTag(
+            text: '[OLD]',
+            iconUrl: '1a2b3c4d',
+          ),
+        );
+        await tester.enterText(find.byType(TextField).first, '[MINE]');
+        await tester.pumpAndSettle();
+
+        await tagNotifier(tester).updateDisplayTag('[NEW]', '5e6f7a8b');
+        await tester.pumpAndSettle();
+        expect(fieldText(tester), '[MINE]');
+        expect(unsaved(tester), isTrue);
+
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
+        expect(storedTag(tester).text, '[MINE]');
+        expect(storedTag(tester).iconUrl, '5e6f7a8b');
+      });
     });
 
     testWidgets('removing tag icon marks sheet dirty and shows save bar', (
