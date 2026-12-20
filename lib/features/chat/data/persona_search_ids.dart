@@ -38,26 +38,19 @@ List<String> personaSearchIds(List<String> ids) => <String>[
 
 /// The persona a name typed without picking it stands for: the one known
 /// persona with that name (any case), among the account's own personas and
-/// the mention list's, or null when there is none or more than one. A persona with the name among its aliases counts too, but only when no persona
-/// has it as its name (tyne-chat/tyne#707). The parser asks this only after no
-/// account matched the name.
+/// the mention list's ([known], `personasKnownToSearch`), or null when there is
+/// none or more than one. A persona with the name among its aliases counts too,
+/// but only when no persona has it as its name (tyne-chat/tyne#707). The parser
+/// asks this only after no account matched the name.
 String? resolvePersonaSearchName(
   String name, {
-  Iterable<Map<String, dynamic>>? known,
+  required Iterable<Map<String, dynamic>> known,
 }) {
   final String wanted = name.trim().toLowerCase();
   if (wanted.isEmpty) {
     return null;
   }
-  // The account's own personas first, as the web's PersonaStore: they are
-  // known before any mention list is fetched, and a fresh edit wins.
-  final List<Map<String, dynamic>> items = <Map<String, dynamic>>[
-    ...known ??
-        <Map<String, dynamic>>[
-          ...ownPersonasForSearch,
-          ...ChannelPersonaMentionCache.instance.cachedItems,
-        ],
-  ];
+  final List<Map<String, dynamic>> items = known.toList();
   Set<String> ids = <String>{
     for (final Map<String, dynamic> item in items)
       if ((item['name'] as String? ?? '').trim().toLowerCase() == wanted)
@@ -134,6 +127,7 @@ class PersonaSearchSuggestion {
 /// nobody, and the other members' set to everyone; a persona whose owner has
 /// not chosen follows its visibility, tyne-chat/tyne#652).
 Future<List<PersonaSearchSuggestion>> fetchPersonaSearchSuggestions({
+  required ChannelPersonaMentionCache cache,
   required Dio dio,
   required String channelId,
   required String? guildId,
@@ -143,14 +137,12 @@ Future<List<PersonaSearchSuggestion>> fetchPersonaSearchSuggestions({
   if (query.trim().isEmpty) {
     return const <PersonaSearchSuggestion>[];
   }
-  final List<Map<String, dynamic>> items = await ChannelPersonaMentionCache
-      .instance
-      .getChannelPersonas(
-        dio: dio,
-        channelId: channelId,
-        guildId: guildId,
-        query: query.trim(),
-      );
+  final List<Map<String, dynamic>> items = await cache.getChannelPersonas(
+    dio: dio,
+    channelId: channelId,
+    guildId: guildId,
+    query: query.trim(),
+  );
   return <PersonaSearchSuggestion>[
     for (final Map<String, dynamic> item in items)
       ?PersonaSearchSuggestion.fromItem(item),
