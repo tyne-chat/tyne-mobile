@@ -9,8 +9,5 @@ import 'package:fluxer_app/core/push/account/lifecycle.dart';
 /// and stops the app registering for push again after the next sign-in.
 final forkPushSignOutCleanupProvider = Provider<Future<void> Function()>(
   (Ref ref) =>
-      () => PushAccountLifecycle.leaveActiveAccount(
-        ref,
-        mode: LeavePushAccountMode.signOut,
-      ),
+      () => PushAccountLifecycle.leaveActiveAccount(ref),
 );
