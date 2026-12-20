@@ -715,8 +715,9 @@ void main() {
       expect(find.textContaining('Only your account finds it'), findsOneWidget);
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(adapter.lastSavedBody?['visibility'], 'private');
-      expect(adapter.lastSavedBody, containsPair('mentionable_by', null));
+      // Left out, so the stored null (follow the visibility) stays: Save
+      // sends only what changed (tyne-chat/tyne#1268).
+      expect(adapter.lastSavedBody, <String, dynamic>{'visibility': 'private'});
     });
 
     const PublicPersona onlyYou = PublicPersona(
@@ -747,6 +748,76 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(adapter.lastSavedBody, containsPair('mentionable_by', null));
+    });
+  });
+
+  // tyne-chat/tyne#1268: Save sent every field as the sheet had it when it
+  // opened, so a bio changed on another device since was put back by a
+  // pronouns change saved here.
+  group('EditPersonaSheet - saves only what changed', () {
+    const opened = PublicPersona(
+      id: 'existing_p1',
+      name: 'Lyra',
+      pronouns: 'they/them',
+      bio: 'Bio as it was',
+      visibility: 'public',
+      personaTags: <PersonaTag>[PersonaTag(prefix: 'l:')],
+    );
+
+    Future<_PersonaApiAdapter> openWithApi(WidgetTester tester) async {
+      final adapter = _PersonaApiAdapter();
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
+        ..httpClientAdapter = adapter;
+      await openSheet(tester, persona: opened, dio: dio);
+      return adapter;
+    }
+
+    Finder fieldWithText(String text) => find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.controller?.text == text,
+    );
+
+    testWidgets('sends only the field changed here', (tester) async {
+      final adapter = await openWithApi(tester);
+
+      await tester.enterText(fieldWithText('they/them'), 'she/her');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(adapter.requests, <String>[
+        'PATCH /users/@me/personas/existing_p1',
+      ]);
+      expect(adapter.lastSavedBody, <String, dynamic>{'pronouns': 'she/her'});
+    });
+
+    testWidgets('sends a tag change as the whole list, and nothing else', (
+      tester,
+    ) async {
+      final adapter = await openWithApi(tester);
+
+      await tester.enterText(fieldWithText('l:'), 'ly:');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(adapter.lastSavedBody, <String, dynamic>{
+        'persona_tags': <Map<String, dynamic>>[
+          <String, dynamic>{'prefix': 'ly:'},
+        ],
+      });
+    });
+
+    testWidgets('an edit taken back is no change', (tester) async {
+      final adapter = await openWithApi(tester);
+
+      await tester.enterText(fieldWithText('they/them'), 'she/her');
+      await tester.pumpAndSettle();
+      expect(isSaveBarVisible(tester), isTrue);
+      await tester.enterText(fieldWithText('she/her'), 'they/them ');
+      await tester.pumpAndSettle();
+
+      expect(isSaveBarVisible(tester), isFalse);
+      expect(adapter.requests, isEmpty);
     });
   });
 
