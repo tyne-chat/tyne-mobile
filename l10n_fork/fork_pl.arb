@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Kontynuuj edycję",
     "discardChangesConfirm": "Odrzuć zmiany",
     "personaDraftRestored": "Przywrócono niezapisane zmiany ({time}).",
-    "personaDraftRestoredWithoutPictures": "Przywrócono niezapisane zmiany ({time}), bez nowych obrazów."
+    "personaDraftRestoredWithoutPictures": "Przywrócono niezapisane zmiany ({time}), bez nowych obrazów.",
+    "tabsSettingDescriptionTyne": "Otwieraj kanały i wiadomości prywatne w kartach i korzystaj z kilku zalogowanych kont jednocześnie, w Tyne i na innych instancjach."
 }

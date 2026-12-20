@@ -1633,4 +1633,8 @@ class ForkLocalizationsFil extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Naibalik ang mga hindi na-save na pagbabago ($time), maliban sa mga bagong larawan.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Buksan ang mga channel at DM sa mga tab, at manatiling naka-sign in sa maraming account nang sabay, sa Tyne at sa ibang mga instance.';
 }

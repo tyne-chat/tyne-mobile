@@ -1644,4 +1644,8 @@ class ForkLocalizationsFr extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Modifications non enregistrées restaurées ($time), sans les nouvelles images.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Ouvrez les salons et les messages privés dans des onglets, et gardez plusieurs comptes connectés à la fois, sur Tyne et sur d\'autres instances.';
 }

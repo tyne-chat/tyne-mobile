@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Працягнуць рэдагаванне",
     "discardChangesConfirm": "Адкінуць змены",
     "personaDraftRestored": "Незахаваныя змены адноўлены ({time}).",
-    "personaDraftRestoredWithoutPictures": "Незахаваныя змены адноўлены ({time}), без новых выяў."
+    "personaDraftRestoredWithoutPictures": "Незахаваныя змены адноўлены ({time}), без новых выяў.",
+    "tabsSettingDescriptionTyne": "Адкрывайце каналы і асабістыя чаты ва ўкладках і заставайцеся ў некалькіх уліковых запісах адначасова, у Tyne і на іншых серверах."
 }

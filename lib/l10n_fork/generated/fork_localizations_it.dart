@@ -1631,4 +1631,8 @@ class ForkLocalizationsIt extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Modifiche non salvate ripristinate ($time), senza le nuove immagini.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Apri canali e messaggi diretti in schede e tieni connessi più account contemporaneamente, su Tyne e su altre istanze.';
 }

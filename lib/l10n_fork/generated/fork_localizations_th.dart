@@ -1585,4 +1585,8 @@ class ForkLocalizationsTh extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'กู้คืนการเปลี่ยนแปลงที่ยังไม่ได้บันทึกแล้ว ($time) ยกเว้นรูปภาพใหม่';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'เปิดช่องและ DM ในแท็บ และลงชื่อเข้าใช้หลายบัญชีไว้พร้อมกัน ทั้งบน Tyne และอินสแตนซ์อื่น';
 }

@@ -1563,4 +1563,8 @@ class ForkLocalizationsJa extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return '保存されていない変更を復元しました（$time）。新しい画像は含まれません。';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'チャンネルやDMをタブで開き、Tyneやほかのインスタンスで複数のアカウントに同時にサインインしたままにできます。';
 }

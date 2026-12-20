@@ -1651,4 +1651,8 @@ class ForkLocalizationsCa extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'S\'han recuperat els canvis sense desar ($time), sense les imatges noves.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Obre canals i missatges directes en pestanyes i mantén la sessió iniciada en diversos comptes alhora, a Tyne i en altres instàncies.';
 }

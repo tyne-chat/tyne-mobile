@@ -1628,6 +1628,10 @@ class ForkLocalizationsEs extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Se han recuperado los cambios sin guardar ($time), sin las imágenes nuevas.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Abre canales y mensajes directos en pestañas y mantén varias cuentas con la sesión iniciada a la vez, en Tyne y en otras instancias.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3253,4 +3257,8 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Se recuperaron los cambios sin guardar ($time), sin las imágenes nuevas.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Abre canales y mensajes directos en pestañas y mantén varias cuentas con la sesión iniciada al mismo tiempo, en Tyne y en otras instancias.';
 }

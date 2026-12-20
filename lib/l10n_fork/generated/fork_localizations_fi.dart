@@ -1621,4 +1621,8 @@ class ForkLocalizationsFi extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Tallentamattomat muutokset palautettiin ($time), ilman uusia kuvia.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Avaa kanavat ja yksityisviestit välilehtiin ja pysy kirjautuneena useille tileille samanaikaisesti, Tynessä ja muissa instansseissa.';
 }
