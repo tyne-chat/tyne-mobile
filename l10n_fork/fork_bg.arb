@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Продължи редактирането",
     "discardChangesConfirm": "Отхвърли промените",
     "personaDraftRestored": "Незапазените промени са възстановени ({time}).",
-    "personaDraftRestoredWithoutPictures": "Незапазените промени са възстановени ({time}), без новите снимки."
+    "personaDraftRestoredWithoutPictures": "Незапазените промени са възстановени ({time}), без новите снимки.",
+    "tabsSettingDescriptionTyne": "Отваряй канали и лични съобщения в раздели и използвай няколко акаунта едновременно, в Tyne и в други инстанции."
 }

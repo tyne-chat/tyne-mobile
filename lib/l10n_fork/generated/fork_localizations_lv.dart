@@ -1633,4 +1633,8 @@ class ForkLocalizationsLv extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Nesaglabātās izmaiņas atjaunotas ($time), bez jaunajiem attēliem.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Atveriet kanālus un tiešās ziņas cilnēs un palieciet vairākos kontos vienlaikus, Tyne un citos serveros.';
 }

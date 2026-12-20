@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Συνέχεια επεξεργασίας",
     "discardChangesConfirm": "Απόρριψη αλλαγών",
     "personaDraftRestored": "Οι μη αποθηκευμένες αλλαγές επανήλθαν ({time}).",
-    "personaDraftRestoredWithoutPictures": "Οι μη αποθηκευμένες αλλαγές επανήλθαν ({time}), χωρίς τις νέες εικόνες."
+    "personaDraftRestoredWithoutPictures": "Οι μη αποθηκευμένες αλλαγές επανήλθαν ({time}), χωρίς τις νέες εικόνες.",
+    "tabsSettingDescriptionTyne": "Ανοίξτε κανάλια και DM σε καρτέλες και μείνετε συνδεδεμένοι σε πολλούς λογαριασμούς ταυτόχρονα, στο Tyne και σε άλλες παρουσίες."
 }

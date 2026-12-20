@@ -1598,4 +1598,8 @@ class ForkLocalizationsId extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Perubahan yang belum disimpan dipulihkan ($time), tanpa gambar baru.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Buka kanal dan pesan langsung di tab, dan tetap masuk ke beberapa akun sekaligus, di Tyne dan di instance lain.';
 }

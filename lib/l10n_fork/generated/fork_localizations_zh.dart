@@ -1546,6 +1546,10 @@ class ForkLocalizationsZh extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return '已恢复未保存的更改（$time），不含新图片。';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      '在标签页中打开频道和私信，并在 Tyne 和其他实例上同时保持多个账号登录。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3092,4 +3096,8 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
   String personaDraftRestoredWithoutPictures(String time) {
     return '已還原未儲存的變更（$time），不含新圖片。';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      '在分頁中開啟頻道和私訊，並在 Tyne 和其他執行個體上同時保持多個帳號登入。';
 }

@@ -1617,4 +1617,8 @@ class ForkLocalizationsArt extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'ante pi awen ala li kama sin ($time). sitelen sin li kama ala sin.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'o open e tomo toki e toki tu lon lipu poki, o awen lon sijelo mute lon tenpo sama, lon ilo Tyne en lon ma ilo ante.';
 }

@@ -1635,4 +1635,8 @@ class ForkLocalizationsBg extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Незапазените промени са възстановени ($time), без новите снимки.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Отваряй канали и лични съобщения в раздели и използвай няколко акаунта едновременно, в Tyne и в други инстанции.';
 }

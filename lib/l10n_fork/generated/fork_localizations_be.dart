@@ -1654,4 +1654,8 @@ class ForkLocalizationsBe extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Незахаваныя змены адноўлены ($time), без новых выяў.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Адкрывайце каналы і асабістыя чаты ва ўкладках і заставайцеся ў некалькіх уліковых запісах адначасова, у Tyne і на іншых серверах.';
 }
