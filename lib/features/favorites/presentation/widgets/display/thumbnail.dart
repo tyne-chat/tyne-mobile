@@ -140,7 +140,11 @@ class FavoriteThumbnail extends ConsumerWidget {
     }
     // Fork: the cover or the waveform, not the music note (tyne-chat/tyne#1279).
     if (item.kind == sdk.FavoriteKind.audio) {
-      return ForkFavoriteAudioThumbnail(item: item, box: box);
+      return ForkFavoriteAudioThumbnail(
+        item: item,
+        box: box,
+        onForbidden: onForbidden,
+      );
     }
     if (item.kind == sdk.FavoriteKind.audio) {
       return _GlyphCard(item: item, iconSize: _kCardIconSize, showName: true);
