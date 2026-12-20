@@ -1563,4 +1563,8 @@ class ForkLocalizationsKo extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return '저장되지 않은 변경 사항을 복원했습니다($time). 새 이미지는 제외됩니다.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      '채널과 DM을 탭에서 열고, Tyne과 다른 인스턴스에서 여러 계정에 동시에 로그인한 상태를 유지하세요.';
 }

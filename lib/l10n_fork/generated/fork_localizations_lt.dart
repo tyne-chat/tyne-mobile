@@ -1651,4 +1651,8 @@ class ForkLocalizationsLt extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Neišsaugoti pakeitimai atkurti ($time), be naujų paveikslėlių.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Atidarykite kanalus ir tiesiogines žinutes skirtukuose ir būkite prisijungę prie kelių paskyrų vienu metu, Tyne ir kituose egzemplioriuose.';
 }

@@ -1617,4 +1617,8 @@ class ForkLocalizationsSv extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Osparade ändringar har återställts ($time), utan de nya bilderna.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Öppna kanaler och DM i flikar och var inloggad på flera konton samtidigt, på Tyne och på andra instanser.';
 }

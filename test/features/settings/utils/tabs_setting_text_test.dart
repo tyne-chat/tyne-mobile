@@ -7,6 +7,10 @@ import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_s
 
 import '../../../helpers/test_l10n.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: fork imports stay below upstream's.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 void main() {
   void useScreen(WidgetTester tester, Size size) {
     debugSetFluxerRuntimeMobileFormFactor(value: true);
@@ -60,6 +64,10 @@ void main() {
 
   test('desktop keeps the tabs name', () {
     expect(tabsSettingLabel(testL10n), testL10n.tabsSettingLabel);
-    expect(tabsSettingDescription(testL10n), testL10n.tabsSettingDescription);
+    // Fork: Tyne's own wording names Tyne, not Fluxer (tyne-chat/tyne#1067).
+    expect(
+      tabsSettingDescription(testL10n),
+      testL10n.fork.tabsSettingDescriptionTyne,
+    );
   });
 }

@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Continuer la modification",
     "discardChangesConfirm": "Abandonner les modifications",
     "personaDraftRestored": "Modifications non enregistrées restaurées ({time}).",
-    "personaDraftRestoredWithoutPictures": "Modifications non enregistrées restaurées ({time}), sans les nouvelles images."
+    "personaDraftRestoredWithoutPictures": "Modifications non enregistrées restaurées ({time}), sans les nouvelles images.",
+    "tabsSettingDescriptionTyne": "Ouvrez les salons et les messages privés dans des onglets, et gardez plusieurs comptes connectés à la fois, sur Tyne et sur d'autres instances."
 }

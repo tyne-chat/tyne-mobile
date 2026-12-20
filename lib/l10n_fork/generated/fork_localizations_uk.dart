@@ -1656,4 +1656,8 @@ class ForkLocalizationsUk extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Незбережені зміни відновлено ($time), без нових зображень.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Відкривайте канали й особисті повідомлення у вкладках і залишайтеся в кількох облікових записах одночасно, у Tyne та на інших екземплярах.';
 }

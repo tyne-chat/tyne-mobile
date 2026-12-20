@@ -1632,4 +1632,8 @@ class ForkLocalizationsHr extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Nespremljene promjene su vraćene ($time), bez novih slika.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Otvarajte kanale i izravne poruke u karticama i ostanite prijavljeni na više računa odjednom, na Tyneu i na drugim instancama.';
 }

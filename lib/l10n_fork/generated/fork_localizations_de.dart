@@ -1629,4 +1629,8 @@ class ForkLocalizationsDe extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Ungespeicherte Änderungen wiederhergestellt ($time), ohne die neuen Bilder.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Öffne Kanäle und DMs in Tabs und bleib mit mehreren Accounts gleichzeitig angemeldet, auf Tyne und auf anderen Instanzen.';
 }
