@@ -112,8 +112,6 @@ class _UserPersonaSettingsState extends ConsumerState<UserPersonaSettings> {
     return textDirty || iconDirty;
   }
 
-  bool get _isDirty => _computeIsDirty(ref.read(systemDisplayTagProvider));
-
   void _onReset() {
     final currentTag = ref.read(systemDisplayTagProvider);
     _tagTextController.text = currentTag.text ?? '';
@@ -676,12 +674,20 @@ class _UserPersonaSettingsState extends ConsumerState<UserPersonaSettings> {
       currentUserPrivateReadProvider(watchAccountUserId(ref)),
     );
 
+    // A tag changed elsewhere is taken into each field not edited here. Edited
+    // is judged against the tag the form last showed ([prev]): judged against
+    // [next], every change made elsewhere looked like an edit, was never taken
+    // in, and Save wrote the old tag back (tyne-chat/tyne#347).
     ref.listen<SystemDisplayTag>(systemDisplayTagProvider, (prev, next) {
-      if (!_isDirty) {
-        final newText = next.text ?? '';
-        if (_tagTextController.text != newText) {
-          _tagTextController.text = newText;
-        }
+      final bool textEdited =
+          prev != null &&
+          _tagTextController.text.trim() != (prev.text ?? '').trim();
+      final bool iconEdited = prev != null && _pendingTagIcon != prev.iconUrl;
+      final newText = next.text ?? '';
+      if (!textEdited && _tagTextController.text != newText) {
+        _tagTextController.text = newText;
+      }
+      if (!iconEdited) {
         setState(() {
           _pendingTagIcon = next.iconUrl;
         });
