@@ -5,6 +5,9 @@ import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
+// Fork imports.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 bool get isPhoneScreen {
   if (isFluxerDesktopOs) {
     return false;
@@ -23,7 +26,7 @@ String accountsSettingLabel(FluxerLocalizations l10n) =>
 
 String accountsSettingDescription(FluxerLocalizations l10n) => isPhoneScreen
     ? l10n.tabsSettingDescriptionPhone
-    : l10n.accountsSettingDescription;
+    : l10n.fork.tabsSettingDescriptionTyne;
 
 String tabsSettingDescription(FluxerLocalizations l10n) => isFluxerDesktopOs
     ? l10n.tabsSettingTitleBarDescription

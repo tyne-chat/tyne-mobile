@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Continuă editarea",
     "discardChangesConfirm": "Renunță la modificări",
     "personaDraftRestored": "Modificările nesalvate au fost restaurate ({time}).",
-    "personaDraftRestoredWithoutPictures": "Modificările nesalvate au fost restaurate ({time}), fără imaginile noi."
+    "personaDraftRestoredWithoutPictures": "Modificările nesalvate au fost restaurate ({time}), fără imaginile noi.",
+    "tabsSettingDescriptionTyne": "Deschide canalele și mesajele directe în file și ține mai multe conturi conectate în același timp, pe Tyne și pe alte instanțe."
 }

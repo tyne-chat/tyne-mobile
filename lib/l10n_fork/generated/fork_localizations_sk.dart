@@ -1650,4 +1650,8 @@ class ForkLocalizationsSk extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Neuložené zmeny boli obnovené ($time), bez nových obrázkov.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Otvárajte kanály a priame správy v kartách a zostaňte prihlásení do viacerých účtov naraz, na Tyne aj na iných inštanciách.';
 }
