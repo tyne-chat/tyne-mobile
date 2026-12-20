@@ -21,6 +21,10 @@ import 'package:fluxer_app/features/search/utils/query/tokenizer.dart';
 import 'package:fluxer_app/features/search/utils/text_edit.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+
 typedef HeaderSearchHistoryDisplay = ({
   String query,
   Map<String, String> usersByTag,
@@ -78,6 +82,7 @@ class HeaderSearchSubmitter {
   );
 
   SearchParseContext get _syncParseContext => SearchParseContext(
+    knownPersonas: personasKnownToSearch(_ref),
     currentUserId: _ref.read(currentUserIdProvider),
     resolveChannelByName: _sources.resolveChannelName,
     resolveUserByTag: (String tag) => _resolvedUserTags[tag],

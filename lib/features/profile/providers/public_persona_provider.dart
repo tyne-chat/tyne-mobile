@@ -16,7 +16,9 @@ const String _privatePersonaCode = 'PRIVATE_PERSONA';
 /// Profiles the server last refused to this account as private. Written by
 /// [publicPersonaProvider] on every fetch and read through
 /// [personaProfilePrivateProvider], which waits for that fetch first.
-final Set<String> _refusedAsPrivate = <String>{};
+final Provider<Set<String>> _refusedAsPrivateProvider = Provider<Set<String>>(
+  (Ref ref) => <String>{},
+);
 
 String _keyOf(PersonaProfileKey arg) => '${arg.userId}:${arg.personaId}';
 
@@ -36,12 +38,13 @@ publicPersonaProvider = FutureProvider.family<PublicPersona?, PersonaProfileKey>
     return null;
   }
   final String key = _keyOf(arg);
+  final Set<String> refusedAsPrivate = ref.read(_refusedAsPrivateProvider);
   try {
     final Dio dio = ref.watch(fluxerDioProvider);
     final Response<dynamic> response = await dio.get<dynamic>(
       '/users/${arg.userId}/personas/${arg.personaId}',
     );
-    _refusedAsPrivate.remove(key);
+    refusedAsPrivate.remove(key);
     final dynamic data = response.data;
     if (data is Map) {
       final PublicPersona persona = PublicPersona.fromJson(
@@ -64,17 +67,17 @@ publicPersonaProvider = FutureProvider.family<PublicPersona?, PersonaProfileKey>
     }
   } on DioException catch (err, st) {
     if (_isPrivatePersonaRefusal(err)) {
-      _refusedAsPrivate.add(key);
+      refusedAsPrivate.add(key);
       return null;
     }
-    _refusedAsPrivate.remove(key);
+    refusedAsPrivate.remove(key);
     talker.warning(
       '[publicPersonaProvider] Failed to fetch persona ${arg.personaId} for user ${arg.userId}: $err',
       err,
       st,
     );
   } on Object catch (err, st) {
-    _refusedAsPrivate.remove(key);
+    refusedAsPrivate.remove(key);
     talker.warning(
       '[publicPersonaProvider] Failed to fetch persona ${arg.personaId} for user ${arg.userId}: $err',
       err,
@@ -93,5 +96,5 @@ personaProfilePrivateProvider = FutureProvider.family<bool, PersonaProfileKey>((
   arg,
 ) async {
   await ref.watch(publicPersonaProvider(arg).future);
-  return _refusedAsPrivate.contains(_keyOf(arg));
+  return ref.read(_refusedAsPrivateProvider).contains(_keyOf(arg));
 });

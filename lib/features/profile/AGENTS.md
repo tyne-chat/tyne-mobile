@@ -41,13 +41,18 @@ and "React as…" sheets and persona mentions are in `lib/features/chat`.
   latched, and local frecency.
 - With the per-channel scope, a pick sends `PUT …/personas/channel-states/:id` and re-reads the states on
   failure. `startChannelAs` makes a new thread or forum post start as the persona that opened it.
-- The selection is mirrored in SharedPreferences under keys that do not name the account; `reset()` clears
-  them on every account switch and sign-out.
+- **Per account** (tyne-chat/tyne#1299): several accounts can be loaded at once, each in a container of its
+  own (`ARCHITECTURE.md`, "State"), so persona state lives in providers, never in a static. What the device
+  keeps in SharedPreferences (the selection, usage counts, display tag, whether there are personas and their
+  tags, the reactions setting) goes through `PersonaPrefs` (`data/persona_prefs.dart`), which names the
+  account in every key. Take the account from `personaPrefsAccountId(ref)` in `build()`: it stays the same
+  while the account signs out, as `currentUserIdProvider` does not. Sign-out and "Remove account" drop the
+  entries (`forkForgetAccountOnDevice`); a switch or an expired session keeps them.
 - `personaSettingsProvider` loads and patches the server's settings and copies them into
   `activePersonaProvider` and `systemDisplayTagProvider`, which are what the UI reads.
 - `multi_persona_reactions` ("React as several personas at once", tyne-chat/tyne#86) is mirrored by
-  `multiPersonaReactionsProvider` (`providers/multi_persona_reactions_provider.dart`), stored under
-  `persona_multi_reactions` and on until the stored value or the server says otherwise. A settings load that a change
+  `multiPersonaReactionsProvider` (`providers/multi_persona_reactions_provider.dart`), kept in
+  `PersonaPrefs` and on until the stored value or the server says otherwise. A settings load that a change
   of the switch overtook keeps the change (`_withReactionChoice`).
 
 ## Matching
@@ -64,8 +69,8 @@ against a persona's name and its `aliases` (tyne-chat/tyne#707), taking the best
 server repository's `PersonaNameSearch.ts`: change both together. Aliases (up to 10) are other names to
 find the persona by, such as an easy-to-type one for `SΛTVRN`; they are never shown. The mention
 autocomplete (`ChannelPersonaMentionCache`), the pickers (`personaMatchesQuery`), the settings list, the
-gallery and message search's typed names (`resolvePersonaSearchName`, which also reads the account's own
-personas, kept by `MyPersonasNotifier` in `ownPersonasForSearch`) all match them. Tests:
+gallery and message search's typed names (`resolvePersonaSearchName`, over `personasKnownToSearch`: the
+account's own personas and its mention lists) all match them. Tests:
 `test/features/profile/domain/persona_name_search_test.dart`.
 
 **Who gets a persona in suggestions** (tyne-chat/tyne#652): `mentionableBy` (`everyone`, `self`,
@@ -76,7 +81,7 @@ its owner, any other for everyone. The editor's "Allow mentions by" shows that v
 picked and sends null meanwhile; "Follow Visibility" drops a pick. `Persona.copyWith` and
 `PublicPersona.copyWith` take `mentionableBy: null` to clear it, and every copy the editor makes
 carries it. Other accounts' personas come only from the server's mention route, which applies the
-setting; the account's own Nobody personas stay out of `ownPersonasForSearch`.
+setting; the account's own Nobody personas stay out of `ownPersonasSearchable`.
 
 ## Sending and showing
 
@@ -220,8 +225,8 @@ for when a link, notification or call that asked first discards the edits.
 - **Groups** (tyne-chat/tyne#829): one `GET /users/@me/personas/groups` when something first reads
   them (the settings page, the editor), shared while it runs; a failure leaves no groups and is asked
   again only at the next READY (`reloadPersonaGroupsIfLoaded`, nothing when nothing reads them), never
-  per build. The provider watches the signed-in account, so every way of changing account (switch, Add
-  Account, sign-out, a stored account taking over) drops them; signed out it asks nothing. Riverpod
+  per build. Each loaded account has its own; the provider watches the signed-in account, so signing in or
+  out drops them, and signed out it asks nothing. Riverpod
   keeps the notifier across those builds, so a counter that only grows (`_epoch`) drops the answers to
   requests made for the previous account, and the folds check their key after reading storage. Each change is one request, never retried; the server's
   `USER_PERSONA_GROUPS_UPDATE` replaces the list with no request.

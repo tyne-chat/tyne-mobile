@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolution.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
+import 'package:fluxer_app/features/profile/data/persona_prefs.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
@@ -34,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/core_test_provider_overrides.dart';
 import '../../../helpers/open_test_database.dart';
+import '../../../helpers/test_account_user_id.dart';
 import '../../../helpers/test_l10n.dart';
 
 const String _guildId = '800';
@@ -243,7 +245,7 @@ void main() {
     'held CreateThreadSheet Send-as-account toast refuses to mark or create thread after edits (F-280)',
     (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
-        'persona_list_had_personas': true,
+        PersonaPref.hadPersonas.keyFor(kTestAccountUserId): true,
       });
       final db.FluxerDatabase database = openTestDatabase();
       final _SlowThreadsRepository threads = _SlowThreadsRepository(database);

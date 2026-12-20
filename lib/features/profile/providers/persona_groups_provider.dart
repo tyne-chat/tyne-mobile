@@ -170,9 +170,8 @@ class PersonaGroupsNotifier extends Notifier<List<PersonaGroup>> {
 }
 
 /// Fork: the account's persona groups (tyne-chat/tyne#829). It watches the
-/// signed-in account, so every way of changing account (switch, Add Account,
-/// sign-out, a stored account taking over) starts it again; account switches
-/// also invalidate it (`resetPersonaStateForAccountChange`).
+/// signed-in account, so signing in and out starts it again; each account
+/// loaded has its own.
 final NotifierProvider<PersonaGroupsNotifier, List<PersonaGroup>>
 personaGroupsProvider =
     NotifierProvider<PersonaGroupsNotifier, List<PersonaGroup>>(
