@@ -15,6 +15,13 @@
 // remembered while the app runs, and a waveform is asked for once per file, whether or not it loads,
 // so each file costs at most one request of each. They go to the media proxy, not the API, and the
 // picker builds only the tiles on or near the screen.
+//
+// A cover that answers 403 has an expired link, not a missing cover: the tile asks for fresh links
+// through `onForbidden` (upstream's `refreshForbiddenUrls`, once per favourite while the app runs),
+// shows the blank tile meanwhile without asking for the waveform, and asks that link nothing more.
+// The fresh link differs only in its signature, so the cover is asked for again from it.
+
+import 'dart:async';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,13 +56,25 @@ int forkFavoriteAudioCoverWidth(double cssWidth, double devicePixelRatio) {
   return _kCoverWidths.last;
 }
 
+/// The favourites' file URLs whose cover answered 403 while the app runs, whole: a fresh link
+/// differs in its signature, so it is not among them.
+final Set<String> _forbiddenCoverLinks = <String>{};
+
+/// For tests: forgets the expired cover links.
+@visibleForTesting
+void forkForgetForbiddenFavoriteAudioCovers() => _forbiddenCoverLinks.clear();
+
 /// An audio favourite's tile: its cover, or else its waveform (see the file's comment).
 class ForkFavoriteAudioThumbnail extends StatelessWidget {
   const ForkFavoriteAudioThumbnail({
     required this.item,
     required this.box,
+    this.onForbidden,
     super.key,
   });
+
+  /// Asks for fresh links to the favourite's files, called once when its cover answers 403.
+  final VoidCallback? onForbidden;
 
   final FavoriteItem item;
 
@@ -78,6 +97,9 @@ class ForkFavoriteAudioThumbnail extends StatelessWidget {
     if (coverUrl.isEmpty) {
       return _ForkFavoriteAudioCard(item: item);
     }
+    if (_forbiddenCoverLinks.contains(url)) {
+      return _ForkFavoriteAudioCover(item: item);
+    }
     return CachedNetworkImage(
       imageUrl: coverUrl,
       httpHeaders: AttachmentRequestAuth.headersFor(coverUrl),
@@ -89,7 +111,16 @@ class ForkFavoriteAudioThumbnail extends StatelessWidget {
       imageBuilder: (_, ImageProvider image) =>
           _ForkFavoriteAudioCover(item: item, image: image),
       placeholder: (_, _) => _ForkFavoriteAudioCover(item: item),
-      errorBuilder: (_, _, _) {
+      errorBuilder: (_, Object error, _) {
+        if (error is HttpExceptionWithStatus && error.statusCode == 403) {
+          if (_forbiddenCoverLinks.add(url)) {
+            final VoidCallback? refresh = onForbidden;
+            if (refresh != null) {
+              scheduleMicrotask(refresh);
+            }
+          }
+          return _ForkFavoriteAudioCover(item: item);
+        }
         forkMarkSavedAudioCoverMissing(url);
         return _ForkFavoriteAudioCard(item: item);
       },
