@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Toliau redaguoti",
     "discardChangesConfirm": "Atmesti pakeitimus",
     "personaDraftRestored": "Neišsaugoti pakeitimai atkurti ({time}).",
-    "personaDraftRestoredWithoutPictures": "Neišsaugoti pakeitimai atkurti ({time}), be naujų paveikslėlių."
+    "personaDraftRestoredWithoutPictures": "Neišsaugoti pakeitimai atkurti ({time}), be naujų paveikslėlių.",
+    "tabsSettingDescriptionTyne": "Atidarykite kanalus ir tiesiogines žinutes skirtukuose ir būkite prisijungę prie kelių paskyrų vienu metu, Tyne ir kituose egzemplioriuose."
 }

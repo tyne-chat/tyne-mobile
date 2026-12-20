@@ -1665,4 +1665,8 @@ class ForkLocalizationsAr extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'تمت استعادة التغييرات غير المحفوظة ($time)، دون الصور الجديدة.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'افتح القنوات والرسائل المباشرة في علامات تبويب، واحتفظ بتسجيل الدخول إلى عدة حسابات في الوقت نفسه، على Tyne وعلى مثيلات أخرى.';
 }
