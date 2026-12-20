@@ -1613,4 +1613,8 @@ class ForkLocalizationsDa extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Ændringer, der ikke var gemt, er gendannet ($time), uden de nye billeder.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Åbn kanaler og DM\'er i faner, og vær logget ind på flere konti på én gang, på Tyne og på andre instanser.';
 }

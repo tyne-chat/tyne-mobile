@@ -1634,4 +1634,8 @@ class ForkLocalizationsEl extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Οι μη αποθηκευμένες αλλαγές επανήλθαν ($time), χωρίς τις νέες εικόνες.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Ανοίξτε κανάλια και DM σε καρτέλες και μείνετε συνδεδεμένοι σε πολλούς λογαριασμούς ταυτόχρονα, στο Tyne και σε άλλες παρουσίες.';
 }

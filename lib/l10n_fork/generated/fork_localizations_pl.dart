@@ -1651,4 +1651,8 @@ class ForkLocalizationsPl extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Przywrócono niezapisane zmiany ($time), bez nowych obrazów.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Otwieraj kanały i wiadomości prywatne w kartach i korzystaj z kilku zalogowanych kont jednocześnie, w Tyne i na innych instancjach.';
 }

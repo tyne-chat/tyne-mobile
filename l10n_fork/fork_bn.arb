@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "সম্পাদনা চালিয়ে যান",
     "discardChangesConfirm": "পরিবর্তন বাদ দিন",
     "personaDraftRestored": "সেভ না করা পরিবর্তনগুলো ফিরিয়ে আনা হয়েছে ({time})।",
-    "personaDraftRestoredWithoutPictures": "সেভ না করা পরিবর্তনগুলো ফিরিয়ে আনা হয়েছে ({time}), নতুন ছবিগুলো ছাড়া।"
+    "personaDraftRestoredWithoutPictures": "সেভ না করা পরিবর্তনগুলো ফিরিয়ে আনা হয়েছে ({time}), নতুন ছবিগুলো ছাড়া।",
+    "tabsSettingDescriptionTyne": "চ্যানেল ও DM ট্যাবে খুলুন, আর Tyne ও অন্যান্য ইনস্ট্যান্সে একসঙ্গে একাধিক অ্যাকাউন্টে সাইন ইন থাকুন।"
 }
