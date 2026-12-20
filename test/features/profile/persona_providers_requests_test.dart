@@ -764,8 +764,8 @@ void main() {
       expect(prefs.containsKey('persona_active_id'), isFalse);
       expect(prefs.getBool('persona_is_latched'), isFalse);
       expect(api.calls, hasLength(2), reason: 'one save per change');
+      // The mode is left out, so the server keeps it (tyne-chat/tyne#1140).
       expect(lastPatchBody(), <String, Object?>{
-        'active_persona_mode': 'manual',
         'active_persona_id': null,
         'is_latched': false,
       });
@@ -1120,6 +1120,90 @@ void main() {
 
       expect(container.read(multiPersonaReactionsProvider), isFalse);
       expect(await remembered(), isFalse);
+    });
+  });
+
+  // tyne-chat/tyne#1140: the account's persona mode changed to "Manual" by
+  // itself. Choosing or clearing a persona sent this device's mode along,
+  // which before the settings load is the default ("manual") or whatever the
+  // device last saved, and so overwrote the account's on every device. The
+  // mode now goes out only when the person changes it.
+  group('the persona mode', () {
+    const _Answer lastUsed = _Answer(200, <String, Object?>{
+      'active_persona_mode': 'last',
+    });
+
+    test('a pick before the settings load leaves it out', () async {
+      api.answers[_settings] = lastUsed;
+      container = containerWith(
+        prefs: <String, Object>{'persona_active_mode': 'manual'},
+      );
+
+      await container
+          .read(activePersonaProvider.notifier)
+          .setActivePersona('p1');
+      await settle();
+
+      expect(patches(), hasLength(1));
+      expect(lastPatchBody(), <String, Object?>{
+        'active_persona_id': 'p1',
+        'is_latched': true,
+      });
+    });
+
+    test('"Last used" following a tag leaves it out', () async {
+      api.answers[_settings] = lastUsed;
+      container.listen(activePersonaProvider, (_, _) {});
+      await loadSettings();
+      await waitUntil(
+        () => container.read(activePersonaProvider).mode == PersonaMode.last,
+        'the stored "Last used" mode',
+      );
+
+      await container
+          .read(activePersonaProvider.notifier)
+          .setActivePersona('p1', mode: PersonaMode.last);
+      await settle();
+
+      expect(lastPatchBody(), <String, Object?>{
+        'active_persona_id': 'p1',
+        'is_latched': true,
+      });
+    });
+
+    test('clearing the selection leaves it out', () async {
+      api.answers[_settings] = lastUsed;
+      await loadSettings();
+      final ActivePersonaNotifier active = container.read(
+        activePersonaProvider.notifier,
+      );
+      await active.setActivePersona('p1');
+
+      await active.unlatch();
+      await settle();
+
+      expect(patches(), hasLength(2), reason: 'one save per change');
+      expect(lastPatchBody(), <String, Object?>{
+        'active_persona_id': null,
+        'is_latched': false,
+      });
+      expect(container.read(activePersonaProvider).mode, PersonaMode.last);
+    });
+
+    test('a pick that changes it sends it', () async {
+      await loadSettings();
+      expect(container.read(activePersonaProvider).mode, PersonaMode.manual);
+
+      await container
+          .read(activePersonaProvider.notifier)
+          .setActivePersona('p1', mode: PersonaMode.last);
+      await settle();
+
+      expect(lastPatchBody(), <String, Object?>{
+        'active_persona_mode': 'last',
+        'active_persona_id': 'p1',
+        'is_latched': true,
+      });
     });
   });
 }
