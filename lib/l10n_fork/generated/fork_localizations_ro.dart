@@ -1650,4 +1650,8 @@ class ForkLocalizationsRo extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Modificările nesalvate au fost restaurate ($time), fără imaginile noi.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Deschide canalele și mesajele directe în file și ține mai multe conturi conectate în același timp, pe Tyne și pe alte instanțe.';
 }

@@ -1614,4 +1614,8 @@ class ForkLocalizationsHi extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'सेव न किए गए बदलाव वापस लाए गए ($time), नई तस्वीरों के बिना।';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'चैनल और DM को टैब में खोलें, और Tyne व दूसरे इंस्टेंस पर एक साथ कई अकाउंट में साइन इन रहें।';
 }

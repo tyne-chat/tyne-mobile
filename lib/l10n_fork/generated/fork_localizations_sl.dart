@@ -1649,4 +1649,8 @@ class ForkLocalizationsSl extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Neshranjene spremembe so obnovljene ($time), brez novih slik.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Odpirajte kanale in neposredna sporočila v zavihkih in ostanite prijavljeni v več računov hkrati, v Tyne in drugih instancah.';
 }
