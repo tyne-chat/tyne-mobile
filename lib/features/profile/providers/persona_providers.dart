@@ -8,15 +8,14 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/data/channel_persona_mention_cache.dart';
 import 'package:fluxer_app/features/emoji/providers/emoji_pins_provider.dart';
+import 'package:fluxer_app/features/profile/data/persona_prefs.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_mention_setting.dart';
-import 'package:fluxer_app/features/profile/domain/persona_name_search.dart';
 import 'package:fluxer_app/features/profile/domain/persona_settings.dart';
 import 'package:fluxer_app/features/profile/providers/multi_persona_reactions_provider.dart';
 import 'package:fluxer_app/features/profile/providers/persona_first_load.dart';
 import 'package:fluxer_dart/models/persona_channel_state_update_request_schema.dart';
 import 'package:native_natural_sort/native_natural_sort.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 enum PersonaMode {
   manual,
@@ -108,46 +107,29 @@ class ActivePersonaState {
 // -----------------------------------------------------------------------------
 
 class MyPersonasNotifier extends Notifier<AsyncValue<List<Persona>>> {
-  /// Whether the account had personas when the list last loaded on this
-  /// device, so a send can tell a late list from an account without personas
-  /// (tyne-chat/tyne#30). Like the selection, the key does not name the
-  /// account, and [reset] clears it.
-  static const _kPrefHadPersonas = 'persona_list_had_personas';
-
-  /// The tags of the account's personas (those whose tags are matched), kept
-  /// with [_kPrefHadPersonas] so a send can tell a tagged message while the
-  /// list has not loaded.
-  static const _kPrefTags = 'persona_list_tags';
-
+  String? _accountId;
   final FirstLoadGate _gate = FirstLoadGate();
   bool _hadPersonas = false;
 
   /// Whether the account had personas when the list last loaded on this
   /// device: from the device until the list loads, then from the list. A send
-  /// asks it without waiting, so a send from an account without personas
-  /// goes out at once, as before.
+  /// asks it without waiting, to tell a late list from an account without
+  /// personas, whose messages go out at once (tyne-chat/tyne#30).
   bool get hadPersonas => _hadPersonas;
 
   List<PersonaTag> _tags = const <PersonaTag>[];
 
-  /// The tags of the account's personas when the list last loaded on this
-  /// device, as [hadPersonas] is kept.
+  /// The tags of the account's personas (those whose tags are matched) when
+  /// the list last loaded on this device, kept as [hadPersonas] is, so a send
+  /// can tell a tagged message while the list has not loaded.
   List<PersonaTag> get knownTags => _tags;
 
   @override
   AsyncValue<List<Persona>> build() {
+    _accountId = personaPrefsAccountId(ref);
     _gate.reset();
     _hadPersonas = false;
     _tags = const <PersonaTag>[];
-    // Message search finds the account's own personas by name and alias,
-    // except those set to nobody (tyne-chat/tyne#652), so a copy of a
-    // friend's persona leaves the friend's to a typed name.
-    noteOwnPersonasForSearch(const []);
-    listenSelf(
-      (_, AsyncValue<List<Persona>> next) => noteOwnPersonasForSearch(
-        ownPersonasSearchable(next.asData?.value ?? const <Persona>[]),
-      ),
-    );
     unawaited(_readHadPersonas());
     unawaited(_gate.run(_loadPersonas));
     return const AsyncValue.loading();
@@ -243,12 +225,15 @@ class MyPersonasNotifier extends Notifier<AsyncValue<List<Persona>>> {
 
   Future<void> _readHadPersonas() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final bool stored = prefs.getBool(_kPrefHadPersonas) ?? false;
+      final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
+      if (prefs == null) {
+        return;
+      }
+      final bool stored = prefs.getBool(PersonaPref.hadPersonas) ?? false;
       final List<PersonaTag> tags = <PersonaTag>[];
       try {
         for (final Object? item
-            in jsonDecode(prefs.getString(_kPrefTags) ?? '[]') as List) {
+            in jsonDecode(prefs.getString(PersonaPref.tags) ?? '[]') as List) {
           if (item is Map<String, dynamic>) {
             tags.add(PersonaTag.fromJson(item));
           }
@@ -264,10 +249,10 @@ class MyPersonasNotifier extends Notifier<AsyncValue<List<Persona>>> {
 
   Future<void> _rememberHadPersonas(bool had, List<PersonaTag> tags) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_kPrefHadPersonas, had);
-      await prefs.setString(
-        _kPrefTags,
+      final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
+      await prefs?.setBool(PersonaPref.hadPersonas, value: had);
+      await prefs?.setString(
+        PersonaPref.tags,
         jsonEncode(<Object?>[for (final PersonaTag t in tags) t.toJson()]),
       );
     } on Object catch (_) {}
@@ -339,7 +324,7 @@ class MyPersonasNotifier extends Notifier<AsyncValue<List<Persona>>> {
   /// nobody among them (tyne-chat/tyne#652), so they are asked again on the
   /// next `@` (one request), as the web does.
   void _forgetMentionSuggestions() =>
-      ChannelPersonaMentionCache.instance.clear();
+      ref.read(channelPersonaMentionCacheProvider).clear();
 
   Future<void> _forgetPinnedEmojisOf(Set<String> ids) async {
     try {
@@ -356,22 +341,6 @@ class MyPersonasNotifier extends Notifier<AsyncValue<List<Persona>>> {
       talker.error("Failed to drop a deleted persona's pins", e, st);
     }
   }
-
-  void reset() {
-    state = const AsyncValue.data([]);
-    _gate.reset();
-    _hadPersonas = false;
-    _tags = const <PersonaTag>[];
-    unawaited(_forgetHadPersonas());
-  }
-
-  Future<void> _forgetHadPersonas() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kPrefHadPersonas);
-      await prefs.remove(_kPrefTags);
-    } on Object catch (_) {}
-  }
 }
 
 final myPersonasProvider =
@@ -384,13 +353,11 @@ final myPersonasProvider =
 // -----------------------------------------------------------------------------
 
 class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
-  static const _kPrefMode = 'persona_active_mode';
-  static const _kPrefId = 'persona_active_id';
-  static const _kPrefLatched = 'persona_is_latched';
-  static const _kPrefFrecency = 'persona_frecency_map';
+  String? _accountId;
 
   @override
   ActivePersonaState build() {
+    _accountId = personaPrefsAccountId(ref);
     _channelStatesGate.reset();
     _channelStatesLoaded = false;
     unawaited(_initFromPrefs());
@@ -406,11 +373,14 @@ class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
 
   Future<void> _initFromPrefs() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final modeStr = prefs.getString(_kPrefMode);
-      final idStr = prefs.getString(_kPrefId);
-      final latched = prefs.getBool(_kPrefLatched) ?? false;
-      final frecencyStr = prefs.getString(_kPrefFrecency);
+      final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
+      if (prefs == null || !ref.mounted) {
+        return;
+      }
+      final modeStr = prefs.getString(PersonaPref.mode);
+      final idStr = prefs.getString(PersonaPref.activeId);
+      final latched = prefs.getBool(PersonaPref.isLatched) ?? false;
+      final frecencyStr = prefs.getString(PersonaPref.usage);
 
       final Map<String, ({int count, int lastUsedAtMs})> frecency = {};
       if (frecencyStr != null && frecencyStr.isNotEmpty) {
@@ -465,7 +435,9 @@ class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
           .updateSettings(activePersonaScope: scope.toWire());
     } on Exception catch (err) {
       talker.warning('[ActivePersonaNotifier] Failed to save the scope: $err');
-      state = state.copyWith(scope: previous);
+      if (ref.mounted) {
+        state = state.copyWith(scope: previous);
+      }
     }
   }
 
@@ -556,17 +528,25 @@ class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
       );
       // Ask the server what holds now, instead of putting back a value that
       // may itself be stale.
-      await loadChannelStates();
+      if (ref.mounted) {
+        await loadChannelStates();
+      }
     }
   }
 
   Future<void> setMode(PersonaMode mode) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kPrefMode, mode.toPrefString());
+    final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
+    await prefs?.setString(PersonaPref.mode, mode.toPrefString());
+    if (!ref.mounted) {
+      return;
+    }
 
     final currentId = state.activePersonaId;
     final latched = currentId != null && currentId.isNotEmpty;
-    await prefs.setBool(_kPrefLatched, latched);
+    await prefs?.setBool(PersonaPref.isLatched, value: latched);
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(mode: mode, isLatched: latched);
 
     try {
@@ -607,14 +587,14 @@ class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
       isLatched: id != null && id.isNotEmpty && latch,
     );
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kPrefMode, effectiveMode.toPrefString());
+    final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
+    await prefs?.setString(PersonaPref.mode, effectiveMode.toPrefString());
     if (id != null && id.isNotEmpty) {
-      await prefs.setString(_kPrefId, id);
-      await prefs.setBool(_kPrefLatched, latch);
+      await prefs?.setString(PersonaPref.activeId, id);
+      await prefs?.setBool(PersonaPref.isLatched, value: latch);
     } else {
-      await prefs.remove(_kPrefId);
-      await prefs.setBool(_kPrefLatched, false);
+      await prefs?.setString(PersonaPref.activeId, null);
+      await prefs?.setBool(PersonaPref.isLatched, value: false);
     }
 
     try {
@@ -646,9 +626,9 @@ class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
       isLatched: false,
     );
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_kPrefLatched, false);
-    await prefs.remove(_kPrefId);
+    final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
+    await prefs?.setBool(PersonaPref.isLatched, value: false);
+    await prefs?.setString(PersonaPref.activeId, null);
 
     try {
       unawaited(
@@ -674,7 +654,7 @@ class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
     state = state.copyWith(frecencyUsage: updated);
 
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
       final serializable = <String, dynamic>{};
       for (final entry in updated.entries) {
         serializable[entry.key] = {
@@ -682,20 +662,7 @@ class ActivePersonaNotifier extends Notifier<ActivePersonaState> {
           'last_used': entry.value.lastUsedAtMs,
         };
       }
-      await prefs.setString(_kPrefFrecency, jsonEncode(serializable));
-    } on Object catch (_) {}
-  }
-
-  Future<void> reset() async {
-    state = const ActivePersonaState();
-    _channelStatesGate.reset();
-    _channelStatesLoaded = false;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kPrefMode);
-      await prefs.remove(_kPrefId);
-      await prefs.remove(_kPrefLatched);
-      await prefs.remove(_kPrefFrecency);
+      await prefs?.setString(PersonaPref.usage, jsonEncode(serializable));
     } on Object catch (_) {}
   }
 }
@@ -859,20 +826,23 @@ class SystemDisplayTag {
 }
 
 class SystemDisplayTagNotifier extends Notifier<SystemDisplayTag> {
-  static const _kPrefTagText = 'system_display_tag_text';
-  static const _kPrefTagIcon = 'system_display_tag_icon';
+  String? _accountId;
 
   @override
   SystemDisplayTag build() {
+    _accountId = personaPrefsAccountId(ref);
     unawaited(_initFromPrefs());
     return const SystemDisplayTag();
   }
 
   Future<void> _initFromPrefs() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final cachedText = prefs.getString(_kPrefTagText);
-      final cachedIcon = prefs.getString(_kPrefTagIcon);
+      final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
+      if (prefs == null || !ref.mounted) {
+        return;
+      }
+      final cachedText = prefs.getString(PersonaPref.displayTagText);
+      final cachedIcon = prefs.getString(PersonaPref.displayTagIcon);
       if ((cachedText != null || cachedIcon != null) && state.isEmpty) {
         state = SystemDisplayTag(text: cachedText, iconUrl: cachedIcon);
       }
@@ -881,17 +851,9 @@ class SystemDisplayTagNotifier extends Notifier<SystemDisplayTag> {
 
   Future<void> _saveToPrefs(String? text, String? icon) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      if (text != null) {
-        await prefs.setString(_kPrefTagText, text);
-      } else {
-        await prefs.remove(_kPrefTagText);
-      }
-      if (icon != null) {
-        await prefs.setString(_kPrefTagIcon, icon);
-      } else {
-        await prefs.remove(_kPrefTagIcon);
-      }
+      final PersonaPrefs? prefs = await PersonaPrefs.load(_accountId);
+      await prefs?.setString(PersonaPref.displayTagText, text);
+      await prefs?.setString(PersonaPref.displayTagIcon, icon);
     } on Object catch (_) {}
   }
 
@@ -903,21 +865,15 @@ class SystemDisplayTagNotifier extends Notifier<SystemDisplayTag> {
   Future<void> updateDisplayTag(String? text, String? iconUrl) async {
     state = SystemDisplayTag(text: text, iconUrl: iconUrl);
     await _saveToPrefs(text, iconUrl);
+    if (!ref.mounted) {
+      return;
+    }
     await ref
         .read(personaSettingsProvider.notifier)
         .updateSettings(
           displayTagText: text ?? '',
           displayTagIcon: () => iconUrl,
         );
-  }
-
-  Future<void> reset() async {
-    state = const SystemDisplayTag();
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kPrefTagText);
-      await prefs.remove(_kPrefTagIcon);
-    } on Object catch (_) {}
   }
 }
 
@@ -1115,10 +1071,6 @@ class PersonaSettingsNotifier extends Notifier<AsyncValue<PersonaSettings>> {
     state = const AsyncValue.loading();
     await _loadSettings();
   }
-
-  void reset() {
-    state = const AsyncValue.data(PersonaSettings());
-  }
 }
 
 final personaSettingsProvider =
@@ -1126,13 +1078,30 @@ final personaSettingsProvider =
       PersonaSettingsNotifier.new,
     );
 
-/// Fork: the account's own personas message search finds by typed name:
-/// all but those set to nobody (tyne-chat/tyne#652), so a copy of a friend's
-/// persona leaves the friend's to a typed name.
-List<({String id, String name, List<String> aliases})> ownPersonasSearchable(
-  Iterable<Persona> personas,
-) => <({String id, String name, List<String> aliases})>[
-  for (final Persona p in personas)
-    if (isOwnPersonaSuggested(p.mentionableBy, p.visibility))
-      (id: p.id, name: p.name, aliases: p.aliases),
-];
+/// Fork: the account's own personas message search finds by typed name, as
+/// mention items: all but those set to nobody (tyne-chat/tyne#652), so a copy
+/// of a friend's persona leaves the friend's to a typed name.
+List<Map<String, dynamic>> ownPersonasSearchable(Iterable<Persona> personas) =>
+    <Map<String, dynamic>>[
+      for (final Persona p in personas)
+        if (isOwnPersonaSuggested(p.mentionableBy, p.visibility))
+          <String, dynamic>{'id': p.id, 'name': p.name, 'aliases': p.aliases},
+    ];
+
+/// Fork: the personas a name typed in message search can stand for: the
+/// account's own as they are now, which are known before any mention list is
+/// fetched (tyne-chat/tyne#707) and fresher than its copy, then the mention
+/// lists' when the function runs. It needs no [ref], so it also works once the
+/// search field has gone, and asks the server nothing.
+Iterable<Map<String, dynamic>> Function() personasKnownToSearch(WidgetRef ref) {
+  final List<Persona>? own = ref.read(myPersonasProvider.exists)
+      ? ref.read(myPersonasProvider).asData?.value
+      : null;
+  final ChannelPersonaMentionCache mentions = ref.read(
+    channelPersonaMentionCacheProvider,
+  );
+  return () => <Map<String, dynamic>>[
+    ...ownPersonasSearchable(own ?? const <Persona>[]),
+    ...mentions.cachedItems,
+  ];
+}

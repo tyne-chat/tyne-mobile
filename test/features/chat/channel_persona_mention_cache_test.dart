@@ -108,7 +108,7 @@ void main() {
     late ChannelPersonaMentionCache cache;
 
     setUp(() {
-      cache = ChannelPersonaMentionCache.instance..clear();
+      cache = ChannelPersonaMentionCache();
     });
 
     test('ranks by query match tier first, then frecency', () {
@@ -219,7 +219,7 @@ void main() {
     late ChannelPersonaMentionCache cache;
 
     setUp(() {
-      cache = ChannelPersonaMentionCache.instance..clear();
+      cache = ChannelPersonaMentionCache();
     });
 
     Map<String, dynamic> cached(String id) =>

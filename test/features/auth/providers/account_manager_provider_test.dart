@@ -407,4 +407,16 @@ typedef ForkFakeApiServer = _FakeApiServer;
 // ignore: unreachable_from_main // Fork: used by account_manager_provider_fork_test.dart.
 typedef ForkFakeAuthRepository = _FakeAuthRepository;
 // ignore: unreachable_from_main // Fork: used by account_manager_provider_fork_test.dart.
-const forkUpstream = (harness: _harness, signIn: _signIn);
+typedef ForkUpstreamHelpers = ({
+  ({
+    ProviderContainer container,
+    DeviceDatabase device,
+    FakeAccountSessions sessions,
+  })
+  Function({required String baseUrl})
+  harness,
+  Future<void> Function(ProviderContainer container, DeviceDatabase device)
+  signIn,
+});
+// ignore: unreachable_from_main // Fork: used by account_manager_provider_fork_test.dart.
+const ForkUpstreamHelpers forkUpstream = (harness: _harness, signIn: _signIn);

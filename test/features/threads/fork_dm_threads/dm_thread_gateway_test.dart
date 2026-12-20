@@ -1,6 +1,7 @@
 // Fork: threads in DMs arrive wrapped in FORK_DM_THREAD_EVENT and in READY's
 // fork_dm_threads, and are stored as threads under the empty guild key
 // (tyne-chat/tyne#699).
+import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/gateway/event_handler.dart';
@@ -106,6 +107,9 @@ ReadyEvent _ready({Map<String, Object?>? dmThreads}) =>
 }
 
 void main() {
+  // Two loaded accounts have a database each.
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
   tearDown(() {
     forkResetDmThreadsEnabled();
     forkResetDmThreadIndex();
@@ -384,6 +388,24 @@ void main() {
       expect(await h.database.threadDao.getMember(_threadId), isNull);
       expect(forkDmThreadParentOf(_threadId), isNull);
       expect(forkDmThreadsEnabledFor(_me), isFalse);
+    });
+
+    test("another loaded account's READY keeps this one's threads", () async {
+      await _build().handler.handle(
+        _ready(
+          dmThreads: <String, Object?>{
+            'enabled': true,
+            'threads': <Object?>[_dmThread()],
+          },
+        ),
+      );
+
+      // Its own database, its own DMs (tyne-chat/tyne#1299).
+      await _build().handler.handle(
+        _ready(dmThreads: <String, Object?>{'enabled': true}),
+      );
+
+      expect(forkDmThreadParentOf(_threadId), _dmId);
     });
 
     test('a server without the field keeps what is stored', () async {
