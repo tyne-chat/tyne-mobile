@@ -12,6 +12,7 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/api/session_auth_interceptor.dart';
 import 'package:fluxer_app/core/api/sudo_interceptor.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/premium/current_user_entitlements_provider.dart';
@@ -50,6 +51,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../fork_support/wait_until.dart';
 import '../../../../helpers/core_test_provider_overrides.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../../helpers/open_test_device_database.dart';
 import '../../../../helpers/test_account_user_id.dart';
 import '../../../../helpers/test_l10n.dart';
 
@@ -113,7 +115,10 @@ class _RecordingAuthRepository extends Fake
   ForkTokenPersistOutcome? persistOutcome;
 
   @override
-  Future<void> persistRotatedToken(String token) async {
+  Future<void> persistRotatedToken({
+    required String userId,
+    required String token,
+  }) async {
     persistedTokens.add(token);
   }
 
@@ -846,13 +851,14 @@ void main() {
     'delayed password-change response after logout and same-user re-login does not overwrite newer token in ForkAuthRepository (F-136, F-169)',
     () async {
       final db.FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase device = openTestDeviceDatabase();
       final MapAuthTokenStorage tokenStorage = MapAuthTokenStorage();
       final _RecordingGatewayConnection gateway = _RecordingGatewayConnection();
       final Dio authDio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.test'))
         ..httpClientAdapter = _LogoutStubAdapter();
       final ForkAuthRepository authRepo = ForkAuthRepository(
         FluxerClient(authDio, baseUrl: 'https://api.fluxer.test'),
-        database,
+        device,
         tokenStorage,
         readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
       );
@@ -875,10 +881,7 @@ void main() {
 
       container.read(currentUserIdProvider.notifier).set('u1');
       await tokenStorage.saveToken(userId: 'u1', token: 'old-tok-u1');
-      await database.authSessionDao.saveSessionMetadata(
-        userId: 'u1',
-        username: 'alice',
-      );
+      await device.accountDao.saveTestAccount(userId: 'u1', username: 'alice');
       final ForkReplacementSessionOrigin origin =
           captureForkReplacementSessionOrigin(container);
 
@@ -1171,8 +1174,8 @@ void main() {
   test(
     'separate ForkAuthRepository instances sharing one AuthTokenStorage serialize user token writes so stale rotation cannot overwrite fresh login (F-136, F-169)',
     () async {
-      final db.FluxerDatabase database = openTestDatabase();
-      await database.authSessionDao.saveSessionMetadata(userId: 'u1');
+      final DeviceDatabase device = openTestDeviceDatabase();
+      await device.accountDao.saveTestAccount(userId: 'u1');
       final _DelayedAuthTokenStorage storage = _DelayedAuthTokenStorage();
       await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
 
@@ -1181,7 +1184,7 @@ void main() {
           Dio(BaseOptions(baseUrl: 'https://api.fluxer.test/v1')),
           baseUrl: 'https://api.fluxer.test/v1',
         ),
-        database,
+        device,
         storage,
         readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
       );
@@ -1193,7 +1196,7 @@ void main() {
             );
       final ForkAuthRepository repoB = ForkAuthRepository(
         FluxerClient(loginDio, baseUrl: 'https://api.fluxer.test/v1'),
-        database,
+        device,
         storage,
         readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
       );
@@ -1241,7 +1244,7 @@ void main() {
             );
       final ForkAuthRepository repoB2 = ForkAuthRepository(
         FluxerClient(loginDio2, baseUrl: 'https://api.fluxer.test/v1'),
-        database,
+        device,
         storage,
         readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
       );
@@ -1274,7 +1277,8 @@ void main() {
     'applyReplacementSessionInContainer persists after in-session forkRotateToken microtask race, tracks SudoInterceptor dispatched tokens across account switch, and aborts live mutation when storage rejects (F-173, F-183, F-186)',
     () async {
       final db.FluxerDatabase database = openTestDatabase();
-      await database.authSessionDao.saveSessionMetadata(userId: 'u1');
+      final DeviceDatabase device = openTestDeviceDatabase();
+      await device.accountDao.saveTestAccount(userId: 'u1');
       final MapAuthTokenStorage storage = MapAuthTokenStorage();
       await storage.saveToken(userId: 'u1', token: 'tok-1');
 
@@ -1283,7 +1287,7 @@ void main() {
           Dio(BaseOptions(baseUrl: 'https://api.fluxer.test/v1')),
           baseUrl: 'https://api.fluxer.test/v1',
         ),
-        database,
+        device,
         storage,
         readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
       );
@@ -1319,7 +1323,7 @@ void main() {
       container
           .read(fluxerAuthTokenProvider.notifier)
           .forkRotateToken('tok-2', issuerBaseUrl: 'https://api.fluxer.test');
-      unawaited(realAuthRepo.persistRotatedToken('tok-2'));
+      unawaited(realAuthRepo.persistRotatedToken(userId: 'u1', token: 'tok-2'));
 
       final bool appliedAfterRace = await applyReplacementSessionInContainer(
         container,
@@ -1359,7 +1363,10 @@ void main() {
                   'sudo-tok-2',
                   issuerBaseUrl: 'https://api.fluxer.test',
                 );
-            await realAuthRepo.persistRotatedToken('sudo-tok-2');
+            await realAuthRepo.persistRotatedToken(
+              userId: 'u1',
+              token: 'sudo-tok-2',
+            );
             return const <String, dynamic>{kSudoSsoReauthedKey: true};
           },
         ),
@@ -1691,25 +1698,23 @@ void main() {
   test(
     'overlapping persistRotatedToken and forkPersistSessionTokenForUser serialize without registration deadlock (F-173, F-192, F-202)',
     () async {
-      final db.FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase device = openTestDeviceDatabase();
       final _StrictStorageStub storage = _StrictStorageStub();
       final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.test'));
       final ForkAuthRepository authRepo = ForkAuthRepository(
         FluxerClient(dio, baseUrl: 'https://api.fluxer.test'),
-        database,
+        device,
         storage,
         readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
       );
 
-      await database.authSessionDao.saveSessionMetadata(
-        userId: 'u1',
-        username: 'alice',
-      );
+      await device.accountDao.saveTestAccount(userId: 'u1', username: 'alice');
       await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
       storage.yieldOnSave = true;
 
       final Future<void> activeRotateFuture = authRepo.persistRotatedToken(
-        'tok-2',
+        userId: 'u1',
+        token: 'tok-2',
       );
       final Future<ForkTokenPersistOutcome> sessionRotateFuture = authRepo
           .forkPersistSessionTokenForUser(
@@ -1730,12 +1735,13 @@ void main() {
     'gateway rotation queued behind paused password rotation inherits accepted token and wins storage and memory (F-194)',
     () async {
       final db.FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase device = openTestDeviceDatabase();
       final _DelayedAuthTokenStorage storage = _DelayedAuthTokenStorage();
       final _RecordingGatewayConnection gateway = _RecordingGatewayConnection();
       final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.test'));
       final ForkAuthRepository authRepo = ForkAuthRepository(
         FluxerClient(dio, baseUrl: 'https://api.fluxer.test'),
-        database,
+        device,
         storage,
         readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
       );
@@ -1756,10 +1762,7 @@ void main() {
       addTearDown(container.dispose);
 
       container.read(currentUserIdProvider.notifier).set('u1');
-      await database.authSessionDao.saveSessionMetadata(
-        userId: 'u1',
-        username: 'alice',
-      );
+      await device.accountDao.saveTestAccount(userId: 'u1', username: 'alice');
       await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
       final ForkReplacementSessionOrigin origin =
           captureForkReplacementSessionOrigin(container);
@@ -1799,12 +1802,13 @@ void main() {
     'stale SSO in-session token rotation rejects after same-user epoch bump (F-193)',
     () async {
       final db.FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase device = openTestDeviceDatabase();
       final MapAuthTokenStorage storage = MapAuthTokenStorage();
       final _RecordingGatewayConnection gateway = _RecordingGatewayConnection();
       final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.test'));
       final ForkAuthRepository authRepo = ForkAuthRepository(
         FluxerClient(dio, baseUrl: 'https://api.fluxer.test'),
-        database,
+        device,
         storage,
         readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
       );
@@ -1825,10 +1829,7 @@ void main() {
       addTearDown(container.dispose);
 
       container.read(currentUserIdProvider.notifier).set('u1');
-      await database.authSessionDao.saveSessionMetadata(
-        userId: 'u1',
-        username: 'alice',
-      );
+      await device.accountDao.saveTestAccount(userId: 'u1', username: 'alice');
       await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
       final ForkReplacementSessionOrigin ssoOrigin =
           captureForkReplacementSessionOrigin(container);
@@ -1854,20 +1855,17 @@ void main() {
   test(
     'removeStoredAccount serializes behind in-flight token rotation and leaves account deleted (F-204)',
     () async {
-      final db.FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase device = openTestDeviceDatabase();
       final _DelayedAuthTokenStorage storage = _DelayedAuthTokenStorage();
       final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.test'));
       final ForkAuthRepository authRepo = ForkAuthRepository(
         FluxerClient(dio, baseUrl: 'https://api.fluxer.test'),
-        database,
+        device,
         storage,
         readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
       );
 
-      await database.authSessionDao.saveSessionMetadata(
-        userId: 'u1',
-        username: 'alice',
-      );
+      await device.accountDao.saveTestAccount(userId: 'u1', username: 'alice');
       await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
 
       final Completer<void> readReached = Completer<void>();
@@ -1891,7 +1889,7 @@ void main() {
       expect(await persistFuture, ForkTokenPersistOutcome.persisted);
       await removeFuture;
       expect(await storage.readToken('u1'), isNull);
-      expect(await database.authSessionDao.getSession('u1'), isNull);
+      expect(await device.accountDao.getAccount('u1'), isNull);
     },
   );
 
@@ -1899,12 +1897,13 @@ void main() {
     'transient keystore read error preserves valid credential and retries cleanly while true mismatch rejects (F-205)',
     () async {
       final db.FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase device = openTestDeviceDatabase();
       final _StrictStorageStub storage = _StrictStorageStub();
       final _RecordingGatewayConnection gateway = _RecordingGatewayConnection();
       final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.test'));
       final ForkAuthRepository authRepo = ForkAuthRepository(
         FluxerClient(dio, baseUrl: 'https://api.fluxer.test'),
-        database,
+        device,
         storage,
         readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
       );
@@ -1925,10 +1924,7 @@ void main() {
       addTearDown(container.dispose);
 
       container.read(currentUserIdProvider.notifier).set('u1');
-      await database.authSessionDao.saveSessionMetadata(
-        userId: 'u1',
-        username: 'alice',
-      );
+      await device.accountDao.saveTestAccount(userId: 'u1', username: 'alice');
       await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
       final ForkReplacementSessionOrigin origin =
           captureForkReplacementSessionOrigin(container);
@@ -2181,23 +2177,24 @@ void main() {
     'storage retry backs off across multiple transient AuthTokenStorageException failures and persists after foreground switch (F-205, F-211)',
     () async {
       final db.FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase device = openTestDeviceDatabase();
       final _RecordingGatewayConnection gateway = _RecordingGatewayConnection();
       final _FlakyStrictStorageStub storage = _FlakyStrictStorageStub(
         failFirstSaves: 2,
       );
       await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
       await storage.saveToken(userId: 'u2', token: 'old-tok-u2');
-      await database.authSessionDao.saveSessionMetadata(
+      await device.accountDao.saveTestAccount(
         userId: 'u2',
         username: 'bob',
         discriminator: '0002',
       );
-      await database.authSessionDao.saveSessionMetadata(
+      await device.accountDao.saveTestAccount(
         userId: 'u1',
         username: 'alice',
         discriminator: '0001',
       );
-      await database.authSessionDao.touchSession('u1');
+      await device.accountDao.setActiveUserId('u1');
 
       final ProviderContainer container = ProviderContainer(
         overrides: coreTestProviderOverrides(
@@ -2213,7 +2210,7 @@ void main() {
             authRepositoryProvider.overrideWith(
               (Ref ref) => ForkAuthRepository(
                 FluxerClient(Dio(), baseUrl: 'https://api.fluxer.test'),
-                database,
+                device,
                 storage,
                 readInstanceSnapshot: () => const InstanceConfigSnapshot(
                   apiBaseUrl: 'https://api.fluxer.test',
@@ -2266,10 +2263,11 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final db.FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase device = openTestDeviceDatabase();
       final _RecordingGatewayConnection gateway = _RecordingGatewayConnection();
       final _DelayedAuthTokenStorage storage = _DelayedAuthTokenStorage();
       await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
-      await database.authSessionDao.saveSessionMetadata(
+      await device.accountDao.saveTestAccount(
         userId: 'u1',
         username: 'alice',
         discriminator: '0001',
@@ -2296,7 +2294,7 @@ void main() {
             authRepositoryProvider.overrideWith(
               (Ref ref) => ForkAuthRepository(
                 FluxerClient(Dio(), baseUrl: 'https://api.fluxer.test'),
-                database,
+                device,
                 storage,
                 readInstanceSnapshot: () => const InstanceConfigSnapshot(
                   apiBaseUrl: 'https://api.fluxer.test',
@@ -2353,10 +2351,11 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final db.FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase device = openTestDeviceDatabase();
       final _RecordingGatewayConnection gateway = _RecordingGatewayConnection();
       final _DelayedAuthTokenStorage storage = _DelayedAuthTokenStorage();
       await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
-      await database.authSessionDao.saveSessionMetadata(
+      await device.accountDao.saveTestAccount(
         userId: 'u1',
         username: 'alice',
         discriminator: '0001',
@@ -2383,7 +2382,7 @@ void main() {
             authRepositoryProvider.overrideWith(
               (Ref ref) => ForkAuthRepository(
                 FluxerClient(Dio(), baseUrl: 'https://api.fluxer.test'),
-                database,
+                device,
                 storage,
                 readInstanceSnapshot: () => const InstanceConfigSnapshot(
                   apiBaseUrl: 'https://api.fluxer.test',
@@ -2502,17 +2501,18 @@ void main() {
       addTearDown(() => debugForkStorageRetryDelayOverride = null);
 
       final db.FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase device = openTestDeviceDatabase();
       final _RecordingGatewayConnection gateway = _RecordingGatewayConnection();
       final _FlakyStrictStorageStub storage = _FlakyStrictStorageStub(
         failFirstSaves: 8,
       );
       await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
-      await database.authSessionDao.saveSessionMetadata(
+      await device.accountDao.saveTestAccount(
         userId: 'u1',
         username: 'alice',
         discriminator: '0001',
       );
-      await database.authSessionDao.touchSession('u1');
+      await device.accountDao.setActiveUserId('u1');
 
       final ProviderContainer container = ProviderContainer(
         overrides: coreTestProviderOverrides(
@@ -2528,7 +2528,7 @@ void main() {
             authRepositoryProvider.overrideWith(
               (Ref ref) => ForkAuthRepository(
                 FluxerClient(Dio(), baseUrl: 'https://api.fluxer.test'),
-                database,
+                device,
                 storage,
                 readInstanceSnapshot: () => const InstanceConfigSnapshot(
                   apiBaseUrl: 'https://api.fluxer.test',
