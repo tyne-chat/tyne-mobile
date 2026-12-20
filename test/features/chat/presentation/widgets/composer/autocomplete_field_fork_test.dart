@@ -17,7 +17,6 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
-import 'package:fluxer_app/features/chat/data/channel_persona_mention_cache.dart';
 import 'package:fluxer_app/features/chat/domain/composer_slash_command.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/autocomplete_field.dart';
@@ -179,8 +178,6 @@ void main() {
   setUp(() {
     gateway = _QuietGatewayConnection();
     addTearDown(gateway.dispose);
-    ChannelPersonaMentionCache.instance.clear();
-    addTearDown(ChannelPersonaMentionCache.instance.clear);
     database = openTestDatabase();
     api = _MentionApi(<Map<String, Object?>>[_fox]);
   });

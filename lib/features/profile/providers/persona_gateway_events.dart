@@ -33,7 +33,7 @@ void handlePersonaGatewayEvent(
   final String? guildId = (data is Map && data['guild_id'] != null)
       ? data['guild_id'].toString()
       : null;
-  ChannelPersonaMentionCache.instance.invalidate(guildId);
+  ref.read(channelPersonaMentionCacheProvider).invalidate(guildId);
 
   if (eventType == 'GUILD_PERSONAS_DIRTY') {
     if (data is Map) {

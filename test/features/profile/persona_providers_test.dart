@@ -131,14 +131,15 @@ void main() {
   });
 
   group('MyPersonasNotifier', () {
-    test('upsertPersona, removePersona, and reset modify state in memory', () {
+    test('upsertPersona and removePersona modify state in memory', () async {
       final dio = _createMockDio();
       final container = ProviderContainer(
         overrides: [fluxerDioProvider.overrideWithValue(dio)],
       );
       addTearDown(container.dispose);
 
-      final notifier = container.read(myPersonasProvider.notifier)..reset();
+      final notifier = container.read(myPersonasProvider.notifier);
+      await notifier.reloadSilently();
       expect(container.read(myPersonasProvider).asData?.value, isEmpty);
 
       const p1 = Persona(id: 'p1', name: 'Alice');
@@ -158,9 +159,6 @@ void main() {
 
       final p2Deleted = p2.copyWith(deletedAt: DateTime.utc(2026, 9, 25));
       notifier.upsertPersona(p2Deleted);
-      expect(container.read(myPersonasProvider).asData?.value, isEmpty);
-
-      notifier.reset();
       expect(container.read(myPersonasProvider).asData?.value, isEmpty);
     });
   });
@@ -224,8 +222,7 @@ void main() {
       addTearDown(container.dispose);
       final notifier = container.read(myPersonasProvider.notifier);
       // Let the initial load against the mock client finish first.
-      await pumpEventQueue();
-      notifier.reset();
+      await notifier.reloadSilently();
       for (final (id, name) in [
         ('p1', 'mallory'),
         ('p2', 'Zed'),
@@ -327,15 +324,14 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final notifier = container.read(personaSettingsProvider.notifier)
-        ..updateFromGateway({
-          'user_id': 'u100',
-          'active_persona_mode': 'last',
-          'active_persona_id': 'p200',
-          'is_latched': true,
-          'display_tag_text': 'Wonderland',
-          'display_tag_icon': 'c3c3c3c3',
-        });
+      container.read(personaSettingsProvider.notifier).updateFromGateway({
+        'user_id': 'u100',
+        'active_persona_mode': 'last',
+        'active_persona_id': 'p200',
+        'is_latched': true,
+        'display_tag_text': 'Wonderland',
+        'display_tag_icon': 'c3c3c3c3',
+      });
 
       final settings = container.read(personaSettingsProvider).asData?.value;
       expect(settings, isNotNull);
@@ -349,16 +345,6 @@ void main() {
       final tag = container.read(systemDisplayTagProvider);
       expect(tag.text, 'Wonderland');
       expect(tag.iconUrl, 'c3c3c3c3');
-
-      notifier.reset();
-      final resetSettings = container
-          .read(personaSettingsProvider)
-          .asData
-          ?.value;
-      expect(resetSettings, isNotNull);
-      expect(resetSettings!.userId, '');
-      expect(resetSettings.activePersonaMode, 'manual');
-      expect(resetSettings.isLatched, isFalse);
     });
   });
 

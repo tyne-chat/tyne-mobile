@@ -76,8 +76,10 @@ Channel forkDmThreadParentChannel({
 // mark and the DM header ask it before anything reads the database, so
 // screens without DM threads (and upstream's tests) never open a query for
 // them. READY fills it from the stored threads, the thread events keep it up
-// to date. Thread ids are unique across accounts, so it is not per account;
-// READY of another account replaces it.
+// to date. Thread ids are unique across accounts, so the accounts loaded share
+// it, and an account's READY replaces only the threads of its own DMs. In a DM
+// two loaded accounts are both in, that drops a thread only the other follows,
+// until an event or a fetch names it again.
 final ValueNotifier<Map<String, String>> _dmThreadParents =
     ValueNotifier<Map<String, String>>(const <String, String>{});
 
@@ -92,12 +94,21 @@ String? forkDmThreadParentOf(String threadId) =>
 bool forkDmHasKnownThreads(String dmId) =>
     _dmThreadParents.value.containsValue(dmId);
 
-/// Replaces the index with [threads] (thread id to DM id).
-void forkReplaceDmThreadIndex(Map<String, String> threads) {
-  if (mapEquals(threads, _dmThreadParents.value)) {
+/// Replaces the known threads of [dmIds], the DMs of one account, with
+/// [threads] (thread id to DM id).
+void forkReplaceDmThreadIndex(
+  Map<String, String> threads, {
+  required Set<String> dmIds,
+}) {
+  final Map<String, String> next = <String, String>{
+    for (final MapEntry<String, String> known in _dmThreadParents.value.entries)
+      if (!dmIds.contains(known.value)) known.key: known.value,
+    ...threads,
+  };
+  if (mapEquals(next, _dmThreadParents.value)) {
     return;
   }
-  _dmThreadParents.value = Map<String, String>.unmodifiable(threads);
+  _dmThreadParents.value = Map<String, String>.unmodifiable(next);
 }
 
 /// Records that [threadId] is a thread in the DM [dmId].

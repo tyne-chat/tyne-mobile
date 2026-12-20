@@ -67,8 +67,8 @@ use them and parses every shape by hand.
   entries of the 50 channels loaded last (`snapshotChats`), and the summary. `main.dart` loads the
   preferences at start (`preloadSignalBarSnapshots`), so the providers read the copy synchronously as
   they are built and a strip draws it on its first frame. `signalBarSnapshotWriterProvider` (started
-  by the first strip) writes it a second after a change, once per burst. Sign-out drops it
-  (`AccountManager.signOut`); an account switch keeps each account's own. An unreadable copy is
+  by the first strip) writes it a second after a change, once per burst. Sign-out and
+  "Remove account" drop it (`forkForgetAccountOnDevice`); an account switch keeps each account's own. An unreadable copy is
   ignored.
 - `SignalEntry` keeps the user's id, `username`, `global_name` and avatar hash, and the persona's id,
   name and avatar hash, parsed by hand with hard casts. `applySignalUpdate` replaces an account's

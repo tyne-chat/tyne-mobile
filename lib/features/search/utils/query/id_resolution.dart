@@ -30,10 +30,10 @@ String? resolveSearchUserId(
   }
   if (!_userTagPattern.hasMatch(trimmed) &&
       !_bareUsernamePattern.hasMatch(trimmed)) {
-    return resolvePersonaSearchName(trimmed);
+    return _resolvePersona(trimmed, context);
   }
   return context.resolveUserByTag?.call(trimmed) ??
-      resolvePersonaSearchName(trimmed);
+      _resolvePersona(trimmed, context);
 }
 
 String? resolveSearchChannelId(
@@ -51,3 +51,10 @@ String? resolveSearchChannelId(
   }
   return context.resolveChannelByName?.call(trimmed);
 }
+
+// Fork: a name no account has may be a persona's (tyne-chat/tyne#46).
+String? _resolvePersona(String name, SearchParseContext context) =>
+    resolvePersonaSearchName(
+      name,
+      known: context.knownPersonas?.call() ?? const <Map<String, dynamic>>[],
+    );

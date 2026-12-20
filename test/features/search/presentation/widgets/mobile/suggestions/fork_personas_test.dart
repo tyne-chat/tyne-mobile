@@ -19,31 +19,28 @@ class _NoNetwork extends Interceptor {
 }
 
 void main() {
-  setUp(() {
-    ChannelPersonaMentionCache.instance.setChannelPersonas(
-      'c1',
-      <Map<String, dynamic>>[
-        <String, dynamic>{
-          'id': '501',
-          'name': 'Ash',
-          'visibility': 'public',
-          'use_count': 0,
-          'owner_user_id': '700',
-          'owner_username': 'alice',
-        },
-      ],
-    );
-  });
-
-  tearDown(ChannelPersonaMentionCache.instance.clear);
-
   Widget suggestions({
     required String query,
     required ValueChanged<SearchToken> onPick,
   }) {
     final Dio dio = Dio()..interceptors.add(_NoNetwork());
     return pumpFluxerApp(
-      overrides: [fluxerDioProvider.overrideWithValue(dio)],
+      overrides: [
+        fluxerDioProvider.overrideWithValue(dio),
+        channelPersonaMentionCacheProvider.overrideWithValue(
+          ChannelPersonaMentionCache()
+            ..setChannelPersonas('c1', <Map<String, dynamic>>[
+              <String, dynamic>{
+                'id': '501',
+                'name': 'Ash',
+                'visibility': 'public',
+                'use_count': 0,
+                'owner_user_id': '700',
+                'owner_username': 'alice',
+              },
+            ]),
+        ),
+      ],
       child: Scaffold(
         body: ListView(
           children: <Widget>[

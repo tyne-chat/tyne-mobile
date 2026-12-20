@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/profile/domain/persona_name_search.dart';
 
 double calculatePersonaFrecencyScore({
@@ -109,12 +110,10 @@ class _ChannelPersonaMentionCacheEntry {
           ChannelPersonaMentionCache.ttl;
 }
 
+/// The persona lists the server answered `@` with, per channel. They hold the
+/// account's own private personas with their use counts, so each account has
+/// its own ([channelPersonaMentionCacheProvider], tyne-chat/tyne#1299).
 class ChannelPersonaMentionCache {
-  ChannelPersonaMentionCache._();
-
-  static final ChannelPersonaMentionCache instance =
-      ChannelPersonaMentionCache._();
-
   static const Duration ttl = Duration(minutes: 15);
 
   final Map<String, _ChannelPersonaMentionCacheEntry> _cache =
@@ -375,3 +374,8 @@ class ChannelPersonaMentionCache {
     }
   }
 }
+
+final Provider<ChannelPersonaMentionCache> channelPersonaMentionCacheProvider =
+    Provider<ChannelPersonaMentionCache>(
+      (Ref ref) => ChannelPersonaMentionCache(),
+    );

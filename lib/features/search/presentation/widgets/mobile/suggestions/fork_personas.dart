@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/features/chat/data/channel_persona_mention_cache.dart';
 import 'package:fluxer_app/features/chat/data/persona_search_ids.dart';
 import 'package:fluxer_app/features/search/domain/active_filter.dart';
 import 'package:fluxer_app/features/search/domain/token.dart';
@@ -103,6 +104,7 @@ class _ChannelSearchPersonaSuggestionsState
     final String query = widget.query.trim();
     final List<PersonaSearchSuggestion> personas =
         await fetchPersonaSearchSuggestions(
+          cache: ref.read(channelPersonaMentionCacheProvider),
           dio: ref.read(fluxerDioProvider),
           channelId: widget.channelId,
           guildId: widget.guildId,
