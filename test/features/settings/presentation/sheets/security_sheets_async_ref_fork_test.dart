@@ -1731,6 +1731,76 @@ void main() {
     },
   );
 
+  // Each loaded account has a container, a repository and a token storage of
+  // its own; they share the device database (tyne-chat/tyne#1299).
+  test("a new token is stored although the account's container closes while "
+      'the server answers', () async {
+    final DeviceDatabase device = openTestDeviceDatabase();
+    final _StrictStorageStub storage = _StrictStorageStub();
+    final ProviderContainer container = ProviderContainer(
+      overrides: coreTestProviderOverrides(
+        database: openTestDatabase(),
+        extra: [
+          currentUserIdProvider.overrideWith(_MutableCurrentUserId.new),
+          fluxerBaseUrlProvider.overrideWithValue('https://api.fluxer.test'),
+          fluxerAuthTokenProvider.overrideWith(
+            _EpochTrackingAuthTokenNotifier.new,
+          ),
+          gatewayConnectionProvider.overrideWithValue(
+            _RecordingGatewayConnection(),
+          ),
+          authRepositoryProvider.overrideWithValue(
+            _authRepository(device, storage),
+          ),
+        ],
+      ),
+    );
+    addTearDown(container.dispose);
+    container.read(currentUserIdProvider.notifier).set('u1');
+    await device.accountDao.saveTestAccount(userId: 'u1', username: 'alice');
+    await storage.saveToken(userId: 'u1', token: 'old-tok-u1');
+    final ForkReplacementSessionOrigin origin =
+        captureForkReplacementSessionOrigin(container);
+
+    container.dispose();
+    final bool shown = await applyReplacementSessionInContainer(
+      container,
+      token: 'new-tok-u1',
+      authSessionIdHash: 'hash',
+      forkOrigin: origin,
+    );
+
+    expect(shown, isFalse, reason: 'nothing is left to show it to');
+    expect(await storage.readToken('u1'), 'new-tok-u1');
+  });
+
+  test('two repositories on one device take turns with an account', () async {
+    final DeviceDatabase device = openTestDeviceDatabase();
+    final MapAuthTokenStorage tokens = MapAuthTokenStorage();
+    final _SharedTokens first = _SharedTokens(tokens);
+    final _SharedTokens second = _SharedTokens(tokens);
+    await device.accountDao.saveTestAccount(userId: 'u1', username: 'alice');
+    await tokens.saveToken(userId: 'u1', token: 'old-tok-u1');
+    first.saveGate = Completer<void>();
+
+    final Future<void> rotation = _authRepository(
+      device,
+      first,
+    ).persistRotatedToken(userId: 'u1', token: 'new-tok-u1');
+    await waitUntil(() => first.saves == 1, 'the first repository to save');
+    final Future<void> removal = _authRepository(
+      device,
+      second,
+    ).removeStoredAccount('u1');
+    await pumpEventQueue();
+    expect(second.deletes, 0, reason: 'it waits for the save');
+
+    first.saveGate!.complete();
+    await Future.wait<void>(<Future<void>>[rotation, removal]);
+
+    expect(await tokens.readToken('u1'), isNull);
+  });
+
   test(
     'gateway rotation queued behind paused password rotation inherits accepted token and wins storage and memory (F-194)',
     () async {
@@ -2611,6 +2681,49 @@ class _DelayedAuthTokenStorage extends MapAuthTokenStorage {
       }
     }
     await super.saveToken(userId: userId, token: token);
+  }
+}
+
+ForkAuthRepository _authRepository(
+  DeviceDatabase device,
+  AuthTokenStorage storage,
+) => ForkAuthRepository(
+  FluxerClient(
+    Dio(BaseOptions(baseUrl: 'https://api.fluxer.test')),
+    baseUrl: 'https://api.fluxer.test',
+  ),
+  device,
+  storage,
+  readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
+);
+
+/// One of several storages over the same tokens, as each account's container
+/// has its own over the device's secure storage.
+class _SharedTokens extends Fake implements AuthTokenStorage {
+  _SharedTokens(this._tokens);
+
+  final MapAuthTokenStorage _tokens;
+  Completer<void>? saveGate;
+  int saves = 0;
+  int deletes = 0;
+
+  @override
+  Future<String?> readToken(String userId) => _tokens.readToken(userId);
+
+  @override
+  Future<void> saveToken({
+    required String userId,
+    required String token,
+  }) async {
+    saves++;
+    await saveGate?.future;
+    await _tokens.saveToken(userId: userId, token: token);
+  }
+
+  @override
+  Future<void> deleteToken(String userId) {
+    deletes++;
+    return _tokens.deleteToken(userId);
   }
 }
 
