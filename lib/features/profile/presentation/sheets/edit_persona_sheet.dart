@@ -455,21 +455,45 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
   /// Whether the persona's own fields changed. Its groups are another request
   /// (tyne-chat/tyne#829): a save that changes only them does not send the
   /// persona, which would tell every community it changed.
-  bool get _personaFieldsChanged {
-    if (_nameController.text.trim() != _initialName ||
-        !_sameAliases(_aliases, _initialAliases) ||
-        _pronounsController.text.trim() != _initialPronouns ||
-        _bioController.text.trim() != _initialBio ||
-        _avatarHash != _initialAvatarHash ||
-        _bannerHash != _initialBannerHash ||
+  bool get _personaFieldsChanged => _changedPersonaFields.isNotEmpty;
+
+  /// The persona's fields changed here, against the persona as the sheet
+  /// opened it. Save sends only these: the others may have been changed on
+  /// another device since, and sending them as they were would put those
+  /// changes back (tyne-chat/tyne#1268).
+  Set<_PersonaField> get _changedPersonaFields {
+    final changed = <_PersonaField>{};
+    if (_nameController.text.trim() != _initialName) {
+      changed.add(_PersonaField.name);
+    }
+    if (!_sameAliases(_aliases, _initialAliases)) {
+      changed.add(_PersonaField.aliases);
+    }
+    if (_pronounsController.text.trim() != _initialPronouns) {
+      changed.add(_PersonaField.pronouns);
+    }
+    if (_bioController.text.trim() != _initialBio) {
+      changed.add(_PersonaField.bio);
+    }
+    if (_avatarHash != _initialAvatarHash ||
         _pendingAvatar != null ||
-        _pendingBanner != null ||
-        _color != _initialColor ||
-        _avatarColor != _initialAvatarColor ||
-        _visibility != _initialVisibility ||
-        _mentionableBy != _initialMentionableBy ||
-        _autoTagDisabled != _initialAutoTagDisabled) {
-      return true;
+        _avatarColor != _initialAvatarColor) {
+      changed.add(_PersonaField.avatar);
+    }
+    if (_bannerHash != _initialBannerHash || _pendingBanner != null) {
+      changed.add(_PersonaField.banner);
+    }
+    if (_color != _initialColor) {
+      changed.add(_PersonaField.color);
+    }
+    if (_visibility != _initialVisibility) {
+      changed.add(_PersonaField.visibility);
+    }
+    if (_mentionableBy != _initialMentionableBy) {
+      changed.add(_PersonaField.mentionableBy);
+    }
+    if (_autoTagDisabled != _initialAutoTagDisabled) {
+      changed.add(_PersonaField.autoTagDisabled);
     }
 
     final currentTags = _tagControllers
@@ -479,30 +503,28 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
     final initialTags = _initialTags
         .where((t) => t.prefix.isNotEmpty || t.suffix.isNotEmpty)
         .toList();
+    bool tagsChanged = currentTags.length != initialTags.length;
+    for (int i = 0; !tagsChanged && i < currentTags.length; i++) {
+      tagsChanged =
+          currentTags[i].prefix != initialTags[i].prefix ||
+          currentTags[i].suffix != initialTags[i].suffix;
+    }
+    if (tagsChanged) {
+      changed.add(_PersonaField.tags);
+    }
 
-    if (currentTags.length != initialTags.length) {
-      return true;
-    }
-    for (int i = 0; i < currentTags.length; i++) {
-      if (currentTags[i].prefix != initialTags[i].prefix ||
-          currentTags[i].suffix != initialTags[i].suffix) {
-        return true;
-      }
-    }
-
-    if (_signatureEmojis.length != _initialSignatureEmojis.length) {
-      return true;
-    }
-    for (int i = 0; i < _signatureEmojis.length; i++) {
-      if (!_signatureEmojis[i].matches(
+    bool emojisChanged =
+        _signatureEmojis.length != _initialSignatureEmojis.length;
+    for (int i = 0; !emojisChanged && i < _signatureEmojis.length; i++) {
+      emojisChanged = !_signatureEmojis[i].matches(
         emojiName: _initialSignatureEmojis[i].name,
         emojiId: _initialSignatureEmojis[i].id,
-      )) {
-        return true;
-      }
+      );
     }
-
-    return false;
+    if (emojisChanged) {
+      changed.add(_PersonaField.signatureEmojis);
+    }
+    return changed;
   }
 
   void _startDraft() {
@@ -1251,7 +1273,8 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
     }
 
     // Read before the images are stored, which clears the pending ones.
-    final bool personaChanged = widget.persona == null || _personaFieldsChanged;
+    final Set<_PersonaField> changed = _changedPersonaFields;
+    final bool personaChanged = widget.persona == null || changed.isNotEmpty;
     final ProviderContainer container = ProviderScope.containerOf(
       context,
       listen: false,
@@ -1299,9 +1322,13 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
         // Only the groups changed: the persona is not sent.
         result = widget.persona!;
       } else if (widget.persona != null) {
+        // Only the fields changed here (tyne-chat/tyne#1268).
         final Response<dynamic> response = await dio.patch<dynamic>(
           '/users/@me/personas/${widget.persona!.id}',
-          data: payload,
+          data: <String, dynamic>{
+            for (final _PersonaField field in changed)
+              for (final String key in field.keys) key: payload[key],
+          },
         );
         final dynamic data = response.data;
         if (data is Map<String, dynamic>) {
@@ -2347,4 +2374,25 @@ class _EditPersonaBodyState extends ConsumerState<_EditPersonaBody> {
       child: form,
     );
   }
+}
+
+/// A persona field as the editor saves it, with the keys it is sent under:
+/// the avatar goes with its colour, the tags as one list (tyne-chat/tyne#1268).
+enum _PersonaField {
+  name(['name']),
+  aliases(['aliases']),
+  pronouns(['pronouns']),
+  bio(['bio']),
+  avatar(['avatar_hash', 'avatar_color']),
+  banner(['banner_hash']),
+  color(['color']),
+  visibility(['visibility']),
+  mentionableBy(['mentionable_by']),
+  autoTagDisabled(['auto_tag_disabled']),
+  tags(['persona_tags']),
+  signatureEmojis(['signature_emojis']);
+
+  const _PersonaField(this.keys);
+
+  final List<String> keys;
 }
