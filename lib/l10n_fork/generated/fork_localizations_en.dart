@@ -1604,6 +1604,10 @@ class ForkLocalizationsEn extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Restored unsaved changes ($time), without the new pictures.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Open channels and DMs in tabs, and keep several accounts signed in at once, on Tyne and on other instances.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3206,6 +3210,10 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Restored unsaved changes ($time), without the new pictures.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Open channels and DMs in tabs, and keep several accounts signed in at once, on Tyne and on other instances.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4808,4 +4816,8 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Restored unsaved changes ($time), without the new pictures.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Open channels and DMs in tabs, and keep several accounts signed in at once, on Tyne and on other instances.';
 }

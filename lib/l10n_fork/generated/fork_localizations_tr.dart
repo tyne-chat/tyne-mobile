@@ -1608,4 +1608,8 @@ class ForkLocalizationsTr extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Kaydedilmemiş değişiklikler geri yüklendi ($time), yeni resimler hariç.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Kanalları ve DM\'leri sekmelerde açın; Tyne\'da ve diğer kurulumlarda aynı anda birden fazla hesapta oturumunuz açık kalsın.';
 }

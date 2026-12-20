@@ -420,5 +420,6 @@
     "discardChangesKeepEditing": "o awen ante",
     "discardChangesConfirm": "o weka e ante",
     "personaDraftRestored": "ante pi awen ala li kama sin ({time}).",
-    "personaDraftRestoredWithoutPictures": "ante pi awen ala li kama sin ({time}). sitelen sin li kama ala sin."
+    "personaDraftRestoredWithoutPictures": "ante pi awen ala li kama sin ({time}). sitelen sin li kama ala sin.",
+    "tabsSettingDescriptionTyne": "o open e tomo toki e toki tu lon lipu poki, o awen lon sijelo mute lon tenpo sama, lon ilo Tyne en lon ma ilo ante."
 }

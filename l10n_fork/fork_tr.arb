@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Düzenlemeye devam et",
     "discardChangesConfirm": "Değişiklikleri at",
     "personaDraftRestored": "Kaydedilmemiş değişiklikler geri yüklendi ({time}).",
-    "personaDraftRestoredWithoutPictures": "Kaydedilmemiş değişiklikler geri yüklendi ({time}), yeni resimler hariç."
+    "personaDraftRestoredWithoutPictures": "Kaydedilmemiş değişiklikler geri yüklendi ({time}), yeni resimler hariç.",
+    "tabsSettingDescriptionTyne": "Kanalları ve DM'leri sekmelerde açın; Tyne'da ve diğer kurulumlarda aynı anda birden fazla hesapta oturumunuz açık kalsın."
 }

@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "להמשיך לערוך",
     "discardChangesConfirm": "ביטול השינויים",
     "personaDraftRestored": "השינויים שלא נשמרו שוחזרו ({time}).",
-    "personaDraftRestoredWithoutPictures": "השינויים שלא נשמרו שוחזרו ({time}), בלי התמונות החדשות."
+    "personaDraftRestoredWithoutPictures": "השינויים שלא נשמרו שוחזרו ({time}), בלי התמונות החדשות.",
+    "tabsSettingDescriptionTyne": "פתחו ערוצים והודעות ישירות בכרטיסיות, והישארו מחוברים לכמה חשבונות בו־זמנית, ב־Tyne ובמופעים אחרים."
 }

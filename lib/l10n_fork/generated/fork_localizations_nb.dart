@@ -1615,4 +1615,8 @@ class ForkLocalizationsNb extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Ulagrede endringer er gjenopprettet ($time), uten de nye bildene.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Åpne kanaler og DM-er i faner, og vær logget inn på flere kontoer samtidig, på Tyne og på andre instanser.';
 }

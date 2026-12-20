@@ -1619,4 +1619,8 @@ class ForkLocalizationsNl extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Niet-opgeslagen wijzigingen teruggezet ($time), zonder de nieuwe afbeeldingen.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Open kanalen en DM\'s in tabbladen en blijf met meerdere accounts tegelijk ingelogd, op Tyne en op andere instanties.';
 }

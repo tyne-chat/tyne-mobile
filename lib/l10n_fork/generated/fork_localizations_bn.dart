@@ -1616,4 +1616,8 @@ class ForkLocalizationsBn extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'সেভ না করা পরিবর্তনগুলো ফিরিয়ে আনা হয়েছে ($time), নতুন ছবিগুলো ছাড়া।';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'চ্যানেল ও DM ট্যাবে খুলুন, আর Tyne ও অন্যান্য ইনস্ট্যান্সে একসঙ্গে একাধিক অ্যাকাউন্টে সাইন ইন থাকুন।';
 }
