@@ -1615,4 +1615,8 @@ class ForkLocalizationsHe extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'השינויים שלא נשמרו שוחזרו ($time), בלי התמונות החדשות.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'פתחו ערוצים והודעות ישירות בכרטיסיות, והישארו מחוברים לכמה חשבונות בו־זמנית, ב־Tyne ובמופעים אחרים.';
 }

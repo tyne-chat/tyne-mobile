@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Vazhdo redaktimin",
     "discardChangesConfirm": "Hidh poshtë ndryshimet",
     "personaDraftRestored": "Ndryshimet e paruajtura u rikthyen ({time}).",
-    "personaDraftRestoredWithoutPictures": "Ndryshimet e paruajtura u rikthyen ({time}), pa fotot e reja."
+    "personaDraftRestoredWithoutPictures": "Ndryshimet e paruajtura u rikthyen ({time}), pa fotot e reja.",
+    "tabsSettingDescriptionTyne": "Hap kanalet dhe mesazhet e drejtpërdrejta në skeda dhe mbaj disa llogari të hapura njëherësh, në Tyne dhe në instanca të tjera."
 }

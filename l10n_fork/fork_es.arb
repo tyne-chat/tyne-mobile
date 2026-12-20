@@ -419,5 +419,6 @@
     "discardChangesKeepEditing": "Seguir editando",
     "discardChangesConfirm": "Descartar cambios",
     "personaDraftRestored": "Se han recuperado los cambios sin guardar ({time}).",
-    "personaDraftRestoredWithoutPictures": "Se han recuperado los cambios sin guardar ({time}), sin las imágenes nuevas."
+    "personaDraftRestoredWithoutPictures": "Se han recuperado los cambios sin guardar ({time}), sin las imágenes nuevas.",
+    "tabsSettingDescriptionTyne": "Abre canales y mensajes directos en pestañas y mantén varias cuentas con la sesión iniciada a la vez, en Tyne y en otras instancias."
 }
