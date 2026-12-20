@@ -918,3 +918,8 @@ void main() {
     );
   });
 }
+
+// Fork: what the single database of versions up to v1.2.41 also held, for
+// fork_schema_test.dart and split_migration_fork_test.dart.
+// ignore: unreachable_from_main // Fork: used by the two tests above.
+const List<String> forkSharedDeviceTables = _sharedDeviceTables;

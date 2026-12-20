@@ -6,6 +6,8 @@ import 'package:fluxer_app/features/chat/domain/message.dart'
     show MessageDeliveryState;
 import 'package:sqlite3/sqlite3.dart';
 
+import 'fluxer_database_migration_test.dart' hide main;
+
 const List<String> _personaColumns = <String>[
   'persona_id',
   'persona_name',
@@ -69,8 +71,33 @@ void _dropPersonaColumns(Database raw) {
   }
 }
 
+/// Marks a current database as left at [version], from before upstream gave
+/// each account a file of its own (its step 122): the device's tables were in
+/// it too.
+void _setVersion(Database raw, int version) {
+  assert(version <= kLastSharedSchemaVersion, 'the tables are out by then');
+  forkSharedDeviceTables.forEach(raw.execute);
+  raw
+    ..execute('DROP TABLE account_meta')
+    ..execute('PRAGMA user_version = $version');
+}
+
+/// Opens [raw] as the app does: a file from before the split first as the
+/// single database (`split_migration.dart`), then as the account's.
 Future<int> _open(Database raw) async {
-  final FluxerDatabase db = FluxerDatabase.forTesting(
+  final int from =
+      raw.select('PRAGMA user_version').single['user_version'] as int;
+  if (from > 0 && from <= kLastSharedSchemaVersion) {
+    await _openOnce(raw, FluxerDatabase.beforeSplit);
+  }
+  return await _openOnce(raw, FluxerDatabase.forTesting);
+}
+
+Future<int> _openOnce(
+  Database raw,
+  FluxerDatabase Function(drift.QueryExecutor) build,
+) async {
+  final FluxerDatabase db = build(
     NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
   );
   // Any statement forces the lazy open.
@@ -159,7 +186,7 @@ void main() {
       addTearDown(raw.close);
       final int version = await _open(raw);
       _dropPersonaColumns(raw);
-      raw.execute('PRAGMA user_version = 67');
+      _setVersion(raw, 67);
 
       await _open(raw);
 
@@ -184,7 +211,7 @@ void main() {
       for (final String column in _themeStudioColumns) {
         raw.execute('ALTER TABLE user_preferences DROP COLUMN $column');
       }
-      raw.execute('PRAGMA user_version = 92');
+      _setVersion(raw, 92);
 
       await _open(raw);
 
@@ -215,9 +242,10 @@ void main() {
       for (final String column in _themeStudioColumns) {
         raw.execute('ALTER TABLE user_preferences DROP COLUMN $column');
       }
-      raw.execute('PRAGMA user_version = 92');
+      _setVersion(raw, 92);
       expect(_hasTable(raw, 'thread_members'), isFalse);
 
+      await _open(raw);
       final FluxerDatabase db = FluxerDatabase.forTesting(
         NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
       );
@@ -428,7 +456,7 @@ void main() {
         'plain': 'hello',
       });
       withoutKnownPersonas(raw);
-      raw.execute('PRAGMA user_version = 97');
+      _setVersion(raw, 97);
 
       await _open(raw);
 
@@ -497,7 +525,7 @@ void main() {
       final Database raw = sqlite3.openInMemory();
       addTearDown(raw.close);
       await _open(raw);
-      raw.execute('PRAGMA user_version = 97');
+      _setVersion(raw, 97);
 
       await _open(raw);
 
