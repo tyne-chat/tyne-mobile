@@ -246,6 +246,7 @@ Future<void> forkApplyReadyDmThreads(
     listedIds: listed,
   );
   for (final String threadId in stale) {
+    forkForgetDmThread(threadId);
     handler.readStateWriteBatcher?.discard(threadId);
     handler.messageMentionContextCache?.invalidateChannel(threadId);
   }
@@ -263,12 +264,17 @@ Future<void> forkApplyReadyDmThreads(
 
 /// Fills the in-memory index of DM threads from the stored ones.
 Future<void> _indexStoredDmThreads(db.FluxerDatabase database) async {
-  forkReplaceDmThreadIndex(<String, String>{
-    for (final db.Channel row in await database.threadDao.getThreadsForGuild(
-      forkDmThreadGuildKey,
-    ))
-      if (row.parentId case final String parentId) row.id: parentId,
-  });
+  final List<db.Channel> threads = await database.threadDao.getThreadsForGuild(
+    forkDmThreadGuildKey,
+  );
+  final List<db.DmChannel> dms = await database.dmChannelDao.getDmChannels();
+  forkReplaceDmThreadIndex(
+    <String, String>{
+      for (final db.Channel row in threads)
+        if (row.parentId case final String parentId) row.id: parentId,
+    },
+    dmIds: <String>{for (final db.DmChannel dm in dms) dm.id},
+  );
 }
 
 Iterable<Map<String, dynamic>> _maps(Object? list) =>
