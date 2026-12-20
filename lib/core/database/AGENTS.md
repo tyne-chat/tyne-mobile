@@ -1,34 +1,39 @@
 # The local database
 
-The app keeps the signed-in account's data in one SQLite file through Drift: users, servers, channels,
-messages, members, read states, settings, plus a few device tables (stored sessions, push registrations,
-recent instances). Screens read it through DAO `watch*` streams; the gateway handler, the repositories
-and the write batchers write it. This is upstream's design. The fork adds a persona cache table and
-persona columns, without schema versions of its own.
+The app keeps each account's data in an SQLite file of its own through Drift (`FluxerDatabase`): users,
+servers, channels, messages, members, read states, settings. What belongs to the device is in one more
+file (`DeviceDatabase`, in `device/`): the stored accounts, push registrations, recent instances, local
+settings. Versions up to v1.2.41 kept everything in a single file, which upstream's `split_migration.dart`
+takes apart on the first start. Screens read through DAO `watch*` streams; the gateway handler, the
+repositories and the write batchers write. This is upstream's design. The fork adds a persona cache table
+and persona columns, without schema versions of its own.
 
 ## Where things are
 
 | Concern | File |
 |---|---|
-| Tables, DAOs, migration steps, clear helpers | `fluxer_database.dart` (`FluxerDatabase`) |
+| An account's tables, DAOs and migration steps | `fluxer_database.dart` (`FluxerDatabase`) |
+| The device's | `device/device_database.dart` (`DeviceDatabase`) |
+| The one-time split of the old single file | `split_migration.dart` |
 | One table or one DAO | `tables/`, `daos/` |
 | Opening the file (background isolate, read pool), pragmas | `sqlite_connection.dart`, `sqlite_pragmas.dart` |
 | Cancellation-safe streams (every `watch*` ends with it) | `drift_stream_utils.dart` |
 | The fork's columns and tables on existing files | `fork_schema.dart` (`ensureForkSchema`) |
 | The fork's persona cache table and its API | `tables/known_personas.dart`; `features/profile/data/known_personas.dart` |
-| The provider | `core/providers/database_provider.dart` (`fluxerDatabaseProvider`, one per process) |
+| The providers | `core/providers/database_provider.dart` (`fluxerDatabaseProvider`, one per account's container; `deviceDatabaseProvider`, shared) |
 
 Generated code: Drift writes `fluxer_database.g.dart` and a `.g.dart` mixin per DAO. They are not
 committed: after changing a table or a DAO, and after pulling, run
 `dart run build_runner build --delete-conflicting-outputs`.
 
-## Three kinds of table
+## Who empties what
 
-- **Account cache:** almost everything, the fork's `known_personas` included. `clearAccountData()`
-  empties it when the app switches account while running; after a cold start into another account,
-  READY's wipe does the clearing.
-- **Per user, kept across switches:** `user_preferences`, emptied only by `clearUserData()` at sign-out.
-- **Device:** `auth_sessions`, `mobile_push_registrations`, `recent_instances`, never emptied.
+- **An account's file** holds its cache and its `user_preferences`, the fork's `known_personas` included.
+  Switching accounts leaves it alone. Signing out and removing an account delete it
+  (`deleteAccountDatabase`, `core/account_sessions/controller.dart`); an expired session keeps it.
+- **The device file** is never emptied. `DeviceDatabase.forgetAccount` removes one account's rows.
+- What the fork keeps outside both (persona choices, edit drafts, the signal bar's copy) goes with the
+  account through `forkForgetAccountOnDevice` (`features/auth/data/fork_forget_account.dart`).
 
 READY rewrites most account tables in one transaction unless it is a reconnect of the same user, keeps
 cached messages for the same account, and prunes them to known channels and 100 per channel.

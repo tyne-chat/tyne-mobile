@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/features/chat/data/channel_persona_mention_cache.dart';
 import 'package:fluxer_app/features/chat/data/persona_search_ids.dart';
 import 'package:fluxer_app/features/search/domain/suggestion_section.dart';
 import 'package:fluxer_app/features/search/presentation/widgets/header/host.dart';
@@ -88,6 +89,7 @@ class ForkHeaderPersonaSources {
   Future<void> _load(String query, String key) async {
     final List<PersonaSearchSuggestion> personas =
         await fetchPersonaSearchSuggestions(
+          cache: _ref.read(channelPersonaMentionCacheProvider),
           dio: _ref.read(fluxerDioProvider),
           channelId: _host.channelId,
           guildId: _host.guildId,

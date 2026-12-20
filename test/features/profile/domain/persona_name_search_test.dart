@@ -51,17 +51,6 @@ void main() {
       );
     });
 
-    test("a typed search name finds the account's own persona by its alias "
-        'before any mention list is fetched', () {
-      noteOwnPersonasForSearch(
-        <({String id, String name, List<String> aliases})>[
-          (id: 'own-1', name: 'SΛTVRN', aliases: <String>['Saturn']),
-        ],
-      );
-      addTearDown(() => noteOwnPersonasForSearch(const []));
-      expect(resolvePersonaSearchName('saturn'), personaSearchId('own-1'));
-    });
-
     test('ranks a name match above the same match on an alias', () {
       expect(
         personaNameMatchScore('Saturn', null, 'sat'),
@@ -73,8 +62,7 @@ void main() {
   });
 
   test('the mention list matches an alias, after a name match', () {
-    final List<Map<String, dynamic>> sorted = ChannelPersonaMentionCache
-        .instance
+    final List<Map<String, dynamic>> sorted = ChannelPersonaMentionCache()
         .filterItems(<Map<String, dynamic>>[
           _item('p-1', 'SΛTVRN', aliases: <String>['Sat', 'Saturn']),
           _item('p-2', 'Saturnine'),

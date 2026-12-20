@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/data/persona_search_ids.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_mention_setting.dart';
-import 'package:fluxer_app/features/profile/domain/persona_name_search.dart';
 import 'package:fluxer_app/features/profile/domain/public_persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 
@@ -57,15 +56,11 @@ void main() {
   });
 
   test("one's own copy set to nobody leaves a typed name to the friend's", () {
-    addTearDown(() => noteOwnPersonasForSearch(const []));
-    noteOwnPersonasForSearch(
-      ownPersonasSearchable(const <Persona>[
+    final List<Map<String, dynamic>> known = <Map<String, dynamic>>[
+      ...ownPersonasSearchable(const <Persona>[
         Persona(id: '501', name: 'Lyra', mentionableBy: 'nobody'),
         Persona(id: '502', name: 'Wren', visibility: 'private'),
       ]),
-    );
-    final List<Map<String, dynamic>> known = <Map<String, dynamic>>[
-      ...ownPersonasForSearch,
       <String, dynamic>{'id': '601', 'name': 'Lyra'},
     ];
 

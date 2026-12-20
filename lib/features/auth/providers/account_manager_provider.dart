@@ -29,9 +29,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
-import 'package:fluxer_app/features/profile/data/persona_edit_drafts.dart';
-import 'package:fluxer_app/features/profile/providers/persona_account_reset.dart';
-import 'package:fluxer_app/features/signal_bar/data/signal_bar_snapshot.dart';
+import 'package:fluxer_app/features/auth/data/fork_forget_account.dart';
 
 part 'account_manager_provider.g.dart';
 
@@ -182,11 +180,6 @@ class AccountManager extends _$AccountManager {
     await repo.logout(userId);
     ref.read(syncedPreferencesStoreProvider).reset();
     ref.read(slowmodeTrackerProvider.notifier).reset();
-    resetPersonaStateForAccountChange(ref);
-    // Fork: the signal bar's device copy goes with the account (tyne-chat/tyne#645).
-    unawaited(ref.read(signalBarSnapshotStoreProvider).forget(userId));
-    // Fork: so do persona edits kept on the device (tyne-chat/tyne#1267).
-    unawaited(forgetPersonaEditDrafts(userId));
     await loadAccounts();
 
     if (state.accounts.isEmpty) {
@@ -203,6 +196,8 @@ class AccountManager extends _$AccountManager {
       remove: true,
       signInInstance: keepInstance ? ref.read(activeInstanceProvider) : null,
     );
+    // Fork: what the fork keeps on the device goes with the account.
+    await forkForgetAccountOnDevice(userId);
   }
 
   void _endSession() {
@@ -241,7 +236,6 @@ class AccountManager extends _$AccountManager {
     }
     ref.read(syncedPreferencesStoreProvider).reset();
     ref.read(slowmodeTrackerProvider.notifier).reset();
-    resetPersonaStateForAccountChange(ref);
     await loadAccounts();
     final AccountSessionsController? sessions = ref.read(
       accountSessionsProvider,
@@ -289,9 +283,8 @@ class AccountManager extends _$AccountManager {
     await PushAccountLifecycle.forgetStoredAccount(ref, userId);
     await authRepository.removeStoredAccount(userId);
     await ref.read(accountSessionsProvider)?.closeAccount(userId, remove: true);
-    // Fork: unsaved persona edits kept on this device go with the account
-    // (tyne-chat/tyne#1267).
-    unawaited(forgetPersonaEditDrafts(userId));
+    // Fork: what the fork keeps on the device goes with the account.
+    await forkForgetAccountOnDevice(userId);
     if (!ref.mounted) {
       return;
     }
