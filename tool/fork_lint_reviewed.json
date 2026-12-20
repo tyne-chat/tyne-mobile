@@ -276,26 +276,26 @@
     {
       "linter": "safety",
       "rule": "keepalive-reset",
-      "file": "lib/core/badge/app_icon_badge_coordinator.dart",
-      "symbol": "AppIconBadgeCoordinator._pushSub",
-      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `build()` itself cancels `_pushSub` before replacing it and nothing else writes it, so a build that throws before `ref.onDispose` leaves at most a subscription the next build cancels.",
-      "hash": "8343c20525fc298a"
+      "file": "lib/core/push/notifications_coordinator.dart",
+      "symbol": "PushNotificationsCoordinator._messageSubscription",
+      "reason": "Checked in source: build() runs once per account container: it only reads and listens, and nothing invalidates or refreshes the provider (upstream 36588a1004, checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299)). The callback _attach() returns cancels and nulls the field each time the account stops being the one shown, and when the container goes.",
+      "hash": "cfceb960e44155fa"
+    },
+    {
+      "linter": "safety",
+      "rule": "keepalive-reset",
+      "file": "lib/features/auth/providers/login_view_model.dart",
+      "symbol": "LoginViewModel._signedIn",
+      "reason": "Checked in source 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299), upstream 36588a1004: _completeLoginSuccess() sets the field just before it returns true, and the three readers (the recovery kit after sign-up, after recovery and after MFA) run only after that true, so no earlier sign-in's session is ever read.",
+      "hash": "94b2e7ac5a72d754"
     },
     {
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/core/push/notifications_coordinator.dart",
-      "symbol": "PushNotificationsCoordinator._pickerSubscription",
-      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `build()` itself cancels `_pickerSubscription` before replacing it and only `build()` and its `onDispose` write it, so a build that throws before `ref.onDispose` leaves at most a subscription the next build cancels.",
-      "hash": "dcf27d13c2063a68"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/core/push/notifications_coordinator.dart",
-      "symbol": "PushNotificationsCoordinator._bootstrapScheduled",
-      "reason": "Checked in source (tyne-chat/tyne#976 F-008): set to true only just before `ref.onDispose` resets it, with only `SchedulerBinding.instance.addPostFrameCallback` in between; a build that throws earlier leaves it false, as the previous dispose reset it.",
-      "hash": "5d006620a16ff75e"
+      "symbol": "PushNotificationsCoordinator._bootstrapped",
+      "reason": "Checked in source: build() runs once per account container: it only reads and listens, and nothing invalidates or refreshes the provider (upstream 36588a1004, checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299)). The flag is meant to outlive each activation, so the permission prompt and the device registrations run once per loaded account.",
+      "hash": "9d772cb5d6cb8e1c"
     },
     {
       "linter": "string",
@@ -333,8 +333,8 @@
       "file": "lib/features/chat/providers/channel/details_providers.dart",
       "target": "argument errorMessage",
       "count": 1,
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage strings without BuildContext/FluxerLocalizations. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream 9dcbe5596c moved message search out of this file; one fallback ('Failed to load pinned messages') is left.",
-      "hash": "f633abe40ded13aa"
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage strings without BuildContext/FluxerLocalizations. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream 9dcbe5596c moved message search out of this file; one fallback ('Failed to load pinned messages') is left. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added ref.mounted checks; the fallback string is unchanged.",
+      "hash": "839461eff007ea18"
     },
     {
       "linter": "string",
@@ -351,8 +351,8 @@
       "file": "lib/features/chat/providers/messages/reactors_provider.dart",
       "target": "argument errorMessage",
       "code": "'Failed to load reactions'",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage without BuildContext/FluxerLocalizations.",
-      "hash": "47314c0a9815150e"
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage without BuildContext/FluxerLocalizations. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added ref.mounted checks; the fallback string is unchanged.",
+      "hash": "5a594d7c4d5f2a26"
     },
     {
       "linter": "string",
@@ -480,22 +480,12 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/badge/app_icon_badge_coordinator.dart",
-      "enclosing": "AppIconBadgeCoordinator.build",
-      "symbol": "_pushSub?.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
-      "hash": "49deb92a045d8891"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
       "file": "lib/core/deep_links/deep_link_handler.dart",
       "enclosing": "DeepLinkHandler.build",
-      "symbol": "_subscription?.cancel()",
+      "symbol": "subscription.cancel",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels app_links' uriLinkStream, a broadcast platform stream; the keepAlive provider is never disposed in the app.",
-      "hash": "99bcc02a3c53340d"
+      "reason": "Checked in source 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 listens to app_links' uriLinkStream, a broadcast platform stream, once per loaded account; closing an account disposes the provider, and cancelling one broadcast subscription cannot fail.",
+      "hash": "9ef6bb86f33e0fa7"
     },
     {
       "linter": "safety",
@@ -513,7 +503,7 @@
       "enclosing": "fluxerSfx",
       "symbol": "sfx.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): FluxerSFX.dispose() awaits two audioplayers dispose() calls unguarded, but the keepAlive provider is never disposed or invalidated in the app, so only tests reach it.",
+      "reason": "Checked in source 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): FluxerSFX.dispose() awaits two audioplayers dispose() calls unguarded, and closing an account now disposes the provider while the app runs. A platform error there changes nothing for the user: the account is gone, and the zone handler logs and reports it.",
       "hash": "86b45c2744f2204b"
     },
     {
@@ -523,8 +513,8 @@
       "enclosing": "gatewayConnection",
       "symbol": "connection.dispose",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): upstream 5c68df6678 only moved the identify flags to GatewayIdentifyFlagBits; GatewayConnection.dispose() and _closeTransport() in the SDK are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites identify flag and ignored legacy events to the function; the onDispose line, GatewayConnection.dispose() and its guarded _closeTransport() in the SDK are unchanged.",
-      "hash": "512186fc9a3bef86"
+      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): upstream 5c68df6678 only moved the identify flags to GatewayIdentifyFlagBits; GatewayConnection.dispose() and _closeTransport() in the SDK are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites identify flag and ignored legacy events to the function; the onDispose line, GatewayConnection.dispose() and its guarded _closeTransport() in the SDK are unchanged. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 only chooses the initial guild and the presence by whether the account is shown; the onDispose line, GatewayConnection.dispose() and its guarded _closeTransport() are unchanged, and closing an account now runs them.",
+      "hash": "66dc63c76165d583"
     },
     {
       "linter": "safety",
@@ -579,32 +569,12 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/push/apns/apple_push_notification_tap_binding.dart",
-      "enclosing": "applePushNotificationTapBinding",
-      "symbol": "subscription.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
-      "hash": "11d0168e2f648507"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
       "file": "lib/core/push/fcm/fcm_mobile_device_registration.dart",
       "enclosing": "FcmMobileDeviceRegistration.build",
       "symbol": "tokenRefreshSubscription.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
-      "hash": "7f8de8f531663aa7"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/core/push/notifications_coordinator.dart",
-      "enclosing": "PushNotificationsCoordinator.build",
-      "symbol": "_messageSubscription?.cancel()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail.",
-      "hash": "9b42fe9cdf05f3b5"
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a subscription to a push stream (broadcast controllers or EventChannel.receiveBroadcastStream), whose cancel() cannot fail. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 moved the other accounts' registration to OtherAccountsPushRegistration; the token subscription and its cancel are unchanged.",
+      "hash": "916f387446332b87"
     },
     {
       "linter": "safety",
@@ -613,8 +583,8 @@
       "enclosing": "AccountSwitchActions.jumpToNewestOtherAccountMention",
       "symbol": "authRepository.getSession()",
       "target": "Future.wait",
-      "reason": "Checked in source (tyne-chat/tyne#990): one mentions request per other signed-in account, each with that account's own token and rate limit; only a handful of accounts are stored.",
-      "hash": "86ee47431e06f118"
+      "reason": "Checked in source (tyne-chat/tyne#990): one mentions request per other signed-in account, each with that account's own token and rate limit; only a handful of accounts are stored. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): with account tabs on, upstream 36588a1004 returns earlier and sends nothing; the requests below are unchanged.",
+      "hash": "07d4a28662a71a98"
     },
     {
       "linter": "safety",
@@ -633,8 +603,8 @@
       "enclosing": "ChannelListViewModel.build",
       "symbol": "_subscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
-      "hash": "067c50dddcce2cdf"
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 also pauses the subscription while the account is not shown; what it cancels is unchanged.",
+      "hash": "efc2ae6f4c9ed471"
     },
     {
       "linter": "safety",
@@ -643,7 +613,7 @@
       "enclosing": "readStateWriteBatcher",
       "symbol": "batcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): ReadStateWriteBatcher.dispose() can fail only on a real SQLite error in getReadState, which should be reported; the keepAlive provider is never disposed in the app. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): ReadStateWriteBatcher.dispose() still only marks the batcher disposed and awaits flushAll(), so only a real SQLite error can reach the zone handler.",
+      "reason": "Checked in source 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): closing an account disposes the provider while the app runs and closes the database right after, which made ReadStateWriteBatcher.dispose() fail unhandled. The fork's _forkStoredBeforeFlush now returns null once the batcher is disposed, and the writes after it catch Object, so the dropped future cannot fail (read_state_write_batcher_fork_test.dart).",
       "hash": "444d3ea8aa241e8c"
     },
     {
@@ -703,8 +673,8 @@
       "enclosing": "DmViewModel.build",
       "symbol": "_dmSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
-      "hash": "c6fb57bd0af98d0b"
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 also pauses the subscription while the account is not shown; what it cancels is unchanged.",
+      "hash": "8feaf26bde63ecc5"
     },
     {
       "linter": "safety",
@@ -723,8 +693,8 @@
       "enclosing": "GuildListViewModel.build",
       "symbol": "_subscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
-      "hash": "da574f1f4410d72f"
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 also pauses the subscription while the account is not shown; what it cancels is unchanged.",
+      "hash": "cd1a376a344edc8a"
     },
     {
       "linter": "safety",
@@ -735,16 +705,6 @@
       "target": "ref.onDispose",
       "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift .watch()/tableUpdates subscription or the app's wrappers around them (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources.changes), which only cancel those and close their own controller.",
       "hash": "ff51fbe473c32017"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
-      "file": "lib/features/input/providers/global_shortcuts_provider.dart",
-      "enclosing": "GlobalShortcuts.build",
-      "symbol": "_stopHook()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): _stopHook() still catches every error around _hook?.stop().",
-      "hash": "de2367baba3a9765"
     },
     {
       "linter": "safety",
@@ -763,8 +723,8 @@
       "enclosing": "PremiumStoreNotifier._restorePass",
       "symbol": "ref.read(fluxerClientProvider).premium.claimAppStoreTransaction()",
       "target": "Future.wait",
-      "reason": "Checked in source (tyne-chat/tyne#990): one claim per purchase the store restored for this app's products, a handful at most.",
-      "hash": "2109b62903641c18"
+      "reason": "Checked in source (tyne-chat/tyne#990): one claim per purchase the store restored for this app's products, a handful at most. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added a ref.mounted check before the claims; still one per restored purchase.",
+      "hash": "a8025ee8fd189a12"
     },
     {
       "linter": "safety",
@@ -821,8 +781,8 @@
       "enclosing": "voiceWakelockCoordinator",
       "symbol": "apply(shouldEnable: false)",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail. Upstream's voice_wakelock_coordinator_test.dart checks that no error reaches the zone.",
-      "hash": "fd76a48c5d5435a9"
+      "reason": "Checked in source (tyne-chat/tyne#990): the method catches every error itself, so the dropped future cannot fail. Upstream's voice_wakelock_coordinator_test.dart checks that no error reaches the zone. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): apply() still catches every error, and returns at once for an account that never held the wakelock.",
+      "hash": "b38f3cf08f76645f"
     },
     {
       "linter": "safety",
@@ -841,7 +801,7 @@
       "enclosing": "entranceSoundPlayer",
       "symbol": "player.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): EntranceSoundPlayer.dispose() awaits audioplayers unguarded, but the keepAlive provider is never disposed or invalidated in the app, so only tests reach it.",
+      "reason": "Checked in source 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): EntranceSoundPlayer.dispose() awaits audioplayers unguarded, and closing an account now disposes the provider while the app runs. A platform error there changes nothing for the user: the account is gone, and the zone handler logs and reports it.",
       "hash": "6f695cddd140822f"
     },
     {
@@ -877,20 +837,11 @@
     {
       "linter": "safety",
       "rule": "unhandled-async-ondispose",
-      "file": "lib/core/badge/app_icon_badge_coordinator.dart",
-      "symbol": "AppIconBadgeService.clear()",
-      "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): clears the badge from the keepAlive coordinator's dispose, which runs only when the whole container goes away, not in the app's lifetime.",
-      "hash": "49deb92a045d8891"
-    },
-    {
-      "linter": "safety",
-      "rule": "unhandled-async-ondispose",
       "file": "lib/core/providers/gateway/gateway_provider.dart",
       "symbol": "dispatcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the onDispose still calls GatewayEventDispatcher.dispose(), which awaits onFlushWriteBatchers; the write batchers still catch everything but a real SQLite error. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites and saved-message handlers to the function; the onDispose, GatewayEventDispatcher.dispose() and the four write batchers are unchanged since 0c6cb2610e.",
-      "hash": "ced3c33a296dc498"
+      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the onDispose still calls GatewayEventDispatcher.dispose(), which awaits onFlushWriteBatchers; the write batchers still catch everything but a real SQLite error. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites and saved-message handlers to the function; the onDispose, GatewayEventDispatcher.dispose() and the four write batchers are unchanged since 0c6cb2610e. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): the onDispose lines and GatewayEventDispatcher.dispose() are unchanged. Closing an account now runs them while the app goes on, just before its database closes: the fork's _forkStoredBeforeFlush keeps the read-state flush from failing there, and the other write batchers catch Object.",
+      "hash": "f5ae998e32265e4b"
     },
     {
       "linter": "safety",
@@ -898,8 +849,8 @@
       "file": "lib/features/channels/providers/channel_list_view_model.dart",
       "symbol": "_guildSubscription?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch (GuildRepository.watchServerById), whose cancel only does synchronous bookkeeping.",
-      "hash": "067c50dddcce2cdf"
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch (GuildRepository.watchServerById), whose cancel only does synchronous bookkeeping. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 also pauses the subscription while the account is not shown; what it cancels is unchanged.",
+      "hash": "efc2ae6f4c9ed471"
     },
     {
       "linter": "safety",
@@ -916,8 +867,8 @@
       "file": "lib/features/dm/providers/dm_view_model.dart",
       "symbol": "_friendSub?.cancel()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller.",
-      "hash": "c6fb57bd0af98d0b"
+      "reason": "Checked in source (tyne-chat/tyne#990): cancels a drift watch or the app's wrappers around one (watchCoalesced, combineLatest2, DmRepository.watchDmChannels, ChannelUnreadSources), which only cancel those and close their own controller. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 also pauses the subscription while the account is not shown; what it cancels is unchanged.",
+      "hash": "8feaf26bde63ecc5"
     },
     {
       "linter": "safety",
@@ -988,8 +939,8 @@
       "file": "lib/features/voice/services/wakelock_coordinator.dart",
       "symbol": "activity.setActive(active: false)",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): VoiceProcessActivity.setActive catches every error itself (voice_process_activity.dart:16-26).",
-      "hash": "fd76a48c5d5435a9"
+      "reason": "Checked in source (tyne-chat/tyne#990): VoiceProcessActivity.setActive catches every error itself (voice_process_activity.dart:16-26). Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): setActive() is unchanged; upstream 36588a1004 skips it while another account is in a call.",
+      "hash": "b38f3cf08f76645f"
     },
     {
       "linter": "safety",
@@ -1802,8 +1753,8 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/utils/user_settings/search_index.dart",
       "symbol": "notificationsPushRelayConsentLabel",
-      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites entries to the list; the push relay lines and their conditions are unchanged.",
-      "hash": "6a4db5e43af2d320"
+      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites entries to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added the tabs entry to the list; the push relay lines and their conditions are unchanged.",
+      "hash": "0cf225d3a65d7fb4"
     },
     {
       "linter": "safety",
@@ -2054,16 +2005,16 @@
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/messages/poll/card.dart",
       "enclosing": "_PollCardState.build",
-      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): leaf `LayoutBuilder` inside one poll card that picks the compact layout from its width; never wraps `MessageList` or mutates state in its builder. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): still a leaf LayoutBuilder choosing the compact layout; upstream dc9083ab04 (anonymous polls) changed the card around it.",
-      "hash": "5ee8da7a4e98a308"
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): leaf `LayoutBuilder` inside one poll card that picks the compact layout from its width; never wraps `MessageList` or mutates state in its builder. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): still a leaf LayoutBuilder choosing the compact layout; upstream dc9083ab04 (anonymous polls) changed the card around it. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream removed a DefaultTextStyle around it; still a leaf that only picks the compact layout.",
+      "hash": "ba8d690c7771103a"
     },
     {
       "linter": "safety",
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/messages/poll/result_card.dart",
       "enclosing": "PollResultCard.build",
-      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): leaf `LayoutBuilder` inside one poll result card that stacks its button under the summary when narrow; never wraps `MessageList` or mutates state in its builder. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): still a leaf LayoutBuilder stacking the button when narrow.",
-      "hash": "2931bf18aa806725"
+      "reason": "Checked in source (tyne-chat/tyne#1216, upstream ee607b9e5a): leaf `LayoutBuilder` inside one poll result card that stacks its button under the summary when narrow; never wraps `MessageList` or mutates state in its builder. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): still a leaf LayoutBuilder stacking the button when narrow. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream removed a DefaultTextStyle around it; still a leaf that only stacks the button.",
+      "hash": "dcfef404e60ca75f"
     },
     {
       "linter": "safety",
@@ -2147,11 +2098,36 @@
     },
     {
       "linter": "safety",
+      "rule": "notifier-rebuild-mounted",
+      "file": "lib/core/providers/instance/well_known_provider.dart",
+      "symbol": "ref.mounted",
+      "target": "build",
+      "reason": "Checked in source 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299), upstream fa12742a6e: build() keeps `final Ref ref = this.ref`, and in Riverpod 3.5.0 a Ref's mounted is false once the element has a newer Ref (`identical(_element.ref, this)`), so a rebuild during the fetch is seen. The pass does not tell a captured Ref from the notifier's own getter.",
+      "hash": "4d59018d50c12daa"
+    },
+    {
+      "linter": "safety",
+      "rule": "unmounted-listener",
+      "file": "lib/features/voice/presentation/widgets/other_account_call_bar.dart",
+      "enclosing": "_CallBarState",
+      "reason": "Checked in source 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299), upstream 36588a1004: the callback belongs to the _muted subscription, which dispose() closes before super.dispose(), so it never runs unmounted.",
+      "hash": "dae15dfca9ce9214"
+    },
+    {
+      "linter": "safety",
+      "rule": "unmounted-listener",
+      "file": "lib/features/ui/text/fluxer_elapsed_builder.dart",
+      "enclosing": "_FluxerElapsedBuilderState.initState",
+      "reason": "Checked in source 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): the Timer.periodic is the _ticker field, which dispose() cancels before super.dispose(), so its callback never runs unmounted.",
+      "hash": "03b935a9f1effa5b"
+    },
+    {
+      "linter": "safety",
       "rule": "unmounted-listener",
       "file": "lib/features/input/presentation/keybind_scope.dart",
       "enclosing": "_KeybindScopeState.initState",
-      "reason": "Checked in source (tyne-chat/tyne#1248): a ref.listenManual subscription of a ConsumerState, which Riverpod closes when the state is disposed, so the callback never runs unmounted.",
-      "hash": "6ccafb3f9a087c4f"
+      "reason": "Checked in source (tyne-chat/tyne#1248): a ref.listenManual subscription of a ConsumerState, which Riverpod closes when the state is disposed, so the callback never runs unmounted. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 added a second ref.listenManual, which releases held actions when the account stops being shown; Riverpod closes it the same way.",
+      "hash": "675371f4ca1291b4"
     },
     {
       "linter": "safety",
@@ -2178,8 +2154,8 @@
       "enclosing": "ComposerAutocompleteFieldState._renderMentionRows",
       "target": "ref",
       "count": 2,
-      "reason": "Checked in source (tyne-chat/tyne#1254): the reads through _filterManageableCommandMembers and _channelPermissionBits each come after a `generation != _syncGeneration` return that follows every await before them, and dispose() bumps _syncGeneration (fork, tyne-chat/tyne#955), so a field that is gone returns before either call. The pass does not read generation fences as mounted checks.",
-      "hash": "6493b6072b3e977d"
+      "reason": "Checked in source (tyne-chat/tyne#1254): the reads through _filterManageableCommandMembers and _channelPermissionBits each come after a `generation != _syncGeneration` return that follows every await before them, and dispose() bumps _syncGeneration (fork, tyne-chat/tyne#955), so a field that is gone returns before either call. The pass does not read generation fences as mounted checks. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): both calls still follow a generation check after the last await, and dispose() still bumps _syncGeneration.",
+      "hash": "62e651cf6d42c17f"
     },
     {
       "linter": "async-ref",
