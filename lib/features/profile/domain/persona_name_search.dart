@@ -115,26 +115,3 @@ List<String> personaAliasesFromJson(Object? value) => value is List
           if (item is String) item,
       ]
     : const <String>[];
-
-// The account's own personas as message search knows them (id, name,
-// aliases), kept by `MyPersonasNotifier` whenever its list changes, so a name
-// typed after `from:` or `mentions:` finds them even before the mention list
-// has been fetched (tyne-chat/tyne#707). Plain data, no provider: the search
-// parser has no ref.
-List<Map<String, Object?>> _ownPersonasForSearch =
-    const <Map<String, Object?>>[];
-
-/// The account's own personas for message search, as mention items.
-List<Map<String, Object?>> get ownPersonasForSearch => _ownPersonasForSearch;
-
-/// Replaces [ownPersonasForSearch]: an empty list when signed out.
-void noteOwnPersonasForSearch(
-  Iterable<({String id, String name, List<String> aliases})> personas,
-) {
-  _ownPersonasForSearch = List<Map<String, Object?>>.unmodifiable(
-    <Map<String, Object?>>[
-      for (final ({String id, String name, List<String> aliases}) p in personas)
-        <String, Object?>{'id': p.id, 'name': p.name, 'aliases': p.aliases},
-    ],
-  );
-}

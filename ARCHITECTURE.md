@@ -38,10 +38,11 @@ into `UnknownGatewayEvent`. A missing or wrong type is fixed in the server's sch
 | Folder | What it holds |
 |---|---|
 | `api` | two Dio clients with their SDK clients: `fluxerDioProvider` for the signed-in session and `authFluxerDioProvider` for sign-in; interceptors for auth, retries, rate limits, captcha and sudo; the fork's `X-Tyne-Call-Site` header |
+| `account_sessions` | the loaded accounts, each an `AccountSession` with a `ProviderContainer`, a database and navigator keys of its own (`AccountSessionsController`): one at a time, or more with account tabs on. `sessionAccountIdProvider` names a container's account |
 | `instance` | which instance the app talks to: `InstanceConstants`, `InstanceEndpoints`, discovery from `/.well-known/fluxer`, the runtime config. The instance's limits are read in `core/limits` |
 | `providers` | app start-up (`appStartupProvider`), the session's bindings, the gateway connection and event listener (`gateway_provider.dart`), app lifecycle |
 | `gateway` | `GatewayEventHandler`: one `switch` over 82 event cases that writes Drift and calls about 57 callbacks; `GatewayEventDispatcher`, a serial queue that typing events skip; ephemeral state (typing, voice states, calls) |
-| `database` | Drift `FluxerDatabase`: one file for all accounts, tables and DAOs, upstream's numbered migrations, and the fork's `fork_schema.dart` (below) |
+| `database` | Drift: `FluxerDatabase`, one file per account, with its tables and DAOs, upstream's numbered migrations and the fork's `fork_schema.dart` (below); `DeviceDatabase` (`device/`), one per install: stored accounts, push registrations, local settings |
 | `router` | go_router (`fluxerRouterProvider`): a `redirect` that re-runs on eight providers (auth, start-up, gateway ready, splash, account switch…), a shell route around `AppLayout` with the home, favourites and channel routes; `CurrentUserId` and `AuthState` live here |
 | `push` | push: `ApplePushService` on iOS always; on Android `PUSH_PROVIDER` chooses, and the shipped build uses UnifiedPush |
 | `synced_preferences` | settings synced through the account: protobuf fields in a base64 blob in the user settings |
@@ -68,12 +69,12 @@ before upstream's move of 2026-12-13) through a native-assets build hook and bin
 
 ## Start-up
 
-1. `main.dart` builds the `ProviderContainer`, restores the saved instance and starts
-   `appStartupProvider` without waiting, then `runApp(FluxerApp)`.
+1. `main.dart` picks the account to open from the device database, opens its `AccountSession` (or a signed-out
+   one), restores its instance and starts `appStartupProvider` without waiting, then `runApp(FluxerApp)`.
 2. The router holds `/loading` (`SplashScreen`) until start-up, READY and the unread counts allow it to
    leave (`splashExitAllowedProvider`).
-3. `AppStartup` reads the active session from Drift. Without one it goes to `/login`; signing in stores a
-   session (`AuthRepository`) and reruns start-up.
+3. `AppStartup` reads the container's account. Without one it goes to `/login`; signing in stores a
+   session (`AuthRepository`) and opens the account's own container.
 4. With a session it sets the token and `currentUserIdProvider`, binds the gateway (connects when the app
    is in the foreground) and its event listener, and fetches the current user. A 401 from the stored
    instance moves on to the next stored account.
@@ -93,16 +94,18 @@ its media service from any engine (tyne-chat/tyne#210).
 
 ## State
 
-- **Riverpod, generated providers mostly.** Session-wide state lives in kept-alive notifiers. What
-  belongs to one account resets when `currentUserIdProvider` changes (about 90 files watch it), plus the
-  explicit lists in the sign-out and account-switch paths. A kept-alive notifier keeps its instance
+- **Riverpod, generated providers mostly.** Each loaded account has a `ProviderContainer` of its own, so
+  switching accounts shows another container and resets nothing; signing out disposes the account's. State that
+  belongs to an account must therefore live in a provider, or name the account where it is shared (a static,
+  SharedPreferences, a file); after an `await`, a provider checks `ref.mounted`, since its account may have
+  closed. Session-wide state lives in kept-alive notifiers. A kept-alive notifier keeps its instance
   fields across `invalidate`: reset them in `build()` (`AGENTS.md`, "Flutter and Riverpod rules").
 - **Drift is the durable cache of an account:** guilds, channels, DMs, members, messages, read states.
   Most lists read DAO `watch*` streams; unread state runs on `ChannelUnreadSources`; the live member list
   is gateway rows held in memory, with Drift as a side cache.
 - **Memory:** `chatViewModelProvider` holds the open channel's window of messages plus a few parked
-  windows; typing, voice states and permissions are providers; the fork's persona mention list is a
-  process-wide cache.
+  windows; typing, voice states and permissions are providers; the fork's persona mention lists
+  are a cache per account.
 - **Gateway to state:** the handler writes Drift (through write batchers) and calls callbacks that update
   notifiers; new messages reach the chat through `MessageRealtimeBus`.
 

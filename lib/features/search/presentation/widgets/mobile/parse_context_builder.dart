@@ -9,6 +9,10 @@ import 'package:fluxer_app/features/search/domain/parse_context.dart';
 import 'package:fluxer_app/features/search/utils/channels.dart';
 import 'package:fluxer_app/features/search/utils/query/tokenizer.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+
 class ChannelSearchParseContextBuilder {
   ChannelSearchParseContextBuilder(
     this._ref, {
@@ -39,6 +43,7 @@ class ChannelSearchParseContextBuilder {
   }
 
   SearchParseContext build() => SearchParseContext(
+    knownPersonas: personasKnownToSearch(_ref),
     currentUserId: _ref.read(currentUserIdProvider),
     resolveChannelByName: _resolveChannelName,
     resolveUserByTag: (String tag) => _typedUserIds[tag],

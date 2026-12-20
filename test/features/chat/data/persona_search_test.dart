@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/chat/data/channel_persona_mention_cache.dart';
 import 'package:fluxer_app/features/chat/data/persona_search_ids.dart';
 import 'package:fluxer_app/features/search/data/request_builder.dart';
 import 'package:fluxer_app/features/search/domain/parse_context.dart';
@@ -40,8 +39,6 @@ GlobalSearchMessagesRequest _request({
 );
 
 void main() {
-  tearDown(ChannelPersonaMentionCache.instance.clear);
-
   group('persona search ids', () {
     test('are told apart from account ids', () {
       final List<String> ids = <String>['900', 'persona:501', '901'];
@@ -160,16 +157,22 @@ void main() {
     });
 
     test('takes a typed name for a persona only when no account has it', () {
-      ChannelPersonaMentionCache.instance.setChannelPersonas(
-        'c1',
-        <Map<String, dynamic>>[_persona('501', 'ash')],
-      );
+      Iterable<Map<String, dynamic>> known() => <Map<String, dynamic>>[
+        _persona('501', 'ash'),
+      ];
 
-      expect(_request(query: 'from:ash').personaId, <String>['501']);
+      expect(
+        _request(
+          query: 'from:ash',
+          context: SearchParseContext(knownPersonas: known),
+        ).personaId,
+        <String>['501'],
+      );
 
       final GlobalSearchMessagesRequest account = _request(
         query: 'from:ash',
         context: SearchParseContext(
+          knownPersonas: known,
           resolveUserByTag: (String tag) => tag == 'ash' ? '900' : null,
         ),
       );
