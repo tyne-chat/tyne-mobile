@@ -465,11 +465,13 @@ class ComposerAutocompleteFieldState
   }) {
     prefetchGuildRoles(ref, guildId);
     unawaited(
-      ChannelPersonaMentionCache.instance.getChannelPersonas(
-        dio: ref.read(fluxerDioProvider),
-        channelId: channelId,
-        guildId: guildId,
-      ),
+      ref
+          .read(channelPersonaMentionCacheProvider)
+          .getChannelPersonas(
+            dio: ref.read(fluxerDioProvider),
+            channelId: channelId,
+            guildId: guildId,
+          ),
     );
     _startGuildRolesWatch(guildId);
     _startChannelPermissionWatch(channelId);
@@ -1057,8 +1059,9 @@ class ComposerAutocompleteFieldState
     if (_channelId.isNotEmpty) {
       try {
         final Dio dio = ref.read(fluxerDioProvider);
-        final List<Map<String, dynamic>> channelPersonas =
-            await ChannelPersonaMentionCache.instance.getChannelPersonas(
+        final List<Map<String, dynamic>> channelPersonas = await ref
+            .read(channelPersonaMentionCacheProvider)
+            .getChannelPersonas(
               dio: dio,
               channelId: _channelId,
               query: q,

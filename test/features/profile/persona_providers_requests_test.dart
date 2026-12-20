@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/features/emoji/domain/emoji_pins.dart';
 import 'package:fluxer_app/features/emoji/providers/emoji_pins_provider.dart';
+import 'package:fluxer_app/features/profile/data/persona_prefs.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_settings.dart';
 import 'package:fluxer_app/features/profile/providers/multi_persona_reactions_provider.dart';
@@ -22,6 +23,10 @@ import 'package:fluxer_dart/fluxer_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fork_support/wait_until.dart';
+import '../../helpers/test_account_user_id.dart';
+
+/// Where the device keeps [pref] for the tests' account.
+String _key(PersonaPref pref) => pref.keyFor(kTestAccountUserId);
 
 const String _list = '/users/@me/personas';
 const String _settings = '/users/@me/personas/settings';
@@ -389,9 +394,9 @@ void main() {
     }
 
     Future<bool?> stored() async => (await SharedPreferences.getInstance())
-        .getBool('persona_list_had_personas');
+        .getBool(_key(PersonaPref.hadPersonas));
 
-    test('remembers whether the account had personas, until reset', () async {
+    test('remembers whether the account had personas', () async {
       final MyPersonasNotifier notifier = container.read(
         myPersonasProvider.notifier,
       );
@@ -428,19 +433,6 @@ void main() {
       await settle();
       expect(notifier.hadPersonas, isFalse);
       expect(await stored(), isFalse);
-
-      api.answers[_list] = _Answer(200, <Object?>[_persona('p1', 'Alice')]);
-      await notifier.reloadSilently();
-      await settle();
-      notifier.reset();
-      await settle();
-      expect(notifier.hadPersonas, isFalse);
-      expect(notifier.knownTags, isEmpty);
-      expect(await stored(), isNull);
-      expect(
-        (await SharedPreferences.getInstance()).getString('persona_list_tags'),
-        isNull,
-      );
     });
 
     test(
@@ -449,8 +441,8 @@ void main() {
         api.holdList = Completer<void>();
         container = containerWith(
           prefs: <String, Object>{
-            'persona_list_had_personas': true,
-            'persona_list_tags': '[{"prefix":"A:"}]',
+            _key(PersonaPref.hadPersonas): true,
+            _key(PersonaPref.tags): '[{"prefix":"A:"}]',
           },
         )..listen(myPersonasProvider, (_, _) {});
         await settle();
@@ -650,10 +642,10 @@ void main() {
     test('comes back from the device with its usage counts', () async {
       container = containerWith(
         prefs: <String, Object>{
-          'persona_active_mode': 'last',
-          'persona_active_id': 'p1',
-          'persona_is_latched': true,
-          'persona_frecency_map': jsonEncode(<String, Object?>{
+          _key(PersonaPref.mode): 'last',
+          _key(PersonaPref.activeId): 'p1',
+          _key(PersonaPref.isLatched): true,
+          _key(PersonaPref.usage): jsonEncode(<String, Object?>{
             'p1': <String, Object?>{'count': 3, 'last_used': 1700000000000},
             'p2': <String, Object?>{},
           }),
@@ -679,8 +671,8 @@ void main() {
     test('usage counts it cannot read are left out', () async {
       container = containerWith(
         prefs: <String, Object>{
-          'persona_active_id': 'p1',
-          'persona_frecency_map': 'not json',
+          _key(PersonaPref.activeId): 'p1',
+          _key(PersonaPref.usage): 'not json',
         },
       );
 
@@ -731,7 +723,7 @@ void main() {
 
       expect(container.read(activePersonaProvider).mode, PersonaMode.last);
       final SharedPreferences prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('persona_active_mode'), 'last');
+      expect(prefs.getString(_key(PersonaPref.mode)), 'last');
       expect(lastPatchBody(), <String, Object?>{'active_persona_mode': 'last'});
       expect(api.calls, hasLength(2), reason: 'one save per change');
     });
@@ -744,7 +736,7 @@ void main() {
 
       expect(container.read(activePersonaProvider).isLatched, isFalse);
       final SharedPreferences prefs = await SharedPreferences.getInstance();
-      expect(prefs.getBool('persona_is_latched'), isFalse);
+      expect(prefs.getBool(_key(PersonaPref.isLatched)), isFalse);
     });
 
     test('selecting nobody forgets the saved persona', () async {
@@ -761,38 +753,14 @@ void main() {
       expect(state.activePersonaId, isNull);
       expect(state.isLatched, isFalse);
       final SharedPreferences prefs = await SharedPreferences.getInstance();
-      expect(prefs.containsKey('persona_active_id'), isFalse);
-      expect(prefs.getBool('persona_is_latched'), isFalse);
+      expect(prefs.containsKey(_key(PersonaPref.activeId)), isFalse);
+      expect(prefs.getBool(_key(PersonaPref.isLatched)), isFalse);
       expect(api.calls, hasLength(2), reason: 'one save per change');
       // The mode is left out, so the server keeps it (tyne-chat/tyne#1140).
       expect(lastPatchBody(), <String, Object?>{
         'active_persona_id': null,
         'is_latched': false,
       });
-    });
-
-    test('reset forgets the selection on the device too', () async {
-      container = containerWith(
-        prefs: <String, Object>{
-          'persona_active_mode': 'last',
-          'persona_active_id': 'p1',
-          'persona_is_latched': true,
-          'persona_frecency_map': '{}',
-        },
-      );
-      await waitUntil(
-        () => container.read(activePersonaProvider).activePersonaId == 'p1',
-        'the saved selection',
-      );
-
-      await container.read(activePersonaProvider.notifier).reset();
-
-      final ActivePersonaState state = container.read(activePersonaProvider);
-      expect(state.activePersonaId, isNull);
-      expect(state.mode, PersonaMode.manual);
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      expect(prefs.getKeys(), isEmpty);
-      expect(api.calls, isEmpty);
     });
   });
 
@@ -802,8 +770,8 @@ void main() {
       () async {
         container = containerWith(
           prefs: <String, Object>{
-            'system_display_tag_text': 'SYS',
-            'system_display_tag_icon': 'icon-hash',
+            _key(PersonaPref.displayTagText): 'SYS',
+            _key(PersonaPref.displayTagIcon): 'icon-hash',
           },
         );
 
@@ -824,8 +792,8 @@ void main() {
           .updateDisplayTag('SYS', 'icon-hash');
 
       final SharedPreferences prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('system_display_tag_text'), 'SYS');
-      expect(prefs.getString('system_display_tag_icon'), 'icon-hash');
+      expect(prefs.getString(_key(PersonaPref.displayTagText)), 'SYS');
+      expect(prefs.getString(_key(PersonaPref.displayTagIcon)), 'icon-hash');
       expect(api.calls, <String>[
         'PATCH $_settings {"display_tag_text":"SYS","display_tag_icon":"icon-hash"}',
       ]);
@@ -847,30 +815,17 @@ void main() {
 
         // The server's blank answer is what stays on the device.
         final SharedPreferences prefs = await SharedPreferences.getInstance();
-        expect(prefs.getString('system_display_tag_text') ?? '', isEmpty);
-        expect(prefs.containsKey('system_display_tag_icon'), isFalse);
+        expect(
+          prefs.getString(_key(PersonaPref.displayTagText)) ?? '',
+          isEmpty,
+        );
+        expect(prefs.containsKey(_key(PersonaPref.displayTagIcon)), isFalse);
         expect(container.read(systemDisplayTagProvider).isEmpty, isTrue);
         expect(api.calls, <String>[
           'PATCH $_settings {"display_tag_text":"","display_tag_icon":null}',
         ]);
       },
     );
-
-    test('reset forgets it on the device', () async {
-      container = containerWith(
-        prefs: <String, Object>{'system_display_tag_text': 'SYS'},
-      );
-      await waitUntil(
-        () => container.read(systemDisplayTagProvider).isNotEmpty,
-        'the saved display tag',
-      );
-
-      await container.read(systemDisplayTagProvider.notifier).reset();
-
-      expect(container.read(systemDisplayTagProvider).isEmpty, isTrue);
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      expect(prefs.containsKey('system_display_tag_text'), isFalse);
-    });
   });
 
   group('ordering', () {
@@ -927,7 +882,7 @@ void main() {
   // chip and every plain reaction reads it, so reading it must never ask the
   // server.
   group('the reactions setting', () {
-    const String pref = 'persona_multi_reactions';
+    final String pref = _key(PersonaPref.multiReactions);
 
     Future<bool?> remembered() async =>
         (await SharedPreferences.getInstance()).getBool(pref);
@@ -1093,34 +1048,6 @@ void main() {
         expect(await remembered(), isTrue);
       });
     }
-
-    test('an account change forgets it', () async {
-      final MultiPersonaReactionsNotifier setting = container.read(
-        multiPersonaReactionsProvider.notifier,
-      )..syncFromSettings(enabled: false);
-      await settle();
-      expect(await remembered(), isFalse);
-
-      await setting.reset();
-
-      expect(container.read(multiPersonaReactionsProvider), isTrue);
-      expect(await remembered(), isNull);
-    });
-
-    test("an account change followed at once by the next account's value "
-        'keeps that value', () async {
-      final MultiPersonaReactionsNotifier setting = container.read(
-        multiPersonaReactionsProvider.notifier,
-      )..syncFromSettings(enabled: false);
-
-      final Future<void> forgotten = setting.reset();
-      setting.syncFromSettings(enabled: false);
-      await forgotten;
-      await settle();
-
-      expect(container.read(multiPersonaReactionsProvider), isFalse);
-      expect(await remembered(), isFalse);
-    });
   });
 
   // tyne-chat/tyne#1140: the account's persona mode changed to "Manual" by
@@ -1136,7 +1063,7 @@ void main() {
     test('a pick before the settings load leaves it out', () async {
       api.answers[_settings] = lastUsed;
       container = containerWith(
-        prefs: <String, Object>{'persona_active_mode': 'manual'},
+        prefs: <String, Object>{_key(PersonaPref.mode): 'manual'},
       );
 
       await container

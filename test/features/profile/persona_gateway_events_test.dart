@@ -166,8 +166,6 @@ void main() {
       ..read(chatViewModelProvider)
       ..read(myPersonasProvider)
       ..read(personaSettingsProvider);
-    ChannelPersonaMentionCache.instance.clear();
-    addTearDown(ChannelPersonaMentionCache.instance.clear);
   });
 
   Future<void> lookUp(String userId, String personaId) async {
@@ -205,7 +203,7 @@ void main() {
         const PersonaLookupItemSchema(id: 'p9', userId: 'u2', name: 'Old'),
       );
       await lookUp('u2', 'p9');
-      ChannelPersonaMentionCache.instance
+      container.read(channelPersonaMentionCacheProvider)
         ..setChannelPersonas('in-g1', <Map<String, dynamic>>[
           <String, dynamic>{'id': 'p9'},
         ], guildId: 'g1')
@@ -237,7 +235,10 @@ void main() {
       ]);
       expect(lookups['u2:p9'], 2);
       expect(
-        ChannelPersonaMentionCache.instance.cachedItems.map((p) => p['id']),
+        container
+            .read(channelPersonaMentionCacheProvider)
+            .cachedItems
+            .map((p) => p['id']),
         <String>['p8'],
       );
       expect(await keptNameBecomes('p9', 'Bob'), 'Bob');
