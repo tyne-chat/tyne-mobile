@@ -2,21 +2,21 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/data/token_storage.dart';
 import 'package:fluxer_dart/export.dart';
 
-import '../../../helpers/open_test_database.dart';
+import '../../../helpers/open_test_device_database.dart';
 
 void main() {
   group('AuthRepository.logout (fork)', () {
-    late FluxerDatabase db;
+    late DeviceDatabase db;
     late AuthRepository repository;
 
     setUp(() {
-      db = openTestDatabase();
+      db = openTestDeviceDatabase();
       repository = AuthRepository(
         FluxerClient(
           Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
@@ -29,7 +29,7 @@ void main() {
     });
 
     Future<void> saveRegistration(String userId) {
-      return db.mobilePushRegistrationDao.upsert(
+      return db.pushRegistrationDao.upsert(
         userId: userId,
         pushSubscriptionId: 'subscription-$userId',
         endpointUrl: 'https://push.example/$userId',
@@ -44,13 +44,13 @@ void main() {
 
       await repository.logout('1');
 
-      expect(await db.mobilePushRegistrationDao.getForUser('1'), isNull);
+      expect(await db.pushRegistrationDao.getForUser('1'), isNull);
     });
 
     test('keeps other accounts and the cached VAPID key', () async {
       await saveRegistration('1');
       await saveRegistration('2');
-      await db.mobilePushRegistrationDao.saveVapidForInstance(
+      await db.pushRegistrationDao.saveVapidForInstance(
         instanceId: 'instance.test',
         vapidPublicKey: 'vapid',
       );
@@ -58,13 +58,11 @@ void main() {
       await repository.logout('1');
 
       expect(
-        (await db.mobilePushRegistrationDao.getForUser(
-          '2',
-        ))?.pushSubscriptionId,
+        (await db.pushRegistrationDao.getForUser('2'))?.pushSubscriptionId,
         'subscription-2',
       );
       expect(
-        await db.mobilePushRegistrationDao.getVapidForInstance('instance.test'),
+        await db.pushRegistrationDao.getVapidForInstance('instance.test'),
         'vapid',
       );
     });
