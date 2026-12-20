@@ -53,11 +53,13 @@ final Uint8List _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
 );
 
-/// The image cache's downloads: the cover as a PNG, or a 404 when [found] is false.
+/// The image cache's downloads: the cover as a PNG, a 403 for a link [forbidden] picks (an expired
+/// one), or a 404 when [found] is false.
 class _CoverCacheManager implements BaseCacheManager {
-  _CoverCacheManager({required this.found});
+  _CoverCacheManager({required this.found, this.forbidden});
 
   final bool found;
+  final bool Function(String url)? forbidden;
   final MemoryFileSystem _fs = MemoryFileSystem();
   final List<String> requests = <String>[];
 
@@ -69,6 +71,9 @@ class _CoverCacheManager implements BaseCacheManager {
     bool withProgress = false,
   }) async* {
     requests.add(url);
+    if (forbidden?.call(url) ?? false) {
+      throw HttpExceptionWithStatus(403, 'Forbidden', uri: Uri.parse(url));
+    }
     if (!found) {
       throw HttpExceptionWithStatus(404, 'Not Found', uri: Uri.parse(url));
     }
@@ -183,6 +188,7 @@ Widget _tile(FavoriteItem item, {Size box = const Size(120, 120)}) =>
 
 void main() {
   tearDown(forkForgetMissingSavedAudioCovers);
+  tearDown(forkForgetForbiddenFavoriteAudioCovers);
 
   test('fetches the cover at a shared width that covers the tile', () {
     expect(forkFavoriteAudioCoverWidth(120, 1), 160);
@@ -383,7 +389,104 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ForkFavoriteAudioThumbnail), findsOneWidget);
+    expect(
+      tester
+          .widget<ForkFavoriteAudioThumbnail>(
+            find.byType(ForkFavoriteAudioThumbnail),
+          )
+          .onForbidden,
+      isNotNull,
+      reason: "the picker's refresh of expired links reaches the audio tile",
+    );
     expect(find.text('Morning chime'), findsWidgets);
     expect(adapter.requested, hasLength(1));
+  });
+
+  group('an expired cover link', () {
+    const String freshUrl =
+        'https://media.example/attachments/7/8/Chime.flac?ex=3&is=4&hm=def';
+
+    testWidgets(
+      'asks for fresh links once, without marking the cover missing or asking for the waveform',
+      (tester) async {
+        final manager = _CoverCacheManager(
+          found: true,
+          forbidden: (String url) => url.contains('hm=abc'),
+        );
+        _useCoverCacheManager(manager);
+        final adapter = _RecordingAdapter(
+          () => ResponseBody.fromBytes(<int>[0, 128, 255, 128], 200),
+        );
+        int refreshes = 0;
+        Widget tile() => ForkFavoriteAudioThumbnail(
+          item: _item(),
+          box: const Size(120, 120),
+          onForbidden: () => refreshes++,
+        );
+
+        await tester.pumpWidget(_app(adapter, tile()));
+        await pumpUntil(
+          tester,
+          () => refreshes == 1,
+          'the expired link to ask for fresh links',
+        );
+        await tester.pumpWidget(_app(adapter, tile()));
+        await tester.pumpAndSettle();
+
+        expect(refreshes, 1);
+        expect(manager.requests, hasLength(1), reason: 'not asked again');
+        expect(adapter.requested, isEmpty, reason: 'no waveform');
+        expect(forkSavedAudioCoverMissing(_url), isFalse);
+        expect(find.text('Morning chime'), findsOneWidget);
+      },
+    );
+
+    testWidgets('loads the cover from the fresh link', (tester) async {
+      final manager = _CoverCacheManager(
+        found: true,
+        forbidden: (String url) => url.contains('hm=abc'),
+      );
+      _useCoverCacheManager(manager);
+      final adapter = _RecordingAdapter(
+        () => ResponseBody.fromBytes(<int>[0, 128, 255, 128], 200),
+      );
+      int refreshes = 0;
+      await tester.pumpWidget(
+        _app(
+          adapter,
+          ForkFavoriteAudioThumbnail(
+            item: _item(),
+            box: const Size(120, 120),
+            onForbidden: () => refreshes++,
+          ),
+        ),
+      );
+      await pumpUntil(
+        tester,
+        () => refreshes == 1,
+        'the expired link to ask for fresh links',
+      );
+
+      await tester.pumpWidget(
+        _app(
+          adapter,
+          ForkFavoriteAudioThumbnail(
+            item: _item(url: freshUrl),
+            box: const Size(120, 120),
+            onForbidden: () => refreshes++,
+          ),
+        ),
+      );
+      await pumpUntil(
+        tester,
+        () => _coverPainted(tester),
+        'the cover from the fresh link',
+      );
+
+      expect(manager.requests, hasLength(2));
+      expect(manager.requests.last, contains('hm=def'));
+      expect(refreshes, 1);
+      expect(adapter.requested, isEmpty, reason: 'no waveform');
+    });
   });
 }
