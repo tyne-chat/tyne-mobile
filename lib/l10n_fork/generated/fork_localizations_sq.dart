@@ -1618,4 +1618,8 @@ class ForkLocalizationsSq extends ForkLocalizations {
   String personaDraftRestoredWithoutPictures(String time) {
     return 'Ndryshimet e paruajtura u rikthyen ($time), pa fotot e reja.';
   }
+
+  @override
+  String get tabsSettingDescriptionTyne =>
+      'Hap kanalet dhe mesazhet e drejtpërdrejta në skeda dhe mbaj disa llogari të hapura njëherësh, në Tyne dhe në instanca të tjera.';
 }
