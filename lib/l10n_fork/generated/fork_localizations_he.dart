@@ -524,7 +524,7 @@ class ForkLocalizationsHe extends ForkLocalizations {
   String get instanceStatusSignalLink => 'הצטרפו לצ׳אט שלנו ב-Signal לעדכונים';
 
   @override
-  String get instanceOutageBody => 'Tyne ממשיכה לנסות להתחבר מחדש.';
+  String get instanceOutageBody => 'מתבצע ניסיון להתחבר מחדש…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

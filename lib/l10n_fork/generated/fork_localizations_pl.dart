@@ -531,8 +531,7 @@ class ForkLocalizationsPl extends ForkLocalizations {
       'Dołącz do naszego czatu na Signalu, aby być na bieżąco';
 
   @override
-  String get instanceOutageBody =>
-      'Tyne cały czas próbuje ponownie się połączyć.';
+  String get instanceOutageBody => 'Próba ponownego połączenia…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

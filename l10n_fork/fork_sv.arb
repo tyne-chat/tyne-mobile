@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "Hjälp till att åtgärda buggar i Tyne genom att dela krasch- och prestandadata. Detta är avstängt som standard.",
     "crashReportingDescription": "Rapporter skickas till Tynes egen felspårning, även när du är inloggad på en annan instans. De innehåller inga instansnamn, ID:n eller meddelandeinnehåll.",
     "instanceStatusSignalLink": "Gå med i vår Signal-chatt för uppdateringar",
-    "instanceOutageBody": "Tyne fortsätter att försöka återansluta.",
+    "instanceOutageBody": "Försöker återansluta…",
     "instanceMaintenanceReconnectBody": "{domain} genomgår underhåll. Tyne återansluter av sig självt när den är tillbaka.",
     "guildCommandFailed": "Kunde inte köra /{name}: {detail}",
     "guildCommandBroken": "Skriptet har ett problem.",
