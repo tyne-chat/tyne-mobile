@@ -531,8 +531,7 @@ class ForkLocalizationsHu extends ForkLocalizations {
       'Csatlakozz a Signal-csevegésünkhöz a friss hírekért';
 
   @override
-  String get instanceOutageBody =>
-      'A Tyne folyamatosan próbál újracsatlakozni.';
+  String get instanceOutageBody => 'Újracsatlakozási kísérlet…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

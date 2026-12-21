@@ -516,7 +516,7 @@ class ForkLocalizationsJa extends ForkLocalizations {
   String get instanceStatusSignalLink => '最新情報は Signal のチャットでお知らせします';
 
   @override
-  String get instanceOutageBody => 'Tyne は再接続を試み続けています。';
+  String get instanceOutageBody => '再接続を試みています…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

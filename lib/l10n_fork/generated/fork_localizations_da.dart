@@ -530,8 +530,7 @@ class ForkLocalizationsDa extends ForkLocalizations {
       'Deltag i vores Signal-chat for at få opdateringer';
 
   @override
-  String get instanceOutageBody =>
-      'Tyne bliver ved med at forsøge at genoprette forbindelsen.';
+  String get instanceOutageBody => 'Forsøger at genoprette forbindelsen …';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
