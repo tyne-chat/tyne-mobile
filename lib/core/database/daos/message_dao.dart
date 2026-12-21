@@ -913,6 +913,10 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     });
     return true;
   }
+
+  // Fork (tyne-chat/tyne#1260): the nonces stored with the messages [keys], where there is one.
+  Future<Map<MessageKey, String>> forkClientNonces(List<MessageKey> keys) =>
+      _clientNonces(keys);
 }
 
 Message _messageFromDmListPreviewRow(QueryRow row) {
