@@ -526,8 +526,7 @@ class ForkLocalizationsBn extends ForkLocalizations {
       'আপডেট পেতে আমাদের Signal চ্যাটে যোগ দিন';
 
   @override
-  String get instanceOutageBody =>
-      'Tyne আবার সংযোগ করার চেষ্টা চালিয়ে যাচ্ছে।';
+  String get instanceOutageBody => 'আবার সংযোগ করার চেষ্টা চলছে…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

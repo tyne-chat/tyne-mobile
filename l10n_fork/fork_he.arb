@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "עזור לתקן באגים ב-Tyne באמצעות שיתוף נתוני קריסות וביצועים. האפשרות כבויה כברירת מחדל.",
     "crashReportingDescription": "הדיווחים נשלחים למערכת מעקב השגיאות של Tyne עצמה, גם כשאתה מחובר למופע אחר. הם לא כוללים שמות מופעים, מזהים או תוכן הודעות.",
     "instanceStatusSignalLink": "הצטרפו לצ׳אט שלנו ב-Signal לעדכונים",
-    "instanceOutageBody": "Tyne ממשיכה לנסות להתחבר מחדש.",
+    "instanceOutageBody": "מתבצע ניסיון להתחבר מחדש…",
     "instanceMaintenanceReconnectBody": "{domain} נמצא בתחזוקה. Tyne תתחבר מחדש מעצמה ברגע שהוא יחזור.",
     "guildCommandFailed": "לא ניתן היה להריץ את /{name}: {detail}",
     "guildCommandBroken": "יש בעיה בסקריפט שלה.",

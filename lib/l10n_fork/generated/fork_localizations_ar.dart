@@ -524,7 +524,7 @@ class ForkLocalizationsAr extends ForkLocalizations {
       'انضم إلى دردشتنا على Signal لمتابعة آخر الأخبار';
 
   @override
-  String get instanceOutageBody => 'يواصل Tyne محاولة إعادة الاتصال.';
+  String get instanceOutageBody => 'جارٍ محاولة إعادة الاتصال…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

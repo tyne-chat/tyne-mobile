@@ -530,7 +530,7 @@ class ForkLocalizationsHr extends ForkLocalizations {
       'Pridružite se našem Signal chatu za novosti';
 
   @override
-  String get instanceOutageBody => 'Tyne se i dalje pokušava ponovno povezati.';
+  String get instanceOutageBody => 'Pokušaj ponovnog povezivanja…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

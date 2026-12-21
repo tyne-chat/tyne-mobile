@@ -526,7 +526,7 @@ class ForkLocalizationsTh extends ForkLocalizations {
       'เข้าร่วมแชท Signal ของเราเพื่อรับข่าวสาร';
 
   @override
-  String get instanceOutageBody => 'Tyne กำลังพยายามเชื่อมต่อใหม่อยู่เรื่อย ๆ';
+  String get instanceOutageBody => 'กำลังพยายามเชื่อมต่อใหม่…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

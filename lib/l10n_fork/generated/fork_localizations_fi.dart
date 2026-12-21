@@ -530,8 +530,7 @@ class ForkLocalizationsFi extends ForkLocalizations {
       'Liity Signal-keskusteluumme saadaksesi tietoa';
 
   @override
-  String get instanceOutageBody =>
-      'Tyne yrittää jatkuvasti muodostaa yhteyden uudelleen.';
+  String get instanceOutageBody => 'Yritetään yhdistää uudelleen…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
