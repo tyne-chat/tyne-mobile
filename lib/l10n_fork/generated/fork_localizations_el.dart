@@ -532,8 +532,7 @@ class ForkLocalizationsEl extends ForkLocalizations {
       'Μπείτε στη συνομιλία μας στο Signal για ενημερώσεις';
 
   @override
-  String get instanceOutageBody =>
-      'Το Tyne συνεχίζει να προσπαθεί να επανασυνδεθεί.';
+  String get instanceOutageBody => 'Γίνεται προσπάθεια επανασύνδεσης…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

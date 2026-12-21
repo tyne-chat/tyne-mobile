@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "Ajuda a corrigir erros no Tyne ao partilhar dados de falhas e de desempenho. Está desativado por predefinição.",
     "crashReportingDescription": "Os relatórios são enviados para o sistema de registo de erros do próprio Tyne, mesmo quando tens sessão iniciada noutra instância. Não incluem nomes de instâncias, IDs nem o conteúdo das mensagens.",
     "instanceStatusSignalLink": "Junta-te ao nosso chat do Signal para receberes novidades",
-    "instanceOutageBody": "O Tyne continua a tentar voltar a ligar-se.",
+    "instanceOutageBody": "A tentar voltar a ligar…",
     "instanceMaintenanceReconnectBody": "{domain} está em manutenção. O Tyne volta a ligar-se sozinho assim que estiver de volta.",
     "guildCommandFailed": "Não foi possível executar /{name}: {detail}",
     "guildCommandBroken": "O script do comando tem um problema.",

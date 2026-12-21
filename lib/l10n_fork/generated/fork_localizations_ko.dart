@@ -515,7 +515,7 @@ class ForkLocalizationsKo extends ForkLocalizations {
   String get instanceStatusSignalLink => 'Signal 채팅방에서 소식을 확인하세요';
 
   @override
-  String get instanceOutageBody => 'Tyne이 계속 다시 연결을 시도하고 있습니다.';
+  String get instanceOutageBody => '다시 연결을 시도하는 중…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "ساعد في إصلاح أخطاء Tyne بمشاركة بيانات الأعطال والأداء. هذا الخيار معطّل افتراضيًا.",
     "crashReportingDescription": "تُرسَل التقارير إلى متتبّع الأخطاء الخاص بـ Tyne، حتى عند تسجيل الدخول إلى خادم آخر. ولا تتضمن أسماء الخوادم أو المعرّفات أو محتوى الرسائل.",
     "instanceStatusSignalLink": "انضم إلى دردشتنا على Signal لمتابعة آخر الأخبار",
-    "instanceOutageBody": "يواصل Tyne محاولة إعادة الاتصال.",
+    "instanceOutageBody": "جارٍ محاولة إعادة الاتصال…",
     "instanceMaintenanceReconnectBody": "{domain} قيد الصيانة. سيعيد Tyne الاتصال تلقائيًا فور عودته.",
     "guildCommandFailed": "تعذر تنفيذ /{name}: {detail}",
     "guildCommandBroken": "هناك مشكلة في نصه البرمجي.",
