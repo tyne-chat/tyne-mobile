@@ -528,7 +528,7 @@ class ForkLocalizationsVi extends ForkLocalizations {
       'Tham gia nhóm chat Signal của chúng tôi để nhận thông tin mới';
 
   @override
-  String get instanceOutageBody => 'Tyne vẫn đang thử kết nối lại.';
+  String get instanceOutageBody => 'Đang thử kết nối lại…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

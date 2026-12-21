@@ -532,7 +532,7 @@ class ForkLocalizationsDe extends ForkLocalizations {
 
   @override
   String get instanceOutageBody =>
-      'Tyne versucht weiterhin, die Verbindung wiederherzustellen.';
+      'Es wird versucht, die Verbindung wiederherzustellen…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
