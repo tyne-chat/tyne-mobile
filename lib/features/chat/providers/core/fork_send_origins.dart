@@ -286,6 +286,7 @@ class ForkSendOrigins {
           clientNonce: nonce,
           content: local.content,
           attachmentFilenames: attachmentFilenames,
+          forkTakeStoredCopy: true,
         ),
       );
       if (handleStaleOrSuperseded() || messageId == null) {
@@ -294,9 +295,12 @@ class ForkSendOrigins {
       final Message sent = await forkRunWithExpectedSession(
         userId: origin.userId,
         sessionEpoch: origin.sessionEpoch,
-        action: () => repository.fetchMessage(
-          channelId: local.channelId,
-          messageId: messageId,
+        action: () async => await repository.forkRememberSendNonce(
+          await repository.fetchMessage(
+            channelId: local.channelId,
+            messageId: messageId,
+          ),
+          nonce,
         ),
       );
       if (handleStaleOrSuperseded() ||
