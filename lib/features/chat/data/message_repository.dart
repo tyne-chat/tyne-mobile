@@ -30,6 +30,7 @@ import 'package:fluxer_dart/rest.dart';
 // Fork imports.
 // ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/features/chat/utils/messages/fork_send_match.dart';
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
 
 const int kDmPreviewPreloadBatchSize = 100;
@@ -1025,6 +1026,7 @@ class MessageRepository {
     required String clientNonce,
     required String content,
     required List<String> attachmentFilenames,
+    bool forkTakeStoredCopy = false,
   }) async {
     final int? sentAtMs = snowflakeTimestampMsOrNull(clientNonce);
     final String? authorId = _currentUserId;
@@ -1062,8 +1064,19 @@ class MessageRepository {
           a.filename,
       ]..sort();
       if (message.content.trim() != content.trim() ||
-          !listEquals(names, expectedNames)) {
+          // Fork: the server changes file names, so upstream missed "my cat.png" (tyne-chat/tyne#1260).
+          !forkSameFiles(names, expectedNames)) {
         continue;
+      }
+      // Fork: a list may have stored this send's message before the lookup (tyne-chat/tyne#1260).
+      if (forkTakeStoredCopy &&
+          await _forkStoredCopyIsSend(
+            channelId: channelId,
+            messageId: message.id,
+            clientNonce: clientNonce,
+            hasFiles: expectedNames.isNotEmpty,
+          )) {
+        return message.id;
       }
       if (await _db.messageDao.getMessage(channelId, message.id) != null) {
         continue;
@@ -1437,7 +1450,8 @@ class MessageRepository {
       return messages;
     }
     return <Message>[
-      for (final Message message in messages)
+      // Fork: a list leaves out which send a message was (tyne-chat/tyne#1260).
+      for (final Message message in await _forkWithStoredNonces(messages))
         (await _withStoredPollResults(message)).withStoredTranslation(
           snapshots[(channelId: message.channelId, id: message.id)],
         ),
@@ -1499,5 +1513,63 @@ class MessageRepository {
       );
     }
     return await _persistSdkMessage(channelId: channelId, schema: schema);
+  }
+
+  // Fork (tyne-chat/tyne#1260): whether the stored copy of a message without a nonce is the send
+  // [clientNonce] whose answer was lost. Upstream took any stored message for one already shown in
+  // its own right, so a picture that a list had brought in the meantime was reported as failed. A
+  // copy stored with another send's nonce is that send's. One without a nonce came from a list; it
+  // is taken only for a send with files, whose names the caller has compared, as the same words can
+  // well come from another device.
+  Future<bool> _forkStoredCopyIsSend({
+    required String channelId,
+    required String messageId,
+    required String clientNonce,
+    required bool hasFiles,
+  }) async {
+    final db.Message? stored = await _db.messageDao.getMessage(
+      channelId,
+      messageId,
+    );
+    if (stored == null) {
+      return false;
+    }
+    final String? storedNonce = stored.clientNonce;
+    return storedNonce == null ? hasFiles : storedNonce == clientNonce;
+  }
+
+  // Fork (tyne-chat/tyne#1260): records that [message], found in a list, is the send [clientNonce],
+  // so that no other pending send is taken for it.
+  Future<Message> forkRememberSendNonce(
+    Message message,
+    String clientNonce,
+  ) async {
+    final Message known = message.copyWith(clientNonce: clientNonce);
+    if (forkCanPersistExpectedSessionResponse()) {
+      await _db.messageDao.upsertMessage(known.toCompanion());
+    }
+    return known;
+  }
+
+  // Fork (tyne-chat/tyne#1260): [messages] from a list, with the nonces the database has for this
+  // account's own. Without them the message of one send passes for that of another with the same words.
+  Future<List<Message>> _forkWithStoredNonces(List<Message> messages) async {
+    final List<MessageKey> own = <MessageKey>[
+      for (final Message message in messages)
+        if (message.clientNonce == null && message.authorId == _currentUserId)
+          (channelId: message.channelId, id: message.id),
+    ];
+    if (own.isEmpty) {
+      return messages;
+    }
+    final Map<MessageKey, String> nonces = await _db.messageDao
+        .forkClientNonces(own);
+    return <Message>[
+      for (final Message message in messages)
+        switch (nonces[(channelId: message.channelId, id: message.id)]) {
+          null => message,
+          final String nonce => message.copyWith(clientNonce: nonce),
+        },
+    ];
   }
 }
