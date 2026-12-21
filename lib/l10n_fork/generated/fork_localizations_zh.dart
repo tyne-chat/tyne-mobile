@@ -510,7 +510,7 @@ class ForkLocalizationsZh extends ForkLocalizations {
   String get instanceStatusSignalLink => '加入我们的 Signal 群聊获取最新消息';
 
   @override
-  String get instanceOutageBody => 'Tyne 正在持续尝试重新连接。';
+  String get instanceOutageBody => '正在尝试重新连接…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
@@ -2058,7 +2058,7 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
   String get instanceStatusSignalLink => '加入我們的 Signal 群組取得最新消息';
 
   @override
-  String get instanceOutageBody => 'Tyne 正在持續嘗試重新連線。';
+  String get instanceOutageBody => '正在嘗試重新連線…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

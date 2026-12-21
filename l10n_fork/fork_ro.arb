@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "Ajută la remedierea erorilor din Tyne partajând date despre blocări și performanță. Este dezactivat în mod implicit.",
     "crashReportingDescription": "Rapoartele ajung în sistemul propriu de urmărire a erorilor al Tyne, chiar și atunci când ești conectat la altă instanță. Nu includ nume de instanțe, ID-uri sau conținutul mesajelor.",
     "instanceStatusSignalLink": "Intră în chatul nostru de pe Signal pentru noutăți",
-    "instanceOutageBody": "Tyne încearcă în continuare să se reconecteze.",
+    "instanceOutageBody": "Se încearcă reconectarea…",
     "instanceMaintenanceReconnectBody": "{domain} este în mentenanță. Tyne se va reconecta singur când revine.",
     "guildCommandFailed": "Nu s-a putut rula /{name}: {detail}",
     "guildCommandBroken": "Scriptul ei are o problemă.",

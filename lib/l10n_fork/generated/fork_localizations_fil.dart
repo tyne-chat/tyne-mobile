@@ -532,8 +532,7 @@ class ForkLocalizationsFil extends ForkLocalizations {
       'Sumali sa aming Signal chat para sa mga update';
 
   @override
-  String get instanceOutageBody =>
-      'Patuloy na sinusubukan ng Tyne na kumonekta muli.';
+  String get instanceOutageBody => 'Sinusubukang kumonekta muli…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

@@ -528,7 +528,7 @@ class ForkLocalizationsLt extends ForkLocalizations {
       'Prisijunk prie mūsų „Signal“ pokalbio ir sužinok naujienas';
 
   @override
-  String get instanceOutageBody => '„Tyne“ vis bando prisijungti iš naujo.';
+  String get instanceOutageBody => 'Bandoma prisijungti iš naujo…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

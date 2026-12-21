@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "Pomagajte odpravljati napake v aplikaciji Tyne tako, da delite podatke o sesutjih in delovanju. Privzeto je izklopljeno.",
     "crashReportingDescription": "Poročila se pošiljajo v lastni sistem za sledenje napakam aplikacije Tyne, tudi ko ste prijavljeni na drugi instanci. Ne vsebujejo imen instanc, ID-jev ali vsebine sporočil.",
     "instanceStatusSignalLink": "Za novosti se pridružite naši skupini v aplikaciji Signal",
-    "instanceOutageBody": "Tyne se še naprej poskuša znova povezati.",
+    "instanceOutageBody": "Poskus ponovne povezave…",
     "instanceMaintenanceReconnectBody": "Na {domain} poteka vzdrževanje. Tyne se bo samodejno znova povezal, ko bo spet na voljo.",
     "guildCommandFailed": "Ukaza /{name} ni bilo mogoče zagnati: {detail}",
     "guildCommandBroken": "Njegov skript vsebuje napako.",

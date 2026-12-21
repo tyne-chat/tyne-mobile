@@ -151,7 +151,7 @@
     "crashReportingSectionDescription": "sina pana e sona pakala e sona pi wawa ilo la sina pona e ilo Tyne. nasin open la ni li pini.",
     "crashReportingDescription": "sona ni li tawa ilo pakala pi ilo Tyne. sina lon ma ante la ni li sama. ona li jo ala e nimi ma, e nanpa ID, e toki.",
     "instanceStatusSignalLink": "o kama lon tomo toki mi lon ilo Signal tawa sona sin",
-    "instanceOutageBody": "ilo Tyne li awen alasa e linluwi sin.",
+    "instanceOutageBody": "mi alasa e linluwi sin…",
     "instanceMaintenanceReconnectBody": "jan li pona e {domain}. ona li kama sin la ilo Tyne li linluwi sin.",
     "guildCommandFailed": "/{name} li ken ala pali: {detail}",
     "guildCommandBroken": "toki ilo ona li jo e pakala.",

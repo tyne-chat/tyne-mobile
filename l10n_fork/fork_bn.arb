@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "ক্র্যাশ ও পারফরম্যান্সের তথ্য শেয়ার করে Tyne-এর বাগ ঠিক করতে সাহায্য করুন। এটি ডিফল্টভাবে বন্ধ থাকে।",
     "crashReportingDescription": "অন্য কোনো ইনস্ট্যান্সে সাইন ইন করা থাকলেও রিপোর্টগুলো Tyne-এর নিজস্ব এরর ট্র্যাকারে যায়। এগুলোতে ইনস্ট্যান্সের নাম, আইডি বা মেসেজের বিষয়বস্তু থাকে না।",
     "instanceStatusSignalLink": "আপডেট পেতে আমাদের Signal চ্যাটে যোগ দিন",
-    "instanceOutageBody": "Tyne আবার সংযোগ করার চেষ্টা চালিয়ে যাচ্ছে।",
+    "instanceOutageBody": "আবার সংযোগ করার চেষ্টা চলছে…",
     "instanceMaintenanceReconnectBody": "{domain}-এ রক্ষণাবেক্ষণ চলছে। এটি ফিরে এলে Tyne নিজে থেকেই আবার সংযোগ করবে।",
     "guildCommandFailed": "/{name} চালানো যায়নি: {detail}",
     "guildCommandBroken": "এর স্ক্রিপ্টে সমস্যা আছে।",

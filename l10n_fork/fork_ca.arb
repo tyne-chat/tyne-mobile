@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "Ajuda a corregir errors de Tyne compartint dades de bloquejos i de rendiment. Està desactivat per defecte.",
     "crashReportingDescription": "Els informes van al servei de seguiment d’errors propi de Tyne, fins i tot si has iniciat la sessió en una altra instància. No inclouen noms d’instàncies, identificadors ni el contingut dels missatges.",
     "instanceStatusSignalLink": "Uneix-te al nostre xat de Signal per estar al dia",
-    "instanceOutageBody": "Tyne continua intentant tornar a connectar-se.",
+    "instanceOutageBody": "S'està intentant tornar a connectar…",
     "instanceMaintenanceReconnectBody": "{domain} està en manteniment. Tyne es tornarà a connectar tot sol quan torni a estar disponible.",
     "guildCommandFailed": "No s’ha pogut executar /{name}: {detail}",
     "guildCommandBroken": "El seu script té un problema.",

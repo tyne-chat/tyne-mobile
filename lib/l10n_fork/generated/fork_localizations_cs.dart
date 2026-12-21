@@ -531,7 +531,7 @@ class ForkLocalizationsCs extends ForkLocalizations {
       'Připojte se k našemu chatu na Signalu pro novinky';
 
   @override
-  String get instanceOutageBody => 'Tyne se stále pokouší znovu připojit.';
+  String get instanceOutageBody => 'Probíhá pokus o opětovné připojení…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

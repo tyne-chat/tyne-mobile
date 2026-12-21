@@ -532,8 +532,7 @@ class ForkLocalizationsPt extends ForkLocalizations {
       'Junta-te ao nosso chat do Signal para receberes novidades';
 
   @override
-  String get instanceOutageBody =>
-      'O Tyne continua a tentar voltar a ligar-se.';
+  String get instanceOutageBody => 'A tentar voltar a ligar…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
@@ -2165,7 +2164,7 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
       'Entre no nosso chat do Signal para receber novidades';
 
   @override
-  String get instanceOutageBody => 'O Tyne continua tentando se reconectar.';
+  String get instanceOutageBody => 'Tentando reconectar…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

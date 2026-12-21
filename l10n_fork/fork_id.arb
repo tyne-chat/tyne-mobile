@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "Bantu perbaiki bug di Tyne dengan membagikan data kerusakan dan performa. Fitur ini nonaktif secara default.",
     "crashReportingDescription": "Laporan dikirim ke pelacak kesalahan milik Tyne sendiri, bahkan saat Anda masuk ke instance lain. Laporan tidak mencakup nama instance, ID, atau isi pesan.",
     "instanceStatusSignalLink": "Gabung ke obrolan Signal kami untuk info terbaru",
-    "instanceOutageBody": "Tyne terus mencoba menyambung kembali.",
+    "instanceOutageBody": "Mencoba menyambung kembali…",
     "instanceMaintenanceReconnectBody": "{domain} sedang dalam pemeliharaan. Tyne akan tersambung kembali dengan sendirinya setelah server kembali.",
     "guildCommandFailed": "Tidak dapat menjalankan /{name}: {detail}",
     "guildCommandBroken": "Skripnya bermasalah.",

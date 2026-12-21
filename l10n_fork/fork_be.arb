@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "Дапамажыце выпраўляць памылкі ў Tyne, адпраўляючы даныя пра збоі і хуткадзейнасць. Па змаўчанні выключана.",
     "crashReportingDescription": "Справаздачы трапляюць ва ўласны трэкер памылак Tyne, нават калі вы ўвайшлі на іншы сервер. У іх няма назваў сервераў, ідэнтыфікатараў і зместу паведамленняў.",
     "instanceStatusSignalLink": "Далучайцеся да нашага чата ў Signal, каб сачыць за навінамі",
-    "instanceOutageBody": "Tyne працягвае спробы перападключыцца.",
+    "instanceOutageBody": "Спроба перападключэння…",
     "instanceMaintenanceReconnectBody": "На {domain} ідуць тэхнічныя работы. Tyne перападключыцца сам, як толькі сервер зноў запрацуе.",
     "guildCommandFailed": "Не ўдалося выканаць /{name}: {detail}",
     "guildCommandBroken": "У яе скрыпце ёсць памылка.",

@@ -532,7 +532,7 @@ class ForkLocalizationsSk extends ForkLocalizations {
       'Pridajte sa do nášho chatu na Signale a sledujte novinky';
 
   @override
-  String get instanceOutageBody => 'Tyne sa stále pokúša znova pripojiť.';
+  String get instanceOutageBody => 'Prebieha pokus o opätovné pripojenie…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
