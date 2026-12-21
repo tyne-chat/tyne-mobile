@@ -1085,7 +1085,7 @@ abstract class ForkLocalizations {
   /// Text under upstream's instanceUnavailableTitle ("Can't reach {domain}") on the reconnecting and splash screens while the instance cannot be reached. Replaces upstream's instanceUnavailableBody, which names Fluxer and points to other instances (tyne-chat/tyne#1005).
   ///
   /// In en, this message translates to:
-  /// **'Tyne keeps trying to reconnect.'**
+  /// **'Attempting to reconnect…'**
   String get instanceOutageBody;
 
   /// Text under upstream's instanceMaintenanceTitle on the reconnecting screen while the instance is under maintenance. Replaces upstream's instanceMaintenanceBody, which names Fluxer (tyne-chat/tyne#1005).

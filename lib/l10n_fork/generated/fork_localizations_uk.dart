@@ -532,8 +532,7 @@ class ForkLocalizationsUk extends ForkLocalizations {
       'Приєднуйтеся до нашого чату в Signal, щоб стежити за новинами';
 
   @override
-  String get instanceOutageBody =>
-      'Tyne продовжує намагатися перепідключитися.';
+  String get instanceOutageBody => 'Спроба повторного підключення…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
