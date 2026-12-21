@@ -531,8 +531,7 @@ class ForkLocalizationsNb extends ForkLocalizations {
       'Bli med i Signal-chatten vår for oppdateringer';
 
   @override
-  String get instanceOutageBody =>
-      'Tyne fortsetter å prøve å koble til på nytt.';
+  String get instanceOutageBody => 'Prøver å koble til på nytt …';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
