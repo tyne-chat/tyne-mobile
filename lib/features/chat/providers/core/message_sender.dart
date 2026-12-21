@@ -60,6 +60,7 @@ import 'package:fluxer_app/features/chat/utils/composer/guild_composer_barrier_l
 import 'package:fluxer_app/features/chat/utils/composer/slowmode_utils.dart';
 import 'package:fluxer_app/features/chat/utils/messages/client_nonce.dart';
 import 'package:fluxer_app/features/chat/utils/messages/client_system_message.dart';
+// ignore: unused_import // Fork: upstream's import, unused since handleSendFailure asks forkAdoptSameSend (tyne-chat/tyne#1260).
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/chat/utils/messages/send_failure_messages.dart';
 import 'package:fluxer_app/features/chat/utils/messages/url_sanitization_utils.dart';
@@ -88,6 +89,7 @@ import 'dart:convert';
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/features/chat/data/persona_sent_emoji_usage.dart';
 import 'package:fluxer_app/features/chat/domain/forward_as.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_delivered_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/messages/typing_sender.dart';
@@ -2148,7 +2150,8 @@ class MessageSender {
       return;
     }
     final Message local = state.messages[optimisticIndex];
-    if (deliveredMatchForLocalSend(state.messages, local) != null) {
+    // Fork: upstream returned on any match and left the message "sending" for good (tyne-chat/tyne#1260).
+    if (forkAdoptSameSend(_ctx, local)) {
       return;
     }
     if (local.attachments.isEmpty && _shouldAwaitReconnect(error)) {
