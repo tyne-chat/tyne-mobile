@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "Padėk taisyti „Tyne“ klaidas dalindamasis strigčių ir našumo duomenimis. Pagal numatytuosius nustatymus išjungta.",
     "crashReportingDescription": "Ataskaitos siunčiamos į pačios „Tyne“ klaidų sekimo sistemą, net jei prisijungta prie kito serverio. Jose nėra serverių pavadinimų, ID ar žinučių turinio.",
     "instanceStatusSignalLink": "Prisijunk prie mūsų „Signal“ pokalbio ir sužinok naujienas",
-    "instanceOutageBody": "„Tyne“ vis bando prisijungti iš naujo.",
+    "instanceOutageBody": "Bandoma prisijungti iš naujo…",
     "instanceMaintenanceReconnectBody": "Serveryje {domain} vyksta priežiūros darbai. „Tyne“ prisijungs iš naujo savaime, kai tik serveris vėl veiks.",
     "guildCommandFailed": "Nepavyko įvykdyti /{name}: {detail}",
     "guildCommandBroken": "Jos scenarijuje yra problema.",

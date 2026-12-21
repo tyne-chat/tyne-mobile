@@ -528,7 +528,7 @@ class ForkLocalizationsSl extends ForkLocalizations {
       'Za novosti se pridružite naši skupini v aplikaciji Signal';
 
   @override
-  String get instanceOutageBody => 'Tyne se še naprej poskuša znova povezati.';
+  String get instanceOutageBody => 'Poskus ponovne povezave…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
