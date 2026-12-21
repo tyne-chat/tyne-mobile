@@ -12,10 +12,17 @@
 // Likewise a message deleted before the answer came (by a moderator, a bot or another device) stays
 // deleted (tyne-chat/tyne#1287): with no copy left to keep, upstream inserted the answer as if new.
 // The database already refuses a recently deleted message (`MessageDao.upsertMessages`).
+//
+// And a send that fails although its message is in the list gives way to that message, but only to
+// its own (tyne-chat/tyne#1260, `fork_send_match.dart`).
 
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
+import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
+import 'package:fluxer_app/features/chat/utils/messages/fork_send_match.dart';
+import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 
 /// The copy of a sent message to keep when its send's [answer] arrives: the copy the gateway already
 /// delivered to [messages], when there is one, else the answer.
@@ -50,5 +57,40 @@ bool forkDropDeletedSendAnswer(
       write: (messages: next, origin: MessagesOrigin.localMutation),
     );
   }
+  return true;
+}
+
+/// Puts the delivered message in place of the failed send [local] when the list holds it. Returns
+/// whether it did; otherwise the caller marks the send as failed.
+bool forkAdoptSameSend(ViewModelContext ctx, Message local) {
+  final List<Message> messages = ctx.state.messages;
+  final Message? delivered = deliveredMatchForLocalSend(messages, local);
+  if (delivered == null || forkIsSameSend(local, delivered) != true) {
+    return false;
+  }
+  ctx.outbox.retrySendOptions.remove(local.id);
+  ctx.outbox.untrackLocalSend(local.clientNonce);
+  final String? nonce = local.clientNonce;
+  if (nonce != null) {
+    ctx.outbox.clearInFlightOptimisticSend(nonce);
+    ctx.ref
+        .read(
+          cloudUploadControllerProvider(
+            readAccountUserId(ctx.ref),
+            local.channelId,
+          ).notifier,
+        )
+        .removeMessageUpload(nonce);
+  }
+  ctx.state = ctx.state.copyWith(
+    write: (
+      messages: ctx.sender.replaceOptimisticWithDelivered(
+        messages: messages,
+        optimisticId: local.id,
+        delivered: delivered,
+      ),
+      origin: MessagesOrigin.localMutation,
+    ),
+  );
   return true;
 }
