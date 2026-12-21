@@ -527,7 +527,7 @@ class ForkLocalizationsLv extends ForkLocalizations {
       'Pievienojieties mūsu Signal tērzēšanai, lai saņemtu jaunumus';
 
   @override
-  String get instanceOutageBody => 'Tyne turpina mēģināt atjaunot savienojumu.';
+  String get instanceOutageBody => 'Notiek mēģinājums atjaunot savienojumu…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

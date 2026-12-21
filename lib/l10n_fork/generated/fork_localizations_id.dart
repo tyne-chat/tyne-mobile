@@ -528,7 +528,7 @@ class ForkLocalizationsId extends ForkLocalizations {
       'Gabung ke obrolan Signal kami untuk info terbaru';
 
   @override
-  String get instanceOutageBody => 'Tyne terus mencoba menyambung kembali.';
+  String get instanceOutageBody => 'Mencoba menyambung kembali…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

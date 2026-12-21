@@ -524,7 +524,7 @@ class ForkLocalizationsEn extends ForkLocalizations {
   String get instanceStatusSignalLink => 'Join our Signal chat for updates';
 
   @override
-  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+  String get instanceOutageBody => 'Attempting to reconnect…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
@@ -2130,7 +2130,7 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   String get instanceStatusSignalLink => 'Join our Signal chat for updates';
 
   @override
-  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+  String get instanceOutageBody => 'Attempting to reconnect…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
@@ -3736,7 +3736,7 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   String get instanceStatusSignalLink => 'Join our Signal chat for updates';
 
   @override
-  String get instanceOutageBody => 'Tyne keeps trying to reconnect.';
+  String get instanceOutageBody => 'Attempting to reconnect…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

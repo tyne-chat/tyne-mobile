@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "Pomôžte opravovať chyby v Tyne zdieľaním údajov o pádoch a výkone. Predvolene je to vypnuté.",
     "crashReportingDescription": "Hlásenia sa odosielajú do vlastného nástroja Tyne na sledovanie chýb, aj keď ste prihlásení k inej inštancii. Neobsahujú názvy inštancií, ID ani obsah správ.",
     "instanceStatusSignalLink": "Pridajte sa do nášho chatu na Signale a sledujte novinky",
-    "instanceOutageBody": "Tyne sa stále pokúša znova pripojiť.",
+    "instanceOutageBody": "Prebieha pokus o opätovné pripojenie…",
     "instanceMaintenanceReconnectBody": "Na {domain} prebieha údržba. Tyne sa znova pripojí sám, hneď ako bude späť.",
     "guildCommandFailed": "Príkaz /{name} sa nepodarilo spustiť: {detail}",
     "guildCommandBroken": "V jeho skripte je chyba.",

@@ -530,7 +530,7 @@ class ForkLocalizationsSv extends ForkLocalizations {
       'Gå med i vår Signal-chatt för uppdateringar';
 
   @override
-  String get instanceOutageBody => 'Tyne fortsätter att försöka återansluta.';
+  String get instanceOutageBody => 'Försöker återansluta…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

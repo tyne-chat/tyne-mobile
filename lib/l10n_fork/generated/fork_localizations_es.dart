@@ -535,7 +535,7 @@ class ForkLocalizationsEs extends ForkLocalizations {
       'Únete a nuestro chat de Signal para recibir novedades';
 
   @override
-  String get instanceOutageBody => 'Tyne sigue intentando volver a conectarse.';
+  String get instanceOutageBody => 'Intentando volver a conectar…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
@@ -2165,7 +2165,7 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
       'Únete a nuestro chat de Signal para recibir novedades';
 
   @override
-  String get instanceOutageBody => 'Tyne sigue intentando volver a conectarse.';
+  String get instanceOutageBody => 'Intentando volver a conectar…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

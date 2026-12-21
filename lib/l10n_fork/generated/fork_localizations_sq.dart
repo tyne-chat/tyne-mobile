@@ -529,7 +529,7 @@ class ForkLocalizationsSq extends ForkLocalizations {
       'Bashkohu në bisedën tonë në Signal për përditësime';
 
   @override
-  String get instanceOutageBody => 'Tyne vazhdon të përpiqet të rilidhet.';
+  String get instanceOutageBody => 'Po përpiqet të rilidhet…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
