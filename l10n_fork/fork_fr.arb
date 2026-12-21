@@ -150,7 +150,7 @@
     "crashReportingSectionDescription": "Aidez à corriger les bugs de Tyne en partageant des données de plantage et de performances. Désactivé par défaut.",
     "crashReportingDescription": "Les rapports sont envoyés à l'outil de suivi des erreurs de Tyne lui-même, même lorsque vous êtes connecté à une autre instance. Ils n'incluent ni noms d'instance, ni identifiants, ni contenu de message.",
     "instanceStatusSignalLink": "Rejoignez notre discussion Signal pour suivre les nouvelles",
-    "instanceOutageBody": "Tyne continue d'essayer de se reconnecter.",
+    "instanceOutageBody": "Tentative de reconnexion…",
     "instanceMaintenanceReconnectBody": "{domain} est en maintenance. Tyne se reconnectera tout seul dès son retour.",
     "guildCommandFailed": "Impossible d'exécuter /{name} : {detail}",
     "guildCommandBroken": "Son script a un problème.",

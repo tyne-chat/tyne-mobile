@@ -529,8 +529,7 @@ class ForkLocalizationsTr extends ForkLocalizations {
       'Güncellemeler için Signal sohbetimize katılın';
 
   @override
-  String get instanceOutageBody =>
-      'Tyne yeniden bağlanmayı denemeye devam ediyor.';
+  String get instanceOutageBody => 'Yeniden bağlanmaya çalışılıyor…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

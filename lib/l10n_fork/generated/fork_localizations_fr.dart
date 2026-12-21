@@ -534,8 +534,7 @@ class ForkLocalizationsFr extends ForkLocalizations {
       'Rejoignez notre discussion Signal pour suivre les nouvelles';
 
   @override
-  String get instanceOutageBody =>
-      'Tyne continue d\'essayer de se reconnecter.';
+  String get instanceOutageBody => 'Tentative de reconnexion…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {

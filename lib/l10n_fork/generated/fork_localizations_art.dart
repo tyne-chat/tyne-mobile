@@ -529,7 +529,7 @@ class ForkLocalizationsArt extends ForkLocalizations {
       'o kama lon tomo toki mi lon ilo Signal tawa sona sin';
 
   @override
-  String get instanceOutageBody => 'ilo Tyne li awen alasa e linluwi sin.';
+  String get instanceOutageBody => 'mi alasa e linluwi sin…';
 
   @override
   String instanceMaintenanceReconnectBody(String domain) {
