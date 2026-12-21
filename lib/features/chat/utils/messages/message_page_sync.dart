@@ -1,6 +1,9 @@
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 
+// Fork imports.
+import 'package:fluxer_app/features/chat/utils/messages/fork_send_match.dart';
+
 bool chatMessagesFromOtherChannel({
   required String channelId,
   required List<Message> messages,
@@ -187,6 +190,11 @@ bool _localSendMatchesDeliveredHeuristic(Message local, Message delivered) {
       ((localReference?.isForward ?? false) &&
           localReference?.messageId != deliveredReference?.messageId)) {
     return false;
+  }
+  // Fork: nonces and files tell two sends of the same text apart (tyne-chat/tyne#1260).
+  final bool? forkSameSend = forkIsSameSend(local, delivered);
+  if (forkSameSend != null) {
+    return forkSameSend;
   }
   return delivered.timestamp.difference(local.timestamp).abs() <=
       _kOptimisticSendMatchWindow;
