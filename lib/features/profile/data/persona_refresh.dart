@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/fork_each_chat.dart';
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
 import 'package:fluxer_app/features/profile/data/persona_lookup.dart';
 import 'package:fluxer_app/features/profile/providers/public_persona_provider.dart';
@@ -121,15 +122,16 @@ final personaRefresherProvider = Provider<PersonaRefresher>((ref) {
         ref.read(fluxerDatabaseProvider),
         item,
       );
-      ref
-          .read(chatViewModelProvider.notifier)
-          .onPersonaUpdated(
-            personaId: item.id,
-            name: item.name,
-            avatar: item.avatar,
-            tag: item.displayTagText,
-            tagIcon: item.displayTagIcon,
-          );
+      forkForEachChat(
+        ref,
+        (ChatViewModel chat) => chat.onPersonaUpdated(
+          personaId: item.id,
+          name: item.name,
+          avatar: item.avatar,
+          tag: item.displayTagText,
+          tagIcon: item.displayTagIcon,
+        ),
+      );
     },
     // A profile card of that account may have just become private.
     onRefreshed: (_) => ref.invalidate(publicPersonaProvider),
