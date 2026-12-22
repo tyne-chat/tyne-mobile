@@ -54,7 +54,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/chat_preferen
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/ui/emoji_picker/fluxer_emoji_picker_popout.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
-import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/material_ui.dart' hide SensitiveContent;
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:shared_preferences/shared_preferences.dart';
