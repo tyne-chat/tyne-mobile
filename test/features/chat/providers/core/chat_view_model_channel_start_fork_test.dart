@@ -21,6 +21,8 @@ import '../../../../helpers/open_test_database.dart';
 class _FailingLatestAdapter extends PaginatingAdapter {
   _FailingLatestAdapter({required super.messagesByChannel});
 
+  static const Set<String> _cursors = <String>{'before', 'after', 'around'};
+
   int latestFetchFailuresRemaining = 0;
   final List<String> requests = <String>[];
 
@@ -38,7 +40,7 @@ class _FailingLatestAdapter extends PaginatingAdapter {
         !query.containsKey('after') &&
         !query.containsKey('around');
     if (options.uri.path.endsWith('/messages')) {
-      requests.add(query.keys.where((String k) => k != 'limit').join(','));
+      requests.add(query.keys.where(_cursors.contains).join(','));
     }
     if (isLatest && latestFetchFailuresRemaining > 0) {
       latestFetchFailuresRemaining--;
