@@ -1652,6 +1652,6 @@ class ForkLocalizationsSk extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Otvárajte kanály a priame správy v kartách a zostaňte prihlásení do viacerých účtov naraz, na Tyne aj na iných inštanciách.';
+  String get accountsSettingDescriptionTyne =>
+      'Zostaňte prihlásení do viacerých účtov naraz, na Tyne aj na iných inštanciách, s lištou účtov, prepínačom účtov a jednou spoločnou schránkou pre všetky.';
 }

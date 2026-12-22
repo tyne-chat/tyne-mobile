@@ -1636,6 +1636,6 @@ class ForkLocalizationsBg extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Отваряй канали и лични съобщения в раздели и използвай няколко акаунта едновременно, в Tyne и в други инстанции.';
+  String get accountsSettingDescriptionTyne =>
+      'Използвай няколко акаунта едновременно, в Tyne и в други инстанции, с лента с акаунти, превключвател на акаунти и една обща входяща кутия за всички.';
 }
