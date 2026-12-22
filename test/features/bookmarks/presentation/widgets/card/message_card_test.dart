@@ -224,6 +224,9 @@ void main() {
 
     await tester.tap(find.byIcon(PhosphorIconsBold.x));
     await settleBookmarks(tester);
+    // Fork: the list asks before it removes a bookmark (tyne-chat/tyne#1303); say yes.
+    await tester.tap(find.text(testL10n.chatMessageRemoveBookmark).last);
+    await settleBookmarks(tester);
 
     expect(api.removed, <String>[_id]);
     expect(findRenderedTextContaining(_text), findsNothing);
@@ -242,6 +245,9 @@ void main() {
     );
 
     await tester.tap(find.byIcon(PhosphorIconsBold.x));
+    await settleBookmarks(tester);
+    // Fork: the list asks before it removes a bookmark (tyne-chat/tyne#1303); say yes.
+    await tester.tap(find.text(testL10n.chatMessageRemoveBookmark).last);
     await settleBookmarks(tester);
 
     expect(findRenderedTextContaining(_text), findsOneWidget);
