@@ -196,9 +196,10 @@ its media service from any engine (tyne-chat/tyne#210).
   in a viewer and is the lock-screen artwork
   (`core/audio/chat_attachment/chat_attachment_audio_media_item.dart`). A pasted link to an audio
   file (an embed) loads the linked file's waveform once, with `waveform=1`
-  (`attachment_linked_waveform_fork.dart`). Saved audio in the Media tab shows its cover or else its
-  waveform (`saved_audio_preview_fork.dart`, tyne-chat/tyne#879). The server side is in tyne's
-  `ARCHITECTURE.md`.
+  (`attachment_linked_waveform_fork.dart`). Saved audio in Favorites shows its cover or else its
+  waveform (`features/favorites/presentation/widgets/display/audio_thumbnail_fork.dart`, one
+  hand-over in upstream's `thumbnail.dart`, with helpers in `saved_audio_preview_fork.dart`;
+  tyne-chat/tyne#879, #1279). The server side is in tyne's `ARCHITECTURE.md`.
 - **Media viewer swipes** (tyne-chat/tyne#865): on touch, a swipe's direction decides it at any
   speed. While the media is not zoomed, `ForkMediaViewerInteractiveViewer` (in the place of one
   `InteractiveViewer` call in upstream's `touch_media_viewer_page.dart`) keeps the zoom recognizer
@@ -270,7 +271,7 @@ Most are in `AGENTS.md`; the ones that most often surprise:
   cached in Drift. **Display tag:** the account's tag shown after a persona's name. **Latched / selected:**
   the persona untagged messages go out as.
 - **signal:** an emoji a member lights in a channel, from the instance's signal bar.
-- **saved media:** favourite memes (`FavoriteMeme`).
+- **saved media:** Favorites (`FavoriteItem`); favourite memes until upstream's 35953b9548.
 - **fluxer_dart, fluxer_app, `fluxer/`:** the SDK, the app, the server repository submodule.
 - **Message, MessageResponseSchema, db.Message:** the app's model, the SDK's, the Drift row.
 - **READY, RESUMED:** a full rebuild of the account's state, or a light resume.

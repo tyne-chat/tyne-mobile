@@ -25,7 +25,6 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/data/message_translation_service.dart';
 import 'package:fluxer_app/features/chat/data/message_translation_source.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
@@ -41,7 +40,6 @@ import 'package:fluxer_app/features/chat/providers/messages/saved_message_provid
 import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/emoji/domain/emoji_pins.dart';
 import 'package:fluxer_app/features/emoji/providers/emoji_pins_provider.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
@@ -298,9 +296,6 @@ _openSheetAndTriggerUnderfillReanchor(WidgetTester tester) async {
         isMessageSavedProvider(
           targetId,
         ).overrideWith((ref) => Stream<bool>.value(false)),
-        favoriteMemesProvider.overrideWith(
-          (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-        ),
         messageTranslationAvailableProvider.overrideWith(
           (ref) => Future<bool>.value(false),
         ),
@@ -603,9 +598,6 @@ void main() {
           isMessageSavedProvider(
             targetId,
           ).overrideWith((ref) => Stream<bool>.value(false)),
-          favoriteMemesProvider.overrideWith(
-            (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-          ),
           messageTranslationAvailableProvider.overrideWith(
             (ref) => Future<bool>.value(false),
           ),
@@ -709,9 +701,6 @@ void main() {
           isMessageSavedProvider(
             targetId,
           ).overrideWith((ref) => Stream<bool>.value(false)),
-          favoriteMemesProvider.overrideWith(
-            (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-          ),
           messageTranslationServiceProvider.overrideWithValue(
             translationService,
           ),
@@ -835,9 +824,6 @@ void main() {
           emojiPinsProvider.overrideWith(_EmptyEmojiPins.new),
           myPersonasProvider.overrideWith(_NoPersonas.new),
           blockedPersonaKeysProvider.overrideWith(_NoBlockedPersonas.new),
-          favoriteMemesProvider.overrideWith(
-            (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-          ),
         ],
       ),
     );
