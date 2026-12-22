@@ -66,6 +66,10 @@ Future<void> openGuildInBackgroundTab(
 );
 
 String channelJumpRoute(ChannelJumpLink link) => switch (link) {
+  // Fork: a DM's message can come without a community id, and a thread in a DM
+  // is stored under an empty one (`forkDmThreadGuildKey`).
+  MessageJumpLink(:final String messageId) when link.scope.isEmpty =>
+    RoutePaths.dmChannelMessage(link.channelId, messageId),
   MessageJumpLink(:final String messageId) when link.isDm =>
     RoutePaths.dmChannelMessage(link.channelId, messageId),
   MessageJumpLink(:final String messageId) => RoutePaths.guildChannelMessage(
