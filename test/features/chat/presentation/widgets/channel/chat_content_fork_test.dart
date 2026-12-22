@@ -35,7 +35,6 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/chat_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/fork_channel_chat_jump_dedup.dart';
@@ -50,7 +49,6 @@ import 'package:fluxer_app/features/chat/providers/guild/composer_access_provide
 import 'package:fluxer_app/features/chat/providers/messages/length_limits_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
@@ -479,9 +477,6 @@ void main() {
         isMessageSavedProvider(
           targetId,
         ).overrideWith((ref) => Stream<bool>.value(false)),
-        favoriteMemesProvider.overrideWith(
-          (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-        ),
         messageTranslationAvailableProvider.overrideWith(
           (ref) => Future<bool>.value(false),
         ),
