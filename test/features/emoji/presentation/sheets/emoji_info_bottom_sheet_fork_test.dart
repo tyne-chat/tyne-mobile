@@ -255,7 +255,7 @@ void main() {
       final Rect button = tester.getRect(
         find
             .ancestor(
-              of: find.text(testL10n.emojiInfoAddToFavorites),
+              of: find.text(testL10n.emojiMenuPinToPicker),
               matching: find.byType(FluxerButton),
             )
             .first,

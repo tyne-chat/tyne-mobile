@@ -89,6 +89,8 @@ import 'package:fluxer_app/features/chat/utils/composer/fork_emoji_composer_spac
 import 'package:fluxer_app/features/chat/utils/composer/fork_expression_autocomplete_media.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_typing_pause.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_commands_providers.dart';
+import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
+import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_color.dart';

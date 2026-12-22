@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_expression_autocomplete_media.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
+
+import '../../../favorites/support/favorite_fixtures.dart';
 
 // tyne-chat/tyne#777: stickers and saved media in the `:` list, only while the
 // composer holds nothing a pick would lose.
@@ -45,26 +47,24 @@ StickerEntry _sticker(String id, String name, {String guildId = 'g1'}) =>
       animated: false,
     );
 
-FavoriteMeme _meme(String id, String name, {List<String> tags = const []}) =>
-    FavoriteMeme(
+FavoriteItem _favorite(
+  String id,
+  String name, {
+  List<String> tags = const <String>[],
+  String status = 'ready',
+  bool nsfw = false,
+}) => FavoriteItem(
+  favoriteWireFromJson(<String, Object?>{
+    ...favoriteWireJsonFixture(
       id: id,
-      userId: 'u1',
       name: name,
-      altText: null,
       tags: tags,
-      attachmentId: 'a$id',
-      filename: '$id.png',
-      contentType: 'image/png',
-      contentHash: null,
-      size: 1,
-      width: 1,
-      height: 1,
-      duration: null,
-      isGifv: false,
+      status: status,
       url: 'https://media.invalid/$id.png',
-      klipySlug: null,
-      tenorSlugId: null,
-    );
+    ),
+    'nsfw': nsfw,
+  }),
+);
 
 void main() {
   group('forkExpressionMediaDraftIsFree', () {
@@ -157,25 +157,48 @@ void main() {
     });
   });
 
-  group('forkExpressionMemeMatches', () {
-    test('matches name and tags, in the given order, at most five', () {
-      final List<FavoriteMeme> memes = <FavoriteMeme>[
-        _meme('1', 'Waving cat'),
-        _meme('2', 'dog', tags: <String>['wave']),
-        _meme('3', 'nothing'),
-        for (int i = 4; i < 10; i++) _meme('$i', 'wave $i'),
-      ];
-      final List<FavoriteMeme> results = forkExpressionMemeMatches(
+  group('forkExpressionFavoriteMatches', () {
+    List<String> matches(
+      List<FavoriteItem> favorites, {
+      bool showMature = false,
+    }) => <String>[
+      for (final FavoriteItem item in forkExpressionFavoriteMatches(
         query: 'wav',
-        memes: memes,
+        favorites: favorites,
+        showMature: showMature,
+      ))
+        item.id,
+    ];
+
+    test('matches name and tags, in the given order, at most five', () {
+      expect(
+        matches(<FavoriteItem>[
+          _favorite('1', 'Waving cat'),
+          _favorite('2', 'dog', tags: <String>['wave']),
+          _favorite('3', 'nothing'),
+          for (int i = 4; i < 10; i++) _favorite('$i', 'wave $i'),
+        ]),
+        <String>['1', '2', '4', '5', '6'],
       );
-      expect(results.map((FavoriteMeme m) => m.id), <String>[
-        '1',
-        '2',
-        '4',
-        '5',
-        '6',
-      ]);
+    });
+
+    test('an item whose file is gone is left out', () {
+      expect(
+        matches(<FavoriteItem>[
+          _favorite('1', 'wave', status: 'unavailable'),
+          _favorite('2', 'wave'),
+        ]),
+        <String>['2'],
+      );
+    });
+
+    test('a mature item is offered only when mature content is allowed', () {
+      final List<FavoriteItem> favorites = <FavoriteItem>[
+        _favorite('1', 'wave', nsfw: true),
+        _favorite('2', 'wave'),
+      ];
+      expect(matches(favorites), <String>['2']);
+      expect(matches(favorites, showMature: true), <String>['1', '2']);
     });
   });
 }
