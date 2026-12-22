@@ -10,7 +10,7 @@ void main() {
   test('the accounts setting on a computer names Tyne', () {
     expect(
       accountsSettingDescription(testL10n),
-      testL10n.fork.tabsSettingDescriptionTyne,
+      testL10n.fork.accountsSettingDescriptionTyne,
     );
   });
 }

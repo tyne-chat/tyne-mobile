@@ -1625,6 +1625,6 @@ class ForkLocalizationsHu extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Nyisd meg a csatornákat és a közvetlen üzeneteket lapokon, és maradj bejelentkezve egyszerre több fiókba, a Tyne-on és más példányokon is.';
+  String get accountsSettingDescriptionTyne =>
+      'Maradj bejelentkezve egyszerre több fiókba, a Tyne-on és más példányokon is, fióksávval, fiókváltóval és közös beérkezett üzenetekkel az összes fiókhoz.';
 }

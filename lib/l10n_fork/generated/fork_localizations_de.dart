@@ -1631,6 +1631,6 @@ class ForkLocalizationsDe extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Öffne Kanäle und DMs in Tabs und bleib mit mehreren Accounts gleichzeitig angemeldet, auf Tyne und auf anderen Instanzen.';
+  String get accountsSettingDescriptionTyne =>
+      'Bleib mit mehreren Accounts gleichzeitig angemeldet, auf Tyne und auf anderen Instanzen, mit einer Account-Leiste, einem Account-Umschalter und einem gemeinsamen Posteingang für alle.';
 }

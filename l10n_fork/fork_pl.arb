@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Odrzuć zmiany",
     "personaDraftRestored": "Przywrócono niezapisane zmiany ({time}).",
     "personaDraftRestoredWithoutPictures": "Przywrócono niezapisane zmiany ({time}), bez nowych obrazów.",
-    "tabsSettingDescriptionTyne": "Otwieraj kanały i wiadomości prywatne w kartach i korzystaj z kilku zalogowanych kont jednocześnie, w Tyne i na innych instancjach."
+    "accountsSettingDescriptionTyne": "Korzystaj z kilku zalogowanych kont jednocześnie, w Tyne i na innych instancjach, z paskiem kont, przełącznikiem kont i jedną skrzynką odbiorczą dla wszystkich."
 }

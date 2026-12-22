@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Discard changes",
     "personaDraftRestored": "Restored unsaved changes ({time}).",
     "personaDraftRestoredWithoutPictures": "Restored unsaved changes ({time}), without the new pictures.",
-    "tabsSettingDescriptionTyne": "Open channels and DMs in tabs, and keep several accounts signed in at once, on Tyne and on other instances."
+    "accountsSettingDescriptionTyne": "Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them."
 }

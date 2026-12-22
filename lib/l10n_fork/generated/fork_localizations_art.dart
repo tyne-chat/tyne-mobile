@@ -1619,6 +1619,6 @@ class ForkLocalizationsArt extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'o open e tomo toki e toki tu lon lipu poki, o awen lon sijelo mute lon tenpo sama, lon ilo Tyne en lon ma ilo ante.';
+  String get accountsSettingDescriptionTyne =>
+      'o awen lon sijelo mute lon tenpo sama, lon ilo Tyne en lon ma ilo ante. linja pi sijelo mute li lon. sina ken ante e sijelo. toki pi sijelo ale li lon poki wan.';
 }

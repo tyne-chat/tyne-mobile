@@ -1653,6 +1653,6 @@ class ForkLocalizationsLt extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Atidarykite kanalus ir tiesiogines žinutes skirtukuose ir būkite prisijungę prie kelių paskyrų vienu metu, Tyne ir kituose egzemplioriuose.';
+  String get accountsSettingDescriptionTyne =>
+      'Būkite prisijungę prie kelių paskyrų vienu metu, Tyne ir kituose egzemplioriuose, su paskyrų juosta, paskyrų perjungikliu ir vienu bendru gautų pranešimų sąrašu.';
 }

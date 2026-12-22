@@ -1620,6 +1620,6 @@ class ForkLocalizationsSq extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Hap kanalet dhe mesazhet e drejtpërdrejta në skeda dhe mbaj disa llogari të hapura njëherësh, në Tyne dhe në instanca të tjera.';
+  String get accountsSettingDescriptionTyne =>
+      'Mbaj disa llogari të hapura njëherësh, në Tyne dhe në instanca të tjera, me një shirit llogarish, një ndërrues llogarish dhe një kuti hyrëse të vetme për të gjitha.';
 }

@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Wijzigingen verwerpen",
     "personaDraftRestored": "Niet-opgeslagen wijzigingen teruggezet ({time}).",
     "personaDraftRestoredWithoutPictures": "Niet-opgeslagen wijzigingen teruggezet ({time}), zonder de nieuwe afbeeldingen.",
-    "tabsSettingDescriptionTyne": "Open kanalen en DM's in tabbladen en blijf met meerdere accounts tegelijk ingelogd, op Tyne en op andere instanties."
+    "accountsSettingDescriptionTyne": "Blijf met meerdere accounts tegelijk ingelogd, op Tyne en op andere instanties, met een accountbalk, een accountwisselaar en één inbox voor allemaal."
 }

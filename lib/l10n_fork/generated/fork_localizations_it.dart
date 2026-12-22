@@ -1633,6 +1633,6 @@ class ForkLocalizationsIt extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Apri canali e messaggi diretti in schede e tieni connessi più account contemporaneamente, su Tyne e su altre istanze.';
+  String get accountsSettingDescriptionTyne =>
+      'Tieni connessi più account contemporaneamente, su Tyne e su altre istanze, con una barra degli account, un selettore di account e un\'unica posta in arrivo per tutti.';
 }

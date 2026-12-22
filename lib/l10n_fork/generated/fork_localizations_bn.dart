@@ -1617,6 +1617,6 @@ class ForkLocalizationsBn extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'চ্যানেল ও DM ট্যাবে খুলুন, আর Tyne ও অন্যান্য ইনস্ট্যান্সে একসঙ্গে একাধিক অ্যাকাউন্টে সাইন ইন থাকুন।';
+  String get accountsSettingDescriptionTyne =>
+      'Tyne ও অন্যান্য ইনস্ট্যান্সে একসঙ্গে একাধিক অ্যাকাউন্টে সাইন ইন থাকুন, সঙ্গে অ্যাকাউন্ট বার, অ্যাকাউন্ট বদলানোর সুবিধা আর সবগুলোর জন্য একটিই ইনবক্স।';
 }

@@ -1656,6 +1656,6 @@ class ForkLocalizationsBe extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Адкрывайце каналы і асабістыя чаты ва ўкладках і заставайцеся ў некалькіх уліковых запісах адначасова, у Tyne і на іншых серверах.';
+  String get accountsSettingDescriptionTyne =>
+      'Заставайцеся ў некалькіх уліковых запісах адначасова, у Tyne і на іншых серверах, з панэллю ўліковых запісаў, іх пераключальнікам і адной скрыняй уваходных для ўсіх.';
 }

@@ -1652,6 +1652,6 @@ class ForkLocalizationsPl extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Otwieraj kanały i wiadomości prywatne w kartach i korzystaj z kilku zalogowanych kont jednocześnie, w Tyne i na innych instancjach.';
+  String get accountsSettingDescriptionTyne =>
+      'Korzystaj z kilku zalogowanych kont jednocześnie, w Tyne i na innych instancjach, z paskiem kont, przełącznikiem kont i jedną skrzynką odbiorczą dla wszystkich.';
 }
