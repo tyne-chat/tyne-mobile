@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Zavrzi spremembe",
     "personaDraftRestored": "Neshranjene spremembe so obnovljene ({time}).",
     "personaDraftRestoredWithoutPictures": "Neshranjene spremembe so obnovljene ({time}), brez novih slik.",
-    "tabsSettingDescriptionTyne": "Odpirajte kanale in neposredna sporočila v zavihkih in ostanite prijavljeni v več računov hkrati, v Tyne in drugih instancah."
+    "accountsSettingDescriptionTyne": "Ostanite prijavljeni v več računov hkrati, v Tyne in drugih instancah, z vrstico računov, preklopnikom računov in enim skupnim nabiralnikom za vse."
 }

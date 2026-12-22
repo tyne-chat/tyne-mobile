@@ -1598,6 +1598,6 @@ class ForkLocalizationsVi extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Mở kênh và DM trong các thẻ, và giữ đăng nhập nhiều tài khoản cùng lúc, trên Tyne và trên các máy chủ khác.';
+  String get accountsSettingDescriptionTyne =>
+      'Giữ đăng nhập nhiều tài khoản cùng lúc, trên Tyne và trên các máy chủ khác, với thanh tài khoản, trình chuyển tài khoản và một hộp thư đến chung cho tất cả.';
 }

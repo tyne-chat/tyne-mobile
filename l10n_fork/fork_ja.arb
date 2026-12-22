@@ -420,5 +420,5 @@
     "discardChangesConfirm": "変更を破棄",
     "personaDraftRestored": "保存されていない変更を復元しました（{time}）。",
     "personaDraftRestoredWithoutPictures": "保存されていない変更を復元しました（{time}）。新しい画像は含まれません。",
-    "tabsSettingDescriptionTyne": "チャンネルやDMをタブで開き、Tyneやほかのインスタンスで複数のアカウントに同時にサインインしたままにできます。"
+    "accountsSettingDescriptionTyne": "Tyneやほかのインスタンスで複数のアカウントに同時にサインインしたままにできます。アカウントバー、アカウントの切り替え、全アカウント共通の受信箱が使えます。"
 }

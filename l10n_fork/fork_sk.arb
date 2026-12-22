@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Zahodiť zmeny",
     "personaDraftRestored": "Neuložené zmeny boli obnovené ({time}).",
     "personaDraftRestoredWithoutPictures": "Neuložené zmeny boli obnovené ({time}), bez nových obrázkov.",
-    "tabsSettingDescriptionTyne": "Otvárajte kanály a priame správy v kartách a zostaňte prihlásení do viacerých účtov naraz, na Tyne aj na iných inštanciách."
+    "accountsSettingDescriptionTyne": "Zostaňte prihlásení do viacerých účtov naraz, na Tyne aj na iných inštanciách, s lištou účtov, prepínačom účtov a jednou spoločnou schránkou pre všetky."
 }

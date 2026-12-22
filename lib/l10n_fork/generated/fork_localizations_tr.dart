@@ -1609,6 +1609,6 @@ class ForkLocalizationsTr extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Kanalları ve DM\'leri sekmelerde açın; Tyne\'da ve diğer kurulumlarda aynı anda birden fazla hesapta oturumunuz açık kalsın.';
+  String get accountsSettingDescriptionTyne =>
+      'Tyne\'da ve diğer kurulumlarda aynı anda birden fazla hesapta oturumunuz açık kalsın; hesap çubuğu, hesap değiştirici ve hepsi için tek bir gelen kutusuyla.';
 }
