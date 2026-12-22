@@ -8,6 +8,8 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/bookmarks/domain/bookmark_item.dart';
+import 'package:fluxer_app/features/bookmarks/utils/item_actions.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_confirm_sheet.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -64,4 +66,19 @@ Future<bool> confirmBookmarkRemovalFromMenu(BuildContext context) async {
     return false;
   }
   return await confirmBookmarkRemoval(context);
+}
+
+/// The bookmarks list's Remove (`BookmarksList._handleAction`), which its long-press or right-click
+/// menu, the × on a card and the screen reader action all go through: asks, then goes on to
+/// upstream's own removal (tyne-chat/tyne#1303). From the × no menu is closing, and it asks at once.
+Future<void> forkRemoveBookmarkItem(
+  BuildContext context,
+  ProviderContainer container,
+  BookmarkItem item,
+) async {
+  final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+  if (!await confirmBookmarkRemovalFromMenu(context)) {
+    return;
+  }
+  await removeBookmarkItem(container, l10n, item);
 }
