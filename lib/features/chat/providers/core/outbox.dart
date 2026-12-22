@@ -37,6 +37,7 @@ import 'package:fluxer_app/features/chat/domain/message_upload_send_cancelled_ex
 import 'package:fluxer_app/features/chat/providers/core/fork_delivered_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_send_origin_store.dart';
 
 part 'fork_send_origins.dart';
 
