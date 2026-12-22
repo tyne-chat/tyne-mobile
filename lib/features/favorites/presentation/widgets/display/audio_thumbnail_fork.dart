@@ -1,7 +1,8 @@
 // Fork (tyne-chat/tyne#1279): an audio favourite shows its cover art, or else its waveform, in place
 // of upstream's music note (one hand-over in `thumbnail.dart`'s `_buildMedia`). The web does the same
-// (`ForkFavoriteAudioTile.tsx`, tyne-chat/tyne#1276), as the legacy Media tab did
-// (`saved_audio_preview_fork.dart`, tyne-chat/tyne#879).
+// (`ForkFavoriteAudioTile.tsx`, tyne-chat/tyne#1276), as the
+// app's Media tab did until upstream removed it (tyne-chat/tyne#879); the helpers left from that are in
+// `saved_audio_preview_fork.dart`.
 //
 // - With a cover: the cover fills the tile, with the format and length on top and the name along the
 //   bottom.
