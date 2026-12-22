@@ -1632,8 +1632,8 @@ class ForkLocalizationsPt extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Abre canais e mensagens diretas em separadores e mantém várias contas com sessão iniciada ao mesmo tempo, no Tyne e noutras instâncias.';
+  String get accountsSettingDescriptionTyne =>
+      'Mantém várias contas com sessão iniciada ao mesmo tempo, no Tyne e noutras instâncias, com uma barra de contas, um seletor de contas e uma única caixa de entrada para todas.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3265,6 +3265,6 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Abra canais e mensagens diretas em abas e mantenha várias contas conectadas ao mesmo tempo, no Tyne e em outras instâncias.';
+  String get accountsSettingDescriptionTyne =>
+      'Mantenha várias contas conectadas ao mesmo tempo, no Tyne e em outras instâncias, com uma barra de contas, um seletor de contas e uma única caixa de entrada para todas.';
 }

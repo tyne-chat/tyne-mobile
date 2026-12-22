@@ -2702,11 +2702,11 @@ abstract class ForkLocalizations {
   /// **'Restored unsaved changes ({time}), without the new pictures.'**
   String personaDraftRestoredWithoutPictures(String time);
 
-  /// Replaces upstream's tabsSettingDescription, which names Fluxer. Description of the experimental tabs setting on tablets and computers.
+  /// Replaces upstream's accountsSettingDescription, which names Fluxer. Description of the experimental setting for several accounts on tablets and computers.
   ///
   /// In en, this message translates to:
-  /// **'Open channels and DMs in tabs, and keep several accounts signed in at once, on Tyne and on other instances.'**
-  String get tabsSettingDescriptionTyne;
+  /// **'Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.'**
+  String get accountsSettingDescriptionTyne;
 }
 
 class _ForkLocalizationsDelegate

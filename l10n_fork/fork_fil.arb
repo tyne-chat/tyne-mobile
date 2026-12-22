@@ -420,5 +420,5 @@
     "discardChangesConfirm": "I-discard ang mga pagbabago",
     "personaDraftRestored": "Naibalik ang mga hindi na-save na pagbabago ({time}).",
     "personaDraftRestoredWithoutPictures": "Naibalik ang mga hindi na-save na pagbabago ({time}), maliban sa mga bagong larawan.",
-    "tabsSettingDescriptionTyne": "Buksan ang mga channel at DM sa mga tab, at manatiling naka-sign in sa maraming account nang sabay, sa Tyne at sa ibang mga instance."
+    "accountsSettingDescriptionTyne": "Manatiling naka-sign in sa maraming account nang sabay, sa Tyne at sa ibang mga instance, na may account bar, pampalit ng account, at iisang inbox para sa lahat ng ito."
 }

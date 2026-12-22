@@ -1651,6 +1651,6 @@ class ForkLocalizationsSl extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Odpirajte kanale in neposredna sporočila v zavihkih in ostanite prijavljeni v več računov hkrati, v Tyne in drugih instancah.';
+  String get accountsSettingDescriptionTyne =>
+      'Ostanite prijavljeni v več računov hkrati, v Tyne in drugih instancah, z vrstico računov, preklopnikom računov in enim skupnim nabiralnikom za vse.';
 }
