@@ -28,6 +28,8 @@ class TabGroupEditor extends ConsumerStatefulWidget {
       return;
     }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    // Fork: `ref` is the tab bar's, which can be gone when the dialog closes.
+    final ProviderContainer container = ref.container;
     final ValueNotifier<TabGroup> draft = ValueNotifier<TabGroup>(group);
     final bool? saved = await FluxerModal.show<bool>(
       context,
@@ -44,7 +46,7 @@ class TabGroupEditor extends ConsumerStatefulWidget {
       ],
     );
     if (saved ?? false) {
-      ref
+      container
           .read(locationTabsProvider.notifier)
           .editGroup(groupId, name: draft.value.name, color: draft.value.color);
     }
