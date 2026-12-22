@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/data/channel_persona_mention_cache.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/fork_each_chat.dart';
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
 import 'package:fluxer_app/features/profile/data/persona_refresh.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
@@ -126,9 +127,14 @@ void handlePersonaGatewayEvent(
     if (uid != null && uid.isNotEmpty) {
       final String? tag = payload['display_tag_text']?.toString();
       final String? tagIcon = payload['display_tag_icon']?.toString();
-      ref
-          .read(chatViewModelProvider.notifier)
-          .onAuthorDisplayTagUpdated(authorId: uid, tag: tag, tagIcon: tagIcon);
+      forkForEachChat(
+        ref,
+        (ChatViewModel chat) => chat.onAuthorDisplayTagUpdated(
+          authorId: uid,
+          tag: tag,
+          tagIcon: tagIcon,
+        ),
+      );
     }
     return;
   }
@@ -180,15 +186,16 @@ void handlePersonaGatewayEvent(
             .read(personaSettingsProvider)
             .asData
             ?.value;
-        ref
-            .read(chatViewModelProvider.notifier)
-            .onPersonaUpdated(
-              personaId: p.id,
-              name: p.name,
-              avatar: p.avatarHash,
-              tag: userPersonaSettings?.displayTagText,
-              tagIcon: userPersonaSettings?.displayTagIcon,
-            );
+        forkForEachChat(
+          ref,
+          (ChatViewModel chat) => chat.onPersonaUpdated(
+            personaId: p.id,
+            name: p.name,
+            avatar: p.avatarHash,
+            tag: userPersonaSettings?.displayTagText,
+            tagIcon: userPersonaSettings?.displayTagIcon,
+          ),
+        );
       } on Object catch (e, st) {
         talker.warning(
           '[Gateway] Failed to parse persona from gateway: $e',
@@ -209,15 +216,16 @@ Future<void> _applyEventPersona(
   String personaId,
   String? userId,
 ) async {
-  ref
-      .read(chatViewModelProvider.notifier)
-      .onPersonaUpdated(
-        personaId: personaId,
-        name: persona['name']?.toString(),
-        avatar: (persona['avatar_hash'] ?? persona['avatar'])?.toString(),
-        tag: persona['display_tag_text']?.toString(),
-        tagIcon: persona['display_tag_icon']?.toString(),
-      );
+  forkForEachChat(
+    ref,
+    (ChatViewModel chat) => chat.onPersonaUpdated(
+      personaId: personaId,
+      name: persona['name']?.toString(),
+      avatar: (persona['avatar_hash'] ?? persona['avatar'])?.toString(),
+      tag: persona['display_tag_text']?.toString(),
+      tagIcon: persona['display_tag_icon']?.toString(),
+    ),
+  );
   final FluxerDatabase database = ref.read(fluxerDatabaseProvider);
   if (await isKnownPersona(database, personaId)) {
     await upsertKnownPersonaFromJson(database, persona, ownerId: userId);

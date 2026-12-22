@@ -68,6 +68,8 @@ bool forkAdoptSameSend(ViewModelContext ctx, Message local) {
   if (delivered == null || forkIsSameSend(local, delivered) != true) {
     return false;
   }
+  // The other pane of the split view may list the failed send too.
+  ctx.outbox.announceDiscarded(local);
   ctx.outbox.retrySendOptions.remove(local.id);
   ctx.outbox.untrackLocalSend(local.clientNonce);
   final String? nonce = local.clientNonce;
