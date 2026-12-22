@@ -24,7 +24,6 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/autocomplete_field.dart';
@@ -33,7 +32,6 @@ import 'package:fluxer_app/features/chat/presentation/widgets/composer/upload_dr
 import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
@@ -41,11 +39,15 @@ import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolut
 import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
+import 'package:fluxer_app/features/favorites/domain/collection.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
+import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/guild_commands/data/guild_commands_repository.dart';
 import 'package:fluxer_app/features/guild_commands/providers/guild_commands_providers.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
+import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
@@ -60,6 +62,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../helpers/composer_channel_textarea_harness.dart';
 import '../../../../../helpers/open_test_database.dart';
 import '../../../../../helpers/test_l10n.dart';
+import '../../../../favorites/support/favorite_fixtures.dart';
 
 const String _channelId = 'general';
 const String _guildId = 'guild_1';
@@ -79,25 +82,27 @@ const StickerEntry _waveSticker = StickerEntry(
   animated: false,
 );
 
-const FavoriteMeme _waveMeme = FavoriteMeme(
-  id: 'm_wave',
-  userId: 'u1',
-  name: 'wave goodbye',
-  altText: null,
-  tags: <String>[],
-  attachmentId: 'a1',
-  filename: 'bye.png',
-  contentType: 'image/png',
-  contentHash: null,
-  size: 1,
-  width: 1,
-  height: 1,
-  duration: null,
-  isGifv: false,
-  url: 'https://media.invalid/bye.png',
-  klipySlug: null,
-  tenorSlugId: null,
+final FavoriteItem _waveFavorite = FavoriteItem(
+  favoriteWireFixture(id: 'm_wave', name: 'wave goodbye'),
 );
+
+/// The saved media the app holds.
+class _Favorites extends FavoriteItemsNotifier {
+  _Favorites(this._items);
+  final List<FavoriteItem> _items;
+
+  @override
+  FavoritesCollection build() => FavoritesCollection(
+    byId: <String, FavoriteItem>{
+      for (final FavoriteItem item in _items) item.id: item,
+    },
+  );
+}
+
+class _Sensitive extends SensitiveContent {
+  @override
+  SensitiveContentState build() => const SensitiveContentState();
+}
 
 class _FakeGuilds extends GuildListViewModel {
   @override
@@ -130,7 +135,7 @@ class _NoSelection extends ActivePersonaNotifier {
 /// The composer's chat, recording the sticker and saved media sends.
 class _RecordingChat extends MutableChatViewModel {
   final List<({String id, Map<String, dynamic>? persona})> stickers = [];
-  final List<({String id, Map<String, dynamic>? persona})> memes = [];
+  final List<({String id, Map<String, dynamic>? persona})> favorites = [];
 
   @override
   Future<void> sendStickerMessage(
@@ -141,11 +146,11 @@ class _RecordingChat extends MutableChatViewModel {
   }
 
   @override
-  Future<void> sendFavoriteMemeMessage(
-    FavoriteMeme meme, {
+  Future<void> sendFavoriteItemMessage(
+    FavoriteItem item, {
     Map<String, dynamic>? personaData,
   }) async {
-    memes.add((id: meme.id, persona: personaData));
+    favorites.add((id: item.id, persona: personaData));
   }
 }
 
@@ -159,9 +164,10 @@ List<Override> _mediaOverrides({
   frecentStickersProvider.overrideWith(
     (ref) => Future<List<StickerEntry>>.value(const <StickerEntry>[]),
   ),
-  favoriteMemesProvider.overrideWith(
-    (ref) => Stream<List<FavoriteMeme>>.value(<FavoriteMeme>[_waveMeme]),
+  favoriteItemsProvider.overrideWith(
+    () => _Favorites(<FavoriteItem>[_waveFavorite]),
   ),
+  sensitiveContentProvider.overrideWith(_Sensitive.new),
   chatPreferencesProvider.overrideWith(
     () => _Prefs(
       ChatPreferencesState(
@@ -202,7 +208,7 @@ void main() {
   group('the `:` list on its own', () {
     late TextEditingController text;
     late List<StickerEntry> pickedStickers;
-    late List<FavoriteMeme> pickedMemes;
+    late List<FavoriteItem> pickedFavorites;
     late List<String> textAtPick;
 
     Future<void> pump(
@@ -216,7 +222,7 @@ void main() {
       final FocusNode focus = FocusNode();
       addTearDown(focus.dispose);
       pickedStickers = <StickerEntry>[];
-      pickedMemes = <FavoriteMeme>[];
+      pickedFavorites = <FavoriteItem>[];
       textAtPick = <String>[];
       await tester.pumpWidget(
         ProviderScope(
@@ -261,9 +267,9 @@ void main() {
                 textAtPick.add(text.text);
                 pickedStickers.add(s);
               },
-              onSelectMeme: (FavoriteMeme m) {
+              onSelectFavoriteItem: (FavoriteItem item) {
                 textAtPick.add(text.text);
-                pickedMemes.add(m);
+                pickedFavorites.add(item);
               },
               child: TextField(controller: text, focusNode: focus),
             ),
@@ -370,8 +376,8 @@ void main() {
             frecentStickersProvider.overrideWith(
               (ref) => Future<List<StickerEntry>>.value(const <StickerEntry>[]),
             ),
-            favoriteMemesProvider.overrideWith(
-              (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
+            favoriteItemsProvider.overrideWith(
+              () => _Favorites(const <FavoriteItem>[]),
             ),
             chatPreferencesProvider.overrideWith(
               () => _Prefs(
@@ -460,7 +466,9 @@ void main() {
       await type(tester, ':wave');
       await tester.tap(find.text('wave goodbye'));
       await tester.pump();
-      expect(pickedMemes.map((FavoriteMeme m) => m.id), <String>['m_wave']);
+      expect(pickedFavorites.map((FavoriteItem item) => item.id), <String>[
+        'm_wave',
+      ]);
       expect(textAtPick, <String>['']);
     });
 
@@ -540,8 +548,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(chat.memes.map((m) => m.id), <String>['m_wave']);
-      expect(chat.memes.single.persona?['id'], _alpha.id);
+      expect(chat.favorites.map((m) => m.id), <String>['m_wave']);
+      expect(chat.favorites.single.persona?['id'], _alpha.id);
     });
   });
 

@@ -18,13 +18,11 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/search/domain/result_entry.dart';
 import 'package:fluxer_app/features/search/presentation/sheets/message_actions.dart';
@@ -157,9 +155,6 @@ Future<void> _deleteAfterTileUnmounts(
           isMessageSavedProvider(
             message.id,
           ).overrideWith((ref) => Stream<bool>.value(false)),
-          favoriteMemesProvider.overrideWith(
-            (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-          ),
           messageTranslationAvailableProvider.overrideWith(
             (ref) => Future<bool>.value(false),
           ),

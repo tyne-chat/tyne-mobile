@@ -5,7 +5,7 @@ part of 'package:fluxer_app/features/chat/presentation/widgets/composer/autocomp
 // (tyne-chat/tyne#777); the rules are in fork_expression_autocomplete_media.dart.
 // One call from upstream's `_syncEmoji` hands over here. A pick goes out
 // through the same handlers as `/sticker` and `/saved` (`onSelectSticker`,
-// `onSelectMeme`), after the `:query` is taken out of the composer, so the
+// `onSelectFavoriteItem`), after the `:query` is taken out of the composer, so the
 // persona tag left there, if any, chooses who sends it.
 extension _ForkExpressionMedia on ComposerAutocompleteFieldState {
   /// Adds the matching stickers and saved media to [emojiRows] and shows the
@@ -15,12 +15,12 @@ extension _ForkExpressionMedia on ComposerAutocompleteFieldState {
     int generation,
     List<_ComposerRow> emojiRows,
   ) async {
-    final ({List<StickerEntry> stickers, List<FavoriteMeme> memes}) media =
+    final ({List<StickerEntry> stickers, List<FavoriteItem> favorites}) media =
         await _forkExpressionMedia(trigger);
     if (generation != _syncGeneration || !mounted) {
       return true;
     }
-    if (media.stickers.isEmpty && media.memes.isEmpty) {
+    if (media.stickers.isEmpty && media.favorites.isEmpty) {
       return false;
     }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -45,43 +45,53 @@ extension _ForkExpressionMedia on ComposerAutocompleteFieldState {
         );
       }
     }
-    if (media.memes.isNotEmpty) {
+    if (media.favorites.isNotEmpty) {
       addDivider();
-      for (final FavoriteMeme m in media.memes) {
+      final double ratio = MediaQuery.devicePixelRatioOf(context);
+      for (final FavoriteItem item in media.favorites) {
+        // The preview upstream's `/saved` list shows.
+        final String? preview = favoriteThumbUrl(
+          item,
+          cssWidth: 32,
+          devicePixelRatio: ratio,
+        );
         rows.add(
           _ComposerRow(
-            title: m.name,
-            subtitle: l10n.composerAutocompleteMediaHeading,
-            onApply: () => _forkApplyExpressionMeme(m),
-            mediaPreviewUrl: m.url,
+            title: item.name,
+            subtitle: l10n.favoriteItemsTab,
+            onApply: () => _forkApplyExpressionFavorite(item),
+            mediaPreviewUrl: preview,
+            leadingIcon: preview == null ? favoriteKindIcon(item.kind) : null,
           ),
         );
       }
     }
     final String? heading = emojiRows.isNotEmpty
         ? l10n.composerAutocompleteEmojisHeading
-        : media.memes.isEmpty
+        : media.favorites.isEmpty
         ? l10n.composerAutocompleteStickersHeading
         : media.stickers.isEmpty
-        ? l10n.composerAutocompleteMediaHeading
+        ? l10n.favoriteItemsTab
         : null;
     _setRows(rows, heading: heading);
     return true;
   }
 
-  Future<({List<StickerEntry> stickers, List<FavoriteMeme> memes})>
+  Future<({List<StickerEntry> stickers, List<FavoriteItem> favorites})>
   _forkExpressionMedia(ComposerAutocompleteTrigger trigger) async {
-    const ({List<StickerEntry> stickers, List<FavoriteMeme> memes}) none = (
+    const ({List<StickerEntry> stickers, List<FavoriteItem> favorites}) none = (
       stickers: <StickerEntry>[],
-      memes: <FavoriteMeme>[],
+      favorites: <FavoriteItem>[],
     );
     final ChatPreferencesState prefs = ref.read(chatPreferencesProvider);
     final bool wantStickers =
         prefs.showStickersInExpressionAutocomplete &&
         widget.onSelectSticker != null;
-    final bool wantMemes =
-        prefs.showMemesInExpressionAutocomplete && widget.onSelectMeme != null;
-    if ((!wantStickers && !wantMemes) || !_forkExpressionDraftIsFree(trigger)) {
+    final bool wantFavorites =
+        prefs.showMemesInExpressionAutocomplete &&
+        widget.onSelectFavoriteItem != null;
+    if ((!wantStickers && !wantFavorites) ||
+        !_forkExpressionDraftIsFree(trigger)) {
       return none;
     }
     final String query = trigger.matchedText;
@@ -142,24 +152,18 @@ extension _ForkExpressionMedia on ComposerAutocompleteFieldState {
         activeGuildId: activeGuildId,
       );
     }
-    List<FavoriteMeme> memes = const <FavoriteMeme>[];
-    if (wantMemes) {
-      // Local data only: the saved media list as the database holds it.
-      final void Function() stopMemes = ref
-          .listenManual(favoriteMemesProvider, (_, _) {})
-          .close;
-      final List<FavoriteMeme> all;
-      try {
-        all = await ref.read(favoriteMemesProvider.future);
-      } finally {
-        stopMemes();
-      }
-      if (!mounted) {
-        return none;
-      }
-      memes = forkExpressionMemeMatches(query: query, memes: all);
-    }
-    return (stickers: stickers, memes: memes);
+    // Local data only: the favorites the app holds, without upstream's search
+    // on the server.
+    final List<FavoriteItem> favorites = wantFavorites
+        ? forkExpressionFavoriteMatches(
+            query: query,
+            favorites: ref.read(favoriteItemsProvider).items,
+            showMature:
+                ref.read(sensitiveContentProvider).access ==
+                MatureAccess.allowed,
+          )
+        : const <FavoriteItem>[];
+    return (stickers: stickers, favorites: favorites);
   }
 
   bool _forkExpressionDraftIsFree(ComposerAutocompleteTrigger trigger) {
@@ -208,7 +212,7 @@ extension _ForkExpressionMedia on ComposerAutocompleteFieldState {
     _applySticker(sticker);
   }
 
-  void _forkApplyExpressionMeme(FavoriteMeme meme) {
+  void _forkApplyExpressionFavorite(FavoriteItem item) {
     // The row is tapped after the field's await; do nothing if the field has
     // gone meanwhile (tyne-chat/tyne#1254).
     if (!mounted) {
@@ -218,6 +222,6 @@ extension _ForkExpressionMedia on ComposerAutocompleteFieldState {
       _closeMenu();
       return;
     }
-    _applyMeme(meme);
+    _applyFavoriteItem(item);
   }
 }
