@@ -23,6 +23,11 @@ import 'package:fluxer_app/features/input/providers/focused_message_provider.dar
 import 'package:fluxer_app/features/input/providers/message_keyboard_navigation_provider.dart';
 import 'package:fluxer_app/features/search/providers/header_provider.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: fork imports stay below upstream's.
+import 'package:fluxer_app/features/chat/providers/pickers/timestamp_insert_provider.dart';
+import 'package:fluxer_app/features/guild_commands/providers/guild_command_editing.dart';
+
 List<Override> sideChatOverrides() => <Override>[
   chatPaneRoleProvider.overrideWithValue(ChatPaneRole.side),
   activeChannelIdProvider.overrideWith(
@@ -37,6 +42,10 @@ List<Override> sideChatOverrides() => <Override>[
 ];
 
 final List<Override> kSideScopedProviders = <Override>[
+  // Fork: a timestamp or a server command picked in one pane goes into that
+  // pane's composer only.
+  pendingTimestampInsertProvider,
+  pendingGuildCommandInsertProvider,
   contextualGuildIdProvider,
   emojiInfoResolvedProvider,
   chatViewModelProvider,
