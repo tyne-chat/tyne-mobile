@@ -1606,6 +1606,11 @@ class MessageSender {
 
   void _releaseOrderedAttachmentSend(String channelId, Completer<void> done) {
     done.complete();
+    // Fork: a send can end after its chat is gone, when ref must not be read.
+    // The slot left behind is complete, so the next send does not wait for it.
+    if (!ref.mounted) {
+      return;
+    }
     if (identical(_orderedAttachmentSends[channelId], done.future)) {
       _orderedAttachmentSends.remove(channelId)?.ignore();
     }
