@@ -1635,6 +1635,6 @@ class ForkLocalizationsEl extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Ανοίξτε κανάλια και DM σε καρτέλες και μείνετε συνδεδεμένοι σε πολλούς λογαριασμούς ταυτόχρονα, στο Tyne και σε άλλες παρουσίες.';
+  String get accountsSettingDescriptionTyne =>
+      'Μείνετε συνδεδεμένοι σε πολλούς λογαριασμούς ταυτόχρονα, στο Tyne και σε άλλες παρουσίες, με γραμμή λογαριασμών, εναλλαγή λογαριασμών και κοινά εισερχόμενα για όλους.';
 }

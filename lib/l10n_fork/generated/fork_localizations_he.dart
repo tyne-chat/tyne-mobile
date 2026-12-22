@@ -1617,6 +1617,6 @@ class ForkLocalizationsHe extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'פתחו ערוצים והודעות ישירות בכרטיסיות, והישארו מחוברים לכמה חשבונות בו־זמנית, ב־Tyne ובמופעים אחרים.';
+  String get accountsSettingDescriptionTyne =>
+      'הישארו מחוברים לכמה חשבונות בו־זמנית, ב־Tyne ובמופעים אחרים, עם סרגל חשבונות, מעבר מהיר בין חשבונות ותיבת דואר נכנס אחת לכולם.';
 }

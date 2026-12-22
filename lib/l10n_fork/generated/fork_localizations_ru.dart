@@ -1657,6 +1657,6 @@ class ForkLocalizationsRu extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Открывайте каналы и личные сообщения во вкладках и оставайтесь в нескольких аккаунтах одновременно, в Tyne и на других экземплярах.';
+  String get accountsSettingDescriptionTyne =>
+      'Оставайтесь в нескольких аккаунтах одновременно, в Tyne и на других экземплярах, с панелью аккаунтов, их переключателем и общими входящими для всех.';
 }

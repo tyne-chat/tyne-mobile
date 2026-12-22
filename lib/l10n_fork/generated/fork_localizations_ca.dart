@@ -1652,6 +1652,6 @@ class ForkLocalizationsCa extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Obre canals i missatges directes en pestanyes i mantén la sessió iniciada en diversos comptes alhora, a Tyne i en altres instàncies.';
+  String get accountsSettingDescriptionTyne =>
+      'Mantén la sessió iniciada en diversos comptes alhora, a Tyne i en altres instàncies, amb una barra de comptes, un selector de comptes i una sola safata d\'entrada per a tots.';
 }

@@ -1614,6 +1614,6 @@ class ForkLocalizationsDa extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Åbn kanaler og DM\'er i faner, og vær logget ind på flere konti på én gang, på Tyne og på andre instanser.';
+  String get accountsSettingDescriptionTyne =>
+      'Vær logget ind på flere konti på én gang, på Tyne og på andre instanser, med en kontolinje, en kontoskifter og én fælles indbakke til dem alle.';
 }

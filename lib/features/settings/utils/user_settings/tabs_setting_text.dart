@@ -26,7 +26,7 @@ String accountsSettingLabel(FluxerLocalizations l10n) =>
 
 String accountsSettingDescription(FluxerLocalizations l10n) => isPhoneScreen
     ? l10n.tabsSettingDescriptionPhone
-    : l10n.fork.tabsSettingDescriptionTyne;
+    : l10n.fork.accountsSettingDescriptionTyne;
 
 String tabsSettingDescription(FluxerLocalizations l10n) => isFluxerDesktopOs
     ? l10n.tabsSettingTitleBarDescription
