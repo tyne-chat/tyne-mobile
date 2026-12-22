@@ -112,7 +112,7 @@ stay mounted (tyne-chat/tyne#942, tyne-chat/tyne#943).
   (tyne-chat/tyne#882). The fork's steps change state on the device and leave their saves running.
 - **Outside widgets reach the composer only through the pending providers**
   (`pendingEmojiInsertProvider`, `pendingGifSelectionProvider`, `pendingStickerSelectionProvider`,
-  `pendingFavoriteMemeSelectionProvider`, `pendingTimestampInsertProvider`), which `ChannelTextarea`
+  `pendingFavoriteItemSelectionProvider`, `pendingTimestampInsertProvider`), which `ChannelTextarea`
   consumes.
 - **Autocomplete** re-checks its generation after every `await`; keep that when adding a source.
   Upstream skips its 300 ms typing debounce while the list is open and for a slash command's

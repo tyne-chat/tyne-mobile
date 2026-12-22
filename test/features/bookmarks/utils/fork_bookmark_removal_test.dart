@@ -134,8 +134,6 @@ void main() {
                 message: null,
                 header: null,
                 previewGuildId: null,
-                title: MentionInboxCardTitle.plain,
-                removeLabel: testL10n.savedMessagesRemoveTooltip,
                 onJump: (_) {},
                 onRemove: (_) =>
                     answers.add(confirmBookmarkRemovalFromMenu(context)),
