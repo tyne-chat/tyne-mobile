@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
@@ -19,6 +20,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/chat/data/attachment_upload_client.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/core/local_send_codec.dart';
 import 'package:fluxer_app/features/chat/providers/messages/upload_sessions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/attachment_upload_client_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
@@ -119,6 +121,25 @@ void main() {
     expect(app.shown.toSet(), <String>{'one.png sent', 'one.png failed'});
     expect(app.server.files, <String>['one.png']);
   });
+
+  // Past the time in which the server knows a nonce again, only the look-up keeps a retry from
+  // posting twice, and it needs to know who started the send (tyne-chat/tyne#955).
+  test('an old message the server has is found by a retry after signing in '
+      'again, not posted twice', () async {
+    final _App app = await _App.open(oldSendTheServerHas: 'hello');
+    expect(app.shown, <String>['hello failed']);
+
+    app.signInAgain();
+    await _flush();
+    app.server.listFails = false;
+    await app.vm.retryMessageSend(app.pending.single.id);
+    await _flush();
+
+    expect(app.server.posts, 0);
+
+    await app.reload();
+    expect(app.shown, <String>['hello sent']);
+  });
 }
 
 /// What becomes of a `POST /messages`.
@@ -182,12 +203,44 @@ class _App {
       ].join(' '),
   ];
 
-  static Future<_App> open() async {
+  /// With [oldSendTheServerHas], the device still holds a ten minutes old send of that text whose
+  /// answer never came, and the server cannot be asked about it yet.
+  static Future<_App> open({String? oldSendTheServerHas}) async {
     final FluxerDatabase db = openTestDatabase();
     await db.channelDao.upsertChannel(
       ChannelsCompanion.insert(id: 'channel-1', guildId: '', name: 'dm-1'),
     );
     final _Server server = _Server();
+    if (oldSendTheServerHas != null) {
+      final DateTime sentAt = DateTime.now().toUtc().subtract(
+        const Duration(minutes: 10),
+      );
+      final String nonce = _snowflake(sentAt);
+      await db.localMessageSendsDao.upsert(
+        clientNonce: nonce,
+        channelId: 'channel-1',
+        authorId: 'me',
+        payloadJson: encodeLocalSend(
+          Message(
+            id: nonce,
+            channelId: 'channel-1',
+            authorId: 'me',
+            authorName: 'me',
+            content: oldSendTheServerHas,
+            timestamp: sentAt,
+            clientNonce: nonce,
+            deliveryState: MessageDeliveryState.failed,
+          ),
+          null,
+          maybeCreated: true,
+        ),
+      );
+      server
+        ..uploadTook = const Duration(minutes: -10)
+        .._create(<String, dynamic>{'content': oldSendTheServerHas})
+        ..uploadTook = Duration.zero
+        ..listFails = true;
+    }
     final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.test/v1'))
       ..httpClientAdapter = server;
     final ProviderContainer container = ProviderContainer(
@@ -219,6 +272,9 @@ class _App {
     await _flush();
     return app;
   }
+
+  void signInAgain() =>
+      _container.read(forkAuthSessionEpochProvider.notifier).bump();
 
   Future<void> sendText(String text) async {
     unawaited(vm.sendMessage(text: text));
@@ -290,6 +346,7 @@ class _Server implements HttpClientAdapter {
       <String, Map<String, Object?>>{};
   Duration uploadTook = Duration.zero;
   int posts = 0;
+  bool listFails = false;
   Completer<void> _held = Completer<void>();
   int _lastId = 0;
 
@@ -317,6 +374,9 @@ class _Server implements HttpClientAdapter {
       return await _post(options);
     }
     if (options.method == 'GET' && path.endsWith('/messages')) {
+      if (listFails) {
+        return _json(<String, Object?>{'code': 'GENERAL_ERROR'}, 503);
+      }
       final String? after = options.uri.queryParameters['after'];
       return _json(<Object?>[
         for (final Map<String, Object?> m in _messages.reversed)

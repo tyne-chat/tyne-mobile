@@ -18,17 +18,25 @@ class ForkSendOrigins {
 
   final Map<String, int> channelDraftRevisions = <String, int>{};
 
-  final Map<String, ({String? userId, int sessionEpoch, Object attemptToken})>
-  maybeCreatedOrigins =
-      <String, ({String? userId, int sessionEpoch, Object attemptToken})>{};
+  late final ForkSendOriginStore _store = ref.read(forkSendOriginStoreProvider);
 
-  final Map<String, ({String? userId, int sessionEpoch, Object attemptToken})>
-  sendOriginsByMessageId =
-      <String, ({String? userId, int sessionEpoch, Object attemptToken})>{};
+  Map<String, ForkSendOrigin> get maybeCreatedOrigins =>
+      _store.maybeCreatedOrigins;
 
+  Map<String, ForkSendOrigin> get sendOriginsByMessageId =>
+      _store.sendOriginsByMessageId;
+
+  /// Call after the outbox reset its messages.
   void clear() {
-    maybeCreatedOrigins.clear();
-    sendOriginsByMessageId.clear();
+    final Set<String> unsentIds = <String>{
+      for (final Message message in _outbox.localSends.values) message.id,
+      for (final Message message in _outbox.inFlightOptimisticMessages.values)
+        message.id,
+    };
+    _store.dropGone(
+      isMaybeCreated: _outbox._maybeCreatedSends.containsKey,
+      isUnsent: unsentIds.contains,
+    );
   }
 
   bool isAttachmentSendSessionValid(
@@ -52,9 +60,12 @@ class ForkSendOrigins {
   }
 
   void handleSessionEpochChange(int nextEpoch) {
+    final String? activeUserId = accountUserIdOrNull(ref);
+    if (!_store.enterSession(userId: activeUserId, sessionEpoch: nextEpoch)) {
+      return;
+    }
     _outbox._maybeCreatedLookups.clear();
     _outbox._maybeCreatedResolvers.clear();
-    final String? activeUserId = accountUserIdOrNull(ref);
     if (activeUserId == null || activeUserId.isEmpty) {
       _outbox._maybeCreatedSends.clear();
       maybeCreatedOrigins.clear();
@@ -228,10 +239,10 @@ class ForkSendOrigins {
     isStillSending: () => matchesExpectedSession(expectedUserId, expectedEpoch),
   );
 
-  Future<_MaybeCreatedLookup> _runMaybeCreatedLookup(
+  Future<ForkMaybeCreatedLookup> _runMaybeCreatedLookup(
     String optimisticMessageId,
   ) async {
-    const _MaybeCreatedLookup absent = (adopted: false, error: null);
+    const ForkMaybeCreatedLookup absent = (adopted: false, error: null);
     final ({String? userId, int sessionEpoch, Object attemptToken})? origin =
         maybeCreatedOrigins[optimisticMessageId];
     final List<String>? attachmentFilenames =
