@@ -1645,6 +1645,6 @@ class ForkLocalizationsFr extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Ouvrez les salons et les messages privés dans des onglets, et gardez plusieurs comptes connectés à la fois, sur Tyne et sur d\'autres instances.';
+  String get accountsSettingDescriptionTyne =>
+      'Gardez plusieurs comptes connectés à la fois, sur Tyne et sur d\'autres instances, avec une barre des comptes, un sélecteur de compte et une seule boîte de réception pour tous.';
 }

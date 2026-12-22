@@ -1634,6 +1634,6 @@ class ForkLocalizationsHr extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Otvarajte kanale i izravne poruke u karticama i ostanite prijavljeni na više računa odjednom, na Tyneu i na drugim instancama.';
+  String get accountsSettingDescriptionTyne =>
+      'Ostanite prijavljeni na više računa odjednom, na Tyneu i na drugim instancama, uz traku računa, izmjenjivač računa i jednu zajedničku pristiglu poštu za sve.';
 }

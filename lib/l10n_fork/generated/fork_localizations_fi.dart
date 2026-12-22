@@ -1622,6 +1622,6 @@ class ForkLocalizationsFi extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Avaa kanavat ja yksityisviestit välilehtiin ja pysy kirjautuneena useille tileille samanaikaisesti, Tynessä ja muissa instansseissa.';
+  String get accountsSettingDescriptionTyne =>
+      'Pysy kirjautuneena useille tileille samanaikaisesti, Tynessä ja muissa instansseissa. Käytössäsi on tilipalkki, tilin vaihto ja yhteinen Saapuneet-näkymä kaikille tileille.';
 }

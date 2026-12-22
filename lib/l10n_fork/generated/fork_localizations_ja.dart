@@ -1565,6 +1565,6 @@ class ForkLocalizationsJa extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'チャンネルやDMをタブで開き、Tyneやほかのインスタンスで複数のアカウントに同時にサインインしたままにできます。';
+  String get accountsSettingDescriptionTyne =>
+      'Tyneやほかのインスタンスで複数のアカウントに同時にサインインしたままにできます。アカウントバー、アカウントの切り替え、全アカウント共通の受信箱が使えます。';
 }

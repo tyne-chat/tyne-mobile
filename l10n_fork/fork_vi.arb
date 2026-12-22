@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Hủy thay đổi",
     "personaDraftRestored": "Đã khôi phục các thay đổi chưa lưu ({time}).",
     "personaDraftRestoredWithoutPictures": "Đã khôi phục các thay đổi chưa lưu ({time}), trừ các ảnh mới.",
-    "tabsSettingDescriptionTyne": "Mở kênh và DM trong các thẻ, và giữ đăng nhập nhiều tài khoản cùng lúc, trên Tyne và trên các máy chủ khác."
+    "accountsSettingDescriptionTyne": "Giữ đăng nhập nhiều tài khoản cùng lúc, trên Tyne và trên các máy chủ khác, với thanh tài khoản, trình chuyển tài khoản và một hộp thư đến chung cho tất cả."
 }

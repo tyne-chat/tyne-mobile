@@ -1548,8 +1548,8 @@ class ForkLocalizationsZh extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      '在标签页中打开频道和私信，并在 Tyne 和其他实例上同时保持多个账号登录。';
+  String get accountsSettingDescriptionTyne =>
+      '在 Tyne 和其他实例上同时保持多个账号登录，并提供账号栏、账号切换器和汇总所有账号的收件箱。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3098,6 +3098,6 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      '在分頁中開啟頻道和私訊，並在 Tyne 和其他執行個體上同時保持多個帳號登入。';
+  String get accountsSettingDescriptionTyne =>
+      '在 Tyne 和其他執行個體上同時保持多個帳號登入，並提供帳號列、帳號切換器和彙整所有帳號的收件匣。';
 }

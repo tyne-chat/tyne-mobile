@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Hylkää muutokset",
     "personaDraftRestored": "Tallentamattomat muutokset palautettiin ({time}).",
     "personaDraftRestoredWithoutPictures": "Tallentamattomat muutokset palautettiin ({time}), ilman uusia kuvia.",
-    "tabsSettingDescriptionTyne": "Avaa kanavat ja yksityisviestit välilehtiin ja pysy kirjautuneena useille tileille samanaikaisesti, Tynessä ja muissa instansseissa."
+    "accountsSettingDescriptionTyne": "Pysy kirjautuneena useille tileille samanaikaisesti, Tynessä ja muissa instansseissa. Käytössäsi on tilipalkki, tilin vaihto ja yhteinen Saapuneet-näkymä kaikille tileille."
 }
