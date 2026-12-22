@@ -1634,6 +1634,6 @@ class ForkLocalizationsFil extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Buksan ang mga channel at DM sa mga tab, at manatiling naka-sign in sa maraming account nang sabay, sa Tyne at sa ibang mga instance.';
+  String get accountsSettingDescriptionTyne =>
+      'Manatiling naka-sign in sa maraming account nang sabay, sa Tyne at sa ibang mga instance, na may account bar, pampalit ng account, at iisang inbox para sa lahat ng ito.';
 }

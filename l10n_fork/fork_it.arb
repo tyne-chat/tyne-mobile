@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Scarta modifiche",
     "personaDraftRestored": "Modifiche non salvate ripristinate ({time}).",
     "personaDraftRestoredWithoutPictures": "Modifiche non salvate ripristinate ({time}), senza le nuove immagini.",
-    "tabsSettingDescriptionTyne": "Apri canali e messaggi diretti in schede e tieni connessi più account contemporaneamente, su Tyne e su altre istanze."
+    "accountsSettingDescriptionTyne": "Tieni connessi più account contemporaneamente, su Tyne e su altre istanze, con una barra degli account, un selettore di account e un'unica posta in arrivo per tutti."
 }

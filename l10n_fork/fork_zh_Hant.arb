@@ -420,5 +420,5 @@
     "discardChangesConfirm": "捨棄變更",
     "personaDraftRestored": "已還原未儲存的變更（{time}）。",
     "personaDraftRestoredWithoutPictures": "已還原未儲存的變更（{time}），不含新圖片。",
-    "tabsSettingDescriptionTyne": "在分頁中開啟頻道和私訊，並在 Tyne 和其他執行個體上同時保持多個帳號登入。"
+    "accountsSettingDescriptionTyne": "在 Tyne 和其他執行個體上同時保持多個帳號登入，並提供帳號列、帳號切換器和彙整所有帳號的收件匣。"
 }

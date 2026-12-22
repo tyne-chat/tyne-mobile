@@ -1565,6 +1565,6 @@ class ForkLocalizationsKo extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      '채널과 DM을 탭에서 열고, Tyne과 다른 인스턴스에서 여러 계정에 동시에 로그인한 상태를 유지하세요.';
+  String get accountsSettingDescriptionTyne =>
+      'Tyne과 다른 인스턴스에서 여러 계정에 동시에 로그인한 상태를 유지하세요. 계정 막대와 계정 전환기, 모든 계정을 모은 받은 메시지함을 쓸 수 있습니다.';
 }

@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Änderungen verwerfen",
     "personaDraftRestored": "Ungespeicherte Änderungen wiederhergestellt ({time}).",
     "personaDraftRestoredWithoutPictures": "Ungespeicherte Änderungen wiederhergestellt ({time}), ohne die neuen Bilder.",
-    "tabsSettingDescriptionTyne": "Öffne Kanäle und DMs in Tabs und bleib mit mehreren Accounts gleichzeitig angemeldet, auf Tyne und auf anderen Instanzen."
+    "accountsSettingDescriptionTyne": "Bleib mit mehreren Accounts gleichzeitig angemeldet, auf Tyne und auf anderen Instanzen, mit einer Account-Leiste, einem Account-Umschalter und einem gemeinsamen Posteingang für alle."
 }

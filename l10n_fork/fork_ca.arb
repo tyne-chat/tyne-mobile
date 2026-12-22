@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Descarta els canvis",
     "personaDraftRestored": "S'han recuperat els canvis sense desar ({time}).",
     "personaDraftRestoredWithoutPictures": "S'han recuperat els canvis sense desar ({time}), sense les imatges noves.",
-    "tabsSettingDescriptionTyne": "Obre canals i missatges directes en pestanyes i mantén la sessió iniciada en diversos comptes alhora, a Tyne i en altres instàncies."
+    "accountsSettingDescriptionTyne": "Mantén la sessió iniciada en diversos comptes alhora, a Tyne i en altres instàncies, amb una barra de comptes, un selector de comptes i una sola safata d'entrada per a tots."
 }

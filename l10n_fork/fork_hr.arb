@@ -420,5 +420,5 @@
     "discardChangesConfirm": "Odbaci promjene",
     "personaDraftRestored": "Nespremljene promjene su vraćene ({time}).",
     "personaDraftRestoredWithoutPictures": "Nespremljene promjene su vraćene ({time}), bez novih slika.",
-    "tabsSettingDescriptionTyne": "Otvarajte kanale i izravne poruke u karticama i ostanite prijavljeni na više računa odjednom, na Tyneu i na drugim instancama."
+    "accountsSettingDescriptionTyne": "Ostanite prijavljeni na više računa odjednom, na Tyneu i na drugim instancama, uz traku računa, izmjenjivač računa i jednu zajedničku pristiglu poštu za sve."
 }
