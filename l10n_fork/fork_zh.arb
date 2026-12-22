@@ -420,5 +420,5 @@
     "discardChangesConfirm": "放弃更改",
     "personaDraftRestored": "已恢复未保存的更改（{time}）。",
     "personaDraftRestoredWithoutPictures": "已恢复未保存的更改（{time}），不含新图片。",
-    "tabsSettingDescriptionTyne": "在标签页中打开频道和私信，并在 Tyne 和其他实例上同时保持多个账号登录。"
+    "accountsSettingDescriptionTyne": "在 Tyne 和其他实例上同时保持多个账号登录，并提供账号栏、账号切换器和汇总所有账号的收件箱。"
 }
