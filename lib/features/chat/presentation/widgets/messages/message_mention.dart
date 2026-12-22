@@ -51,6 +51,7 @@ import 'package:fluxer_app/features/profile/data/known_personas.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_color.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
+import 'package:fluxer_app/features/threads/fork_dm_threads/dm_threads.dart';
 
 class ChannelMention extends ConsumerWidget {
   const ChannelMention({
@@ -104,7 +105,8 @@ class ChannelMention extends ConsumerWidget {
             : ChannelType.fromWire(fallback!.type));
     return NewTabClickArea(
       route: clickable && channel.type != ChannelType.guildLink
-          ? RoutePaths.guildChannel(channel.guildId, channel.id)
+          ? forkDmThreadPath(channel.guildId, channel.id) ??
+                RoutePaths.guildChannel(channel.guildId, channel.id)
           : null,
       child: _MentionPill(
         onTap: clickable
