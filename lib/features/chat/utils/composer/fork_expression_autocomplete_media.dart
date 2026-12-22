@@ -9,8 +9,8 @@
 // counterpart of the web's `isDraftUsedUpByExpression` (tyne-chat/tyne#122,
 // tyne-chat/tyne#770). Any other text would be lost, so then they are not
 // listed. Everything here reads data the app already holds; nothing is fetched.
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
 
@@ -87,22 +87,26 @@ List<StickerEntry> forkExpressionStickerMatches({
   return results;
 }
 
-/// The saved media the `:` list offers for [query]: those whose name, alt
-/// text, file name or a tag contains it, in the order of [memes] (newest
-/// first), at most [limit].
-List<FavoriteMeme> forkExpressionMemeMatches({
+/// The saved media (Favorites) the `:` list offers for [query]: those whose
+/// name, alt text, file name or a tag contains it, in the order of [favorites]
+/// (newest first), at most [limit]. Items whose file is gone are left out, and
+/// mature ones unless [showMature].
+List<FavoriteItem> forkExpressionFavoriteMatches({
   required String query,
-  required List<FavoriteMeme> memes,
+  required List<FavoriteItem> favorites,
+  required bool showMature,
   int limit = kForkExpressionMediaLimit,
 }) {
   final String q = query.trim().toLowerCase();
   if (q.isEmpty) {
-    return const <FavoriteMeme>[];
+    return const <FavoriteItem>[];
   }
-  bool matches(FavoriteMeme m) =>
-      m.name.toLowerCase().contains(q) ||
-      (m.altText?.toLowerCase().contains(q) ?? false) ||
-      m.filename.toLowerCase().contains(q) ||
-      m.tags.any((String t) => t.toLowerCase().contains(q));
-  return memes.where(matches).take(limit).toList(growable: false);
+  bool matches(FavoriteItem item) =>
+      !item.isUnavailable &&
+      (showMature || !item.nsfw) &&
+      (item.name.toLowerCase().contains(q) ||
+          (item.altText?.toLowerCase().contains(q) ?? false) ||
+          item.filename.toLowerCase().contains(q) ||
+          item.tags.any((String t) => t.toLowerCase().contains(q)));
+  return favorites.where(matches).take(limit).toList(growable: false);
 }
