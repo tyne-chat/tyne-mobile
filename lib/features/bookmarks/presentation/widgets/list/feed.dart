@@ -24,6 +24,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/bookmarks/utils/fork_bookmark_removal.dart';
+
 class BookmarksList extends ConsumerStatefulWidget {
   const BookmarksList({
     required this.mobile,
@@ -239,9 +243,8 @@ class _BookmarksListState extends ConsumerState<BookmarksList> {
       case BookmarkAction.report:
         unawaited(reportBookmark(context, item));
       case BookmarkAction.remove:
-        unawaited(
-          removeBookmarkItem(_container, FluxerLocalizations.of(context), item),
-        );
+        // Fork: removing a bookmark asks first (tyne-chat/tyne#742, #1303).
+        unawaited(forkRemoveBookmarkItem(context, _container, item));
     }
   }
 
