@@ -1667,6 +1667,6 @@ class ForkLocalizationsAr extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'افتح القنوات والرسائل المباشرة في علامات تبويب، واحتفظ بتسجيل الدخول إلى عدة حسابات في الوقت نفسه، على Tyne وعلى مثيلات أخرى.';
+  String get accountsSettingDescriptionTyne =>
+      'احتفظ بتسجيل الدخول إلى عدة حسابات في الوقت نفسه، على Tyne وعلى مثيلات أخرى، مع شريط للحسابات ومبدّل للحسابات وصندوق وارد واحد لها جميعًا.';
 }

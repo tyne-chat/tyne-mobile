@@ -1606,8 +1606,8 @@ class ForkLocalizationsEn extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Open channels and DMs in tabs, and keep several accounts signed in at once, on Tyne and on other instances.';
+  String get accountsSettingDescriptionTyne =>
+      'Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3212,8 +3212,8 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Open channels and DMs in tabs, and keep several accounts signed in at once, on Tyne and on other instances.';
+  String get accountsSettingDescriptionTyne =>
+      'Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4818,6 +4818,6 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Open channels and DMs in tabs, and keep several accounts signed in at once, on Tyne and on other instances.';
+  String get accountsSettingDescriptionTyne =>
+      'Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.';
 }

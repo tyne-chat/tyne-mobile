@@ -1635,6 +1635,6 @@ class ForkLocalizationsLv extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Atveriet kanālus un tiešās ziņas cilnēs un palieciet vairākos kontos vienlaikus, Tyne un citos serveros.';
+  String get accountsSettingDescriptionTyne =>
+      'Palieciet vairākos kontos vienlaikus, Tyne un citos serveros, ar kontu joslu, kontu pārslēdzēju un vienu kopīgu iesūtni visiem kontiem.';
 }

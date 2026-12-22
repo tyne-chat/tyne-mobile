@@ -2135,8 +2135,8 @@
             }
         }
     },
-    "tabsSettingDescriptionTyne": "Open channels and DMs in tabs, and keep several accounts signed in at once, on Tyne and on other instances.",
-    "@tabsSettingDescriptionTyne": {
-        "description": "Replaces upstream's tabsSettingDescription, which names Fluxer. Description of the experimental tabs setting on tablets and computers."
+    "accountsSettingDescriptionTyne": "Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.",
+    "@accountsSettingDescriptionTyne": {
+        "description": "Replaces upstream's accountsSettingDescription, which names Fluxer. Description of the experimental setting for several accounts on tablets and computers."
     }
 }

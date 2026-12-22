@@ -1630,8 +1630,8 @@ class ForkLocalizationsEs extends ForkLocalizations {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Abre canales y mensajes directos en pestañas y mantén varias cuentas con la sesión iniciada a la vez, en Tyne y en otras instancias.';
+  String get accountsSettingDescriptionTyne =>
+      'Mantén varias cuentas con la sesión iniciada a la vez, en Tyne y en otras instancias, con una barra de cuentas, un selector de cuentas y una sola bandeja de entrada para todas.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3259,6 +3259,6 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   }
 
   @override
-  String get tabsSettingDescriptionTyne =>
-      'Abre canales y mensajes directos en pestañas y mantén varias cuentas con la sesión iniciada al mismo tiempo, en Tyne y en otras instancias.';
+  String get accountsSettingDescriptionTyne =>
+      'Mantén varias cuentas con la sesión iniciada al mismo tiempo, en Tyne y en otras instancias, con una barra de cuentas, un selector de cuentas y una sola bandeja de entrada para todas.';
 }
