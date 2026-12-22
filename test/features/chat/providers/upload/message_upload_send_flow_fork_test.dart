@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/core/local_send_codec.dart';
 import 'package:fluxer_app/features/chat/providers/messages/upload_sessions_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/attachment_upload_client_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/providers/upload/user_upload_limits_provider.dart';
@@ -140,6 +141,35 @@ void main() {
     await app.reload();
     expect(app.shown, <String>['hello sent']);
   });
+
+  // The side pane of upstream's split view has a chat view model of its own. The old send was
+  // restored by the main pane, which has gone on to another channel (tyne-chat/tyne#1306).
+  for (final (String moment, bool signInAgain) in <(String, bool)>[
+    ('', false),
+    (' after signing in again', true),
+  ]) {
+    test('an old message the server has is found by a retry in the side '
+        'pane$moment, not posted twice', () async {
+      final _App app = await _App.open(oldSendTheServerHas: 'hello');
+      final String failedId = app.pending.single.id;
+      await app.moveToSidePane();
+      expect(app.shownInSidePane, <String>['hello failed']);
+
+      if (signInAgain) {
+        app.signInAgain();
+        await _flush();
+      }
+      app.server.listFails = false;
+      await app.sideVm.retryMessageSend(failedId);
+      await _flush();
+
+      expect(app.server.posts, 0);
+
+      await app.sideVm.reloadCurrentChannel();
+      await _flush();
+      expect(app.shownInSidePane, <String>['hello sent']);
+    });
+  }
 }
 
 /// What becomes of a `POST /messages`.
@@ -183,6 +213,11 @@ class _App {
 
   ChatViewModel get vm => _container.read(chatViewModelProvider.notifier);
 
+  ProviderContainer get _side =>
+      _container.read(chatPanesProvider.notifier).side;
+
+  ChatViewModel get sideVm => _side.read(chatViewModelProvider.notifier);
+
   List<Message> get _rows => _container.read(chatViewModelProvider).messages;
 
   List<Message> get pending => _rows
@@ -194,8 +229,13 @@ class _App {
   );
 
   /// Each message as its files or text, and its state.
-  List<String> get shown => <String>[
-    for (final Message m in _rows)
+  List<String> get shown => _describe(_rows);
+
+  List<String> get shownInSidePane =>
+      _describe(_side.read(chatViewModelProvider).messages);
+
+  static List<String> _describe(List<Message> messages) => <String>[
+    for (final Message m in messages)
       <String>[
         if (m.attachments.isEmpty) m.content,
         for (final Attachment a in m.attachments) a.filename,
@@ -209,6 +249,9 @@ class _App {
     final FluxerDatabase db = openTestDatabase();
     await db.channelDao.upsertChannel(
       ChannelsCompanion.insert(id: 'channel-1', guildId: '', name: 'dm-1'),
+    );
+    await db.channelDao.upsertChannel(
+      ChannelsCompanion.insert(id: 'channel-2', guildId: '', name: 'dm-2'),
     );
     final _Server server = _Server();
     if (oldSendTheServerHas != null) {
@@ -271,6 +314,19 @@ class _App {
     await app.vm.switchChannel('channel-1');
     await _flush();
     return app;
+  }
+
+  /// Shows channel-1 in the side pane of the split view and another channel in the main pane, both
+  /// watched as the screen watches them.
+  Future<void> moveToSidePane() async {
+    _container.listen(chatViewModelProvider, (_, _) {});
+    await vm.switchChannel('channel-2');
+    _container
+        .read(chatPanesProvider.notifier)
+        .showSide(channelId: 'channel-1', guildId: null);
+    _side.listen(chatViewModelProvider, (_, _) {});
+    await sideVm.switchChannel('channel-1');
+    await _flush();
   }
 
   void signInAgain() =>
