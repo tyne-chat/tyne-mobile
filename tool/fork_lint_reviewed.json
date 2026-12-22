@@ -315,8 +315,8 @@
       "file": "lib/features/chat/presentation/widgets/attachments/attachment_image.dart",
       "target": "Text()",
       "code": "'GIF'",
-      "reason": "Checked in source (tyne-chat/tyne#946): standard uppercase media format acronym badge (`GIF`). Re-checked after upstream's 3c4ed00658, which also hides it from screen readers (tyne-chat/tyne#1117).",
-      "hash": "d5ea9aaf564bc983"
+      "reason": "Checked in source (tyne-chat/tyne#946): standard uppercase media format acronym badge (`GIF`). Re-checked after upstream's 3c4ed00658, which also hides it from screen readers (tyne-chat/tyne#1117). Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 35953b9548 only removed the contentHash argument above it.",
+      "hash": "7a693bb4d7e95dde"
     },
     {
       "linter": "string",
@@ -513,8 +513,8 @@
       "enclosing": "gatewayConnection",
       "symbol": "connection.dispose",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): upstream 5c68df6678 only moved the identify flags to GatewayIdentifyFlagBits; GatewayConnection.dispose() and _closeTransport() in the SDK are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites identify flag and ignored legacy events to the function; the onDispose line, GatewayConnection.dispose() and its guarded _closeTransport() in the SDK are unchanged. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 only chooses the initial guild and the presence by whether the account is shown; the onDispose line, GatewayConnection.dispose() and its guarded _closeTransport() are unchanged, and closing an account now runs them.",
-      "hash": "66dc63c76165d583"
+      "reason": "Checked in source (tyne-chat/tyne#990): since tyne-chat/tyne#1017, GatewayConnection.dispose() closes the socket under a guard and a 3 s timeout, and closing its two broadcast controllers cannot fail. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): upstream 5c68df6678 only moved the identify flags to GatewayIdentifyFlagBits; GatewayConnection.dispose() and _closeTransport() in the SDK are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites identify flag and ignored legacy events to the function; the onDispose line, GatewayConnection.dispose() and its guarded _closeTransport() in the SDK are unchanged. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream 36588a1004 only chooses the initial guild and the presence by whether the account is shown; the onDispose line, GatewayConnection.dispose() and its guarded _closeTransport() are unchanged, and closing an account now runs them. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 35953b9548 always sends the favorites identify flag; the onDispose line, GatewayConnection.dispose() and its guarded _closeTransport() are unchanged.",
+      "hash": "1bf7c104bba426e4"
     },
     {
       "linter": "safety",
@@ -830,8 +830,8 @@
       "file": "lib/core/providers/gateway/gateway_provider.dart",
       "symbol": "dispatcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the onDispose still calls GatewayEventDispatcher.dispose(), which awaits onFlushWriteBatchers; the write batchers still catch everything but a real SQLite error. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites and saved-message handlers to the function; the onDispose, GatewayEventDispatcher.dispose() and the four write batchers are unchanged since 0c6cb2610e. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): the onDispose lines and GatewayEventDispatcher.dispose() are unchanged. Closing an account now runs them while the app goes on, just before its database closes: the fork's _forkStoredBeforeFlush keeps the read-state flush from failing there, and the other write batchers catch Object.",
-      "hash": "f5ae998e32265e4b"
+      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the onDispose still calls GatewayEventDispatcher.dispose(), which awaits onFlushWriteBatchers; the write batchers still catch everything but a real SQLite error. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites and saved-message handlers to the function; the onDispose, GatewayEventDispatcher.dispose() and the four write batchers are unchanged since 0c6cb2610e. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): the onDispose lines and GatewayEventDispatcher.dispose() are unchanged. Closing an account now runs them while the app goes on, just before its database closes: the fork's _forkStoredBeforeFlush keeps the read-state flush from failing there, and the other write batchers catch Object. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 44ae59310b hands events to the chat of every pane and 35953b9548 removed the saved-message handlers; the onDispose lines, GatewayEventDispatcher.dispose() and the write batchers are unchanged.",
+      "hash": "d5183b5c1e8f5873"
     },
     {
       "linter": "safety",
@@ -1563,10 +1563,10 @@
       "file": "lib/features/settings/presentation/user_settings_nav.dart",
       "symbol": "userSettingsJoinFluxerLabs",
       "count": 3,
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): shown only on Fluxer's main instance (userSettingsShowJoinFluxerLabsNav). Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): the item still shows only with showJoinFluxerLabs, which every caller takes from userSettingsShowJoinFluxerLabsNav (beta or canary builds on a Fluxer-hosted instance).",
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): shown only on Fluxer's main instance (userSettingsShowJoinFluxerLabsNav). Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): the item still shows only with showJoinFluxerLabs, which every caller takes from userSettingsShowJoinFluxerLabsNav (beta or canary builds on a Fluxer-hosted instance). Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 35953b9548 always lists Favorites in the same menus; the item still shows only with showJoinFluxerLabs, which every caller takes from userSettingsShowJoinFluxerLabsNav.",
       "hash": [
         "73df8ea592c94976",
-        "8a5eadc95e725f8b",
+        "b932d75dfa55baf3",
         "d58f582b1f04b26d"
       ]
     },
@@ -1575,64 +1575,73 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockUnderAdultGoogle",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
-      "hash": "99cac6b48e3c5410"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted). Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 81807c5485 gives more outcomes a hint of their own; the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "ee506ace101b3632"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockUnderAdult",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
-      "hash": "99cac6b48e3c5410"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted). Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 81807c5485 gives more outcomes a hint of their own; the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "ee506ace101b3632"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "ageRangeUnlockDateOfBirthRequired",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
-      "hash": "99cac6b48e3c5410"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted). Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 81807c5485 gives more outcomes a hint of their own; the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "ee506ace101b3632"
+    },
+    {
+      "linter": "safety",
+      "rule": "upstream-brand-string",
+      "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
+      "symbol": "ageRangeUnlockDeviceNotTrusted",
+      "reason": "Reviewed in source (tyne-chat/tyne#1309, upstream 81807c5485): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name.",
+      "hash": "ee506ace101b3632"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "matureMediaBlurSkipInstallFromPlayHint",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
-      "hash": "99cac6b48e3c5410"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted). Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 81807c5485 gives more outcomes a hint of their own; the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "ee506ace101b3632"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "matureMediaBlurSkipFailed",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
-      "hash": "99cac6b48e3c5410"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted). Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 81807c5485 gives more outcomes a hint of their own; the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "ee506ace101b3632",
+      "count": 2
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "matureMediaBlurSkipSourceNotVerified",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
-      "hash": "99cac6b48e3c5410"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted). Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 81807c5485 gives more outcomes a hint of their own; the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "ee506ace101b3632"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "matureMediaBlurSkipBodyGoogle",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
-      "hash": "99cac6b48e3c5410"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted). Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 81807c5485 gives more outcomes a hint of their own; the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "ee506ace101b3632"
     },
     {
       "linter": "safety",
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/presentation/widgets/privacy/age_range_unlock.dart",
       "symbol": "matureMediaBlurSkipBody",
-      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
-      "hash": "99cac6b48e3c5410"
+      "reason": "Reviewed in source (tyne-chat/tyne#1067): the age range screens show only when declaredAgeReportingSupported, which needs Fluxer's official instance (officialInstance and not self-hosted), where Fluxer is the right name. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): upstream renamed these strings (matureMediaBlurSkip*); the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted). Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 81807c5485 gives more outcomes a hint of their own; the screen is still offered only when declaredAgeReportingSupportedProvider holds (officialInstance and not self-hosted).",
+      "hash": "ee506ace101b3632"
     },
     {
       "linter": "safety",
@@ -1743,8 +1752,8 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/utils/user_settings/search_index.dart",
       "symbol": "notificationsPushRelayConsentLabel",
-      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites entries to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added the tabs entry to the list; the push relay lines and their conditions are unchanged.",
-      "hash": "0cf225d3a65d7fb4"
+      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites entries to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added the tabs entry to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 21baf170fa and 35953b9548 changed the tabs, accounts and favorites entries of the list; the push relay lines and their conditions are unchanged.",
+      "hash": "4722564c2f0b5c0b"
     },
     {
       "linter": "safety",
@@ -2126,8 +2135,8 @@
       "enclosing": "FavoritesCopiesNotifier.build",
       "symbol": "copier.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#1248, upstream c7fc3d2818): FavoritesCopier.dispose() cancels two timers and awaits _flushManifest(), which catches every error from the manifest write, so the dropped future cannot fail.",
-      "hash": "38b585c706d42896"
+      "reason": "Checked in source (tyne-chat/tyne#1248, upstream c7fc3d2818): FavoritesCopier.dispose() cancels two timers and awaits _flushManifest(), which catches every error from the manifest write, so the dropped future cannot fail. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 35953b9548 removed the rollout check from build(); FavoritesCopier.dispose() and _flushManifest() are unchanged.",
+      "hash": "330be4756c4cb959"
     },
     {
       "linter": "async-ref",
@@ -2152,8 +2161,8 @@
       "file": "lib/features/notifications/presentation/widgets/mentions_body.dart",
       "enclosing": "_NotificationsMentionsBodyState._replyToMessage",
       "target": "ref",
-      "reason": "Checked in source (tyne-chat/tyne#1254): the read through _jumpToMessage follows `if (!outerContext.mounted) return;`, and the only caller, the onReply callback built in _buildMentionTile, passes this State's own context, so that check is this State's mounted.",
-      "hash": "ac3e028b610cc67e"
+      "reason": "Checked in source (tyne-chat/tyne#1254): the read through _jumpToMessage follows `if (!outerContext.mounted) return;`, and the only caller, the onReply callback built in _buildMentionTile, passes this State's own context, so that check is this State's mounted. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 44ae59310b prepares the reply in the pane that shows the channel; the mounted check after it and the only caller are unchanged.",
+      "hash": "8d09a13f530e9546"
     },
     {
       "linter": "async-ref",
