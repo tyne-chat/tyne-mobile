@@ -10,8 +10,8 @@ import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 typedef EmojiPinProviderReader = T Function<T>(ProviderListenable<T> provider);
 
 /// Fork: the persona whose pins count in [channelId] (tyne-chat/tyne#237), for
-/// "Pin for this persona" and the quick reactions, as the web's
-/// `PersonaStore.getEffectiveReactionPersona(channelId, null, draft)` has it:
+/// "Mark as frequently used by this persona" and the quick reactions, as the
+/// web's `PersonaStore.getEffectiveReactionPersona(channelId, null, draft)`:
 /// the persona a tag in the open channel's draft names, else the one selected
 /// for the channel, else null for the account. Without personas it reads
 /// nothing else.
