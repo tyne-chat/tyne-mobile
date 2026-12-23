@@ -168,30 +168,38 @@ void main() {
     String keyOfFirstEmoji() =>
         'unicode:${EmojiRegistry.allEmojis.first.primaryName}';
 
-    testWidgets('pins for the account, and offers no persona pin without '
+    testWidgets('marks for the account, and offers no persona mark without '
         'a persona', (tester) async {
       final _FakeEmojiPinsNotifier notifier = await openSheet(
         tester,
         pins: EmojiPins.empty,
       );
 
-      expect(find.text(testL10n.fork.emojiPinForPersona), findsNothing);
-      await tester.tap(find.text(testL10n.fork.emojiPin));
+      expect(
+        find.text(testL10n.fork.emojiMarkFrequentlyUsedByPersona),
+        findsNothing,
+      );
+      await tester.tap(find.text(testL10n.fork.emojiMarkFrequentlyUsed));
       await tester.pumpAndSettle();
 
       expect(notifier.toggles, <(String, String?)>[(keyOfFirstEmoji(), null)]);
     });
 
-    testWidgets('offers unpin for a pinned emoji, and pins for the persona '
-        'the picker writes as', (tester) async {
+    testWidgets('offers to unmark a marked emoji, and marks it for the '
+        'persona the picker writes as', (tester) async {
       final _FakeEmojiPinsNotifier notifier = await openSheet(
         tester,
         pins: EmojiPins.empty.withPin(keyOfFirstEmoji())!,
         personaId: persona.id,
       );
 
-      expect(find.text(testL10n.fork.emojiUnpin), findsOneWidget);
-      await tester.tap(find.text(testL10n.fork.emojiPinForPersona));
+      expect(
+        find.text(testL10n.fork.emojiUnmarkFrequentlyUsed),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.text(testL10n.fork.emojiMarkFrequentlyUsedByPersona),
+      );
       await tester.pumpAndSettle();
 
       expect(notifier.toggles, <(String, String?)>[
@@ -203,8 +211,11 @@ void main() {
         "account's", (tester) async {
       await openSheet(tester, pins: EmojiPins.empty, personaId: '1999');
 
-      expect(find.text(testL10n.fork.emojiPin), findsOneWidget);
-      expect(find.text(testL10n.fork.emojiPinForPersona), findsNothing);
+      expect(find.text(testL10n.fork.emojiMarkFrequentlyUsed), findsOneWidget);
+      expect(
+        find.text(testL10n.fork.emojiMarkFrequentlyUsedByPersona),
+        findsNothing,
+      );
     });
 
     // tyne-chat/tyne#237: a message's quick reactions open the sheet without a
@@ -221,7 +232,9 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text(testL10n.fork.emojiPinForPersona));
+      await tester.tap(
+        find.text(testL10n.fork.emojiMarkFrequentlyUsedByPersona),
+      );
       await tester.pumpAndSettle();
 
       expect(notifier.toggles, <(String, String?)>[
@@ -243,8 +256,11 @@ void main() {
         ),
       );
 
-      expect(find.text(testL10n.fork.emojiPin), findsOneWidget);
-      expect(find.text(testL10n.fork.emojiPinForPersona), findsNothing);
+      expect(find.text(testL10n.fork.emojiMarkFrequentlyUsed), findsOneWidget);
+      expect(
+        find.text(testL10n.fork.emojiMarkFrequentlyUsedByPersona),
+        findsNothing,
+      );
     });
 
     // tyne-chat/tyne#818: upstream's favourites button ran into the divider
@@ -261,7 +277,9 @@ void main() {
             .first,
       );
       final Rect divider = tester.getRect(find.byType(Divider).last);
-      final Rect pin = tester.getRect(find.text(testL10n.fork.emojiPin));
+      final Rect pin = tester.getRect(
+        find.text(testL10n.fork.emojiMarkFrequentlyUsed),
+      );
       expect(button.bottom, lessThan(divider.top));
       expect(divider.bottom, lessThan(pin.top));
       expect(divider.top - button.bottom, greaterThanOrEqualTo(8));

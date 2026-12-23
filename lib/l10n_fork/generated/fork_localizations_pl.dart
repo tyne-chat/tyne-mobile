@@ -378,16 +378,18 @@ class ForkLocalizationsPl extends ForkLocalizations {
   String get emojiCopyLink => 'Kopiuj link';
 
   @override
-  String get emojiPin => 'Przypnij emoji';
+  String get emojiMarkFrequentlyUsed => 'Oznacz jako często używane';
 
   @override
-  String get emojiUnpin => 'Odepnij emoji';
+  String get emojiUnmarkFrequentlyUsed => 'Usuń oznaczenie „Często używane”';
 
   @override
-  String get emojiPinForPersona => 'Przypnij dla tej persony';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Oznacz jako często używane przez tę personę';
 
   @override
-  String get emojiUnpinForPersona => 'Odepnij dla tej persony';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Usuń oznaczenie „Często używane przez tę personę”';
 
   @override
   String get personaSignatureEmojisLabel => 'Emoji podpisu';

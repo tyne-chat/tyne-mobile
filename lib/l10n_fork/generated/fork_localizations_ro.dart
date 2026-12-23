@@ -379,16 +379,19 @@ class ForkLocalizationsRo extends ForkLocalizations {
   String get emojiCopyLink => 'Copiază linkul';
 
   @override
-  String get emojiPin => 'Fixează emoji';
+  String get emojiMarkFrequentlyUsed => 'Marchează ca folosit frecvent';
 
   @override
-  String get emojiUnpin => 'Anulează fixarea emoji-ului';
+  String get emojiUnmarkFrequentlyUsed =>
+      'Anulează marcarea ca folosit frecvent';
 
   @override
-  String get emojiPinForPersona => 'Fixează pentru această persona';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Marchează ca folosit frecvent de această persona';
 
   @override
-  String get emojiUnpinForPersona => 'Anulează fixarea pentru această persona';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Anulează marcarea ca folosit frecvent de această persona';
 
   @override
   String get personaSignatureEmojisLabel => 'Emoji-uri semnătură';

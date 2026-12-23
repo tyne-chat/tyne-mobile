@@ -380,16 +380,19 @@ class ForkLocalizationsFil extends ForkLocalizations {
   String get emojiCopyLink => 'Kopyahin ang link';
 
   @override
-  String get emojiPin => 'I-pin ang emoji';
+  String get emojiMarkFrequentlyUsed => 'Markahan bilang madalas gamitin';
 
   @override
-  String get emojiUnpin => 'I-unpin ang emoji';
+  String get emojiUnmarkFrequentlyUsed =>
+      'Alisin ang marka bilang madalas gamitin';
 
   @override
-  String get emojiPinForPersona => 'I-pin para sa personang ito';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Markahan bilang madalas gamitin ng personang ito';
 
   @override
-  String get emojiUnpinForPersona => 'I-unpin para sa personang ito';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Alisin ang marka bilang madalas gamitin ng personang ito';
 
   @override
   String get personaSignatureEmojisLabel => 'Mga Natatanging Emoji';

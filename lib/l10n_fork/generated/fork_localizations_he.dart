@@ -375,16 +375,18 @@ class ForkLocalizationsHe extends ForkLocalizations {
   String get emojiCopyLink => 'העתקת קישור';
 
   @override
-  String get emojiPin => 'הצמד אימוג\'י';
+  String get emojiMarkFrequentlyUsed => 'סימון כנמצא בשימוש תדיר';
 
   @override
-  String get emojiUnpin => 'בטל הצמדת אימוג\'י';
+  String get emojiUnmarkFrequentlyUsed => 'ביטול הסימון כנמצא בשימוש תדיר';
 
   @override
-  String get emojiPinForPersona => 'הצמד לפרסונה זו';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'סימון כנמצא בשימוש תדיר אצל פרסונה זו';
 
   @override
-  String get emojiUnpinForPersona => 'בטל הצמדה לפרסונה זו';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'ביטול הסימון כנמצא בשימוש תדיר אצל פרסונה זו';
 
   @override
   String get personaSignatureEmojisLabel => 'אימוג\'י חתימה';

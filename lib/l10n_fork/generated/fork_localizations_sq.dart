@@ -378,16 +378,18 @@ class ForkLocalizationsSq extends ForkLocalizations {
   String get emojiCopyLink => 'Kopjo lidhjen';
 
   @override
-  String get emojiPin => 'Fikso emoji-n';
+  String get emojiMarkFrequentlyUsed => 'Shëno si të përdorur shpesh';
 
   @override
-  String get emojiUnpin => 'Hiq fiksimin e emoji-t';
+  String get emojiUnmarkFrequentlyUsed => 'Hiq shenjën si të përdorur shpesh';
 
   @override
-  String get emojiPinForPersona => 'Fikso për këtë personë';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Shëno si të përdorur shpesh nga kjo personë';
 
   @override
-  String get emojiUnpinForPersona => 'Hiq fiksimin për këtë personë';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Hiq shenjën si të përdorur shpesh nga kjo personë';
 
   @override
   String get personaSignatureEmojisLabel => 'Emoji dallues';

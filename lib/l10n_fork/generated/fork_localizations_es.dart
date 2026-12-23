@@ -382,16 +382,18 @@ class ForkLocalizationsEs extends ForkLocalizations {
   String get emojiCopyLink => 'Copiar enlace';
 
   @override
-  String get emojiPin => 'Fijar emoji';
+  String get emojiMarkFrequentlyUsed => 'Marcar como de uso frecuente';
 
   @override
-  String get emojiUnpin => 'Desfijar emoji';
+  String get emojiUnmarkFrequentlyUsed => 'Desmarcar como de uso frecuente';
 
   @override
-  String get emojiPinForPersona => 'Fijar para esta persona';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Marcar como de uso frecuente por esta persona';
 
   @override
-  String get emojiUnpinForPersona => 'Desfijar para esta persona';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Desmarcar como de uso frecuente por esta persona';
 
   @override
   String get personaSignatureEmojisLabel => 'Emojis de firma';
@@ -2012,16 +2014,18 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   String get emojiCopyLink => 'Copiar enlace';
 
   @override
-  String get emojiPin => 'Fijar emoji';
+  String get emojiMarkFrequentlyUsed => 'Marcar como frecuente';
 
   @override
-  String get emojiUnpin => 'Desfijar emoji';
+  String get emojiUnmarkFrequentlyUsed => 'Desmarcar como frecuente';
 
   @override
-  String get emojiPinForPersona => 'Fijar para esta persona';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Marcar como frecuente para esta persona';
 
   @override
-  String get emojiUnpinForPersona => 'Desfijar para esta persona';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Desmarcar como frecuente para esta persona';
 
   @override
   String get personaSignatureEmojisLabel => 'Emojis de firma';
