@@ -944,6 +944,8 @@ class Pagination {
       );
     }
     final bool? nothingPastTail = await deleted;
+    // Fork: "something is left" holds only until that is deleted (tyne-chat/tyne#1313).
+    _forkForgetPointerStillThere(deleted, nothingPastTail);
     if (nothingPastTail == null) {
       if (identical(_pointerDeletionProbe?.deleted, deleted)) {
         _pointerDeletionProbe = null;
@@ -973,7 +975,9 @@ class Pagination {
       final MessageListLoadResult page = await ref
           .read(messageRepositoryProvider)
           .loadMessagePage(channelId: channelId, limit: kPageSize);
-      final String? newestId = newestServerBackedMessageId(page.messages);
+      final String? newestId = newestServerBackedMessageId(
+        _forkWithoutDeleted(channelId, page.messages),
+      );
       return newestId == null ||
           (tailId != null && compareSnowflakeIds(newestId, tailId) <= 0);
     } on Exception catch (e) {
@@ -998,6 +1002,35 @@ class Pagination {
     _tailProbeLedger = null;
     _pointerDeletionProbe = null;
   }
+
+  // Fork: deletedPointerPastTail remembers the server's answer for as long as
+  // the pointer and the list's last message stay the same. That holds for
+  // "nothing is left past the tail", but "something is left" ends when that
+  // message is deleted, and READY brings a deleted message's pointer back.
+  // Reused, it marked the list as behind each time the list had caught up, so
+  // the chat flickered and asked for newer messages without end
+  // (tyne-chat/tyne#1313). Such an answer is forgotten, so the next check asks.
+  void _forkForgetPointerStillThere(
+    Future<bool?> asked,
+    bool? nothingPastTail,
+  ) {
+    if (nothingPastTail == false &&
+        identical(_pointerDeletionProbe?.deleted, asked)) {
+      _pointerDeletionProbe = null;
+    }
+  }
+
+  // Fork: a page without the messages this chat has already dropped as deleted.
+  // The server still sends one until it has handled the delete, and the list
+  // will not take it back, so it does not count as something left to load
+  // (tyne-chat/tyne#1313).
+  List<Message> _forkWithoutDeleted(String channelId, List<Message> page) =>
+      <Message>[
+        for (final Message message in page)
+          if (!_ctx.mutations.forkIsDeleting(message.id) &&
+              !_ctx.realtime.forkWasRecentlyDeleted(channelId, message.id))
+            message,
+      ];
 }
 
 const kPageSize = 50;
