@@ -17,6 +17,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/settings/fork_unsaved_page_guard.dart';
+
 typedef FluxerScrollablePageSheetBuilder =
     Widget Function(
       BuildContext context,
@@ -353,7 +357,8 @@ class _FluxerCupertinoSheetRoute<T> extends CupertinoSheetRoute<T>
     final bool close = velocity.abs() >= _kPageSheetFlingVelocity
         ? velocity > 0
         : sheet.value <= _kPageSheetCloseProgress;
-    if (close) {
+    // Fork: not over a page with unsaved edits (tyne-chat/tyne#463).
+    if (close && !forkRouteRefusesToClose(this)) {
       if (isCurrent) {
         nav.pop();
       }
@@ -473,7 +478,7 @@ class _FluxerPageSheetScrollableHostState<T>
 
   @override
   Widget build(BuildContext context) {
-    return _buildPageSheetWithBackHandler(
+    return _forkGuardedPageSheet(
       canDismissNotifier: widget.canDismissNotifier,
       child: _FluxerPageSheetScaffold(
         title: widget.title,
@@ -580,7 +585,7 @@ class _FluxerPageSheetHeader extends StatelessWidget {
             children: <Widget>[
               SizedBox(width: gutter - _kPageSheetHeaderGlyphInset),
               IconButton(
-                onPressed: onClose,
+                onPressed: () => _forkCloseFromHeader(context, onClose),
                 tooltip: isRoot ? l10n.uiClose : l10n.back,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints.tightFor(
@@ -673,4 +678,21 @@ Widget _buildPageSheetWithBackHandler({
     },
     child: child,
   );
+}
+
+// Fork: a page with unsaved edits stays open, and its save bar flashes, on
+// every way out: system Back, the header's button and a drag. The content's own
+// close() still closes it (tyne-chat/tyne#463, tyne-chat/tyne#348).
+Widget _forkGuardedPageSheet({
+  required Widget child,
+  required ValueNotifier<bool>? canDismissNotifier,
+}) => _buildPageSheetWithBackHandler(
+  canDismissNotifier: canDismissNotifier,
+  child: ForkUnsavedPageGuard(child: child),
+);
+
+void _forkCloseFromHeader(BuildContext context, VoidCallback close) {
+  if (!forkRefusesToLeave(context)) {
+    close();
+  }
 }
