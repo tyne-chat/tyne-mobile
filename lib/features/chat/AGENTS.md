@@ -43,8 +43,10 @@ inside upstream's files, so read "Where the fork's code sits" before editing.
   (tyne-chat/tyne#633). Drop it once upstream trims there itself.
 - **A deleted newest message:** the server's last-message pointer goes on naming it, and READY brings
   that back, so a pointer past the list's last message does not mean that something is left to load.
-  `Pagination.deletedPointerPastTail` asks the server. The fork keeps only the answer that stays true,
-  and does not count messages the chat has dropped as deleted (tyne-chat/tyne#1313).
+  `Pagination` asks the server (`deletedPointerPastTail`, `confirmProvisionalTail`). A kept
+  answer must not outlive a deletion: the fork forgets the first one's "something is left" at once and
+  the second one's "no" at a resync, and does not count messages the chat has dropped as deleted
+  (tyne-chat/tyne#1313, tyne-chat/tyne#1314).
 - **A jump inside the open channel** (`goToRepliedMessage`: a notification or link for the open
   channel, the jump to the first unread message, a reply preview) loads the page around its target.
   The server sends up to 25 newer messages, the target and up to 24 older ones, and does not make up
