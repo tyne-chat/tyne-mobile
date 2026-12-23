@@ -381,16 +381,18 @@ class ForkLocalizationsUk extends ForkLocalizations {
   String get emojiCopyLink => 'Копіювати посилання';
 
   @override
-  String get emojiPin => 'Закріпити емодзі';
+  String get emojiMarkFrequentlyUsed => 'Позначити як часто вживане';
 
   @override
-  String get emojiUnpin => 'Відкріпити емодзі';
+  String get emojiUnmarkFrequentlyUsed => 'Зняти позначку «Часто вживане»';
 
   @override
-  String get emojiPinForPersona => 'Закріпити для цієї персони';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Позначити як часто вживане цією персоною';
 
   @override
-  String get emojiUnpinForPersona => 'Відкріпити для цієї персони';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Зняти позначку «Часто вживане цією персоною»';
 
   @override
   String get personaSignatureEmojisLabel => 'Фірмові емодзі';

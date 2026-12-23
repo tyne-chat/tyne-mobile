@@ -379,16 +379,18 @@ class ForkLocalizationsTr extends ForkLocalizations {
   String get emojiCopyLink => 'Bağlantıyı kopyala';
 
   @override
-  String get emojiPin => 'Emojiyi sabitle';
+  String get emojiMarkFrequentlyUsed => 'Sık kullanılan olarak işaretle';
 
   @override
-  String get emojiUnpin => 'Emoji sabitlemesini kaldır';
+  String get emojiUnmarkFrequentlyUsed => 'Sık kullanılan işaretini kaldır';
 
   @override
-  String get emojiPinForPersona => 'Bu persona için sabitle';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Bu persona için sık kullanılan olarak işaretle';
 
   @override
-  String get emojiUnpinForPersona => 'Bu persona için sabitlemeyi kaldır';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Bu persona için sık kullanılan işaretini kaldır';
 
   @override
   String get personaSignatureEmojisLabel => 'İmza Emojileri';

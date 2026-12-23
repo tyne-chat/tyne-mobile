@@ -379,16 +379,18 @@ class ForkLocalizationsRu extends ForkLocalizations {
   String get emojiCopyLink => 'Скопировать ссылку';
 
   @override
-  String get emojiPin => 'Закрепить эмодзи';
+  String get emojiMarkFrequentlyUsed => 'Отметить как часто используемое';
 
   @override
-  String get emojiUnpin => 'Открепить эмодзи';
+  String get emojiUnmarkFrequentlyUsed => 'Снять отметку «Часто используемое»';
 
   @override
-  String get emojiPinForPersona => 'Закрепить для этой персоны';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Отметить как часто используемое этой персоной';
 
   @override
-  String get emojiUnpinForPersona => 'Открепить для этой персоны';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Снять отметку «Часто используемое этой персоной»';
 
   @override
   String get personaSignatureEmojisLabel => 'Фирменные эмодзи';
