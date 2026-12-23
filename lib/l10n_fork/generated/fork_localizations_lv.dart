@@ -377,16 +377,18 @@ class ForkLocalizationsLv extends ForkLocalizations {
   String get emojiCopyLink => 'Kopēt saiti';
 
   @override
-  String get emojiPin => 'Piespraust emocijzīmi';
+  String get emojiMarkFrequentlyUsed => 'Atzīmēt kā bieži izmantotu';
 
   @override
-  String get emojiUnpin => 'Atspraust emocijzīmi';
+  String get emojiUnmarkFrequentlyUsed => 'Noņemt atzīmi “bieži izmantota”';
 
   @override
-  String get emojiPinForPersona => 'Piespraust šai personai';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Atzīmēt kā šīs personas bieži izmantotu';
 
   @override
-  String get emojiUnpinForPersona => 'Atspraust šai personai';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Noņemt atzīmi “šīs personas bieži izmantota”';
 
   @override
   String get personaSignatureEmojisLabel => 'Raksturīgās emocijzīmes';

@@ -379,16 +379,18 @@ class ForkLocalizationsHr extends ForkLocalizations {
   String get emojiCopyLink => 'Kopiraj poveznicu';
 
   @override
-  String get emojiPin => 'Prikvači emotikon';
+  String get emojiMarkFrequentlyUsed => 'Označi kao često korišteno';
 
   @override
-  String get emojiUnpin => 'Otkvači emotikon';
+  String get emojiUnmarkFrequentlyUsed => 'Ukloni oznaku „često korišteno”';
 
   @override
-  String get emojiPinForPersona => 'Prikvači za ovu personu';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Označi kao često korišteno za ovu personu';
 
   @override
-  String get emojiUnpinForPersona => 'Otkvači za ovu personu';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Ukloni oznaku „često korišteno” za ovu personu';
 
   @override
   String get personaSignatureEmojisLabel => 'Prepoznatljivi emojiji';

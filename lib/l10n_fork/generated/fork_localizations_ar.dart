@@ -374,16 +374,18 @@ class ForkLocalizationsAr extends ForkLocalizations {
   String get emojiCopyLink => 'نسخ الرابط';
 
   @override
-  String get emojiPin => 'تثبيت الرمز التعبيري';
+  String get emojiMarkFrequentlyUsed => 'وضع علامة «مستخدم كثيرًا»';
 
   @override
-  String get emojiUnpin => 'إلغاء تثبيت الرمز التعبيري';
+  String get emojiUnmarkFrequentlyUsed => 'إزالة علامة «مستخدم كثيرًا»';
 
   @override
-  String get emojiPinForPersona => 'تثبيت لهذه الشخصية';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'وضع علامة «مستخدم كثيرًا» لهذه الشخصية';
 
   @override
-  String get emojiUnpinForPersona => 'إلغاء التثبيت لهذه الشخصية';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'إزالة علامة «مستخدم كثيرًا» لهذه الشخصية';
 
   @override
   String get personaSignatureEmojisLabel => 'الرموز التعبيرية المميزة';
