@@ -1020,6 +1020,17 @@ class Pagination {
     }
   }
 
+  // Fork: confirmProvisionalTail keeps "the list's last message is not the
+  // newest", so that empty pages do not each cost another request. That ends
+  // when the newer messages are deleted, which the app does not hear of while
+  // disconnected, so a resync forgets it. Kept, the placeholders below the last
+  // message stayed (tyne-chat/tyne#1314).
+  void forkForgetUnconfirmedTail() {
+    if (_tailProbeLedger?.confirmed == false) {
+      _tailProbeLedger = null;
+    }
+  }
+
   // Fork: a page without the messages this chat has already dropped as deleted.
   // The server still sends one until it has handled the delete, and the list
   // will not take it back, so it does not count as something left to load

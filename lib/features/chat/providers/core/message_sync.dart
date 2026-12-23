@@ -98,6 +98,8 @@ class MessageSync {
         state.channelId == channelId;
     _lastNetworkRefreshByChannel.remove(channelId);
     _reconcileInFlight = true;
+    // Fork: newer messages may have been deleted meanwhile (tyne-chat/tyne#1314).
+    _ctx.pagination.forkForgetUnconfirmedTail();
     state = state.copyWith(isSyncingMessages: true);
     final bool loadLatestTail =
         ref.read(chatReadViewportProvider).nearLoadedTail &&
