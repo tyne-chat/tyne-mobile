@@ -63,9 +63,16 @@ User settings have no go_router routes: everything goes through `UserSettingsMod
   appears only in a `FluxerSettingsSheet` given `onSave` and `onReset`: the profile page (its sheet is
   built in the section `switch` from `UserSettingsViewModel`'s `edited*` state), the Personas page's
   display tag, an application's details.
-- A phone's section sheet refuses to close only while `userSettingsViewModelProvider.isDirty`
-  (`canDismissNotifier`, for every section); wide layouts change section without a check. Unsaved
-  state kept anywhere else is dropped silently.
+- **Leaving with unsaved edits is refused, and the save bar flashes,** for whatever a
+  `FluxerSettingsSheet` reports in `hasUnsavedChanges`. Wide windows have upstream's
+  `FluxerUnsavedChangesGuard`; the fork's `ForkUnsavedPageGuard` (`fork_unsaved_page_guard.dart`, next
+  to it) covers a phone's pages: every `FluxerPageSheet` (the user settings sections),
+  `GuildSettingsPageShell`, and channel settings in both layouts (`ForkGuardedChannelSettingsGate`)
+  (tyne-chat/tyne#463, #1274). It covers system Back, the back arrow or Close, and a drag of the sheet
+  on iOS, and marks its route in `fork_unsaved_sheets.dart`, so a notification, link or call asks first.
+  A button that closes the page uses `Navigator.maybePop` (`context.pop()` does not ask), and one that
+  changes what the page shows checks `forkRefusesToLeave(context)`. Edits a page does not report are
+  still dropped, and so are those of a community or channel page whose permission is lost.
 
 Where the value is kept decides who sees it:
 
@@ -151,10 +158,11 @@ whose values are a server resource mirrored in SharedPreferences.
 - The web's page (tyne-chat/tyne `fluxer_app/src/features/persona/`) also imports from PluralKit,
   exports, and rolls failed changes back with a toast; mobile does none of these.
 
-Known gaps: an unsaved tag is lost when the sheet closes or the section changes (tyne-chat/tyne#348). The `ref.listen` meant
-to refresh the form tests `_isDirty`, which already reads the new value, so a tag changed elsewhere
-shows as an unsaved change holding the old one, and Save writes it back (tyne-chat/tyne#347). A failed list load shows the
-empty state, with no error or retry (tyne-chat/tyne#350). Every card is built (a `Column`, not a lazy list).
+Known gaps: the `ref.listen` meant to refresh the form tests `_isDirty`, which already reads the new
+value, so a tag changed elsewhere shows as an unsaved change holding the old one, and Save writes it
+back (tyne-chat/tyne#347). Select waits while the tag is unsaved, since select mode hides the save bar,
+but a tag edited in select mode has no bar until it ends. A failed list load shows the empty state,
+with no error or retry (tyne-chat/tyne#350). Every card is built (a `Column`, not a lazy list).
 `_confirmDeletePersona` uses `ref` after the `DELETE` without checking `mounted`.
 
 ## Other fork changes and where they hook in
@@ -267,7 +275,12 @@ Each request answers a tap; nothing runs per item or per build, and the pages re
   `domain/guild/expressions/guild_emoji_list_order_test.dart`,
   `providers/guild/guild_emoji_list_order_provider_test.dart`,
   `test/shared/utils/emoji/fork_custom_emoji_name_order_test.dart`,
-  `test/shared/utils/fork_image_upload_limit_test.dart` (tyne-chat/tyne#132). Upstream's
+  `test/shared/utils/fork_image_upload_limit_test.dart` (tyne-chat/tyne#132),
+  `presentation/widgets/user_applications_unsaved_fork_test.dart` and
+  `presentation/widgets/guild/page_shell_unsaved_fork_test.dart`, with
+  `test/features/ui/page_sheet/fluxer_page_sheet_unsaved_fork_test.dart` and
+  `test/features/channels/presentation/settings/channel_settings_unsaved_fork_test.dart` (leaving with
+  unsaved edits; helpers in `test/fork_support/unsaved_settings_pages.dart`). Upstream's
   `providers/guild/guild_emoji_settings_provider_test.dart`, whose expected order the fork changed
   under `// Fork:`, is not in it either.
 - Not covered: a failed save, upload, single delete or `PATCH`; request counts outside select mode; a remote tag change; the
