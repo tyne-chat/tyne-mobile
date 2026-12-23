@@ -378,16 +378,18 @@ class ForkLocalizationsLt extends ForkLocalizations {
   String get emojiCopyLink => 'Kopijuoti nuorodą';
 
   @override
-  String get emojiPin => 'Prisegti jaustuką';
+  String get emojiMarkFrequentlyUsed => 'Pažymėti kaip dažnai naudojamą';
 
   @override
-  String get emojiUnpin => 'Atsegti jaustuką';
+  String get emojiUnmarkFrequentlyUsed => 'Pašalinti žymą „dažnai naudojamas“';
 
   @override
-  String get emojiPinForPersona => 'Prisegti šiai personai';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Pažymėti kaip dažnai naudojamą šios personos';
 
   @override
-  String get emojiUnpinForPersona => 'Atsegti šiai personai';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Pašalinti žymą „dažnai naudojamas šios personos“';
 
   @override
   String get personaSignatureEmojisLabel => 'Parašo jaustukai';

@@ -377,16 +377,19 @@ class ForkLocalizationsArt extends ForkLocalizations {
   String get emojiCopyLink => 'o sama e linja';
 
   @override
-  String get emojiPin => 'o sinpin e sitelen pilin';
+  String get emojiMarkFrequentlyUsed => 'o sitelen e ni: mi kepeken mute e ona';
 
   @override
-  String get emojiUnpin => 'o weka e sitelen pilin tan sinpin';
+  String get emojiUnmarkFrequentlyUsed =>
+      'o weka e sitelen ni: mi kepeken mute e ona';
 
   @override
-  String get emojiPinForPersona => 'o sinpin tawa jan insa ni';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'o sitelen e ni: jan insa ni li kepeken mute e ona';
 
   @override
-  String get emojiUnpinForPersona => 'o weka tan sinpin pi jan insa ni';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'o weka e sitelen ni: jan insa ni li kepeken mute e ona';
 
   @override
   String get personaSignatureEmojisLabel => 'sitelen pilin nimi';

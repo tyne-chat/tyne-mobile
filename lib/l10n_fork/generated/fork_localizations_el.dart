@@ -379,16 +379,19 @@ class ForkLocalizationsEl extends ForkLocalizations {
   String get emojiCopyLink => 'Αντιγραφή συνδέσμου';
 
   @override
-  String get emojiPin => 'Καρφίτσωμα emoji';
+  String get emojiMarkFrequentlyUsed => 'Σήμανση ως συχνά χρησιμοποιούμενο';
 
   @override
-  String get emojiUnpin => 'Ξεκαρφίτσωμα emoji';
+  String get emojiUnmarkFrequentlyUsed =>
+      'Κατάργηση σήμανσης ως συχνά χρησιμοποιούμενο';
 
   @override
-  String get emojiPinForPersona => 'Καρφίτσωμα για αυτήν την persona';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Σήμανση ως συχνά χρησιμοποιούμενο από αυτήν την persona';
 
   @override
-  String get emojiUnpinForPersona => 'Ξεκαρφίτσωμα για αυτήν την persona';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Κατάργηση σήμανσης ως συχνά χρησιμοποιούμενο από αυτήν την persona';
 
   @override
   String get personaSignatureEmojisLabel => 'Χαρακτηριστικά emoji';

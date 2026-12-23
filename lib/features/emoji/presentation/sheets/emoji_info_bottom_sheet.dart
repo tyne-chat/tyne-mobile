@@ -548,9 +548,11 @@ class _ForkEmojiInfoWithActions extends ConsumerWidget {
   final String? messageId;
   final VoidCallback? onReacted;
 
-  /// Fork: the persona the picker writes as, for "Pin for this persona"; `'0'`
-  /// for the account. Without one, the persona in use in [channelId]
-  /// (`emojiPinPersonaIdFor`), as on the web.
+  /// Fork: the persona the picker writes as, for "Mark as frequently used by
+  /// this persona" (the pins of `emojiPinsProvider`; "Pin to emoji picker" is
+  /// upstream's own feature, tyne-chat/tyne#1317); `'0'` for the account.
+  /// Without one, the persona in use in [channelId] (`emojiPinPersonaIdFor`),
+  /// as on the web.
   final String? personaId;
 
   @override
@@ -590,8 +592,8 @@ class _ForkEmojiInfoWithActions extends ConsumerWidget {
             ref,
             emojiKey: emojiKey,
             pinned: pins.isPinnedIn(emojiKey),
-            pinLabel: l10n.fork.emojiPin,
-            unpinLabel: l10n.fork.emojiUnpin,
+            markLabel: l10n.fork.emojiMarkFrequentlyUsed,
+            unmarkLabel: l10n.fork.emojiUnmarkFrequentlyUsed,
           ),
           if (pinPersonaId != null)
             _pinMenuItem(
@@ -600,8 +602,8 @@ class _ForkEmojiInfoWithActions extends ConsumerWidget {
               emojiKey: emojiKey,
               personaId: pinPersonaId,
               pinned: pins.isPinnedIn(emojiKey, personaId: pinPersonaId),
-              pinLabel: l10n.fork.emojiPinForPersona,
-              unpinLabel: l10n.fork.emojiUnpinForPersona,
+              markLabel: l10n.fork.emojiMarkFrequentlyUsedByPersona,
+              unmarkLabel: l10n.fork.emojiUnmarkFrequentlyUsedByPersona,
             ),
         ],
         if (canReactAs)
@@ -657,12 +659,12 @@ class _ForkEmojiInfoWithActions extends ConsumerWidget {
     WidgetRef ref, {
     required String emojiKey,
     required bool pinned,
-    required String pinLabel,
-    required String unpinLabel,
+    required String markLabel,
+    required String unmarkLabel,
     String? personaId,
   }) => FluxerBottomSheetMenuItem(
-    label: pinned ? unpinLabel : pinLabel,
-    icon: pinned ? PhosphorIconsBold.pushPinSlash : PhosphorIconsBold.pushPin,
+    label: pinned ? unmarkLabel : markLabel,
+    icon: pinned ? PhosphorIconsFill.clock : PhosphorIconsBold.clock,
     onTap: () {
       FluxerHaptics.selection();
       unawaited(

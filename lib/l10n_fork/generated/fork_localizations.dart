@@ -824,29 +824,29 @@ abstract class ForkLocalizations {
   /// **'Copy link'**
   String get emojiCopyLink;
 
-  /// Action in the emoji info sheet that pins the emoji to the front of the frequently used emojis and quick reactions, whoever the account writes as.
+  /// Action in the emoji info sheet that keeps the emoji at the front of the frequently used emojis and quick reactions, whoever the account writes as. Not upstream's 'Pin to emoji picker' (tyne-chat/tyne#1317).
   ///
   /// In en, this message translates to:
-  /// **'Pin emoji'**
-  String get emojiPin;
+  /// **'Mark as frequently used'**
+  String get emojiMarkFrequentlyUsed;
 
-  /// Action in the emoji info sheet that removes the emoji from the pinned emojis.
+  /// Undoes 'Mark as frequently used'. The emoji can still show among the frequently used ones because of how often it is used.
   ///
   /// In en, this message translates to:
-  /// **'Unpin emoji'**
-  String get emojiUnpin;
+  /// **'Unmark as frequently used'**
+  String get emojiUnmarkFrequentlyUsed;
 
-  /// Action in the emoji info sheet that pins the emoji only for the persona the account is writing as.
+  /// Action in the emoji info sheet that keeps the emoji at the front of the frequently used emojis only for the persona the account is writing as.
   ///
   /// In en, this message translates to:
-  /// **'Pin for this persona'**
-  String get emojiPinForPersona;
+  /// **'Mark as frequently used by this persona'**
+  String get emojiMarkFrequentlyUsedByPersona;
 
-  /// Action in the emoji info sheet that removes the emoji from the pins of the persona the account is writing as.
+  /// Undoes 'Mark as frequently used by this persona'.
   ///
   /// In en, this message translates to:
-  /// **'Unpin for this persona'**
-  String get emojiUnpinForPersona;
+  /// **'Unmark as frequently used by this persona'**
+  String get emojiUnmarkFrequentlyUsedByPersona;
 
   /// Section header for signature emojis on persona.
   ///
