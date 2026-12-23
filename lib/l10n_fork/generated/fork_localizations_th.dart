@@ -375,16 +375,18 @@ class ForkLocalizationsTh extends ForkLocalizations {
   String get emojiCopyLink => 'คัดลอกลิงก์';
 
   @override
-  String get emojiPin => 'ปักหมุดอีโมจิ';
+  String get emojiMarkFrequentlyUsed => 'ทำเครื่องหมายว่าใช้บ่อย';
 
   @override
-  String get emojiUnpin => 'เลิกปักหมุดอีโมจิ';
+  String get emojiUnmarkFrequentlyUsed => 'ยกเลิกเครื่องหมายว่าใช้บ่อย';
 
   @override
-  String get emojiPinForPersona => 'ปักหมุดสำหรับ Persona นี้';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'ทำเครื่องหมายว่า Persona นี้ใช้บ่อย';
 
   @override
-  String get emojiUnpinForPersona => 'เลิกปักหมุดสำหรับ Persona นี้';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'ยกเลิกเครื่องหมายว่า Persona นี้ใช้บ่อย';
 
   @override
   String get personaSignatureEmojisLabel => 'อีโมจิประจำตัว';

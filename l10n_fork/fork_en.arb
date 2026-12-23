@@ -504,21 +504,21 @@
     "@emojiCopyLink": {
         "description": "Action to copy a custom emoji image URL to clipboard."
     },
-    "emojiPin": "Pin emoji",
-    "@emojiPin": {
-        "description": "Action in the emoji info sheet that pins the emoji to the front of the frequently used emojis and quick reactions, whoever the account writes as."
+    "emojiMarkFrequentlyUsed": "Mark as frequently used",
+    "@emojiMarkFrequentlyUsed": {
+        "description": "Action in the emoji info sheet that keeps the emoji at the front of the frequently used emojis and quick reactions, whoever the account writes as. Not upstream's 'Pin to emoji picker' (tyne-chat/tyne#1317)."
     },
-    "emojiUnpin": "Unpin emoji",
-    "@emojiUnpin": {
-        "description": "Action in the emoji info sheet that removes the emoji from the pinned emojis."
+    "emojiUnmarkFrequentlyUsed": "Unmark as frequently used",
+    "@emojiUnmarkFrequentlyUsed": {
+        "description": "Undoes 'Mark as frequently used'. The emoji can still show among the frequently used ones because of how often it is used."
     },
-    "emojiPinForPersona": "Pin for this persona",
-    "@emojiPinForPersona": {
-        "description": "Action in the emoji info sheet that pins the emoji only for the persona the account is writing as."
+    "emojiMarkFrequentlyUsedByPersona": "Mark as frequently used by this persona",
+    "@emojiMarkFrequentlyUsedByPersona": {
+        "description": "Action in the emoji info sheet that keeps the emoji at the front of the frequently used emojis only for the persona the account is writing as."
     },
-    "emojiUnpinForPersona": "Unpin for this persona",
-    "@emojiUnpinForPersona": {
-        "description": "Action in the emoji info sheet that removes the emoji from the pins of the persona the account is writing as."
+    "emojiUnmarkFrequentlyUsedByPersona": "Unmark as frequently used by this persona",
+    "@emojiUnmarkFrequentlyUsedByPersona": {
+        "description": "Undoes 'Mark as frequently used by this persona'."
     },
     "personaSignatureEmojisLabel": "Signature Emojis",
     "@personaSignatureEmojisLabel": {

@@ -377,16 +377,18 @@ class ForkLocalizationsId extends ForkLocalizations {
   String get emojiCopyLink => 'Salin tautan';
 
   @override
-  String get emojiPin => 'Sematkan emoji';
+  String get emojiMarkFrequentlyUsed => 'Tandai sering digunakan';
 
   @override
-  String get emojiUnpin => 'Lepas sematan emoji';
+  String get emojiUnmarkFrequentlyUsed => 'Hapus tanda sering digunakan';
 
   @override
-  String get emojiPinForPersona => 'Sematkan untuk persona ini';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Tandai sering digunakan oleh persona ini';
 
   @override
-  String get emojiUnpinForPersona => 'Lepas sematan untuk persona ini';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Hapus tanda sering digunakan oleh persona ini';
 
   @override
   String get personaSignatureEmojisLabel => 'Emoji Tanda Tangan';
