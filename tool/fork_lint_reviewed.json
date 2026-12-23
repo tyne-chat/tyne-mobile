@@ -283,6 +283,24 @@
     },
     {
       "linter": "safety",
+      "rule": "reduced-motion-animated-size",
+      "file": "lib/features/auth/presentation/widgets/error_notice.dart",
+      "enclosing": "SignInErrorNotice.build",
+      "reason": "Checked in source 2026-12-23 (tyne-chat/tyne#1327, upstream 34c1437346): build returns the notice without AnimatedSize when context.motion.fast is Duration.zero, so a zero duration never reaches it.",
+      "hash": "216b14d139a12897"
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/auth/providers/passkey_autofill_provider.dart",
+      "enclosing": "passkeyAutofill",
+      "symbol": "webauthn.cancel()",
+      "target": "ref.onDispose",
+      "reason": "Checked in source 2026-12-23 (tyne-chat/tyne#1327, upstream 34c1437346): iOS only, and only while the autofill request waits; passkeys_darwin 0.4.8 always completes the cancel call with success, and the cancelled request's own error is caught by start().catchError.",
+      "hash": "f30dd3504fad738e"
+    },
+    {
+      "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/auth/providers/login_view_model.dart",
       "symbol": "LoginViewModel._signedIn",
@@ -459,6 +477,15 @@
       "target": "argument errorMessage",
       "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough). Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): no errorMessage call changed (upstream 9179181941 removed the P2P connection reports, 5c68df6678 moved permissions to the SDK). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream's 927b13f82d split VoiceSession into services/session/; the same five strings moved unchanged (test now session_errors_test.dart).",
       "hash": "e2ee68be26e9f41a"
+    },
+    {
+      "linter": "string",
+      "rule": "string-lint",
+      "file": "lib/features/ui/input/fluxer_code_input.dart",
+      "enclosing": "_FluxerCodeInputPreviewState.build",
+      "count": 2,
+      "reason": "Checked in source 2026-12-23 (tyne-chat/tyne#1327, upstream 34c1437346): sample text of the @FluxerWidgetPreview developer preview, never built by the app; the real code field gets localized strings (identifier/code_step.dart).",
+      "hash": "0101ad8fb5ee1361"
     },
     {
       "linter": "string",
