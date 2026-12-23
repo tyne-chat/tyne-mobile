@@ -7,7 +7,8 @@
 // deletedPointerPastTail asks the server whether anything is left past the
 // list's last message, and remembers the answer. "Yes" is true only until that
 // message is deleted; reused after that, it told the chat again and again that
-// newer messages were missing.
+// newer messages were missing. confirmProvisionalTail kept its "no, that is not
+// the newest message" across a reconnect in the same way (tyne-chat/tyne#1314).
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -261,6 +262,31 @@ void main() {
     await deliverDelete(messageId);
     await reconnect(messageId);
 
+    await expectSettled();
+  });
+
+  test('a newer message, deleted between two reconnects', () async {
+    // The reader is further up, so the reconnects leave the list as it is.
+    container
+        .read(chatReadViewportProvider.notifier)
+        .updateViewport(
+          channelId: kGapChannelId,
+          nearLoadedTail: false,
+          distanceFromBottom: 2000,
+          sampledTailId: server.historyIds.last,
+        );
+    await paginationFlushAsync();
+    final String messageId = server.post(authorId: 'other')['id']! as String;
+    await reconnect(messageId);
+    expect(container.read(chatViewModelProvider).hasMoreNewerMessages, isTrue);
+
+    server.history.removeLast();
+    await deliverDelete(messageId);
+    await reconnect(messageId);
+
+    // The reader scrolls down to the last message.
+    await container.read(chatViewModelProvider.notifier).loadNewer();
+    await paginationFlushAsync();
     await expectSettled();
   });
 }
