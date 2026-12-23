@@ -241,8 +241,15 @@ for when a link, notification or call that asked first discards the edits.
   per 250 personas, nothing when none would change, never retried; Undo is one more `PATCH`. The
   server's `USER_PERSONAS_UPDATE` then reloads the own list once per mobile session, as one change
   does.
+- **A timed status that runs out** (`providers/fork_status_expiry.dart`): one `GET /users/@me/settings`
+  before upstream's `PATCH`, because the settings saved on the phone may be older than the status
+  another device has set. Only a status the server still holds is ended. After a failure the next
+  question waits, from 2 seconds doubling to 5 minutes. The web's counterpart is `ForkStatusExpiry.ts`.
 
 ## Where the fork's code sits in upstream files
+
+`StatusExpiryScheduler` takes the check above as `forkMayEnd`, asked in `_handleExpiry`;
+`statusExpiryBinding` passes it. Upstream's test reads `statusExpirySchedulerProvider`, which has none.
 
 `_buildPersonaProfile` (about 440 lines) sits mid-class in `user_profile_view.dart`, upstream's most-changed
 file here, using the state's private helpers (the fork's constructor parameters, `personaId` and
@@ -278,6 +285,7 @@ context and More menus omit friend, invite, call, note, report, and block items,
   `presentation/menus/items/fork_persona_block_test.dart` (the long-press menu, through `safety.dart`).
 - Groups: `domain/persona_group_test.dart`, `providers/persona_groups_provider_test.dart` (request
   counts, the event, folds), `presentation/sheets/edit_persona_sheet_groups_test.dart`.
+- A timed status that runs out: `providers/status_expiry_scheduler_fork_test.dart`.
 - Request counts: `presentation/sheets/persona_profile_pager_test.dart`, `providers/persona_bulk_actions_test.dart`, `providers/deleted_personas_test.dart`, `data/persona_lookup_test.dart`, the "without naming one" group of
   `persona_gateway_events_test.dart`, and `providers/public_persona_list_provider_test.dart` (shared,
   kept, not repeated after a failure, a burst of change events).

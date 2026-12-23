@@ -7,10 +7,17 @@ import 'package:fluxer_app/features/profile/providers/user_status_service.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/profile/providers/fork_status_expiry.dart';
+
 part 'status_expiry_scheduler.g.dart';
 
 class StatusExpiryScheduler {
-  StatusExpiryScheduler(this._ref);
+  StatusExpiryScheduler(this._ref, {this.forkMayEnd});
+
+  // Fork: asked before a timed status is ended (fork_status_expiry.dart).
+  final Future<bool> Function(DateTime resetsAt)? forkMayEnd;
 
   final Ref _ref;
   Timer? _timer;
@@ -64,6 +71,10 @@ class StatusExpiryScheduler {
         _attemptedResetsAtMs == resetsAt.millisecondsSinceEpoch) {
       return;
     }
+    // Fork: the status may be another one by now.
+    if (forkMayEnd != null && !await forkMayEnd!(resetsAt)) {
+      return;
+    }
     _resetInFlight = true;
     _attemptedResetsAtMs = resetsAt.millisecondsSinceEpoch;
     final PresenceStatus fallbackStatus = _parseStatusType(resetsTo);
@@ -100,5 +111,9 @@ StatusExpiryScheduler statusExpiryScheduler(Ref ref) {
 
 @Riverpod(keepAlive: true)
 void statusExpiryBinding(Ref ref) {
-  ref.watch(statusExpirySchedulerProvider);
+  // Fork: with its check. Upstream's test reads the provider without one.
+  StatusExpiryScheduler(
+    ref,
+    forkMayEnd: ForkStatusExpiryCheck(ref).mayEnd,
+  ).bind();
 }
