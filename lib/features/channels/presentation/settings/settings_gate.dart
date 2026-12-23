@@ -10,6 +10,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/settings/fork_unsaved_page_guard.dart';
+
 typedef ChannelSettingsBuilder =
     Widget Function(
       BuildContext context,
@@ -102,4 +106,28 @@ class ChannelSettingsGate extends ConsumerWidget {
       },
     );
   }
+}
+
+// Fork: the gate of a page or window that keeps unsaved edits: Back, Close and
+// another tab wait for them (tyne-chat/tyne#1274).
+class ForkGuardedChannelSettingsGate extends StatelessWidget {
+  const ForkGuardedChannelSettingsGate({
+    required this.channelId,
+    required this.builder,
+    this.tab,
+    super.key,
+  });
+
+  final String channelId;
+  final ChannelSettingsTab? tab;
+  final ChannelSettingsBuilder builder;
+
+  @override
+  Widget build(BuildContext context) => ForkUnsavedPageGuard(
+    child: ChannelSettingsGate(
+      channelId: channelId,
+      tab: tab,
+      builder: builder,
+    ),
+  );
 }

@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+// ignore: unused_import // Fork: Back asks the page first, with maybePop.
 import 'package:go_router/go_router.dart';
 
 Color channelSettingsPageBackgroundColor(BuildContext context) {
@@ -47,7 +48,7 @@ class ChannelSettingsPageShell extends StatelessWidget {
               ? IconButton(
                   tooltip: l10n.back,
                   icon: const PhosphorIcon(PhosphorIconsBold.arrowLeft),
-                  onPressed: () => context.pop(),
+                  onPressed: () => Navigator.maybePop(context),
                 )
               : null,
           centerTitle: true,

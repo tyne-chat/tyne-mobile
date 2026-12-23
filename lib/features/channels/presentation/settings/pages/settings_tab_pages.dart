@@ -70,7 +70,7 @@ class _ChannelSettingsTabPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ChannelSettingsGate(
+    return ForkGuardedChannelSettingsGate(
       channelId: channelId,
       tab: tab,
       builder:

@@ -22,6 +22,7 @@ import 'package:fluxer_dart/export.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/ui/settings/fork_unsaved_page_guard.dart';
 import 'package:fluxer_app/features/ui/text_link/official_instance_only_text_link_fork.dart';
 
 class UserApplications extends ConsumerWidget {
@@ -37,7 +38,12 @@ class UserApplications extends ConsumerWidget {
     if (state.isDetailView) {
       return ApplicationDetail(
         scrollController: scrollController,
-        onBack: ref.read(applicationsViewModelProvider.notifier).closeDetail,
+        // Fork: not over unsaved edits (tyne-chat/tyne#1274).
+        onBack: () {
+          if (!forkRefusesToLeave(context)) {
+            ref.read(applicationsViewModelProvider.notifier).closeDetail();
+          }
+        },
       );
     }
     return _ApplicationsList(scrollController: scrollController, state: state);
