@@ -30,6 +30,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/persona_group_
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/persona_settings_launch_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
+import 'package:fluxer_app/features/ui/settings/fork_unsaved_page_guard.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
@@ -276,6 +277,10 @@ class _UserPersonaSettingsState extends ConsumerState<UserPersonaSettings> {
   }
 
   void _startSelecting([String? firstId]) {
+    // Select mode hides the save bar, so an unsaved display tag comes first.
+    if (forkRefusesToLeave(context)) {
+      return;
+    }
     setState(() {
       _selecting = true;
       if (firstId != null) {

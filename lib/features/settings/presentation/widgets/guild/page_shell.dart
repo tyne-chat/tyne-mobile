@@ -11,10 +11,12 @@ import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+// ignore: unused_import // Fork: Back asks the page first, with maybePop.
 import 'package:go_router/go_router.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/ui/settings/fork_unsaved_page_guard.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 
 Color guildSettingsPageBackgroundColor(BuildContext context) {
@@ -60,13 +62,13 @@ class GuildSettingsPageShell extends StatelessWidget {
               ? IconButton(
                   tooltip: l10n.back,
                   icon: const PhosphorIcon(PhosphorIconsBold.arrowLeft),
-                  onPressed: () => context.pop(),
+                  onPressed: () => Navigator.maybePop(context),
                 )
               : null,
           title: Text(guildSettingsTabTitle(l10n, tab)),
           actions: <Widget>[...actions],
         ),
-        body: GuildSettingsAccessGate(guildId: guildId, tab: tab, child: body),
+        body: _ForkGuardedPage(guildId: guildId, tab: tab, child: body),
       ),
     );
   }
@@ -163,4 +165,23 @@ IconData guildSettingsTabIcon(GuildSettingsTab tab) {
     GuildSettingsTab.channels => PhosphorIconsBold.hash,
     GuildSettingsTab.commands => PhosphorIconsFill.terminalWindow,
   };
+}
+
+// Fork: Back waits for unsaved edits, as the wide layout's window does
+// (tyne-chat/tyne#1274).
+class _ForkGuardedPage extends StatelessWidget {
+  const _ForkGuardedPage({
+    required this.guildId,
+    required this.tab,
+    required this.child,
+  });
+
+  final String guildId;
+  final GuildSettingsTab tab;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ForkUnsavedPageGuard(
+    child: GuildSettingsAccessGate(guildId: guildId, tab: tab, child: child),
+  );
 }

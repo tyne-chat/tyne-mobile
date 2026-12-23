@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/settings/providers/persona_settings_launch_p
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_settings_sheet.dart';
+import 'package:fluxer_app/features/ui/settings/fork_unsaved_page_guard.dart';
 import 'package:fluxer_app/features/ui/switch_group/fluxer_switch_group.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
@@ -26,6 +27,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../fork_support/discard_changes.dart';
+import '../../../../fork_support/unsaved_settings_pages.dart';
 import '../../../../helpers/pump_fluxer_app.dart';
 import '../../../../helpers/test_account_user_id.dart';
 import '../../../../helpers/test_l10n.dart';
@@ -189,6 +191,7 @@ void main() {
     SystemDisplayTag initialTag = const SystemDisplayTag(),
     _MockDioAdapter? adapter,
     bool launchFromGallery = false,
+    bool guarded = false,
   }) {
     return pumpFluxerApp(
       overrides: [
@@ -208,7 +211,11 @@ void main() {
         ),
         personaGroupsProvider.overrideWith(_NoPersonaGroups.new),
       ],
-      child: const Scaffold(body: UserPersonaSettings()),
+      child: Scaffold(
+        body: guarded
+            ? const ForkUnsavedPageGuard(child: UserPersonaSettings())
+            : const UserPersonaSettings(),
+      ),
     );
   }
 
@@ -218,6 +225,7 @@ void main() {
     SystemDisplayTag initialTag = const SystemDisplayTag(),
     _MockDioAdapter? adapter,
     bool launchFromGallery = false,
+    bool guarded = false,
   }) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -232,6 +240,7 @@ void main() {
         initialTag: initialTag,
         adapter: adapter,
         launchFromGallery: launchFromGallery,
+        guarded: guarded,
       ),
     );
     await tester.pumpAndSettle();
@@ -370,6 +379,28 @@ void main() {
         tester.widget<TextField>(displayTagField).controller?.text,
         isEmpty,
       );
+    });
+
+    // Select mode hides the save bar, so nothing would keep the tag
+    // (tyne-chat/tyne#348).
+    testWidgets('Select waits for an unsaved display tag', (tester) async {
+      await pumpSettings(tester, personas: allPersonas, guarded: true);
+      final Finder select = find.byKey(
+        const ValueKey<String>('persona-select-mode'),
+      );
+      await tester.enterText(find.byType(TextField).first, '[SYS]');
+      await tester.pumpAndSettle();
+      await tester.tap(select);
+      await tester.pump();
+      expect(saveBarFlashes(tester), isTrue);
+      await tester.pumpAndSettle();
+      expect(select, findsOneWidget);
+
+      await tester.tap(find.text('Reset'));
+      await pressDiscardChanges(tester);
+      await tester.tap(select);
+      await tester.pumpAndSettle();
+      expect(select, findsNothing);
     });
 
     testWidgets('saving display tag updates state and hides save bar', (

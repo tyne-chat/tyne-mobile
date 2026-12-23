@@ -257,7 +257,8 @@ Most are in `AGENTS.md`; the ones that most often surprise:
   redirect, and clears the mark once saved, reset or closed; Reset goes through `forkConfirmedReset`
   (tyne-chat/tyne#1258, #1270). Code that leaves from outside the sheet (deep links, notification
   taps, opening a call) asks first with `forkAskBeforeLeavingUnsavedSheets`; a new such path should
-  too.
+  too. Settings pages on phones are marked by `ForkUnsavedPageGuard`, which also refuses Back and Close
+  while they hold edits (`lib/features/settings/AGENTS.md`).
 - **Tests** go in fork-owned files; upstream's private helpers are named in a block appended to its test
   file, never copied.
 
