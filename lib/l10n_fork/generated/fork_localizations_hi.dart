@@ -376,16 +376,18 @@ class ForkLocalizationsHi extends ForkLocalizations {
   String get emojiCopyLink => 'लिंक कॉपी करें';
 
   @override
-  String get emojiPin => 'इमोजी पिन करें';
+  String get emojiMarkFrequentlyUsed => 'अक्सर इस्तेमाल किया गया मार्क करें';
 
   @override
-  String get emojiUnpin => 'इमोजी अनपिन करें';
+  String get emojiUnmarkFrequentlyUsed => 'अक्सर इस्तेमाल किया गया मार्क हटाएँ';
 
   @override
-  String get emojiPinForPersona => 'इस परसोना के लिए पिन करें';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'इस परसोना द्वारा अक्सर इस्तेमाल किया गया मार्क करें';
 
   @override
-  String get emojiUnpinForPersona => 'इस परसोना के लिए अनपिन करें';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'इस परसोना द्वारा अक्सर इस्तेमाल किया गया मार्क हटाएँ';
 
   @override
   String get personaSignatureEmojisLabel => 'हस्ताक्षर इमोजी';

@@ -380,16 +380,18 @@ class ForkLocalizationsNb extends ForkLocalizations {
   String get emojiCopyLink => 'Kopier lenke';
 
   @override
-  String get emojiPin => 'Fest emoji';
+  String get emojiMarkFrequentlyUsed => 'Merk som ofte brukt';
 
   @override
-  String get emojiUnpin => 'Løsne emoji';
+  String get emojiUnmarkFrequentlyUsed => 'Fjern merking som ofte brukt';
 
   @override
-  String get emojiPinForPersona => 'Fest for denne personaen';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Merk som ofte brukt av denne personaen';
 
   @override
-  String get emojiUnpinForPersona => 'Løsne for denne personaen';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Fjern merking som ofte brukt av denne personaen';
 
   @override
   String get personaSignatureEmojisLabel => 'Signaturemojier';
