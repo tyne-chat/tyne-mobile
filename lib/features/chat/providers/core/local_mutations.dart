@@ -226,6 +226,14 @@ class LocalMutations {
   // page fetches' (tyne-chat/tyne#940).
   int forkNextFetchOrdinal() => ++_pageFetchOrdinal;
 
+  // Fork: whether this chat has dropped the message and the server may not have
+  // deleted it yet (tyne-chat/tyne#1313).
+  bool forkIsDeleting(String messageId) =>
+      localMutations[messageId]?.any(
+        (LocalMutation op) => op.kind == LocalMutationKind.deleteMessage,
+      ) ??
+      false;
+
   // Fork: exposes active/unretired reaction mutation count for unit tests.
   int get forkPendingReactionMutationCount => forkReactionMutations.count;
 
