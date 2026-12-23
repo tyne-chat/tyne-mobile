@@ -379,16 +379,19 @@ class ForkLocalizationsCs extends ForkLocalizations {
   String get emojiCopyLink => 'Kopírovat odkaz';
 
   @override
-  String get emojiPin => 'Připnout emoji';
+  String get emojiMarkFrequentlyUsed => 'Označit jako často používané';
 
   @override
-  String get emojiUnpin => 'Odepnout emoji';
+  String get emojiUnmarkFrequentlyUsed =>
+      'Zrušit označení jako často používané';
 
   @override
-  String get emojiPinForPersona => 'Připnout pro tuto personu';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Označit jako často používané touto personou';
 
   @override
-  String get emojiUnpinForPersona => 'Odepnout pro tuto personu';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Zrušit označení jako často používané touto personou';
 
   @override
   String get personaSignatureEmojisLabel => 'Podpisové emoji';

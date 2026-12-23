@@ -363,16 +363,16 @@ class ForkLocalizationsZh extends ForkLocalizations {
   String get emojiCopyLink => '复制链接';
 
   @override
-  String get emojiPin => '置顶表情';
+  String get emojiMarkFrequentlyUsed => '标为常用';
 
   @override
-  String get emojiUnpin => '取消置顶表情';
+  String get emojiUnmarkFrequentlyUsed => '取消常用标记';
 
   @override
-  String get emojiPinForPersona => '为此人格置顶';
+  String get emojiMarkFrequentlyUsedByPersona => '标为此人格的常用表情';
 
   @override
-  String get emojiUnpinForPersona => '取消此人格的置顶';
+  String get emojiUnmarkFrequentlyUsedByPersona => '取消此人格的常用标记';
 
   @override
   String get personaSignatureEmojisLabel => '专属表情符号';
@@ -1911,16 +1911,16 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
   String get emojiCopyLink => '複製連結';
 
   @override
-  String get emojiPin => '釘選表情符號';
+  String get emojiMarkFrequentlyUsed => '標示為常用';
 
   @override
-  String get emojiUnpin => '取消釘選表情符號';
+  String get emojiUnmarkFrequentlyUsed => '取消常用標示';
 
   @override
-  String get emojiPinForPersona => '為此人格釘選';
+  String get emojiMarkFrequentlyUsedByPersona => '標示為此人格的常用表情符號';
 
   @override
-  String get emojiUnpinForPersona => '取消此人格的釘選';
+  String get emojiUnmarkFrequentlyUsedByPersona => '取消此人格的常用標示';
 
   @override
   String get personaSignatureEmojisLabel => '專屬表情符號';

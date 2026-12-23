@@ -379,16 +379,18 @@ class ForkLocalizationsHu extends ForkLocalizations {
   String get emojiCopyLink => 'Link másolása';
 
   @override
-  String get emojiPin => 'Hangulatjel rögzítése';
+  String get emojiMarkFrequentlyUsed => 'Megjelölés gyakran használtként';
 
   @override
-  String get emojiUnpin => 'Hangulatjel feloldása';
+  String get emojiUnmarkFrequentlyUsed => 'Gyakran használt jelölés törlése';
 
   @override
-  String get emojiPinForPersona => 'Rögzítés ehhez a personához';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Megjelölés e persona által gyakran használtként';
 
   @override
-  String get emojiUnpinForPersona => 'Feloldás ennél a personánál';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'E persona gyakran használt jelölésének törlése';
 
   @override
   String get personaSignatureEmojisLabel => 'Aláírási hangulatjelek';

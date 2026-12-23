@@ -380,16 +380,18 @@ class ForkLocalizationsBe extends ForkLocalizations {
   String get emojiCopyLink => 'Скапіяваць спасылку';
 
   @override
-  String get emojiPin => 'Замацаваць эмодзі';
+  String get emojiMarkFrequentlyUsed => 'Пазначыць як часта ўжыванае';
 
   @override
-  String get emojiUnpin => 'Адмацаваць эмодзі';
+  String get emojiUnmarkFrequentlyUsed => 'Зняць пазнаку «Часта ўжыванае»';
 
   @override
-  String get emojiPinForPersona => 'Замацаваць для гэтай персоны';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Пазначыць як часта ўжыванае гэтай персонай';
 
   @override
-  String get emojiUnpinForPersona => 'Адмацаваць для гэтай персоны';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Зняць пазнаку «Часта ўжыванае гэтай персонай»';
 
   @override
   String get personaSignatureEmojisLabel => 'Адметныя эмодзі';
