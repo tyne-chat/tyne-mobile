@@ -15,6 +15,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:go_router/go_router.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/ui/settings/fork_unsaved_page_guard.dart';
+
 class ChannelSettingsModal extends ConsumerStatefulWidget {
   const ChannelSettingsModal({
     required this.channelId,
@@ -51,7 +55,7 @@ class _ChannelSettingsModalState extends ConsumerState<ChannelSettingsModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ChannelSettingsGate(
+    return ForkGuardedChannelSettingsGate(
       channelId: widget.channelId,
       builder:
           (
@@ -84,6 +88,10 @@ class _ChannelSettingsModalState extends ConsumerState<ChannelSettingsModal> {
               visibleTabs: visibleTabs,
               activeTab: activeTab,
               onTabSelected: (ChannelSettingsTab tab) {
+                // Fork: the open tab's unsaved edits (tyne-chat/tyne#1274).
+                if (tab != activeTab && forkRefusesToLeave(context)) {
+                  return;
+                }
                 setState(() => _selectedTab = tab);
               },
               onDelete: () => unawaited(
@@ -222,7 +230,7 @@ class _ChannelSettingsDesktopLayout extends StatelessWidget {
                         button: true,
                         label: l10n.uiClose,
                         child: InkWell(
-                          onTap: () => context.pop(),
+                          onTap: () => Navigator.maybePop(context),
                           borderRadius: BorderRadius.circular(20),
                           child: SizedBox(
                             width: 36,
