@@ -367,16 +367,16 @@ class ForkLocalizationsJa extends ForkLocalizations {
   String get emojiCopyLink => 'リンクをコピー';
 
   @override
-  String get emojiPin => '絵文字をピン留め';
+  String get emojiMarkFrequentlyUsed => 'よく使うものとしてマーク';
 
   @override
-  String get emojiUnpin => '絵文字のピン留めを解除';
+  String get emojiUnmarkFrequentlyUsed => '「よく使うもの」のマークを解除';
 
   @override
-  String get emojiPinForPersona => 'このペルソナ用にピン留め';
+  String get emojiMarkFrequentlyUsedByPersona => 'このペルソナがよく使うものとしてマーク';
 
   @override
-  String get emojiUnpinForPersona => 'このペルソナ用のピン留めを解除';
+  String get emojiUnmarkFrequentlyUsedByPersona => '「このペルソナがよく使うもの」のマークを解除';
 
   @override
   String get personaSignatureEmojisLabel => 'シグネチャー絵文字';

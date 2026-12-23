@@ -375,16 +375,18 @@ class ForkLocalizationsEn extends ForkLocalizations {
   String get emojiCopyLink => 'Copy link';
 
   @override
-  String get emojiPin => 'Pin emoji';
+  String get emojiMarkFrequentlyUsed => 'Mark as frequently used';
 
   @override
-  String get emojiUnpin => 'Unpin emoji';
+  String get emojiUnmarkFrequentlyUsed => 'Unmark as frequently used';
 
   @override
-  String get emojiPinForPersona => 'Pin for this persona';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Mark as frequently used by this persona';
 
   @override
-  String get emojiUnpinForPersona => 'Unpin for this persona';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Unmark as frequently used by this persona';
 
   @override
   String get personaSignatureEmojisLabel => 'Signature Emojis';
@@ -1981,16 +1983,18 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   String get emojiCopyLink => 'Copy link';
 
   @override
-  String get emojiPin => 'Pin emoji';
+  String get emojiMarkFrequentlyUsed => 'Mark as frequently used';
 
   @override
-  String get emojiUnpin => 'Unpin emoji';
+  String get emojiUnmarkFrequentlyUsed => 'Unmark as frequently used';
 
   @override
-  String get emojiPinForPersona => 'Pin for this persona';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Mark as frequently used by this persona';
 
   @override
-  String get emojiUnpinForPersona => 'Unpin for this persona';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Unmark as frequently used by this persona';
 
   @override
   String get personaSignatureEmojisLabel => 'Signature Emojis';
@@ -3587,16 +3591,18 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   String get emojiCopyLink => 'Copy link';
 
   @override
-  String get emojiPin => 'Pin emoji';
+  String get emojiMarkFrequentlyUsed => 'Mark as frequently used';
 
   @override
-  String get emojiUnpin => 'Unpin emoji';
+  String get emojiUnmarkFrequentlyUsed => 'Unmark as frequently used';
 
   @override
-  String get emojiPinForPersona => 'Pin for this persona';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Mark as frequently used by this persona';
 
   @override
-  String get emojiUnpinForPersona => 'Unpin for this persona';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Unmark as frequently used by this persona';
 
   @override
   String get personaSignatureEmojisLabel => 'Signature Emojis';

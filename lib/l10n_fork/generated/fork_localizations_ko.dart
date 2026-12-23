@@ -367,16 +367,16 @@ class ForkLocalizationsKo extends ForkLocalizations {
   String get emojiCopyLink => '링크 복사';
 
   @override
-  String get emojiPin => '이모지 고정';
+  String get emojiMarkFrequentlyUsed => '자주 사용함으로 표시';
 
   @override
-  String get emojiUnpin => '이모지 고정 해제';
+  String get emojiUnmarkFrequentlyUsed => '자주 사용함 표시 해제';
 
   @override
-  String get emojiPinForPersona => '이 페르소나에 고정';
+  String get emojiMarkFrequentlyUsedByPersona => '이 페르소나가 자주 사용함으로 표시';
 
   @override
-  String get emojiUnpinForPersona => '이 페르소나에서 고정 해제';
+  String get emojiUnmarkFrequentlyUsedByPersona => '이 페르소나의 자주 사용함 표시 해제';
 
   @override
   String get personaSignatureEmojisLabel => '시그니처 이모지';

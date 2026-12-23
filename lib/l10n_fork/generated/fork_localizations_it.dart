@@ -380,16 +380,18 @@ class ForkLocalizationsIt extends ForkLocalizations {
   String get emojiCopyLink => 'Copia link';
 
   @override
-  String get emojiPin => 'Fissa emoji';
+  String get emojiMarkFrequentlyUsed => 'Segna come usata spesso';
 
   @override
-  String get emojiUnpin => 'Rimuovi emoji fissata';
+  String get emojiUnmarkFrequentlyUsed => 'Non segnare più come usata spesso';
 
   @override
-  String get emojiPinForPersona => 'Fissa per questa persona';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Segna come usata spesso da questa persona';
 
   @override
-  String get emojiUnpinForPersona => 'Rimuovi fissaggio per questa persona';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Non segnare più come usata spesso da questa persona';
 
   @override
   String get personaSignatureEmojisLabel => 'Emoji distintive';

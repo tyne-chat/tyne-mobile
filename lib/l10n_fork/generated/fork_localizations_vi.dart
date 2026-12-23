@@ -376,16 +376,18 @@ class ForkLocalizationsVi extends ForkLocalizations {
   String get emojiCopyLink => 'Sao chép liên kết';
 
   @override
-  String get emojiPin => 'Ghim biểu tượng cảm xúc';
+  String get emojiMarkFrequentlyUsed => 'Đánh dấu là thường dùng';
 
   @override
-  String get emojiUnpin => 'Bỏ ghim biểu tượng cảm xúc';
+  String get emojiUnmarkFrequentlyUsed => 'Bỏ đánh dấu thường dùng';
 
   @override
-  String get emojiPinForPersona => 'Ghim cho persona này';
+  String get emojiMarkFrequentlyUsedByPersona =>
+      'Đánh dấu là persona này thường dùng';
 
   @override
-  String get emojiUnpinForPersona => 'Bỏ ghim cho persona này';
+  String get emojiUnmarkFrequentlyUsedByPersona =>
+      'Bỏ đánh dấu persona này thường dùng';
 
   @override
   String get personaSignatureEmojisLabel => 'Biểu tượng cảm xúc đặc trưng';
