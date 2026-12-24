@@ -200,8 +200,8 @@ stay mounted (tyne-chat/tyne#942, tyne-chat/tyne#943).
   as it removes the text (and with a tag changes the persona).
 - **Showing:** `Message` carries the persona fields from the server's `subprofile`;
   `MessageItem._forkFittedPersonaBadge` draws the account badge, handed to upstream's
-  `MessageAuthorLine` as `forkTags` (full, icon only, or left out, so the name is never shortened for
-  it). Persona mention chips read your own personas, then the device's `known_personas` table (`knownPersonaProvider`): no request per
+  `MessageAuthorLine` as `forkTags` (full, icon only, or left out, so the name is never shortened and
+  the timestamp never wraps for it, tyne-chat/tyne#1351). Persona mention chips read your own personas, then the device's `known_personas` table (`knownPersonaProvider`): no request per
   row.
 - **Reactions:** `resolveEffectiveReactionPersona` picks the persona whose signature emoji it is, then
   a tag in the composer, then the channel's selection. Removing a reaction sends `persona_id`, or `'0'`
