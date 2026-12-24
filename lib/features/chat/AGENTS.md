@@ -199,8 +199,9 @@ stay mounted (tyne-chat/tyne#942, tyne-chat/tyne#943).
   else it is not offered, and on one with attachments or stickers an edit that leaves no text is,
   as it removes the text (and with a tag changes the persona).
 - **Showing:** `Message` carries the persona fields from the server's `subprofile`;
-  `MessageItem._buildAuthorHeaderRow` draws the name and the account badge. Persona mention chips read
-  your own personas, then the device's `known_personas` table (`knownPersonaProvider`): no request per
+  `MessageItem._forkFittedPersonaBadge` draws the account badge, handed to upstream's
+  `MessageAuthorLine` as `forkTags` (full, icon only, or left out, so the name is never shortened for
+  it). Persona mention chips read your own personas, then the device's `known_personas` table (`knownPersonaProvider`): no request per
   row.
 - **Reactions:** `resolveEffectiveReactionPersona` picks the persona whose signature emoji it is, then
   a tag in the composer, then the channel's selection. Removing a reaction sends `persona_id`, or `'0'`
