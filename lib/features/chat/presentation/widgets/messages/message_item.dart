@@ -127,8 +127,10 @@ export 'package:fluxer_app/features/chat/domain/message_semantics_input.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/core/providers/app/local_day_provider.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/fork_message_action_host.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/fork_message_semantics.dart';
+import 'package:fluxer_app/features/chat/utils/messages/timestamp_format.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/features/guild_commands/presentation/guild_command_chip.dart';
 import 'package:fluxer_app/features/profile/domain/persona_image_urls.dart';
@@ -693,9 +695,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   }
 
   /// Fork: the persona badge of a message's author line, in full if it fits
-  /// beside the whole name, else only its icon, else nothing: the name is never
-  /// shortened for it. The line lays a tag out at the line's own full width,
-  /// and drops one without a width.
+  /// beside the whole name and the timestamp, else only its icon, else nothing:
+  /// the name is never shortened for it, and the timestamp never wraps for it.
+  /// Where the name leaves the timestamp no room, that wraps in any case, and
+  /// the badge has the rest of the name's line. The line lays a tag out at the
+  /// line's own full width, and drops one without a width.
   Widget _forkFittedPersonaBadge(
     Message msg,
     GuildUserDisplay authorDisplay, {
@@ -705,15 +709,33 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final bool hasTagIcon = msg.personaTagIcon?.trim().isNotEmpty ?? false;
     final Widget? personaOpTag = _personaOpTag(context, msg);
     final String opTagText = FluxerLocalizations.of(context).userTagOp;
+    final String timestampText = formatMessageTimestamp(
+      msg.timestamp.toLocal(),
+      FluxerLocalizations.of(context),
+      Localizations.localeOf(context).toString(),
+      use12Hour: ref.watch(use12HourTimeFormatProvider),
+      now: ref.watch(localDayProvider),
+    );
+    final bool isSilent =
+        (msg.flags & MessageFlagBits.suppressNotifications) != 0;
     return RebuildSafeLayoutBuilder(
       builder: (context, constraints) {
         final TextScaler textScaler = MediaQuery.textScalerOf(context);
         final double scale =
             textScaler.scale(kMessageAuthorFontSize) / kMessageAuthorFontSize;
         final double gap = 6 * scale;
+        // As a Text widget draws it: with the inherited style, and bold where
+        // the device asks for bold text.
+        final TextStyle inherited = DefaultTextStyle.of(context).style;
+        final TextStyle? bold = MediaQuery.boldTextOf(context)
+            ? const TextStyle(fontWeight: FontWeight.bold)
+            : null;
         double textWidth(String text, TextStyle style) =>
             TextPainter.computeMaxIntrinsicWidth(
-              text: TextSpan(text: text, style: style),
+              text: TextSpan(
+                text: text,
+                style: inherited.merge(style).merge(bold),
+              ),
               textDirection: Directionality.of(context),
               textScaler: textScaler,
               maxLines: 1,
@@ -729,8 +751,18 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         final double roleIconWidth = iconRole != null && iconRole.hasIcon
             ? 20 + 4 * scale
             : 0;
+        final double besideName =
+            constraints.maxWidth - nameWidth - roleIconWidth;
+        // The timestamp and the silent message's icon, with the gaps that
+        // MessageAuthorLine puts before them.
+        final double timestampWidth =
+            7.2 * scale +
+            textWidth(timestampText, context.textStyles.timestamp) +
+            (isSilent ? 4 * scale + 14 : 0);
         final double available =
-            constraints.maxWidth - nameWidth - roleIconWidth - gap;
+            besideName -
+            (timestampWidth <= besideName ? timestampWidth : 0) -
+            gap;
         final TextStyle tagStyle = context.textStyles.smallText.copyWith(
           fontSize: 10,
         );
