@@ -2,8 +2,10 @@
 // upstream has it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 
 import '../../../helpers/open_test_database.dart';
+import '../../../helpers/poll_fixtures.dart';
 import 'message_dao_test.dart' hide main;
 
 void main() {
@@ -57,6 +59,47 @@ void main() {
       // Untargeted persona should remain untouched
       expect(row2.personaName, 'Bob');
       expect(row2.personaAvatar, isNull);
+    },
+  );
+
+  test(
+    'forkUpsertMessagesIfAllowed keeps the results of a poll when a copy comes without them, tyne-chat/tyne#1368',
+    () async {
+      final db = openTestDatabase();
+      Future<MessagePoll?> store(MessagePoll poll) async {
+        final Message message = testPollMessage(poll);
+        await db.messageDao.forkUpsertMessagesIfAllowed([
+          message.toCompanion(),
+        ], canPersist: () => true);
+        return await db.messageDao.getPoll(message.channelId, message.id);
+      }
+
+      final MessagePoll known = testPoll(
+        counts: const <int, PollAnswerCount>{
+          1: PollAnswerCount(count: 3, voted: true),
+        },
+      );
+      final MessagePoll bare = MessagePoll(
+        question: known.question,
+        answers: known.answers,
+        expiry: known.expiry,
+        hasResults: false,
+      );
+      await store(known);
+
+      final MessagePoll? kept = await store(bare);
+      expect(kept?.countFor(1).count, 3);
+      expect(kept?.countFor(1).voted, isTrue);
+
+      // A copy with results of its own still replaces them.
+      final MessagePoll? newer = await store(
+        testPoll(
+          counts: const <int, PollAnswerCount>{
+            1: PollAnswerCount(count: 5, voted: true),
+          },
+        ),
+      );
+      expect(newer?.countFor(1).count, 5);
     },
   );
 }
