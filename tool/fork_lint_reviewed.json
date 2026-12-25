@@ -453,34 +453,6 @@
     {
       "linter": "string",
       "rule": "string-lint",
-      "file": "lib/features/voice/services/session/connect_watchdogs.dart",
-      "target": "argument errorMessage",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough). Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): no errorMessage call changed (upstream 9179181941 removed the P2P connection reports, 5c68df6678 moved permissions to the SDK). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream's 927b13f82d split VoiceSession into services/session/; the same five strings moved unchanged (test now session_errors_test.dart).",
-      "hash": "36f762385e1a5b62"
-    },
-    {
-      "linter": "string",
-      "rule": "string-lint",
-      "file": "lib/features/voice/services/session/connection.dart",
-      "target": "argument errorMessage",
-      "count": 3,
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough). Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): no errorMessage call changed (upstream 9179181941 removed the P2P connection reports, 5c68df6678 moved permissions to the SDK). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream's 927b13f82d split VoiceSession into services/session/; the same five strings moved unchanged (test now session_errors_test.dart).",
-      "hash": [
-        "acb9cce3996e6d5a",
-        "f6f9133863a17e30"
-      ]
-    },
-    {
-      "linter": "string",
-      "rule": "string-lint",
-      "file": "lib/features/voice/services/session/livekit_connect.dart",
-      "target": "argument errorMessage",
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream VoiceSessionState error fallback strings not yet migrated to `kVoiceSessionError*` sentinel codes (`voice_session_errors_test.dart` asserts raw passthrough). Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): no errorMessage call changed (upstream 9179181941 removed the P2P connection reports, 5c68df6678 moved permissions to the SDK). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream's 927b13f82d split VoiceSession into services/session/; the same five strings moved unchanged (test now session_errors_test.dart).",
-      "hash": "e2ee68be26e9f41a"
-    },
-    {
-      "linter": "string",
-      "rule": "string-lint",
       "file": "lib/features/ui/input/fluxer_code_input.dart",
       "enclosing": "_FluxerCodeInputPreviewState.build",
       "count": 2,
@@ -779,8 +751,8 @@
       "file": "lib/features/voice/services/mesh/mesh_peer.dart",
       "symbol": "VoiceMeshPeer",
       "target": "dispose",
-      "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports): torn down by close(), which cancels the retry timer and the setup, disconnected and restart timers (_cancelTimers), and closes the peer connection after releasing the remote tracks (stopping the remote audio visualizer), the only resources it owns; ChangeNotifier.dispose() would only drop listeners.",
-      "hash": "092505f7e4dd7104"
+      "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports): torn down by close(), which cancels the retry timer and the setup, disconnected and restart timers (_cancelTimers), and closes the peer connection after releasing the remote tracks (stopping the remote audio visualizer), the only resources it owns; ChangeNotifier.dispose() would only drop listeners. Re-checked 2026-12-25 (tyne-chat/tyne#1362, upstream 287dae3d74): opening a new peer connection now also cancels two of those timers; close() releases the same things.",
+      "hash": "5338ec5610f08335"
     },
     {
       "linter": "safety",
@@ -788,8 +760,8 @@
       "file": "lib/features/voice/services/mesh/mesh_transport.dart",
       "symbol": "VoiceMeshTransport",
       "target": "dispose",
-      "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports and their timer): torn down by close(), which cancels the speaking-release timers, stops the mic visualizer, closes every peer and releases the local tracks; ChangeNotifier.dispose() would only drop listeners.",
-      "hash": "0117bc6b1add60ef"
+      "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports and their timer): torn down by close(), which cancels the speaking-release timers, stops the mic visualizer, closes every peer and releases the local tracks; ChangeNotifier.dispose() would only drop listeners. Re-checked 2026-12-25 (tyne-chat/tyne#1362, upstream 287dae3d74): close() also closes the three new capture queues, which hold no timer or subscription.",
+      "hash": "d73a576917efe570"
     },
     {
       "linter": "safety",
@@ -2198,6 +2170,24 @@
       "target": "_ref",
       "reason": "Checked in source (tyne-chat/tyne#1254, upstream 9dcbe5596c): reopen reads _ref after `!_host.mounted` returns, and the only construction, `HeaderSearchFieldController(ref, this)` in _ChannelHeaderSearchFieldState (token_field.dart), passes that State as _host and its ref as _ref, so _host.mounted guards _ref. The pass links a ref to a mounted only through forwarding getters.",
       "hash": "06e955dfd4cd3cbe"
+    },
+    {
+      "linter": "async-ref",
+      "file": "lib/features/input/services/keybind_handlers.dart",
+      "enclosing": "registerKeybindHandlers",
+      "target": "ref",
+      "count": 3,
+      "reason": "Checked in source 2026-12-25 (tyne-chat/tyne#1362, upstream 287dae3d74): the only await before these reads is tts.isSupported(), which reads two flags and calls nothing (fluxer_tts.dart), so KeybindScope cannot unmount in between.",
+      "hash": "79771e5aa72bae68"
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/providers/channel_participants_provider.dart",
+      "symbol": "changes.cancel",
+      "target": "ref.onDispose",
+      "reason": "Checked in source 2026-12-25 (tyne-chat/tyne#1362, upstream 287dae3d74): cancels a drift .watch() subscription, whose cancel only does synchronous bookkeeping, as in channel_list_view_model.dart.",
+      "hash": "20e79ee10d56b0d5"
     }
   ]
 }
