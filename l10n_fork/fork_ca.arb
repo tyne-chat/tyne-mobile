@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Descarta els canvis",
     "personaDraftRestored": "S'han recuperat els canvis sense desar ({time}).",
     "personaDraftRestoredWithoutPictures": "S'han recuperat els canvis sense desar ({time}), sense les imatges noves.",
-    "accountsSettingDescriptionTyne": "Mantén la sessió iniciada en diversos comptes alhora, a Tyne i en altres instàncies, amb una barra de comptes, un selector de comptes i una sola safata d'entrada per a tots."
+    "accountsSettingDescriptionTyne": "Mantén la sessió iniciada en diversos comptes alhora, a Tyne i en altres instàncies, amb una barra de comptes, un selector de comptes i una sola safata d'entrada per a tots.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne s'està tornant a connectar. Torna-ho a provar quan tornis a estar en línia."
 }

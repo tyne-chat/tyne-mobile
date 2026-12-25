@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Zavrzi spremembe",
     "personaDraftRestored": "Neshranjene spremembe so obnovljene ({time}).",
     "personaDraftRestoredWithoutPictures": "Neshranjene spremembe so obnovljene ({time}), brez novih slik.",
-    "accountsSettingDescriptionTyne": "Ostanite prijavljeni v več računov hkrati, v Tyne in drugih instancah, z vrstico računov, preklopnikom računov in enim skupnim nabiralnikom za vse."
+    "accountsSettingDescriptionTyne": "Ostanite prijavljeni v več računov hkrati, v Tyne in drugih instancah, z vrstico računov, preklopnikom računov in enim skupnim nabiralnikom za vse.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne se znova povezuje. Poskusite znova, ko boste spet na spletu."
 }

@@ -2138,5 +2138,9 @@
     "accountsSettingDescriptionTyne": "Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.",
     "@accountsSettingDescriptionTyne": {
         "description": "Replaces upstream's accountsSettingDescription, which names Fluxer. Description of the experimental setting for several accounts on tablets and computers."
+    },
+    "voiceErrorGatewayReconnectingTyne": "Tyne is reconnecting. Wait until you're back online, then try again.",
+    "@voiceErrorGatewayReconnectingTyne": {
+        "description": "Error shown when somebody starts or joins a call while the app has no connection to the server. Replaces upstream's voiceErrorGatewayReconnecting, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
     }
 }

@@ -1661,4 +1661,8 @@ class ForkLocalizationsRu extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Оставайтесь в нескольких аккаунтах одновременно, в Tyne и на других экземплярах, с панелью аккаунтов, их переключателем и общими входящими для всех.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne переподключается. Попробуйте ещё раз, когда вы снова будете в сети.';
 }
