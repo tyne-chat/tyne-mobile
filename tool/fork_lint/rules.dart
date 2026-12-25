@@ -33,6 +33,7 @@ const Set<String> kAllSafetyRules = <String>{
   'single-slot-registry',
   'real-time-stopwatch',
   'emoji-glyph-tap',
+  'db-read-then-write',
 };
 
 /// The safety rules that run on fork test files ([isForkTestFile]).
