@@ -855,14 +855,13 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
   Future<bool> forkUpsertMessagesIfAllowed(
     List<MessagesCompanion> incoming, {
     required bool Function() canPersist,
-    Map<MessageKey, MessageTranslationSnapshot>? snapshots,
   }) async {
     if (!canPersist()) {
       return false;
     }
     try {
       await transaction(() async {
-        await upsertMessages(incoming, snapshots: snapshots);
+        await upsertMessages(incoming);
         if (!canPersist()) {
           throw const _ForkPersistRefused();
         }
