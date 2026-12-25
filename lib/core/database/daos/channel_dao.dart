@@ -103,27 +103,30 @@ class ChannelDao extends DatabaseAccessor<FluxerDatabase>
     ]),
   );
 
-  Future<void> upsertChannel(ChannelsCompanion channel) async {
-    final channelId = channel.id.value;
-    var channelToWrite = channel;
-    if (channel.lastMessageId.present) {
-      final merged = await mergeLastMessageIdForUpsert(
-        channelId,
-        channel.lastMessageId.value,
-      );
-      channelToWrite = channel.copyWith(lastMessageId: Value(merged));
-    }
-    await into(channels).insertOnConflictUpdate(channelToWrite);
-  }
+  // Fork: one transaction, so that a newer last message id stored in between stays (tyne-chat/tyne#1376).
+  Future<void> upsertChannel(ChannelsCompanion channel) =>
+      transaction(() async {
+        final channelId = channel.id.value;
+        var channelToWrite = channel;
+        if (channel.lastMessageId.present) {
+          final merged = await mergeLastMessageIdForUpsert(
+            channelId,
+            channel.lastMessageId.value,
+          );
+          channelToWrite = channel.copyWith(lastMessageId: Value(merged));
+        }
+        await into(channels).insertOnConflictUpdate(channelToWrite);
+      });
 
   Future<void> upsertChannels(List<ChannelsCompanion> channelList) => batch(
     (Batch b) => batchUpsert(b, attachedDatabase, channels, channelList),
   );
 
+  // Fork: one transaction, as in upsertChannel (tyne-chat/tyne#1376).
   Future<void> upsertChannelsMerged(
     List<ChannelsCompanion> channelList, {
     bool authoritativeTails = false,
-  }) async {
+  }) => transaction(() async {
     if (channelList.isEmpty) {
       return;
     }
@@ -187,7 +190,7 @@ class ChannelDao extends DatabaseAccessor<FluxerDatabase>
     await batch(
       (Batch b) => batchUpsert(b, attachedDatabase, channels, merged),
     );
-  }
+  });
 
   Future<void> updateLastMessageId(String channelId, String messageId) =>
       setLastMessageId(channelId, messageId);
