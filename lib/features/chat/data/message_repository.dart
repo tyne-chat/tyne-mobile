@@ -1441,9 +1441,10 @@ class MessageRepository {
     if (!forkCanPersistExpectedSessionResponse()) {
       return messages;
     }
+    // Fork: the write reads what is stored itself. A send id stored since [snapshots] was read
+    // would be lost otherwise (tyne-chat/tyne#1377).
     final bool persisted = await _db.messageDao.forkUpsertMessagesIfAllowed(
       messages.map((Message message) => message.toCompanion()).toList(),
-      snapshots: snapshots,
       canPersist: forkCanPersistExpectedSessionResponse,
     );
     if (!persisted) {
