@@ -383,7 +383,8 @@ class VoiceSession extends _$VoiceSession {
     _ctx.pendingSelfMute = false;
     _ctx.pendingSelfDeaf = false;
     _ctx.audioRoutes.detachMediaDeviceChangeListener();
-    _ctx.channelPermissions = null;
+    _ctx.activeConnectionGuildId = null;
+    _ctx.mutedBeforeDeafen = false;
     _ctx.joinTiming = null;
     _ctx.recovery.transportRecoveryGeneration = null;
     _ctx.recovery.completeTransportRecoveryAttempt(success: false);
