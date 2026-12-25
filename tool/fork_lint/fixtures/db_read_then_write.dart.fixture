@@ -1,0 +1,152 @@
+// Fixture for `db-read-then-write` (tyne-chat/tyne#1375, #1376), linted as a
+// lib/ file: lines ending in `// reported` must be the only findings.
+
+class FixtureDao extends DatabaseAccessor<FluxerDatabase> {
+  // tyne-chat/tyne#1376: the merged id is written back.
+  Future<void> upsertChannel(ChannelsCompanion channel) async {
+    final merged = await mergeLastMessageId(channel.id.value, channel.lastMessageId.value);
+    var channelToWrite = channel.copyWith(lastMessageId: Value(merged));
+    await into(channels).insertOnConflictUpdate(channelToWrite); // reported
+  }
+
+  Future<String?> mergeLastMessageId(String id, String? incoming) async {
+    final String? existing = (await getChannel(id))?.lastMessageId;
+    return newest(existing, incoming);
+  }
+
+  Future<Channel?> getChannel(String id) =>
+      (select(channels)..where((c) => c.id.equals(id))).getSingleOrNull();
+
+  // tyne-chat/tyne#1375: through a map, a collection and a batch.
+  Future<void> upsertMessages(List<MessagesCompanion> incoming) async {
+    final known = <String, MessagePoll>{};
+    for (final message in incoming) {
+      final stored = await getPoll(message.id.value);
+      if (stored != null) known[message.id.value] = stored.merge(message);
+    }
+    final rows = <MessagesCompanion>[
+      for (final message in incoming)
+        if (known[message.id.value] case final MessagePoll poll)
+          message.copyWith(pollJson: Value(poll.encode()))
+        else
+          message,
+    ];
+    await batch((b) {
+      for (final row in rows) {
+        b.insert(messages, row, onConflict: DoUpdate((_) => row)); // reported
+      }
+    });
+  }
+
+  Future<MessagePoll?> getPoll(String id) async => MessagePoll.tryDecode(
+    await (selectOnly(messages)..where(messages.id.equals(id))).getSingleOrNull(),
+  );
+
+  Future<void> mergedWithHelper(List<ChannelsCompanion> list) async {
+    final rows = await select(channels).get();
+    final merged = <ChannelsCompanion>[];
+    for (final row in rows) {
+      merged.add(row.toCompanion(true));
+    }
+    await batch(
+      (b) => batchUpsert(b, attachedDatabase, channels, merged), // reported
+    );
+  }
+
+  Future<void> removeRole(String roleId) async {
+    final rows = await (select(members)..where((m) => m.guildId.equals('g'))).get();
+    for (final row in rows) {
+      await (update(members)..where((m) => m.userId.equals(row.userId))).write( // reported
+        MembersCompanion(roleIdsJson: Value(without(row.roleIdsJson, roleId))),
+      );
+    }
+  }
+
+  Future<void> custom(String id) async {
+    final row = await getChannel(id);
+    await customUpdate( // reported
+      'UPDATE channels SET name = ?1 WHERE id = ?2',
+      variables: [Variable<String>(shorten(row!.name)), Variable<String>(id)],
+    );
+  }
+
+  // What a method of the class stores of what it is handed.
+  Future<void> throughOwnMethod(String id) async {
+    final row = await getChannel(id);
+    await saveName(id, row!.name); // reported
+  }
+
+  Future<void> saveName(String id, String name) => (update(
+    channels,
+  )..where((c) => c.id.equals(id))).write(ChannelsCompanion(name: Value(name)));
+
+  // Two transactions are not one.
+  Future<void> twoTransactions(String id) async {
+    final row = await transaction(() => getChannel(id));
+    await transaction(() async {
+      await into(channels).insert(row!.toCompanion(true)); // reported
+    });
+  }
+
+  Future<void> readOutside(String id) async {
+    final (name, _) = split(await getChannel(id));
+    await transaction(() => saveName(id, name)); // reported
+  }
+
+  // One transaction holds both.
+  Future<void> oneTransaction(String id) => transaction(() async {
+    final row = await getChannel(id);
+    await into(channels).insert(row!.toCompanion(true));
+    await transaction(() => saveName(id, row.name));
+  });
+
+  // What was read only decides, or names the row.
+  Future<void> upsertIfChanged(List<UsersCompanion> list) async {
+    final stored = {for (final row in await select(users).get()) row.id: row};
+    final changed = <UsersCompanion>[
+      for (final user in list)
+        if (differs(user, stored[user.id.value])) user,
+    ];
+    await batch((b) => b.insertAllOnConflictUpdate(users, changed));
+    final row = await getChannel('c');
+    await saveName(row!.id, row.name == 'a' ? 'b' : 'c');
+  }
+
+  Future<void> deleteStale(Set<String> keep) async {
+    final stale = [
+      for (final row in await select(channels).get())
+        if (!keep.contains(row.id)) row.id,
+    ];
+    await (delete(channels)..where((c) => c.id.isIn(stale))).go();
+    await batch((b) => b.deleteWhere(channels, (c) => c.id.isIn(stale)));
+    await customStatement('DELETE FROM drafts WHERE id = ?', stale);
+    await keepNewest(stale.first, limit: 5);
+  }
+
+  Future<void> keepNewest(String id, {required int limit}) =>
+      (delete(messages)..where((m) => m.channelId.equals(id))).go();
+
+  Future<void> normalizePositions() async {
+    final rows = await select(channels).get();
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].position == i) continue;
+      await (update(channels)..where((c) => c.id.equals(rows[i].id))).write(
+        ChannelsCompanion(position: Value(i)),
+      );
+    }
+  }
+
+  // Read after the write, or handed in and never read here.
+  Future<List<Channel>> writeThenRead(ChannelsCompanion channel) async {
+    await into(channels).insertOnConflictUpdate(channel);
+    return await select(channels).get();
+  }
+}
+
+// Not a DAO.
+class Repository {
+  Future<void> store(String id) async {
+    final row = await select(channels).getSingle();
+    await into(channels).insert(row);
+  }
+}
