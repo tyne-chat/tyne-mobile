@@ -1620,4 +1620,8 @@ class ForkLocalizationsNb extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Vær logget inn på flere kontoer samtidig, på Tyne og på andre instanser, med en kontolinje, en kontobytter og én felles innboks for alle.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne kobler til igjen. Prøv igjen når du er på nett igjen.';
 }

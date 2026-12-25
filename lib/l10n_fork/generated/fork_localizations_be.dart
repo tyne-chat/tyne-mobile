@@ -1660,4 +1660,8 @@ class ForkLocalizationsBe extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Заставайцеся ў некалькіх уліковых запісах адначасова, у Tyne і на іншых серверах, з панэллю ўліковых запісаў, іх пераключальнікам і адной скрыняй уваходных для ўсіх.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne падключаецца зноў. Паспрабуйце яшчэ раз, калі з’явіцца сетка.';
 }

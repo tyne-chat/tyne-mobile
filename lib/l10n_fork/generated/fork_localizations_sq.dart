@@ -1624,4 +1624,8 @@ class ForkLocalizationsSq extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Mbaj disa llogari të hapura njëherësh, në Tyne dhe në instanca të tjera, me një shirit llogarish, një ndërrues llogarish dhe një kuti hyrëse të vetme për të gjitha.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne po rilidhet. Provo përsëri kur të jesh sërish në linjë.';
 }

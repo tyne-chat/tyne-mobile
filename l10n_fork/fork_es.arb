@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Descartar cambios",
     "personaDraftRestored": "Se han recuperado los cambios sin guardar ({time}).",
     "personaDraftRestoredWithoutPictures": "Se han recuperado los cambios sin guardar ({time}), sin las imágenes nuevas.",
-    "accountsSettingDescriptionTyne": "Mantén varias cuentas con la sesión iniciada a la vez, en Tyne y en otras instancias, con una barra de cuentas, un selector de cuentas y una sola bandeja de entrada para todas."
+    "accountsSettingDescriptionTyne": "Mantén varias cuentas con la sesión iniciada a la vez, en Tyne y en otras instancias, con una barra de cuentas, un selector de cuentas y una sola bandeja de entrada para todas.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne se está volviendo a conectar. Inténtalo de nuevo cuando vuelvas a estar en línea."
 }
