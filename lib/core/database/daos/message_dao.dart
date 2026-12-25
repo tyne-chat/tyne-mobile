@@ -879,24 +879,11 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     if (!canPersist()) {
       return false;
     }
-    final List<MessageKey> nonceLookupKeys = <MessageKey>[
-      for (final MessagesCompanion message in messageList)
-        if (_keyOf(message) case final MessageKey key
-            when !message.clientNonce.present ||
-                message.clientNonce.value == null)
-          key,
-    ];
-    final Map<MessageKey, String> existingNonces = await _clientNonces(
-      nonceLookupKeys,
-    );
-    if (!canPersist()) {
-      return false;
-    }
     final List<MessagesCompanion> companions = <MessagesCompanion>[
       for (final MessagesCompanion message in messageList)
         _keepExistingNonce(
           _clearStaleTranslation(message, existing[_keyOf(message)]?.content),
-          existingNonces[_keyOf(message)],
+          existing[_keyOf(message)]?.clientNonce,
         ),
     ];
     await batch((b) {
@@ -915,8 +902,14 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
   }
 
   // Fork (tyne-chat/tyne#1260): the nonces stored with the messages [keys], where there is one.
-  Future<Map<MessageKey, String>> forkClientNonces(List<MessageKey> keys) =>
-      _clientNonces(keys);
+  Future<Map<MessageKey, String>> forkClientNonces(
+    List<MessageKey> keys,
+  ) async => <MessageKey, String>{
+    for (final MapEntry<MessageKey, MessageTranslationSnapshot>(:key, :value)
+        in (await getTranslationSnapshots(keys)).entries)
+      if (value.clientNonce case final String nonce when nonce.isNotEmpty)
+        key: nonce,
+  };
 }
 
 Message _messageFromDmListPreviewRow(QueryRow row) {
