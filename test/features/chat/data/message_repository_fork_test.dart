@@ -1,15 +1,20 @@
 // Fork: tests the fork adds, kept out of upstream's message_repository_test.dart so that file stays as
 // upstream has it.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/daos/message_dao.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/api_attachment_metadata.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/open_test_database.dart';
@@ -141,8 +146,136 @@ Map<String, Object?> _mine({
   ],
 };
 
+/// Runs [afterRead] when the stored values of the messages have been read once.
+class _HookedMessageDao extends MessageDao {
+  _HookedMessageDao(super.attachedDatabase);
+
+  void Function()? afterRead;
+
+  @override
+  Future<Map<MessageKey, MessageTranslationSnapshot>> getTranslationSnapshots(
+    List<MessageKey> keys,
+  ) async {
+    final Map<MessageKey, MessageTranslationSnapshot> stored = await super
+        .getTranslationSnapshots(keys);
+    final void Function()? hook = afterRead;
+    afterRead = null;
+    hook?.call();
+    return stored;
+  }
+}
+
+class _HookedDatabase extends FluxerDatabase {
+  _HookedDatabase() : super.forTesting(NativeDatabase.memory());
+
+  late final _HookedMessageDao hooked = _HookedMessageDao(this);
+
+  @override
+  MessageDao get messageDao => hooked;
+}
+
+/// Answers a request for one message or a list of them with the one of [id], without a send id.
+class _PageAdapter implements HttpClientAdapter {
+  String id = '';
+
+  Map<String, Object?> get _answer => <String, Object?>{
+    ..._mine(content: 'hello'),
+    'id': id,
+  };
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    jsonEncode(
+      options.uri.path.endsWith('/messages') ? <Object?>[_answer] : _answer,
+    ),
+    200,
+    headers: <String, List<String>>{
+      Headers.contentTypeHeader: <String>['application/json'],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // The gateway's copy of a send can be stored while the same message is being fetched.
+  group(
+    'a fetched message keeps the send id stored at the same time, tyne-chat/tyne#1377',
+    () {
+      for (final (
+            String name,
+            Future<void> Function(MessageRepository, String) fetch,
+          )
+          in <(String, Future<void> Function(MessageRepository, String))>[
+            (
+              'one message',
+              (MessageRepository repo, String id) =>
+                  repo.fetchMessage(channelId: 'chan-1', messageId: id),
+            ),
+            (
+              'a page',
+              (MessageRepository repo, String id) =>
+                  repo.getMessages(channelId: 'chan-1'),
+            ),
+          ]) {
+        test(name, () async {
+          final _HookedDatabase db = _HookedDatabase();
+          addTearDown(db.close);
+          final _PageAdapter adapter = _PageAdapter();
+          final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
+            ..httpClientAdapter = adapter;
+          final MessageRepository repo = MessageRepository(
+            FluxerClient(dio, baseUrl: 'https://api.fluxer.app/v1'),
+            dio,
+            db,
+            'me',
+          );
+          // The other write is not part of a transaction the fetch may have open.
+          final Zone outside = Zone.current;
+
+          // Every start from right after the first read to well after the write.
+          final List<int> lost = <int>[];
+          for (int turns = 0; turns <= 40; turns++) {
+            final String id = '${1000 + turns}';
+            adapter.id = id;
+            final Completer<void> sent = Completer<void>();
+            Future<void> store() async {
+              for (int turn = 0; turn < turns; turn++) {
+                await Future<void>.value();
+              }
+              await db.messageDao.upsertMessage(
+                Message.fromSdk(
+                  MessageResponseSchema.fromJson(<String, Object?>{
+                    ..._mine(content: 'hello'),
+                    'id': id,
+                  }),
+                  currentUserId: 'me',
+                ).copyWith(clientNonce: 'send-$id').toCompanion(),
+              );
+              sent.complete();
+            }
+
+            db.hooked.afterRead = () => outside.run(() => unawaited(store()));
+            await fetch(repo, id);
+            await sent.future;
+
+            final row = await db.messageDao.getMessage('chan-1', id);
+            if (row?.clientNonce != 'send-$id') {
+              lost.add(turns);
+            }
+          }
+          expect(lost, isEmpty);
+        });
+      }
+    },
+  );
 
   group('editMessageWithFiles (tyne-chat/tyne#293)', () {
     Future<_EditAdapter> edit({List<XFile>? files}) async {
