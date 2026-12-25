@@ -1610,6 +1610,10 @@ class ForkLocalizationsEn extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne is reconnecting. Wait until you\'re back online, then try again.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3218,6 +3222,10 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   @override
   String get accountsSettingDescriptionTyne =>
       'Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne is reconnecting. Wait until you\'re back online, then try again.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4826,4 +4834,8 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   @override
   String get accountsSettingDescriptionTyne =>
       'Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne is reconnecting. Wait until you\'re back online, then try again.';
 }

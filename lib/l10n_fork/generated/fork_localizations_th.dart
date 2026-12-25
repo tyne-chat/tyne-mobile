@@ -1591,4 +1591,8 @@ class ForkLocalizationsTh extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'ลงชื่อเข้าใช้หลายบัญชีไว้พร้อมกัน ทั้งบน Tyne และอินสแตนซ์อื่น พร้อมแถบบัญชี ตัวสลับบัญชี และกล่องข้อความเดียวสำหรับทุกบัญชี';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne กำลังเชื่อมต่อใหม่ ลองอีกครั้งเมื่อคุณกลับมาออนไลน์';
 }

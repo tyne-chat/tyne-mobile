@@ -1625,4 +1625,8 @@ class ForkLocalizationsNl extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Blijf met meerdere accounts tegelijk ingelogd, op Tyne en op andere instanties, met een accountbalk, een accountwisselaar en één inbox voor allemaal.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne maakt opnieuw verbinding. Probeer het nog eens zodra je weer online bent.';
 }
