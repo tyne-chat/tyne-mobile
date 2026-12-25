@@ -1619,4 +1619,8 @@ class ForkLocalizationsHi extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Tyne व दूसरे इंस्टेंस पर एक साथ कई अकाउंट में साइन इन रहें, साथ में अकाउंट बार, अकाउंट स्विचर और सबके लिए एक ही इनबॉक्स।';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne फिर से कनेक्ट हो रहा है। फिर से ऑनलाइन आने पर दोबारा कोशिश करें।';
 }

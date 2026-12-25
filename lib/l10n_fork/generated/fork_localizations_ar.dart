@@ -1671,4 +1671,8 @@ class ForkLocalizationsAr extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'احتفظ بتسجيل الدخول إلى عدة حسابات في الوقت نفسه، على Tyne وعلى مثيلات أخرى، مع شريط للحسابات ومبدّل للحسابات وصندوق وارد واحد لها جميعًا.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'يعيد Tyne الاتصال الآن. حاول مرة أخرى عند عودتك إلى الإنترنت.';
 }

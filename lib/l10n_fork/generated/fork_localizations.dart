@@ -2707,6 +2707,12 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.'**
   String get accountsSettingDescriptionTyne;
+
+  /// Error shown when somebody starts or joins a call while the app has no connection to the server. Replaces upstream's voiceErrorGatewayReconnecting, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne is reconnecting. Wait until you\'re back online, then try again.'**
+  String get voiceErrorGatewayReconnectingTyne;
 }
 
 class _ForkLocalizationsDelegate

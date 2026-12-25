@@ -1656,4 +1656,8 @@ class ForkLocalizationsCa extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Mantén la sessió iniciada en diversos comptes alhora, a Tyne i en altres instàncies, amb una barra de comptes, un selector de comptes i una sola safata d\'entrada per a tots.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne s\'està tornant a connectar. Torna-ho a provar quan tornis a estar en línia.';
 }

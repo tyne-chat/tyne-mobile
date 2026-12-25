@@ -1613,4 +1613,8 @@ class ForkLocalizationsTr extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Tyne\'da ve diğer kurulumlarda aynı anda birden fazla hesapta oturumunuz açık kalsın; hesap çubuğu, hesap değiştirici ve hepsi için tek bir gelen kutusuyla.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne yeniden bağlanıyor. Tekrar çevrimiçi olduğunuzda yeniden deneyin.';
 }

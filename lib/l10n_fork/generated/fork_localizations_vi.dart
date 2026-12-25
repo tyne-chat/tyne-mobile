@@ -1602,4 +1602,8 @@ class ForkLocalizationsVi extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Giữ đăng nhập nhiều tài khoản cùng lúc, trên Tyne và trên các máy chủ khác, với thanh tài khoản, trình chuyển tài khoản và một hộp thư đến chung cho tất cả.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne đang kết nối lại. Hãy thử lại khi bạn có mạng trở lại.';
 }

@@ -1624,4 +1624,8 @@ class ForkLocalizationsArt extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'o awen lon sijelo mute lon tenpo sama, lon ilo Tyne en lon ma ilo ante. linja pi sijelo mute li lon. sina ken ante e sijelo. toki pi sijelo ale li lon poki wan.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'ilo Tyne li kama linluwi sin. sina lon linluwi la o alasa sin.';
 }
