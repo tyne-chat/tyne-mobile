@@ -696,9 +696,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
 
   /// Fork: the persona badge of a message's author line, in full if it fits
   /// beside the whole name and the timestamp, else only its icon, else nothing:
-  /// the name is never shortened for it, and the timestamp never wraps for it.
-  /// Where the name leaves the timestamp no room, that wraps in any case, and
-  /// the badge has the rest of the name's line. The line lays a tag out at the
+  /// the name is never shortened for it. The line keeps the timestamp beside
+  /// the name and shortens a long name for it, so the timestamp's width is
+  /// always reserved here (tyne-chat/tyne#1362). The line lays a tag out at the
   /// line's own full width, and drops one without a width.
   Widget _forkFittedPersonaBadge(
     Message msg,
@@ -759,10 +759,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
             7.2 * scale +
             textWidth(timestampText, context.textStyles.timestamp) +
             (isSilent ? 4 * scale + 14 : 0);
-        final double available =
-            besideName -
-            (timestampWidth <= besideName ? timestampWidth : 0) -
-            gap;
+        final double available = besideName - timestampWidth - gap;
         final TextStyle tagStyle = context.textStyles.smallText.copyWith(
           fontSize: 10,
         );

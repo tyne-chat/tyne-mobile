@@ -2,7 +2,6 @@
 // as upstream has it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/message_author_line.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/role_icon.dart';
@@ -75,16 +74,8 @@ Future<void> _pumpRow(
   await tester.pump();
 }
 
-/// Upstream's author line puts the timestamp below a name that fills the line, as the web does. The
-/// name still ends inside the line, so neither runs into the other (tyne-chat/tyne#285).
-void _expectNameInsideLineAboveTimestamp(WidgetTester tester) {
-  final Rect line = tester.getRect(find.byType(MessageAuthorLine));
-  final Rect name = tester.getRect(find.textContaining('AAAA'));
-  final Rect timestamp = tester.getRect(find.textContaining('12:00'));
-  expect(name.right, lessThanOrEqualTo(line.right));
-  expect(timestamp.top, greaterThanOrEqualTo(name.bottom));
-  expect(timestamp.right, lessThanOrEqualTo(line.right));
-}
+double _timestampLeft(WidgetTester tester) =>
+    tester.getTopLeft(find.textContaining('12:00')).dx;
 
 void main() {
   setUp(() {
@@ -93,29 +84,24 @@ void main() {
 
   group('MessageItem author header', () {
     messageItemTestWidgets(
-      'a long name with a role icon stays inside the line, above the timestamp',
+      'a long name with a role icon stops before the timestamp',
       (WidgetTester tester) async {
         await _pumpRow(tester, _message(_longName), iconRole: _iconRole);
 
-        _expectNameInsideLineAboveTimestamp(tester);
-        final Rect icon = tester.getRect(find.byType(RoleIcon));
+        final double timestampLeft = _timestampLeft(tester);
         expect(
-          icon.left,
-          greaterThanOrEqualTo(
-            tester.getTopRight(find.textContaining('AAAA')).dx,
-          ),
+          tester.getTopRight(find.textContaining('AAAA')).dx,
+          lessThanOrEqualTo(timestampLeft),
         );
         expect(
-          icon.right,
-          lessThanOrEqualTo(
-            tester.getTopRight(find.byType(MessageAuthorLine)).dx,
-          ),
+          tester.getTopRight(find.byType(RoleIcon)).dx,
+          lessThanOrEqualTo(timestampLeft),
         );
       },
     );
 
     messageItemTestWidgets(
-      'a long name with a role icon and an author tag stays inside the line, above the timestamp',
+      'a long name with a role icon and an author tag stops before the timestamp',
       (WidgetTester tester) async {
         await _pumpRow(
           tester,
@@ -123,12 +109,15 @@ void main() {
           iconRole: _iconRole,
         );
 
-        _expectNameInsideLineAboveTimestamp(tester);
+        expect(
+          tester.getTopRight(find.textContaining('AAAA')).dx,
+          lessThanOrEqualTo(_timestampLeft(tester)),
+        );
       },
     );
 
     messageItemTestWidgets(
-      'a long bot name with a role icon stays inside the line, above the timestamp',
+      'a long bot name with a role icon stops before the timestamp',
       (WidgetTester tester) async {
         await _pumpRow(
           tester,
@@ -136,17 +125,23 @@ void main() {
           iconRole: _iconRole,
         );
 
-        _expectNameInsideLineAboveTimestamp(tester);
+        expect(
+          tester.getTopRight(find.textContaining('AAAA')).dx,
+          lessThanOrEqualTo(_timestampLeft(tester)),
+        );
       },
     );
 
     messageItemTestWidgets(
-      'a long name without a role icon stays inside the line, above the timestamp',
+      'a long name without a role icon stops before the timestamp',
       (WidgetTester tester) async {
         await _pumpRow(tester, _message(_longName));
 
         expect(find.byType(RoleIcon), findsNothing);
-        _expectNameInsideLineAboveTimestamp(tester);
+        expect(
+          tester.getTopRight(find.textContaining('AAAA')).dx,
+          lessThanOrEqualTo(_timestampLeft(tester)),
+        );
       },
     );
 
