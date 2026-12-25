@@ -13,6 +13,7 @@ import 'package:analyzer/source/line_info.dart';
 
 import '../ir.dart';
 import '../rules.dart' show kAllSafetyRules;
+import 'db_read_then_write_rule.dart';
 import 'dispose_future_prover.dart';
 import 'emoji_glyph_tap_rule.dart';
 import 'fork_test_sleep_rule.dart';
@@ -146,6 +147,9 @@ void runSafetyRoadmapPass(
   }
   if (rules.contains('real-time-stopwatch')) {
     runRealTimeStopwatchRule(ir, unit, lineInfo, emit);
+  }
+  if (rules.contains('db-read-then-write')) {
+    runDbReadThenWriteRule(ir, unit, lineInfo, emit);
   }
   if (rules.contains('emoji-glyph-tap')) {
     runEmojiGlyphTapRule(ir, unit, lineInfo, emit);
