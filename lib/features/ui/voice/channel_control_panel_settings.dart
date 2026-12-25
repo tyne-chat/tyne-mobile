@@ -60,7 +60,8 @@ Future<void> confirmSwitchToStandardVoiceCall(
     description: l10n.voiceP2pSwitchToStandardDescription,
     confirmLabel: l10n.voiceP2pSwitchToStandard,
   );
-  if (confirmed != true || !context.mounted) {
+  // Fork: a confirmed switch goes through even if the caller has unmounted.
+  if (confirmed != true) {
     return;
   }
   voiceSession.switchToStandardCall();
