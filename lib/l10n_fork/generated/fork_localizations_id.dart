@@ -1604,4 +1604,8 @@ class ForkLocalizationsId extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Tetap masuk ke beberapa akun sekaligus, di Tyne dan di instance lain, dengan bilah akun, pengalih akun, dan satu kotak masuk untuk semuanya.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne sedang terhubung kembali. Coba lagi saat kamu sudah online.';
 }

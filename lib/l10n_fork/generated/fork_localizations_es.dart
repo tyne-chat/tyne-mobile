@@ -1634,6 +1634,10 @@ class ForkLocalizationsEs extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Mantén varias cuentas con la sesión iniciada a la vez, en Tyne y en otras instancias, con una barra de cuentas, un selector de cuentas y una sola bandeja de entrada para todas.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne se está volviendo a conectar. Inténtalo de nuevo cuando vuelvas a estar en línea.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3265,4 +3269,8 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   @override
   String get accountsSettingDescriptionTyne =>
       'Mantén varias cuentas con la sesión iniciada al mismo tiempo, en Tyne y en otras instancias, con una barra de cuentas, un selector de cuentas y una sola bandeja de entrada para todas.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne se está volviendo a conectar. Inténtalo de nuevo cuando vuelvas a estar en línea.';
 }

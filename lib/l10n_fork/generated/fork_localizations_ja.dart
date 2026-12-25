@@ -1567,4 +1567,8 @@ class ForkLocalizationsJa extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Tyneやほかのインスタンスで複数のアカウントに同時にサインインしたままにできます。アカウントバー、アカウントの切り替え、全アカウント共通の受信箱が使えます。';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne は再接続しています。オンラインに戻ってから、もう一度お試しください。';
 }

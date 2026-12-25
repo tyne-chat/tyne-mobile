@@ -1567,4 +1567,8 @@ class ForkLocalizationsKo extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Tyne과 다른 인스턴스에서 여러 계정에 동시에 로그인한 상태를 유지하세요. 계정 막대와 계정 전환기, 모든 계정을 모은 받은 메시지함을 쓸 수 있습니다.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne이 다시 연결하고 있습니다. 다시 온라인이 되면 다시 시도해 주세요.';
 }

@@ -1639,4 +1639,8 @@ class ForkLocalizationsFil extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Manatiling naka-sign in sa maraming account nang sabay, sa Tyne at sa ibang mga instance, na may account bar, pampalit ng account, at iisang inbox para sa lahat ng ito.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Kumokonekta muli ang Tyne. Subukan ulit kapag online ka na.';
 }

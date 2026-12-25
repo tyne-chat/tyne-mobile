@@ -1640,4 +1640,8 @@ class ForkLocalizationsEl extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Μείνετε συνδεδεμένοι σε πολλούς λογαριασμούς ταυτόχρονα, στο Tyne και σε άλλες παρουσίες, με γραμμή λογαριασμών, εναλλαγή λογαριασμών και κοινά εισερχόμενα για όλους.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Το Tyne συνδέεται ξανά. Δοκιμάστε πάλι μόλις επανέλθει η σύνδεσή σας.';
 }
