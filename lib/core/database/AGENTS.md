@@ -38,6 +38,18 @@ committed: after changing a table or a DAO, and after pulling, run
 READY rewrites most account tables in one transaction unless it is a reconnect of the same user, keeps
 cached messages for the same account, and prunes them to known channels and 100 per channel.
 
+## Reading a value and writing it back
+
+Do both in one `transaction`. Another write can land between an awaited read and the write after it, and is
+then overwritten: a vote (tyne-chat/tyne#1375), a channel's newest message id (tyne-chat/tyne#1376).
+`db-read-then-write` in `tool/fork_lint.dart` reports a DAO method whose written value comes from a read
+outside its transaction. It does not report a value that decides whether to write, or which row: check those
+yourself, as they can go wrong the same way (two calls both find a row missing and both insert it). Nor does it
+see a value the caller read and handed in, or a read and a write in different classes.
+
+To test one, start the second write 0 to 40 turns (`await Future<void>.value()`) after the first, as in
+`channel_dao_fork_test.dart`.
+
 ## Schema changes
 
 **Upstream's way:** `onCreate` runs `createAll()`, so a new install gets every declared column and runs no
