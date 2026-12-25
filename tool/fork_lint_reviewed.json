@@ -1490,6 +1490,51 @@
     },
     {
       "linter": "safety",
+      "rule": "db-read-then-write",
+      "file": "lib/core/database/daos/channel_dao.dart",
+      "enclosing": "ChannelDao.removeRoleOverwrites",
+      "symbol": "removeRoleOverwrites",
+      "reason": "Reviewed in source (tyne-chat/tyne#1376, 2026-12-25): its only caller, handleRoleDelete, runs it in a transaction.",
+      "hash": "356db6805ad4525a"
+    },
+    {
+      "linter": "safety",
+      "rule": "db-read-then-write",
+      "file": "lib/core/database/daos/member_dao.dart",
+      "enclosing": "MemberDao.removeRoleFromGuildMembers",
+      "symbol": "removeRoleFromGuildMembers",
+      "reason": "Reviewed in source (tyne-chat/tyne#1376, 2026-12-25): its only caller, handleRoleDelete, runs it in a transaction.",
+      "hash": "304e76d2c576893f"
+    },
+    {
+      "linter": "safety",
+      "rule": "db-read-then-write",
+      "file": "lib/core/database/daos/favorite_channels_dao.dart",
+      "enclosing": "FavoriteChannelsDao.addChannel",
+      "symbol": "addChannel",
+      "reason": "Reviewed in source (tyne-chat/tyne#1376, 2026-12-25): only the next free position is read: two favourites added in the same moment would share it, and nothing is overwritten. The same favourite added twice in the same moment fails on its primary key.",
+      "hash": "282e08083e3f6819"
+    },
+    {
+      "linter": "safety",
+      "rule": "db-read-then-write",
+      "file": "lib/core/database/daos/favorite_channels_dao.dart",
+      "enclosing": "FavoriteChannelsDao.addCategory",
+      "symbol": "addCategory",
+      "reason": "Reviewed in source (tyne-chat/tyne#1376, 2026-12-25): only the next free position is read: two categories added in the same moment would share it, and nothing is overwritten. The same id added twice in the same moment fails on its primary key.",
+      "hash": "c119ef673b32aa58"
+    },
+    {
+      "linter": "safety",
+      "rule": "db-read-then-write",
+      "file": "lib/core/database/device/daos/recent_instances_dao.dart",
+      "enclosing": "RecentInstancesDao.renameRecentInstanceDomain",
+      "symbol": "renameRecentInstanceDomain",
+      "reason": "Reviewed in source (tyne-chat/tyne#1376, 2026-12-25): runs once, when a stored official domain moves to its new name; at worst an entry of the recent servers list keeps an older name or time.",
+      "hash": "019d60cf1faceab0"
+    },
+    {
+      "linter": "safety",
       "rule": "real-time-stopwatch",
       "file": "lib/core/observability/startup_timeline.dart",
       "enclosing": "StartupTimeline.elapsed",
