@@ -850,8 +850,9 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
 
   // Fork: recheck send ownership across async SQLite lookups before batching so
   // late responses cannot overwrite newer chat state after switching away and back.
-  // Upstream's filters for recently deleted messages and newer edits apply
-  // here as in upsertMessages.
+  // Upstream's filters for recently deleted messages and newer edits, and the
+  // poll results it keeps when a copy comes without them, apply here as in
+  // upsertMessages.
   Future<bool> forkUpsertMessagesIfAllowed(
     List<MessagesCompanion> incoming, {
     required bool Function() canPersist,
@@ -876,11 +877,14 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     ];
     final Map<MessageKey, MessageTranslationSnapshot> existing =
         snapshots ?? await getTranslationSnapshots(keys);
+    final List<MessagesCompanion> withPolls = await _keepKnownPollResults(
+      messageList,
+    );
     if (!canPersist()) {
       return false;
     }
     final List<MessagesCompanion> companions = <MessagesCompanion>[
-      for (final MessagesCompanion message in messageList)
+      for (final MessagesCompanion message in withPolls)
         _keepExistingNonce(
           _clearStaleTranslation(message, existing[_keyOf(message)]?.content),
           existing[_keyOf(message)]?.clientNonce,
