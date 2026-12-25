@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Atmesti pakeitimus",
     "personaDraftRestored": "Neišsaugoti pakeitimai atkurti ({time}).",
     "personaDraftRestoredWithoutPictures": "Neišsaugoti pakeitimai atkurti ({time}), be naujų paveikslėlių.",
-    "accountsSettingDescriptionTyne": "Būkite prisijungę prie kelių paskyrų vienu metu, Tyne ir kituose egzemplioriuose, su paskyrų juosta, paskyrų perjungikliu ir vienu bendru gautų pranešimų sąrašu."
+    "accountsSettingDescriptionTyne": "Būkite prisijungę prie kelių paskyrų vienu metu, Tyne ir kituose egzemplioriuose, su paskyrų juosta, paskyrų perjungikliu ir vienu bendru gautų pranešimų sąrašu.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne vėl jungiasi. Bandykite dar kartą, kai ryšys atsiras."
 }

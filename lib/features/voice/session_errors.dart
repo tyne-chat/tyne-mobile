@@ -124,7 +124,7 @@ String resolveVoiceSessionErrorMessage(
     case kVoiceSessionErrorTransportFailed:
       return l10n.voiceJoinCallFailed;
     case kVoiceSessionErrorGatewayReconnecting:
-      return l10n.voiceErrorGatewayReconnecting;
+      return l10n.fork.voiceErrorGatewayReconnectingTyne;
     case kVoiceSessionErrorMultiDeviceDisconnectFailed:
       return l10n.voiceMultiDeviceDisconnectFailed;
     case kVoiceSessionErrorTimedOut:

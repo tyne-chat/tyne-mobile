@@ -1639,4 +1639,8 @@ class ForkLocalizationsLv extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Palieciet vairākos kontos vienlaikus, Tyne un citos serveros, ar kontu joslu, kontu pārslēdzēju un vienu kopīgu iesūtni visiem kontiem.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne atjauno savienojumu. Mēģiniet vēlreiz, kad atkal būsiet tiešsaistē.';
 }

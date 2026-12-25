@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Kassera ändringar",
     "personaDraftRestored": "Osparade ändringar har återställts ({time}).",
     "personaDraftRestoredWithoutPictures": "Osparade ändringar har återställts ({time}), utan de nya bilderna.",
-    "accountsSettingDescriptionTyne": "Var inloggad på flera konton samtidigt, på Tyne och på andra instanser, med ett kontofält, en kontoväxlare och en gemensam inkorg för alla."
+    "accountsSettingDescriptionTyne": "Var inloggad på flera konton samtidigt, på Tyne och på andra instanser, med ett kontofält, en kontoväxlare och en gemensam inkorg för alla.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne återansluter. Försök igen när du är online igen."
 }

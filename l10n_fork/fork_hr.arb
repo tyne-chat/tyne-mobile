@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Odbaci promjene",
     "personaDraftRestored": "Nespremljene promjene su vraćene ({time}).",
     "personaDraftRestoredWithoutPictures": "Nespremljene promjene su vraćene ({time}), bez novih slika.",
-    "accountsSettingDescriptionTyne": "Ostanite prijavljeni na više računa odjednom, na Tyneu i na drugim instancama, uz traku računa, izmjenjivač računa i jednu zajedničku pristiglu poštu za sve."
+    "accountsSettingDescriptionTyne": "Ostanite prijavljeni na više računa odjednom, na Tyneu i na drugim instancama, uz traku računa, izmjenjivač računa i jednu zajedničku pristiglu poštu za sve.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne se ponovno povezuje. Pokušajte ponovno kada se vratite na mrežu."
 }

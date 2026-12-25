@@ -1623,4 +1623,8 @@ class ForkLocalizationsSv extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Var inloggad på flera konton samtidigt, på Tyne och på andra instanser, med ett kontofält, en kontoväxlare och en gemensam inkorg för alla.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne återansluter. Försök igen när du är online igen.';
 }

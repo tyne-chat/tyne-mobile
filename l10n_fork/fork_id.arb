@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Buang perubahan",
     "personaDraftRestored": "Perubahan yang belum disimpan dipulihkan ({time}).",
     "personaDraftRestoredWithoutPictures": "Perubahan yang belum disimpan dipulihkan ({time}), tanpa gambar baru.",
-    "accountsSettingDescriptionTyne": "Tetap masuk ke beberapa akun sekaligus, di Tyne dan di instance lain, dengan bilah akun, pengalih akun, dan satu kotak masuk untuk semuanya."
+    "accountsSettingDescriptionTyne": "Tetap masuk ke beberapa akun sekaligus, di Tyne dan di instance lain, dengan bilah akun, pengalih akun, dan satu kotak masuk untuk semuanya.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne sedang terhubung kembali. Coba lagi saat kamu sudah online."
 }

@@ -1626,4 +1626,8 @@ class ForkLocalizationsFi extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Pysy kirjautuneena useille tileille samanaikaisesti, Tynessä ja muissa instansseissa. Käytössäsi on tilipalkki, tilin vaihto ja yhteinen Saapuneet-näkymä kaikille tileille.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne yhdistää uudelleen. Yritä uudelleen, kun olet taas verkossa.';
 }

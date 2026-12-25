@@ -1657,4 +1657,8 @@ class ForkLocalizationsLt extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Būkite prisijungę prie kelių paskyrų vienu metu, Tyne ir kituose egzemplioriuose, su paskyrų juosta, paskyrų perjungikliu ir vienu bendru gautų pranešimų sąrašu.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne vėl jungiasi. Bandykite dar kartą, kai ryšys atsiras.';
 }

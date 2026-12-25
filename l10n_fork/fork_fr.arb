@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Abandonner les modifications",
     "personaDraftRestored": "Modifications non enregistrées restaurées ({time}).",
     "personaDraftRestoredWithoutPictures": "Modifications non enregistrées restaurées ({time}), sans les nouvelles images.",
-    "accountsSettingDescriptionTyne": "Gardez plusieurs comptes connectés à la fois, sur Tyne et sur d'autres instances, avec une barre des comptes, un sélecteur de compte et une seule boîte de réception pour tous."
+    "accountsSettingDescriptionTyne": "Gardez plusieurs comptes connectés à la fois, sur Tyne et sur d'autres instances, avec une barre des comptes, un sélecteur de compte et une seule boîte de réception pour tous.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne se reconnecte. Réessayez dès que vous serez de nouveau en ligne."
 }

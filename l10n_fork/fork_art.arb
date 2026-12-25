@@ -421,5 +421,6 @@
     "discardChangesConfirm": "o weka e ante",
     "personaDraftRestored": "ante pi awen ala li kama sin ({time}).",
     "personaDraftRestoredWithoutPictures": "ante pi awen ala li kama sin ({time}). sitelen sin li kama ala sin.",
-    "accountsSettingDescriptionTyne": "o awen lon sijelo mute lon tenpo sama, lon ilo Tyne en lon ma ilo ante. linja pi sijelo mute li lon. sina ken ante e sijelo. toki pi sijelo ale li lon poki wan."
+    "accountsSettingDescriptionTyne": "o awen lon sijelo mute lon tenpo sama, lon ilo Tyne en lon ma ilo ante. linja pi sijelo mute li lon. sina ken ante e sijelo. toki pi sijelo ale li lon poki wan.",
+    "voiceErrorGatewayReconnectingTyne": "ilo Tyne li kama linluwi sin. sina lon linluwi la o alasa sin."
 }

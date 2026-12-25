@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Forkast endringer",
     "personaDraftRestored": "Ulagrede endringer er gjenopprettet ({time}).",
     "personaDraftRestoredWithoutPictures": "Ulagrede endringer er gjenopprettet ({time}), uten de nye bildene.",
-    "accountsSettingDescriptionTyne": "Vær logget inn på flere kontoer samtidig, på Tyne og på andre instanser, med en kontolinje, en kontobytter og én felles innboks for alle."
+    "accountsSettingDescriptionTyne": "Vær logget inn på flere kontoer samtidig, på Tyne og på andre instanser, med en kontolinje, en kontobytter og én felles innboks for alle.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne kobler til igjen. Prøv igjen når du er på nett igjen."
 }

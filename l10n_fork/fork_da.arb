@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Kassér ændringer",
     "personaDraftRestored": "Ændringer, der ikke var gemt, er gendannet ({time}).",
     "personaDraftRestoredWithoutPictures": "Ændringer, der ikke var gemt, er gendannet ({time}), uden de nye billeder.",
-    "accountsSettingDescriptionTyne": "Vær logget ind på flere konti på én gang, på Tyne og på andre instanser, med en kontolinje, en kontoskifter og én fælles indbakke til dem alle."
+    "accountsSettingDescriptionTyne": "Vær logget ind på flere konti på én gang, på Tyne og på andre instanser, med en kontolinje, en kontoskifter og én fælles indbakke til dem alle.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne opretter forbindelse igen. Prøv igen, når du er online."
 }

@@ -1656,4 +1656,8 @@ class ForkLocalizationsSl extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Ostanite prijavljeni v več računov hkrati, v Tyne in drugih instancah, z vrstico računov, preklopnikom računov in enim skupnim nabiralnikom za vse.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne se znova povezuje. Poskusite znova, ko boste spet na spletu.';
 }

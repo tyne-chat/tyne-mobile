@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Änderungen verwerfen",
     "personaDraftRestored": "Ungespeicherte Änderungen wiederhergestellt ({time}).",
     "personaDraftRestoredWithoutPictures": "Ungespeicherte Änderungen wiederhergestellt ({time}), ohne die neuen Bilder.",
-    "accountsSettingDescriptionTyne": "Bleib mit mehreren Accounts gleichzeitig angemeldet, auf Tyne und auf anderen Instanzen, mit einer Account-Leiste, einem Account-Umschalter und einem gemeinsamen Posteingang für alle."
+    "accountsSettingDescriptionTyne": "Bleib mit mehreren Accounts gleichzeitig angemeldet, auf Tyne und auf anderen Instanzen, mit einer Account-Leiste, einem Account-Umschalter und einem gemeinsamen Posteingang für alle.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne verbindet sich gerade wieder. Versuch es noch einmal, sobald du wieder online bist."
 }

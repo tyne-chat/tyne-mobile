@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Descartar alterações",
     "personaDraftRestored": "Alterações não guardadas restauradas ({time}).",
     "personaDraftRestoredWithoutPictures": "Alterações não guardadas restauradas ({time}), sem as novas imagens.",
-    "accountsSettingDescriptionTyne": "Mantém várias contas com sessão iniciada ao mesmo tempo, no Tyne e noutras instâncias, com uma barra de contas, um seletor de contas e uma única caixa de entrada para todas."
+    "accountsSettingDescriptionTyne": "Mantém várias contas com sessão iniciada ao mesmo tempo, no Tyne e noutras instâncias, com uma barra de contas, um seletor de contas e uma única caixa de entrada para todas.",
+    "voiceErrorGatewayReconnectingTyne": "O Tyne está se reconectando. Tente de novo quando você voltar a ficar online."
 }

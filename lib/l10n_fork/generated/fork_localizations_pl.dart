@@ -1656,4 +1656,8 @@ class ForkLocalizationsPl extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Korzystaj z kilku zalogowanych kont jednocześnie, w Tyne i na innych instancjach, z paskiem kont, przełącznikiem kont i jedną skrzynką odbiorczą dla wszystkich.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne łączy się ponownie. Spróbuj jeszcze raz, gdy wrócisz do sieci.';
 }

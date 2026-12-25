@@ -1656,4 +1656,8 @@ class ForkLocalizationsRo extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Ține mai multe conturi conectate în același timp, pe Tyne și pe alte instanțe, cu o bară de conturi, un comutator de conturi și o singură listă de mesaje primite pentru toate.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne se reconectează. Încearcă din nou când revii online.';
 }

@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Odrzuć zmiany",
     "personaDraftRestored": "Przywrócono niezapisane zmiany ({time}).",
     "personaDraftRestoredWithoutPictures": "Przywrócono niezapisane zmiany ({time}), bez nowych obrazów.",
-    "accountsSettingDescriptionTyne": "Korzystaj z kilku zalogowanych kont jednocześnie, w Tyne i na innych instancjach, z paskiem kont, przełącznikiem kont i jedną skrzynką odbiorczą dla wszystkich."
+    "accountsSettingDescriptionTyne": "Korzystaj z kilku zalogowanych kont jednocześnie, w Tyne i na innych instancjach, z paskiem kont, przełącznikiem kont i jedną skrzynką odbiorczą dla wszystkich.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne łączy się ponownie. Spróbuj jeszcze raz, gdy wrócisz do sieci."
 }

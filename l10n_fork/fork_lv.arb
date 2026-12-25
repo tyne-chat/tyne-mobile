@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Atmest izmaiņas",
     "personaDraftRestored": "Nesaglabātās izmaiņas atjaunotas ({time}).",
     "personaDraftRestoredWithoutPictures": "Nesaglabātās izmaiņas atjaunotas ({time}), bez jaunajiem attēliem.",
-    "accountsSettingDescriptionTyne": "Palieciet vairākos kontos vienlaikus, Tyne un citos serveros, ar kontu joslu, kontu pārslēdzēju un vienu kopīgu iesūtni visiem kontiem."
+    "accountsSettingDescriptionTyne": "Palieciet vairākos kontos vienlaikus, Tyne un citos serveros, ar kontu joslu, kontu pārslēdzēju un vienu kopīgu iesūtni visiem kontiem.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne atjauno savienojumu. Mēģiniet vēlreiz, kad atkal būsiet tiešsaistē."
 }

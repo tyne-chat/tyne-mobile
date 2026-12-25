@@ -1650,4 +1650,8 @@ class ForkLocalizationsFr extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Gardez plusieurs comptes connectés à la fois, sur Tyne et sur d\'autres instances, avec une barre des comptes, un sélecteur de compte et une seule boîte de réception pour tous.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne se reconnecte. Réessayez dès que vous serez de nouveau en ligne.';
 }

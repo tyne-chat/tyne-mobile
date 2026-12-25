@@ -420,5 +420,6 @@
     "discardChangesConfirm": "I-discard ang mga pagbabago",
     "personaDraftRestored": "Naibalik ang mga hindi na-save na pagbabago ({time}).",
     "personaDraftRestoredWithoutPictures": "Naibalik ang mga hindi na-save na pagbabago ({time}), maliban sa mga bagong larawan.",
-    "accountsSettingDescriptionTyne": "Manatiling naka-sign in sa maraming account nang sabay, sa Tyne at sa ibang mga instance, na may account bar, pampalit ng account, at iisang inbox para sa lahat ng ito."
+    "accountsSettingDescriptionTyne": "Manatiling naka-sign in sa maraming account nang sabay, sa Tyne at sa ibang mga instance, na may account bar, pampalit ng account, at iisang inbox para sa lahat ng ito.",
+    "voiceErrorGatewayReconnectingTyne": "Kumokonekta muli ang Tyne. Subukan ulit kapag online ka na."
 }

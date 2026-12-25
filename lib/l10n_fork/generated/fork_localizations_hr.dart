@@ -1638,4 +1638,8 @@ class ForkLocalizationsHr extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Ostanite prijavljeni na više računa odjednom, na Tyneu i na drugim instancama, uz traku računa, izmjenjivač računa i jednu zajedničku pristiglu poštu za sve.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne se ponovno povezuje. Pokušajte ponovno kada se vratite na mrežu.';
 }

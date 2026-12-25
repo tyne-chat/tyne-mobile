@@ -1550,6 +1550,9 @@ class ForkLocalizationsZh extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       '在 Tyne 和其他实例上同时保持多个账号登录，并提供账号栏、账号切换器和汇总所有账号的收件箱。';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne => 'Tyne 正在重新连接。恢复联网后请重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3100,4 +3103,7 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
   @override
   String get accountsSettingDescriptionTyne =>
       '在 Tyne 和其他執行個體上同時保持多個帳號登入，並提供帳號列、帳號切換器和彙整所有帳號的收件匣。';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne => 'Tyne 正在重新連線。恢復連線後請再試一次。';
 }
