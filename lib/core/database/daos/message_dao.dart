@@ -47,10 +47,11 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
   Future<void> upsertMessage(MessagesCompanion message) =>
       upsertMessages(<MessagesCompanion>[message]);
 
+  // Fork: one transaction, so that no vote stored in between is lost (tyne-chat/tyne#1375).
   Future<void> upsertMessages(
     List<MessagesCompanion> incoming, {
     Map<MessageKey, MessageTranslationSnapshot>? snapshots,
-  }) async {
+  }) => transaction(() async {
     _forgetExpiredDeletions();
     final List<MessagesCompanion> messageList = _recentlyDeleted.isEmpty
         ? incoming
@@ -88,7 +89,7 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
         );
       }
     });
-  }
+  });
 
   Future<List<MessagesCompanion>> _keepKnownPollResults(
     List<MessagesCompanion> incoming,
@@ -848,11 +849,9 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     await attachedDatabase.messageSegmentDao.clearAll();
   });
 
-  // Fork: recheck send ownership across async SQLite lookups before batching so
-  // late responses cannot overwrite newer chat state after switching away and back.
-  // Upstream's filters for recently deleted messages and newer edits, and the
-  // poll results it keeps when a copy comes without them, apply here as in
-  // upsertMessages.
+  // Fork: upsertMessages for the answer to a request. [canPersist] is asked again once the messages are
+  // written, and what was written is undone if it says no, so that a late answer cannot overwrite newer
+  // chat state after switching away and back.
   Future<bool> forkUpsertMessagesIfAllowed(
     List<MessagesCompanion> incoming, {
     required bool Function() canPersist,
@@ -861,48 +860,17 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     if (!canPersist()) {
       return false;
     }
-    _forgetExpiredDeletions();
-    final List<MessagesCompanion> messageList = _recentlyDeleted.isEmpty
-        ? incoming
-        : <MessagesCompanion>[
-            for (final MessagesCompanion message in incoming)
-              if (!_recentlyDeleted.containsKey(_deletionKey(message))) message,
-          ];
-    if (messageList.isEmpty) {
+    try {
+      await transaction(() async {
+        await upsertMessages(incoming, snapshots: snapshots);
+        if (!canPersist()) {
+          throw const _ForkPersistRefused();
+        }
+      });
       return true;
-    }
-    final List<MessageKey> keys = <MessageKey>[
-      for (final MessagesCompanion message in messageList)
-        if (_keyOf(message) case final MessageKey key) key,
-    ];
-    final Map<MessageKey, MessageTranslationSnapshot> existing =
-        snapshots ?? await getTranslationSnapshots(keys);
-    final List<MessagesCompanion> withPolls = await _keepKnownPollResults(
-      messageList,
-    );
-    if (!canPersist()) {
+    } on _ForkPersistRefused {
       return false;
     }
-    final List<MessagesCompanion> companions = <MessagesCompanion>[
-      for (final MessagesCompanion message in withPolls)
-        _keepExistingNonce(
-          _clearStaleTranslation(message, existing[_keyOf(message)]?.content),
-          existing[_keyOf(message)]?.clientNonce,
-        ),
-    ];
-    await batch((b) {
-      for (final MessagesCompanion message in companions) {
-        b.insert(
-          messages,
-          message,
-          onConflict: DoUpdate(
-            (_) => message,
-            where: _keepsNewerEdit(message.editedTimestamp),
-          ),
-        );
-      }
-    });
-    return true;
   }
 
   // Fork (tyne-chat/tyne#1260): the nonces stored with the messages [keys], where there is one.
@@ -942,4 +910,9 @@ Message _messageFromDmListPreviewRow(QueryRow row) {
     deliveryState: MessageDeliveryState.sent.index,
     translationShowOriginal: false,
   );
+}
+
+// Fork: undoes the transaction of forkUpsertMessagesIfAllowed.
+class _ForkPersistRefused implements Exception {
+  const _ForkPersistRefused();
 }
