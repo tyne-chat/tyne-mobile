@@ -1629,4 +1629,8 @@ class ForkLocalizationsHu extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Maradj bejelentkezve egyszerre több fiókba, a Tyne-on és más példányokon is, fióksávval, fiókváltóval és közös beérkezett üzenetekkel az összes fiókhoz.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'A Tyne éppen újracsatlakozik. Próbáld újra, amint újra online leszel.';
 }

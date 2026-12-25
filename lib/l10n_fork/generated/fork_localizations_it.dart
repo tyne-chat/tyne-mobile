@@ -1637,4 +1637,8 @@ class ForkLocalizationsIt extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Tieni connessi più account contemporaneamente, su Tyne e su altre istanze, con una barra degli account, un selettore di account e un\'unica posta in arrivo per tutti.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'Tyne si sta riconnettendo. Riprova quando tornerai online.';
 }

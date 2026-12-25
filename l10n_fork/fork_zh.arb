@@ -420,5 +420,6 @@
     "discardChangesConfirm": "放弃更改",
     "personaDraftRestored": "已恢复未保存的更改（{time}）。",
     "personaDraftRestoredWithoutPictures": "已恢复未保存的更改（{time}），不含新图片。",
-    "accountsSettingDescriptionTyne": "在 Tyne 和其他实例上同时保持多个账号登录，并提供账号栏、账号切换器和汇总所有账号的收件箱。"
+    "accountsSettingDescriptionTyne": "在 Tyne 和其他实例上同时保持多个账号登录，并提供账号栏、账号切换器和汇总所有账号的收件箱。",
+    "voiceErrorGatewayReconnectingTyne": "Tyne 正在重新连接。恢复联网后请重试。"
 }

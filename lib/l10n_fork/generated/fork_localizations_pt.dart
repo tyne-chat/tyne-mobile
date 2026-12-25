@@ -1637,6 +1637,10 @@ class ForkLocalizationsPt extends ForkLocalizations {
   @override
   String get accountsSettingDescriptionTyne =>
       'Mantém várias contas com sessão iniciada ao mesmo tempo, no Tyne e noutras instâncias, com uma barra de contas, um seletor de contas e uma única caixa de entrada para todas.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'O Tyne está se reconectando. Tente de novo quando você voltar a ficar online.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3272,4 +3276,8 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   @override
   String get accountsSettingDescriptionTyne =>
       'Mantenha várias contas conectadas ao mesmo tempo, no Tyne e em outras instâncias, com uma barra de contas, um seletor de contas e uma única caixa de entrada para todas.';
+
+  @override
+  String get voiceErrorGatewayReconnectingTyne =>
+      'O Tyne está se reconectando. Tente de novo quando você voltar a ficar online.';
 }

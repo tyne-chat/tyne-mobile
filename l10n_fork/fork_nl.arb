@@ -420,5 +420,6 @@
     "discardChangesConfirm": "Wijzigingen verwerpen",
     "personaDraftRestored": "Niet-opgeslagen wijzigingen teruggezet ({time}).",
     "personaDraftRestoredWithoutPictures": "Niet-opgeslagen wijzigingen teruggezet ({time}), zonder de nieuwe afbeeldingen.",
-    "accountsSettingDescriptionTyne": "Blijf met meerdere accounts tegelijk ingelogd, op Tyne en op andere instanties, met een accountbalk, een accountwisselaar en één inbox voor allemaal."
+    "accountsSettingDescriptionTyne": "Blijf met meerdere accounts tegelijk ingelogd, op Tyne en op andere instanties, met een accountbalk, een accountwisselaar en één inbox voor allemaal.",
+    "voiceErrorGatewayReconnectingTyne": "Tyne maakt opnieuw verbinding. Probeer het nog eens zodra je weer online bent."
 }
