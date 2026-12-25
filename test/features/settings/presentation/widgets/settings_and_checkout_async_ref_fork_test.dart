@@ -532,14 +532,12 @@ void main() {
       addTearDown(mountTts.dispose);
       final ValueNotifier<bool> mountSwitchCaller = ValueNotifier<bool>(true);
       addTearDown(mountSwitchCaller.dispose);
-      late BuildContext hostContext;
 
       await tester.pumpWidget(
         _shell(
           container: container,
           child: Builder(
-            builder: (BuildContext ctx) {
-              hostContext = ctx;
+            builder: (BuildContext _) {
               return Scaffold(
                 body: SingleChildScrollView(
                   child: Column(
@@ -557,11 +555,16 @@ void main() {
                             return const SizedBox.shrink();
                           }
                           return Consumer(
-                            builder: (_, WidgetRef callerRef, _) =>
-                                ElevatedButton(
+                            builder:
+                                (
+                                  BuildContext callerContext,
+                                  WidgetRef callerRef,
+                                  _,
+                                ) => ElevatedButton(
                                   onPressed: () => unawaited(
+                                    // Its own context, as the app's callers pass.
                                     confirmSwitchToStandardVoiceCall(
-                                      hostContext,
+                                      callerContext,
                                       callerRef,
                                     ),
                                   ),
