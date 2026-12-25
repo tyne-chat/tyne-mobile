@@ -1,6 +1,6 @@
 // Fork: the persona badge and the server command's chip in upstream's author line
-// (MessageAuthorLine): the name is never shortened for the badge, and the timestamp goes below the name
-// only where the two do not fit on one line without it (tyne-chat/tyne#1351).
+// (MessageAuthorLine): the name is never shortened for the badge, and the timestamp stays where it is
+// without one, beside the name (tyne-chat/tyne#1351, #1362).
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,12 +107,14 @@ void main() {
     await _pumpRow(tester, _message('A' * 80, tag: 'Host'));
     expect(find.byType(FluxerUserTag), findsNothing);
     final Rect name = tester.getRect(find.textContaining('AAAA'));
-    expect(name.right, lessThanOrEqualTo(_line(tester).right));
-    expect(tester.getRect(_timestamp).top, greaterThanOrEqualTo(name.bottom));
+    final Rect stamp = tester.getRect(_timestamp);
+    expect(name.right, lessThanOrEqualTo(stamp.left));
+    expect(stamp.top, lessThan(name.bottom));
+    expect(stamp.right, lessThanOrEqualTo(_line(tester).right));
   });
 
   messageItemTestWidgets(
-    'a tag that would push the timestamp down is left out, and the name is whole',
+    'a tag without room beside the timestamp is left out, and the name is whole',
     (WidgetTester tester) async {
       await _pumpRow(tester, _message('A', tag: 'Host'));
       final double glyph = tester.getSize(find.text('A')).width;
@@ -127,7 +129,7 @@ void main() {
   );
 
   messageItemTestWidgets(
-    'a tag beside a name that leaves the timestamp no room stays with the name',
+    'a name that leaves the timestamp no room is cut for it alone, without a tag',
     (WidgetTester tester) async {
       await _pumpRow(tester, _message('A', tag: 'Host'));
       final double glyph = tester.getSize(find.text('A')).width;
@@ -136,26 +138,37 @@ void main() {
       final String long = 'A' * ((width - stamp - 7.2) / glyph).ceil();
       await _pumpRow(tester, _message(long, tag: 'Host'));
       final Finder name = find.text(long);
-      expect(_cut(tester, name), isFalse);
+      expect(_cut(tester, name), isTrue);
+      expect(find.byType(FluxerUserTag), findsNothing);
       final Rect nameRect = tester.getRect(name);
-      final Rect tagRect = tester.getRect(find.byType(FluxerUserTag));
-      expect(tagRect.left, greaterThan(nameRect.right));
-      expect(tagRect.right, lessThanOrEqualTo(nameRect.left + width));
-      expect(
-        tester.getRect(_timestamp).top,
-        greaterThanOrEqualTo(nameRect.bottom),
-      );
+      final Rect stampRect = tester.getRect(_timestamp);
+      expect(stampRect.top, lessThan(nameRect.bottom));
+      expect(stampRect.left, moreOrLessEquals(nameRect.right + 7.2));
     },
   );
 
   // With the app's own font, at every length of a name: the badge neither moves
   // the timestamp nor shortens the name, compared with the account's own row.
-  for (final (:String label, :double textScale, :int flags)
-      in <({String label, double textScale, int flags})>[
-        (label: 'at the normal text size', textScale: 1, flags: 0),
-        (label: 'with large text', textScale: 1.4, flags: 0),
+  // A short tag as well: it still fits beside a name that a long one does not
+  // (tyne-chat/tyne#1362).
+  for (final (:String label, :String tag, :double textScale, :int flags)
+      in <({String label, String tag, double textScale, int flags})>[
+        (
+          label: 'at the normal text size',
+          tag: 'The Constellation',
+          textScale: 1,
+          flags: 0,
+        ),
+        (label: 'with a short tag', tag: 'Host', textScale: 1, flags: 0),
+        (
+          label: 'with large text',
+          tag: 'The Constellation',
+          textScale: 1.4,
+          flags: 0,
+        ),
         (
           label: 'on a silent message',
+          tag: 'The Constellation',
           textScale: 1,
           flags: MessageFlagBits.suppressNotifications,
         ),
@@ -169,29 +182,27 @@ void main() {
           'Willow-and-the-Quiet-Moonlit-Orchard-Beyond-the-Hills';
       int shown = 0;
       int leftOut = 0;
-      int wrapped = 0;
+      int cut = 0;
       for (int length = 1; length <= letters.length; length += 1) {
         final String text = letters.substring(0, length);
         final Finder name = find.text(text);
         await _pumpRow(tester, _message(text, persona: false, flags: flags));
         final double nameWidth = tester.getSize(name).width;
         final Offset stamp = tester.getTopLeft(_timestamp);
-        final bool below = stamp.dy >= _bottom(tester, name);
+        final bool nameCut = _cut(tester, name);
+        expect(stamp.dy, lessThan(_bottom(tester, name)), reason: text);
 
-        await _pumpRow(
-          tester,
-          _message(text, tag: 'The Constellation', flags: flags),
-        );
+        await _pumpRow(tester, _message(text, tag: tag, flags: flags));
         expect(tester.getSize(name).width, nameWidth, reason: text);
         expect(tester.getTopLeft(_timestamp).dy, stamp.dy, reason: text);
         final bool hasTag = find.byType(FluxerUserTag).evaluate().isNotEmpty;
         shown += hasTag ? 1 : 0;
-        leftOut += !hasTag && !below ? 1 : 0;
-        wrapped += below ? 1 : 0;
+        leftOut += !hasTag && !nameCut ? 1 : 0;
+        cut += nameCut ? 1 : 0;
       }
       expect(shown, greaterThan(0));
       expect(leftOut, greaterThan(0));
-      expect(wrapped, greaterThan(0));
+      expect(cut, greaterThan(0));
     });
   }
 
