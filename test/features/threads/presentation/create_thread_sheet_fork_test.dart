@@ -533,6 +533,96 @@ void main() {
   );
 
   testWidgets(
+    'a thread without a first message is started as the selected persona (tyne-chat/tyne#358)',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final db.FluxerDatabase database = openTestDatabase();
+      final _SlowThreadsRepository threads = _SlowThreadsRepository(database);
+      final _RecordingMessageRepository messages =
+          _RecordingMessageRepository();
+      final _FakeChatViewModel chat = _FakeChatViewModel();
+      final ProviderContainer container = ProviderContainer(
+        overrides: coreTestProviderOverrides(
+          database: database,
+          extra: [
+            blockedUserIdsProvider.overrideWithValue(const <String>{}),
+            threadsRepositoryProvider.overrideWithValue(threads),
+            messageRepositoryProvider.overrideWithValue(messages),
+            chatViewModelProvider.overrideWith(() => chat),
+            myPersonasProvider.overrideWith(_LoadedThreadPersonas.new),
+            activePersonaProvider.overrideWith(_SelectedThreadPersona.new),
+            parentThreadActorProvider(_guildId, _parentId).overrideWithValue(
+              const ThreadActor(
+                permissions:
+                    PermissionBits.viewChannel |
+                    PermissionBits.sendMessages |
+                    PermissionBits.readMessageHistory |
+                    ThreadPermissionBits.createPublicThreads |
+                    ThreadPermissionBits.sendMessagesInThreads,
+              ),
+            ),
+          ],
+        ),
+      );
+      addTearDown(container.dispose);
+      final colorTheme = buildDarkColorTheme();
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            navigatorKey: rootNavigatorKey,
+            locale: kTestLocale,
+            localizationsDelegates: fluxerLocalizationsDelegates,
+            supportedLocales: FluxerLocalizations.supportedLocales,
+            theme: buildFluxerTheme(
+              colorTheme: colorTheme,
+              textTheme: FluxerTextTheme.fromColors(colorTheme),
+              layoutTheme: FluxerLayoutTheme.scaled(),
+            ),
+            home: Scaffold(
+              body: Consumer(
+                builder: (BuildContext context, WidgetRef ref, _) => Center(
+                  child: ElevatedButton(
+                    onPressed: () =>
+                        showCreateThreadSheet(context, ref, parent: _parent),
+                    child: const Text('Open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final Finder textFields = find.byType(EditableText);
+      await tester.enterText(textFields.at(0), 'Quiet Thread');
+      await tester.pump();
+
+      await tester.tap(find.text(testL10n.threadCreate).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(threads.createCalls, 1);
+      expect(threads.startBodies.single.toJson()['persona_id'], 'p_alpha');
+
+      rootNavigatorKey.currentState!.pop();
+      await tester.pumpAndSettle();
+
+      threads.createCompleter.complete(
+        StartForumThreadResponse.fromJson(_createdThreadJson()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(messages.sentMessages, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'switching accounts while CreateThreadSheet awaits _create skips DB writes and starter sendMessage (F-296)',
     (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -711,6 +801,17 @@ class _DelayedChannelStateThreadPersona extends ActivePersonaNotifier {
       _stateGate.complete();
     }
   }
+}
+
+class _SelectedThreadPersona extends ActivePersonaNotifier {
+  @override
+  ActivePersonaState build() => const ActivePersonaState(
+    scope: PersonaScope.channel,
+    channelPersonaIds: <String, String>{_parentId: 'p_alpha'},
+  );
+
+  @override
+  bool get channelStatesLoaded => true;
 }
 
 class _MutableThreadUserId extends CurrentUserId {
