@@ -469,6 +469,9 @@ class ForkLocalizationsSl extends ForkLocalizations {
       'Vsak kanal ohrani svojo persono. V novih kanalih sprva pišete v imenu svojega računa.';
 
   @override
+  String get personaActiveForChannel => 'Aktivna persona za ta kanal';
+
+  @override
   String get personaPickerChannelOnly => 'Samo za ta kanal';
 
   @override

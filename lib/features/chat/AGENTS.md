@@ -181,6 +181,9 @@ stay mounted (tyne-chat/tyne#942, tyne-chat/tyne#943).
   list never loaded, goes out at once as before. A leading `\` with a persona selected sends as the
   account without waiting. Forwards and Shift-drops are held without the action. The pill stays
   while the list is missing (`watchPersonaPillVisible`), so the selection can be changed back.
+- **The # on the persona pill's corner** (tyne-chat/tyne#1355), as on the web, shows while personas are
+  kept per channel, also in the new thread and new post sheets. It is cut out of the avatar in the
+  colour behind the pill, so a pill placed on another background passes its `surfaceColor`.
 - **Forwards** (the Forward sheet, tyne-chat/tyne#817): `forwardMessage` runs `resolveSheetForward` once
   per forward, with the sheet's pick or, without one, what the sheet shows (`defaultForwardAs`: the
   persona selected where the forward started, else the account). A tag in the comment decides for the

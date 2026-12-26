@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "Iisang persona para sa lahat ng channel.",
     "personaScopeChannel": "Sa bawat channel",
     "personaScopeChannelDescription": "May sariling persona ang bawat channel. Nagsisimula ang mga bagong channel bilang iyong account.",
+    "personaActiveForChannel": "Aktibong persona para sa channel na ito",
     "personaPickerChannelOnly": "Para sa channel na ito lang",
     "personaProfilePrivate": "Pribado ang profile ng personang ito.",
     "imageFileTooLargeMaxSize": "Masyadong malaki ang file ng larawan. Pumili ng file na mas maliit sa {maxSize}.",

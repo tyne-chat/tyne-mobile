@@ -134,6 +134,7 @@
     "personaScopeGlobalDescription": "jan insa wan tawa tomo toki ale.",
     "personaScopeChannel": "lon tomo toki wan wan",
     "personaScopeChannelDescription": "tomo toki ale li awen jo e jan insa ona. lon tomo toki sin la sina open kepeken lipu jan sina.",
+    "personaActiveForChannel": "jan insa toki tawa tomo toki ni",
     "personaPickerChannelOnly": "tawa tomo toki ni taso",
     "personaProfilePrivate": "lipu sona pi jan insa ni li len.",
     "imageFileTooLargeMaxSize": "lipu sitelen li suli ike. lipu li ken suli {maxSize} taso.",

@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "Jedna persona pre všetky kanály.",
     "personaScopeChannel": "V každom kanáli",
     "personaScopeChannelDescription": "Každý kanál si pamätá vlastnú personu. Nové kanály začínajú ako váš účet.",
+    "personaActiveForChannel": "Aktívna persona pre tento kanál",
     "personaPickerChannelOnly": "Len pre tento kanál",
     "personaProfilePrivate": "Profil tejto persony je súkromný.",
     "imageFileTooLargeMaxSize": "Obrázok je príliš veľký. Vyberte súbor menší ako {maxSize}.",

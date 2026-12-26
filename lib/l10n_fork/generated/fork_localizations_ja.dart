@@ -456,6 +456,9 @@ class ForkLocalizationsJa extends ForkLocalizations {
       '各チャンネルがそれぞれのペルソナを保持します。新しいチャンネルはアカウントから始まります。';
 
   @override
+  String get personaActiveForChannel => 'このチャンネルのアクティブなペルソナ';
+
+  @override
   String get personaPickerChannelOnly => 'このチャンネルのみ';
 
   @override
