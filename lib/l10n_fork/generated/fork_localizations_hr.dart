@@ -470,6 +470,9 @@ class ForkLocalizationsHr extends ForkLocalizations {
       'Svaki kanal zadržava svoju personu. Novi kanali počinju kao vaš račun.';
 
   @override
+  String get personaActiveForChannel => 'Aktivna persona za ovaj kanal';
+
+  @override
   String get personaPickerChannelOnly => 'Samo za ovaj kanal';
 
   @override

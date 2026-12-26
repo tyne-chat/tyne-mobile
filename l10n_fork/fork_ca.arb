@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "Una persona per a tots els canals.",
     "personaScopeChannel": "A cada canal",
     "personaScopeChannelDescription": "Cada canal recorda la seva persona. Els canals nous comencen amb el teu compte.",
+    "personaActiveForChannel": "Persona activa per a aquest canal",
     "personaPickerChannelOnly": "Només per a aquest canal",
     "personaProfilePrivate": "El perfil d’aquesta persona és privat.",
     "imageFileTooLargeMaxSize": "El fitxer d’imatge és massa gran. Tria un fitxer de menys de {maxSize}.",

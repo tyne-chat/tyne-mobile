@@ -470,6 +470,9 @@ class ForkLocalizationsArt extends ForkLocalizations {
       'tomo toki ale li awen jo e jan insa ona. lon tomo toki sin la sina open kepeken lipu jan sina.';
 
   @override
+  String get personaActiveForChannel => 'jan insa toki tawa tomo toki ni';
+
+  @override
   String get personaPickerChannelOnly => 'tawa tomo toki ni taso';
 
   @override

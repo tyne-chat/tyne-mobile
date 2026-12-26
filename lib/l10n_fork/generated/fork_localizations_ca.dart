@@ -472,6 +472,9 @@ class ForkLocalizationsCa extends ForkLocalizations {
       'Cada canal recorda la seva persona. Els canals nous comencen amb el teu compte.';
 
   @override
+  String get personaActiveForChannel => 'Persona activa per a aquest canal';
+
+  @override
   String get personaPickerChannelOnly => 'Només per a aquest canal';
 
   @override

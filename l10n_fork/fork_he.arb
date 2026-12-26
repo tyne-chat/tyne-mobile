@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "פרסונה אחת לכל הערוצים.",
     "personaScopeChannel": "בכל ערוץ",
     "personaScopeChannelDescription": "כל ערוץ שומר על הפרסונה שלו. ערוצים חדשים מתחילים כחשבון שלכם.",
+    "personaActiveForChannel": "הפרסונה הפעילה לערוץ הזה",
     "personaPickerChannelOnly": "רק לערוץ הזה",
     "personaProfilePrivate": "הפרופיל של הפרסונה הזו פרטי.",
     "imageFileTooLargeMaxSize": "קובץ התמונה גדול מדי. בחר קובץ שגודלו קטן מ-{maxSize}.",

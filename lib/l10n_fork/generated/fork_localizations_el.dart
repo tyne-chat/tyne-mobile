@@ -472,6 +472,9 @@ class ForkLocalizationsEl extends ForkLocalizations {
       'Κάθε κανάλι κρατά τη δική του persona. Τα νέα κανάλια ξεκινούν με τον λογαριασμό σας.';
 
   @override
+  String get personaActiveForChannel => 'Ενεργή persona για αυτό το κανάλι';
+
+  @override
   String get personaPickerChannelOnly => 'Μόνο για αυτό το κανάλι';
 
   @override

@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "Én persona for alle kanaler.",
     "personaScopeChannel": "I hver kanal",
     "personaScopeChannelDescription": "Hver kanal beholder sin egen persona. Nye kanaler starter som din konto.",
+    "personaActiveForChannel": "Aktiv persona for denne kanal",
     "personaPickerChannelOnly": "Kun for denne kanal",
     "personaProfilePrivate": "Denne personas profil er privat.",
     "imageFileTooLargeMaxSize": "Billedfilen er for stor. Vælg venligst en fil, der er mindre end {maxSize}.",

@@ -467,6 +467,9 @@ class ForkLocalizationsBn extends ForkLocalizations {
       'প্রতিটি চ্যানেল নিজের পারসোনা মনে রাখে। নতুন চ্যানেল শুরু হয় আপনার অ্যাকাউন্ট দিয়ে।';
 
   @override
+  String get personaActiveForChannel => 'এই চ্যানেলের সক্রিয় পারসোনা';
+
+  @override
   String get personaPickerChannelOnly => 'শুধু এই চ্যানেলের জন্য';
 
   @override

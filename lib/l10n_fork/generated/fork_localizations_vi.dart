@@ -467,6 +467,9 @@ class ForkLocalizationsVi extends ForkLocalizations {
       'Mỗi kênh giữ persona riêng của mình. Kênh mới bắt đầu bằng tài khoản của bạn.';
 
   @override
+  String get personaActiveForChannel => 'Persona đang hoạt động cho kênh này';
+
+  @override
   String get personaPickerChannelOnly => 'Chỉ cho kênh này';
 
   @override

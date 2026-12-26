@@ -472,6 +472,9 @@ class ForkLocalizationsIt extends ForkLocalizations {
       'Ogni canale mantiene la propria persona. I nuovi canali partono con il tuo account.';
 
   @override
+  String get personaActiveForChannel => 'Persona attiva per questo canale';
+
+  @override
   String get personaPickerChannelOnly => 'Solo per questo canale';
 
   @override

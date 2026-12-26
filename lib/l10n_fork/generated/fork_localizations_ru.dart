@@ -470,6 +470,9 @@ class ForkLocalizationsRu extends ForkLocalizations {
       'Каждый канал хранит свою персону. Новые каналы начинаются с вашего аккаунта.';
 
   @override
+  String get personaActiveForChannel => 'Активная персона для этого канала';
+
+  @override
   String get personaPickerChannelOnly => 'Только для этого канала';
 
   @override

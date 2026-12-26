@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "Një personë për të gjitha kanalet.",
     "personaScopeChannel": "Në çdo kanal",
     "personaScopeChannelDescription": "Çdo kanal mban personën e vet. Kanalet e reja nisin me llogarinë tënde.",
+    "personaActiveForChannel": "Persona aktive për këtë kanal",
     "personaPickerChannelOnly": "Vetëm për këtë kanal",
     "personaProfilePrivate": "Profili i kësaj persone është privat.",
     "imageFileTooLargeMaxSize": "Skedari i imazhit është shumë i madh. Zgjidh një skedar më të vogël se {maxSize}.",

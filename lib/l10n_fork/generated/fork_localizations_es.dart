@@ -475,6 +475,9 @@ class ForkLocalizationsEs extends ForkLocalizations {
       'Cada canal conserva su propia persona. Los canales nuevos empiezan como tu cuenta.';
 
   @override
+  String get personaActiveForChannel => 'Persona activa para este canal';
+
+  @override
   String get personaPickerChannelOnly => 'Solo para este canal';
 
   @override
@@ -2109,6 +2112,9 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   @override
   String get personaScopeChannelDescription =>
       'Cada canal conserva su propia persona. Los canales nuevos empiezan como tu cuenta.';
+
+  @override
+  String get personaActiveForChannel => 'Persona activa para este canal';
 
   @override
   String get personaPickerChannelOnly => 'Solo para este canal';

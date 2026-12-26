@@ -473,6 +473,10 @@ class ForkLocalizationsFil extends ForkLocalizations {
       'May sariling persona ang bawat channel. Nagsisimula ang mga bagong channel bilang iyong account.';
 
   @override
+  String get personaActiveForChannel =>
+      'Aktibong persona para sa channel na ito';
+
+  @override
   String get personaPickerChannelOnly => 'Para sa channel na ito lang';
 
   @override

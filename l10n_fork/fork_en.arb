@@ -631,6 +631,10 @@
     "@personaScopeChannelDescription": {
         "description": "Helper text for the In each channel option of the persona scope setting."
     },
+    "personaActiveForChannel": "Active persona for this channel",
+    "@personaActiveForChannel": {
+        "description": "What the small # on the corner of the persona button in the message box means, shown on a long press while each channel keeps its own persona."
+    },
     "personaPickerChannelOnly": "Only for this channel",
     "@personaPickerChannelOnly": {
         "description": "Note in the persona picker when personas are remembered per channel: the persona picked is used in the current channel only."

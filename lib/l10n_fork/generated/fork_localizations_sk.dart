@@ -472,6 +472,9 @@ class ForkLocalizationsSk extends ForkLocalizations {
       'Každý kanál si pamätá vlastnú personu. Nové kanály začínajú ako váš účet.';
 
   @override
+  String get personaActiveForChannel => 'Aktívna persona pre tento kanál';
+
+  @override
   String get personaPickerChannelOnly => 'Len pre tento kanál';
 
   @override

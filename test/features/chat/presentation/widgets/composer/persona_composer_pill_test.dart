@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/persona_composer_pill.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/persona_sending_as_row.dart';
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_settings.dart';
@@ -62,15 +63,26 @@ class _LoadingMyPersonasNotifier extends MyPersonasNotifier {
 }
 
 class _FakeActivePersonaNotifier extends ActivePersonaNotifier {
-  _FakeActivePersonaNotifier({this.initialLatchedId});
+  _FakeActivePersonaNotifier({
+    this.initialLatchedId,
+    this.scope = PersonaScope.global,
+    this.channelPersonaIds = const <String, String>{},
+  });
 
   final String? initialLatchedId;
+  final PersonaScope scope;
+  final Map<String, String> channelPersonaIds;
 
   @override
   ActivePersonaState build() => ActivePersonaState(
     isLatched: initialLatchedId != null,
     activePersonaId: initialLatchedId,
+    scope: scope,
+    channelPersonaIds: channelPersonaIds,
   );
+
+  /// The setting changed, here or on another device.
+  void switchScope(PersonaScope next) => state = state.copyWith(scope: next);
 }
 
 class _FakePersonaSettingsNotifier extends PersonaSettingsNotifier {
@@ -124,8 +136,15 @@ void main() {
     bool listLoaded = true,
     bool hadPersonas = true,
     KnownPersona? knownLatched,
+    PersonaScope scope = PersonaScope.global,
+    Map<String, String> channelPersonaIds = const <String, String>{},
+    String? channelId,
+    String? personaChannelId,
+    Widget? child,
+    Locale locale = const Locale('en'),
   }) {
     return pumpFluxerApp(
+      locale: locale,
       overrides: [
         userSettingsViewModelProvider.overrideWith(_FakeUserSettings.new),
         if (listLoaded)
@@ -141,16 +160,24 @@ void main() {
             latchedPersonaId,
           ).overrideWith((ref) => Stream<KnownPersona?>.value(knownLatched)),
         activePersonaProvider.overrideWith(
-          () => _FakeActivePersonaNotifier(initialLatchedId: latchedPersonaId),
+          () => _FakeActivePersonaNotifier(
+            initialLatchedId: latchedPersonaId,
+            scope: scope,
+            channelPersonaIds: channelPersonaIds,
+          ),
         ),
         personaSettingsProvider.overrideWith(_FakePersonaSettingsNotifier.new),
       ],
       child: Scaffold(
         body: Center(
-          child: PersonaComposerPill(
-            text: text,
-            hasAttachments: hasAttachments,
-          ),
+          child:
+              child ??
+              PersonaComposerPill(
+                text: text,
+                hasAttachments: hasAttachments,
+                channelId: channelId,
+                personaChannelId: personaChannelId,
+              ),
         ),
       ),
     );
@@ -336,6 +363,123 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(Tooltip), findsNothing);
+    });
+
+    // tyne-chat/tyne#1355: the setting can change unnoticed, so the pill shows
+    // it where people write.
+    group('the # of "In each channel"', () {
+      final Finder mark = find.byIcon(PhosphorIconsBold.hash);
+
+      testWidgets('comes and goes with the setting', (tester) async {
+        await tester.pumpWidget(
+          buildTestBed(
+            personas: allPersonas,
+            channelId: 'c1',
+            scope: PersonaScope.channel,
+            channelPersonaIds: const <String, String>{'c1': 'p_alpha'},
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(mark, findsOneWidget);
+        expect(
+          tester.widget<Tooltip>(find.byType(Tooltip)).message,
+          'Sending as Alpha Alter (Latched)\nActive persona for this channel',
+        );
+
+        final ProviderContainer container = ProviderScope.containerOf(
+          tester.element(find.byType(PersonaComposerPill)),
+        );
+        (container.read(activePersonaProvider.notifier)
+                as _FakeActivePersonaNotifier)
+            .switchScope(PersonaScope.global);
+        await tester.pumpAndSettle();
+
+        expect(mark, findsNothing);
+        expect(
+          tester.widget<Tooltip>(find.byType(Tooltip)).message,
+          'Sending as @tester',
+        );
+      });
+
+      testWidgets('is there for a channel that uses the account itself', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildTestBed(
+            personas: allPersonas,
+            channelId: 'c1',
+            scope: PersonaScope.channel,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(mark, findsOneWidget);
+      });
+
+      testWidgets('is not there with one persona for every channel', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildTestBed(
+            personas: allPersonas,
+            channelId: 'c1',
+            latchedPersonaId: 'p_alpha',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(mark, findsNothing);
+      });
+
+      testWidgets('is in the "Sending as" row of a new thread or post', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildTestBed(
+            personas: allPersonas,
+            scope: PersonaScope.channel,
+            channelPersonaIds: const <String, String>{'parent': 'p_beta'},
+            child: const PersonaSendingAsRow(
+              text: '',
+              personaChannelId: 'parent',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Sending as Beta Alter'), findsOneWidget);
+        expect(mark, findsOneWidget);
+      });
+
+      testWidgets('sits on the corner the text runs towards and leaves the '
+          "pill's size alone", (tester) async {
+        for (final Locale locale in const <Locale>[
+          Locale('en'),
+          Locale('ar'),
+        ]) {
+          await tester.pumpWidget(
+            buildTestBed(
+              personas: allPersonas,
+              channelId: 'c1',
+              scope: PersonaScope.channel,
+              locale: locale,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final Rect pill = tester.getRect(find.byType(PersonaComposerPill));
+          final Offset center = tester.getCenter(mark);
+          expect(pill.size, const Size(34, 34));
+          expect(center.dy, lessThan(pill.center.dy));
+          expect(
+            center.dx,
+            locale.languageCode == 'ar'
+                ? lessThan(pill.center.dx)
+                : greaterThan(pill.center.dx),
+          );
+        }
+      });
     });
   });
 }

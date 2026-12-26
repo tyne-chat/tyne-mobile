@@ -470,6 +470,9 @@ class ForkLocalizationsFi extends ForkLocalizations {
       'Jokainen kanava säilyttää oman persoonansa. Uudet kanavat alkavat tilinäsi.';
 
   @override
+  String get personaActiveForChannel => 'Tämän kanavan aktiivinen persoona';
+
+  @override
   String get personaPickerChannelOnly => 'Vain tälle kanavalle';
 
   @override

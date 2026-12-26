@@ -466,6 +466,9 @@ class ForkLocalizationsTh extends ForkLocalizations {
       'แต่ละช่องเก็บ Persona ของตัวเอง ช่องใหม่จะเริ่มต้นเป็นบัญชีของคุณ';
 
   @override
+  String get personaActiveForChannel => 'Persona ที่ใช้งานอยู่สำหรับช่องนี้';
+
+  @override
   String get personaPickerChannelOnly => 'เฉพาะช่องนี้';
 
   @override

@@ -467,6 +467,9 @@ class ForkLocalizationsHi extends ForkLocalizations {
       'हर चैनल अपना परसोना रखता है। नए चैनल आपके अकाउंट से शुरू होते हैं।';
 
   @override
+  String get personaActiveForChannel => 'इस चैनल के लिए सक्रिय परसोना';
+
+  @override
   String get personaPickerChannelOnly => 'केवल इस चैनल के लिए';
 
   @override

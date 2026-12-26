@@ -97,6 +97,7 @@ class PersonaSendingAsRow extends ConsumerWidget {
                   text: text,
                   hasAttachments: hasAttachments,
                   personaChannelId: personaChannelId,
+                  surfaceColor: context.colors.backgroundSecondaryAlt,
                 ),
               ),
               SizedBox(width: context.layout.s2),

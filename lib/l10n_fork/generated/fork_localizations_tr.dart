@@ -470,6 +470,9 @@ class ForkLocalizationsTr extends ForkLocalizations {
       'Her kanal kendi personasını korur. Yeni kanallar hesabınla başlar.';
 
   @override
+  String get personaActiveForChannel => 'Bu kanal için etkin persona';
+
+  @override
   String get personaPickerChannelOnly => 'Yalnızca bu kanal için';
 
   @override
