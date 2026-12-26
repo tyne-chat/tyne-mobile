@@ -16,6 +16,7 @@ import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
 import 'accessibility.pb.dart' as $0;
+import 'fork_emoji_pins.pb.dart' as $2;
 import 'pickers.pb.dart' as $1;
 import 'preferences.pbenum.dart';
 
@@ -66,6 +67,7 @@ class SyncedPreferences extends $pb.GeneratedMessage {
     AnnouncementPromptsState? announcementPrompts,
     DoubleTapAction? doubleTapAction,
     SwipeAction? swipeRightToLeftAction,
+    $2.EmojiPinsState? emojiPins,
   }) {
     final result = SyncedPreferences._();
     if (accessibility != null) result.accessibility = accessibility;
@@ -117,6 +119,7 @@ class SyncedPreferences extends $pb.GeneratedMessage {
     if (doubleTapAction != null) result.doubleTapAction = doubleTapAction;
     if (swipeRightToLeftAction != null)
       result.swipeRightToLeftAction = swipeRightToLeftAction;
+    if (emojiPins != null) result.emojiPins = emojiPins;
     return result;
   }
 
@@ -223,6 +226,8 @@ class SyncedPreferences extends $pb.GeneratedMessage {
         enumValues: DoubleTapAction.values)
     ..aE<SwipeAction>(118, _omitFieldNames ? '' : 'swipeRightToLeftAction',
         enumValues: SwipeAction.values)
+    ..aOM<$2.EmojiPinsState>(2200, _omitFieldNames ? '' : 'emojiPins',
+        subBuilder: $2.EmojiPinsState.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -480,6 +485,7 @@ class SyncedPreferences extends $pb.GeneratedMessage {
   @$pb.TagNumber(81)
   LocalUserSpamOverrides ensureLocalSpamOverrides() => $_ensure(20);
 
+  /// Fork: optional, so that a missing value reads as on (tyne-chat/tyne#535). Same wire format.
   @$pb.TagNumber(82)
   $core.bool get sanitizeUrls => $_getBF(21);
   @$pb.TagNumber(82)
@@ -696,6 +702,20 @@ class SyncedPreferences extends $pb.GeneratedMessage {
   $core.bool hasSwipeRightToLeftAction() => $_has(40);
   @$pb.TagNumber(118)
   void clearSwipeRightToLeftAction() => $_clearField(118);
+
+  /// Fork fields. The fork numbers its own fields from 2200 up, in this block; never give a
+  /// fork field the next number after upstream's last one (`accessibility.proto` says why), and
+  /// never one of 120 to 125, which the fork once used (`RetiredSyncedPreferenceFields.ts`).
+  @$pb.TagNumber(2200)
+  $2.EmojiPinsState get emojiPins => $_getN(41);
+  @$pb.TagNumber(2200)
+  set emojiPins($2.EmojiPinsState value) => $_setField(2200, value);
+  @$pb.TagNumber(2200)
+  $core.bool hasEmojiPins() => $_has(41);
+  @$pb.TagNumber(2200)
+  void clearEmojiPins() => $_clearField(2200);
+  @$pb.TagNumber(2200)
+  $2.EmojiPinsState ensureEmojiPins() => $_ensure(41);
 }
 
 class SpellcheckSettings extends $pb.GeneratedMessage {
@@ -3128,6 +3148,7 @@ class KeybindCombo extends $pb.GeneratedMessage {
     $core.bool? bothSides,
     $core.int? mouseButton,
     $core.int? gamepadButton,
+    $core.Iterable<$core.String>? chord,
   }) {
     final result = KeybindCombo._();
     if (key != null) result.key = key;
@@ -3143,6 +3164,7 @@ class KeybindCombo extends $pb.GeneratedMessage {
     if (bothSides != null) result.bothSides = bothSides;
     if (mouseButton != null) result.mouseButton = mouseButton;
     if (gamepadButton != null) result.gamepadButton = gamepadButton;
+    if (chord != null) result.chord.addAll(chord);
     return result;
   }
 
@@ -3175,6 +3197,7 @@ class KeybindCombo extends $pb.GeneratedMessage {
         fieldType: $pb.PbFieldType.OU3)
     ..aI(13, _omitFieldNames ? '' : 'gamepadButton',
         fieldType: $pb.PbFieldType.OU3)
+    ..pPS(14, _omitFieldNames ? '' : 'chord')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3315,6 +3338,9 @@ class KeybindCombo extends $pb.GeneratedMessage {
   $core.bool hasGamepadButton() => $_has(12);
   @$pb.TagNumber(13)
   void clearGamepadButton() => $_clearField(13);
+
+  @$pb.TagNumber(14)
+  $pb.PbList<$core.String> get chord => $_getList(13);
 }
 
 class ChannelFrecencyEntry extends $pb.GeneratedMessage {
