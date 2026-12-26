@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "সব চ্যানেলের জন্য একটিই পারসোনা।",
     "personaScopeChannel": "প্রতিটি চ্যানেলে",
     "personaScopeChannelDescription": "প্রতিটি চ্যানেল নিজের পারসোনা মনে রাখে। নতুন চ্যানেল শুরু হয় আপনার অ্যাকাউন্ট দিয়ে।",
+    "personaActiveForChannel": "এই চ্যানেলের সক্রিয় পারসোনা",
     "personaPickerChannelOnly": "শুধু এই চ্যানেলের জন্য",
     "personaProfilePrivate": "এই পারসোনার প্রোফাইল ব্যক্তিগত।",
     "imageFileTooLargeMaxSize": "ছবির ফাইলটি অনেক বড়। {maxSize}-এর চেয়ে ছোট একটি ফাইল বেছে নিন।",

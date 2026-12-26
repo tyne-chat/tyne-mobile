@@ -471,6 +471,9 @@ class ForkLocalizationsBe extends ForkLocalizations {
       'Кожны канал захоўвае сваю персону. У новых каналах вы спачатку пішаце ад імя ўліковага запісу.';
 
   @override
+  String get personaActiveForChannel => 'Актыўная персона для гэтага канала';
+
+  @override
   String get personaPickerChannelOnly => 'Толькі для гэтага канала';
 
   @override

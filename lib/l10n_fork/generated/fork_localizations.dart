@@ -980,6 +980,12 @@ abstract class ForkLocalizations {
   /// **'Each channel keeps its own persona. New channels start as your account.'**
   String get personaScopeChannelDescription;
 
+  /// What the small # on the corner of the persona button in the message box means, shown on a long press while each channel keeps its own persona.
+  ///
+  /// In en, this message translates to:
+  /// **'Active persona for this channel'**
+  String get personaActiveForChannel;
+
   /// Note in the persona picker when personas are remembered per channel: the persona picked is used in the current channel only.
   ///
   /// In en, this message translates to:

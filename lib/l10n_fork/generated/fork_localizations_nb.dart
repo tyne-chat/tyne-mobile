@@ -471,6 +471,9 @@ class ForkLocalizationsNb extends ForkLocalizations {
       'Hver kanal beholder sin egen persona. Nye kanaler starter som kontoen din.';
 
   @override
+  String get personaActiveForChannel => 'Aktiv persona for denne kanalen';
+
+  @override
   String get personaPickerChannelOnly => 'Bare for denne kanalen';
 
   @override

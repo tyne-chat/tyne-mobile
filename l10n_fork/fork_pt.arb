@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "Uma persona para todos os canais.",
     "personaScopeChannel": "Em cada canal",
     "personaScopeChannelDescription": "Cada canal mantém a sua própria persona. Os canais novos começam como a tua conta.",
+    "personaActiveForChannel": "Persona ativa para este canal",
     "personaPickerChannelOnly": "Apenas para este canal",
     "personaProfilePrivate": "O perfil desta persona é privado.",
     "imageFileTooLargeMaxSize": "O ficheiro de imagem é demasiado grande. Escolhe um ficheiro com menos de {maxSize}.",

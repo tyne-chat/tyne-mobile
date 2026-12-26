@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "Ena persona za vse kanale.",
     "personaScopeChannel": "V vsakem kanalu",
     "personaScopeChannelDescription": "Vsak kanal ohrani svojo persono. V novih kanalih sprva pišete v imenu svojega računa.",
+    "personaActiveForChannel": "Aktivna persona za ta kanal",
     "personaPickerChannelOnly": "Samo za ta kanal",
     "personaProfilePrivate": "Profil te persone je zaseben.",
     "imageFileTooLargeMaxSize": "Slikovna datoteka je prevelika. Izberite datoteko, manjšo od {maxSize}.",

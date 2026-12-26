@@ -471,6 +471,9 @@ class ForkLocalizationsHu extends ForkLocalizations {
       'Minden csatorna megtartja a saját personáját. Az új csatornák a fiókoddal indulnak.';
 
   @override
+  String get personaActiveForChannel => 'Aktív persona ehhez a csatornához';
+
+  @override
   String get personaPickerChannelOnly => 'Csak ehhez a csatornához';
 
   @override
