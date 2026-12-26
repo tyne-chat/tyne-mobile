@@ -450,6 +450,9 @@ class ForkLocalizationsZh extends ForkLocalizations {
   String get personaScopeChannelDescription => '每个频道保留各自的人格。新频道以你的账户开始。';
 
   @override
+  String get personaActiveForChannel => '此频道的活跃人格';
+
+  @override
   String get personaPickerChannelOnly => '仅限此频道';
 
   @override
@@ -1999,6 +2002,9 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
 
   @override
   String get personaScopeChannelDescription => '每個頻道保留各自的人格。新頻道以你的帳號開始。';
+
+  @override
+  String get personaActiveForChannel => '此頻道使用中的人格';
 
   @override
   String get personaPickerChannelOnly => '僅限此頻道';

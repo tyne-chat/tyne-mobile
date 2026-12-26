@@ -466,6 +466,9 @@ class ForkLocalizationsEn extends ForkLocalizations {
       'Each channel keeps its own persona. New channels start as your account.';
 
   @override
+  String get personaActiveForChannel => 'Active persona for this channel';
+
+  @override
   String get personaPickerChannelOnly => 'Only for this channel';
 
   @override
@@ -2078,6 +2081,9 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
       'Each channel keeps its own persona. New channels start as your account.';
 
   @override
+  String get personaActiveForChannel => 'Active persona for this channel';
+
+  @override
   String get personaPickerChannelOnly => 'Only for this channel';
 
   @override
@@ -3688,6 +3694,9 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   @override
   String get personaScopeChannelDescription =>
       'Each channel keeps its own persona. New channels start as your account.';
+
+  @override
+  String get personaActiveForChannel => 'Active persona for this channel';
 
   @override
   String get personaPickerChannelOnly => 'Only for this channel';

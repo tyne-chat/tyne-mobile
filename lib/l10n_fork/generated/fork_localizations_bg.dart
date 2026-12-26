@@ -473,6 +473,9 @@ class ForkLocalizationsBg extends ForkLocalizations {
       'Всеки канал пази своя персона. Новите канали започват с вашия акаунт.';
 
   @override
+  String get personaActiveForChannel => 'Активна персона за този канал';
+
+  @override
   String get personaPickerChannelOnly => 'Само за този канал';
 
   @override

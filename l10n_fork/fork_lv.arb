@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "Viena persona visiem kanāliem.",
     "personaScopeChannel": "Katrā kanālā",
     "personaScopeChannelDescription": "Katrā kanālā tiek paturēta sava persona. Jaunos kanālos sākumā tiek izmantots jūsu konts.",
+    "personaActiveForChannel": "Aktīvā persona šim kanālam",
     "personaPickerChannelOnly": "Tikai šim kanālam",
     "personaProfilePrivate": "Šīs personas profils ir privāts.",
     "imageFileTooLargeMaxSize": "Attēla fails ir pārāk liels. Izvēlieties failu, kas mazāks par {maxSize}.",

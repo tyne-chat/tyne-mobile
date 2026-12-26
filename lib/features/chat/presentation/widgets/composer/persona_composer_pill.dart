@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/persona_picker_sheet.dart';
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
@@ -16,6 +17,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class PersonaComposerPill extends ConsumerWidget {
   const PersonaComposerPill({
@@ -23,6 +25,7 @@ class PersonaComposerPill extends ConsumerWidget {
     this.hasAttachments = false,
     this.channelId,
     this.personaChannelId,
+    this.surfaceColor,
     super.key,
   });
 
@@ -37,6 +40,10 @@ class PersonaComposerPill extends ConsumerWidget {
   /// is not [channelId]: the channel a new thread or post is opened from.
   final String? personaChannelId;
 
+  /// What the pill sits on, which the channel mark is cut out of the avatar
+  /// with. The message bar's own colour when left out.
+  final Color? surfaceColor;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final personasAsync = ref.watch(myPersonasProvider);
@@ -44,6 +51,9 @@ class PersonaComposerPill extends ConsumerWidget {
     final activeState = ref.watch(activePersonaProvider);
     final String? selectionChannelId = personaChannelId ?? channelId;
     final String? latchedId = activeState.latchedIdFor(selectionChannelId);
+    final bool isPerChannel =
+        activeState.scope == PersonaScope.channel &&
+        (selectionChannelId?.isNotEmpty ?? false);
 
     if (!watchPersonaPillVisible(ref)) {
       return const SizedBox.shrink();
@@ -95,7 +105,11 @@ class PersonaComposerPill extends ConsumerWidget {
         : l10n.fork.personaSendingAsRoot(userSettings.username);
 
     return Tooltip(
-      message: tooltip,
+      // The web says what the mark means when it is hovered. There is no
+      // hovering on a phone, so a long press says both.
+      message: isPerChannel
+          ? '$tooltip\n${l10n.fork.personaActiveForChannel}'
+          : tooltip,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
@@ -112,29 +126,67 @@ class PersonaComposerPill extends ConsumerWidget {
           width: 34,
           height: 34,
           alignment: Alignment.center,
-          // The avatar alone, whether the persona is latched, matched by its
-          // tag or the account itself: no ring and no badge
+          // The same avatar whether the persona is latched, matched by its
+          // tag or the account itself: no ring and no badge for that
           // (tyne-chat/tyne#626). The border stays, transparent, so the avatar
           // keeps its size.
-          child: Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.transparent, width: 1.2),
-            ),
-            child: ClipOval(
-              child: FluxerAvatar.user(
-                userId: userSettings.userId,
-                imageUrl: avatarUrl,
-                fallbackText: fallbackName,
-                avatarColor: avatarColor,
-                size: 28,
-                showStatus: false,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.transparent, width: 1.2),
+                ),
+                child: ClipOval(
+                  child: FluxerAvatar.user(
+                    userId: userSettings.userId,
+                    imageUrl: avatarUrl,
+                    fallbackText: fallbackName,
+                    avatarColor: avatarColor,
+                    size: 28,
+                    showStatus: false,
+                  ),
+                ),
               ),
-            ),
+              if (isPerChannel)
+                PositionedDirectional(
+                  top: -6,
+                  end: -6,
+                  child: _ChannelMark(
+                    surfaceColor:
+                        surfaceColor ?? context.colors.backgroundTextarea,
+                  ),
+                ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The # of a channel on the avatar's corner while "Persona applies to" is "In
+/// each channel", as on the web: a switch to "Everywhere" takes it away, so an
+/// unintended one is seen where people write (tyne-chat/tyne#1355).
+class _ChannelMark extends StatelessWidget {
+  const _ChannelMark({required this.surfaceColor});
+
+  final Color surfaceColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 14,
+      height: 14,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: surfaceColor),
+      child: PhosphorIcon(
+        PhosphorIconsBold.hash,
+        size: 10,
+        color: context.colors.textPrimaryMuted,
       ),
     );
   }

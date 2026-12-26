@@ -468,6 +468,9 @@ class ForkLocalizationsLv extends ForkLocalizations {
       'Katrā kanālā tiek paturēta sava persona. Jaunos kanālos sākumā tiek izmantots jūsu konts.';
 
   @override
+  String get personaActiveForChannel => 'Aktīvā persona šim kanālam';
+
+  @override
   String get personaPickerChannelOnly => 'Tikai šim kanālam';
 
   @override

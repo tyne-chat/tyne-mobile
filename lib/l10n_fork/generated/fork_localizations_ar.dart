@@ -465,6 +465,9 @@ class ForkLocalizationsAr extends ForkLocalizations {
       'كل قناة تحتفظ بشخصيتها الخاصة. القنوات الجديدة تبدأ بحسابك.';
 
   @override
+  String get personaActiveForChannel => 'الشخصية النشطة لهذه القناة';
+
+  @override
   String get personaPickerChannelOnly => 'لهذه القناة فقط';
 
   @override
