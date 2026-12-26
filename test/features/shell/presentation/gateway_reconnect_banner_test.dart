@@ -13,6 +13,10 @@ import 'package:riverpod/src/framework.dart' show Override;
 import '../../../helpers/pump_fluxer_app.dart';
 import '../../../helpers/test_l10n.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 class _RetryCountingGatewayConnection extends GatewayConnection {
   _RetryCountingGatewayConnection() : super(token: 'test', dio: Dio());
 
@@ -152,6 +156,7 @@ void main() {
         .read(gatewayDeviceOfflineProvider.notifier)
         .setOffline(value: true);
     await tester.pump();
-    expect(find.text(testL10n.gatewayOfflineToast), findsOneWidget);
+    // Fork: the offline message names Tyne (l10n_fork).
+    expect(find.text(testL10n.fork.gatewayOfflineToastTyne), findsOneWidget);
   });
 }
