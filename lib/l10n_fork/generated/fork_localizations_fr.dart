@@ -474,6 +474,9 @@ class ForkLocalizationsFr extends ForkLocalizations {
       'Chaque salon conserve son propre persona. Les nouveaux salons commencent avec votre compte.';
 
   @override
+  String get personaActiveForChannel => 'Persona active pour ce salon';
+
+  @override
   String get personaPickerChannelOnly => 'Uniquement pour ce salon';
 
   @override

@@ -466,6 +466,9 @@ class ForkLocalizationsHe extends ForkLocalizations {
       'כל ערוץ שומר על הפרסונה שלו. ערוצים חדשים מתחילים כחשבון שלכם.';
 
   @override
+  String get personaActiveForChannel => 'הפרסונה הפעילה לערוץ הזה';
+
+  @override
   String get personaPickerChannelOnly => 'רק לערוץ הזה';
 
   @override

@@ -470,6 +470,9 @@ class ForkLocalizationsSq extends ForkLocalizations {
       'Çdo kanal mban personën e vet. Kanalet e reja nisin me llogarinë tënde.';
 
   @override
+  String get personaActiveForChannel => 'Persona aktive për këtë kanal';
+
+  @override
   String get personaPickerChannelOnly => 'Vetëm për këtë kanal';
 
   @override

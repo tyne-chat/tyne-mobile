@@ -472,6 +472,9 @@ class ForkLocalizationsRo extends ForkLocalizations {
       'Fiecare canal își păstrează propria persona. Canalele noi pornesc cu contul tău.';
 
   @override
+  String get personaActiveForChannel => 'Persona activă pentru acest canal';
+
+  @override
   String get personaPickerChannelOnly => 'Doar pentru acest canal';
 
   @override

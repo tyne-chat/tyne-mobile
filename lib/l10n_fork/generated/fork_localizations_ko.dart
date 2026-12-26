@@ -455,6 +455,9 @@ class ForkLocalizationsKo extends ForkLocalizations {
       '각 채널이 자신의 페르소나를 유지합니다. 새 채널은 내 계정으로 시작합니다.';
 
   @override
+  String get personaActiveForChannel => '이 채널의 활성 페르소나';
+
+  @override
   String get personaPickerChannelOnly => '이 채널에서만';
 
   @override

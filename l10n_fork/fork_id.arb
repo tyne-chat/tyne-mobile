@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "Satu persona untuk semua saluran.",
     "personaScopeChannel": "Di setiap saluran",
     "personaScopeChannelDescription": "Setiap saluran menyimpan personanya sendiri. Saluran baru dimulai sebagai akunmu.",
+    "personaActiveForChannel": "Persona aktif untuk saluran ini",
     "personaPickerChannelOnly": "Hanya untuk saluran ini",
     "personaProfilePrivate": "Profil persona ini bersifat pribadi.",
     "imageFileTooLargeMaxSize": "File gambar terlalu besar. Pilih file yang ukurannya kurang dari {maxSize}.",

@@ -469,6 +469,9 @@ class ForkLocalizationsId extends ForkLocalizations {
       'Setiap saluran menyimpan personanya sendiri. Saluran baru dimulai sebagai akunmu.';
 
   @override
+  String get personaActiveForChannel => 'Persona aktif untuk saluran ini';
+
+  @override
   String get personaPickerChannelOnly => 'Hanya untuk saluran ini';
 
   @override

@@ -469,6 +469,9 @@ class ForkLocalizationsLt extends ForkLocalizations {
       'Kiekvienas kanalas išlaiko savo personą. Nauji kanalai prasideda kaip jūsų paskyra.';
 
   @override
+  String get personaActiveForChannel => 'Aktyvi persona šiam kanalui';
+
+  @override
   String get personaPickerChannelOnly => 'Tik šiam kanalui';
 
   @override
