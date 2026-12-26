@@ -58,9 +58,13 @@ and "React as…" sheets and persona mentions are in `lib/features/chat`.
 ## Matching
 
 `matchPersona`, `previewPersona` and `matchEditMessage` mirror the server repository's `PersonaMatcher.ts`.
-A change to one must be made in the other and in both test tables. Known differences: a backslash escapes
-even with nothing selected, emoji tags match their shortcode and Unicode forms, and blank text while a
-persona is selected. A persona with `auto_tag_disabled` is one whose tags are ignored; in every other
+`matchPersona` also has a model in Lean there, with proofs (`fluxer_common/js/fluxer-schema/formal/README.md`,
+tyne-chat/tyne#1385). The model writes a table of cases that both apps must match; here it is
+`test/features/profile/persona_matcher_cases.jsonl`, a copy: to change the matcher, start with the model.
+An emoji is one character however it is written (`_readCharacters`): the picker writes `:dragon:`, a keyboard
+🐉, and both must match the same tag, as on the web. Spaces around a message do not count, here and in
+`matchEditMessage`: a send trims the text, while the persona button, typing notices and signals ask with it
+as typed (tyne-chat/tyne#1395). A persona with `auto_tag_disabled` is one whose tags are ignored; in every other
 way it acts like any other persona, also when selected.
 `isUnfinishedPersonaTag` keeps typing indicators and signals quiet while a tag is half typed.
 
