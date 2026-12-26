@@ -47,8 +47,8 @@ class PersonaSendingAsRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<Persona> personas =
-        ref.watch(myPersonasProvider).asData?.value ?? const <Persona>[];
+    final List<Persona>? loaded = ref.watch(myPersonasProvider).asData?.value;
+    final List<Persona> personas = loaded ?? const <Persona>[];
     if (!watchPersonaPillVisible(ref)) {
       return const SizedBox.shrink();
     }
@@ -66,8 +66,9 @@ class PersonaSendingAsRow extends ConsumerWidget {
     );
     final Persona? persona = preview.persona;
     // Before the list loads (tyne-chat/tyne#30), the selected persona's name
-    // comes from the device's copy of it, as the pill's picture does.
-    final KnownPersona? known = persona == null && latchedId != null
+    // comes from the device's copy of it, as the pill's picture does. Once it
+    // has, no persona means the account (tyne-chat/tyne#1396).
+    final KnownPersona? known = loaded == null && latchedId != null
         ? ref.watch(knownPersonaProvider(latchedId)).asData?.value
         : null;
     final String name = persona?.name ?? known?.name ?? '@$username';

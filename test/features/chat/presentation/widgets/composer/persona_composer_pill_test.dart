@@ -297,6 +297,55 @@ void main() {
       },
     );
 
+    // A message is trimmed before it is sent, and a backslash sends it as the
+    // account. The button and the row are asked with the text as typed, and
+    // name whoever that will be (tyne-chat/tyne#1395, #1396).
+    for (final (String text, String name) in const <(String, String)>[
+      (r'\ hi', '@tester'),
+      (r' \ hi', '@tester'),
+      (r'  \\ hi', '@tester'),
+      (r' \[hi]', '@tester'),
+      (' [hi]', 'Beta Alter'),
+      ('[hi] ', 'Beta Alter'),
+      (' hi', 'Alpha Alter'),
+    ]) {
+      testWidgets('names who "$text" goes out as while a persona is selected', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildTestBed(
+            personas: allPersonas,
+            latchedPersonaId: 'p_alpha',
+            knownLatched: const KnownPersona(
+              id: 'p_alpha',
+              name: 'Alpha Alter',
+            ),
+            child: PersonaSendingAsRow(text: text),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final tooltip = tester.widget<Tooltip>(find.byType(Tooltip));
+        expect(tooltip.message, startsWith('Sending as $name'));
+        expect(find.text('Sending as $name'), findsOneWidget);
+      });
+    }
+
+    testWidgets('the row names the selected persona from the device copy while '
+        'the list has not loaded', (tester) async {
+      await tester.pumpWidget(
+        buildTestBed(
+          listLoaded: false,
+          latchedPersonaId: 'p_alpha',
+          knownLatched: const KnownPersona(id: 'p_alpha', name: 'Alpha Alter'),
+          child: const PersonaSendingAsRow(text: 'hi'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sending as Alpha Alter'), findsOneWidget);
+    });
+
     testWidgets('tapping pill opens PersonaPickerSheet', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1.0;
