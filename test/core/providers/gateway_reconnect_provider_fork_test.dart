@@ -116,6 +116,38 @@ void main() {
     },
   );
 
+  test('a connection still down on the way back to the foreground shows the '
+      'banner', () {
+    fakeAsync((FakeAsync async) {
+      final ForkTestGatewayConnection connection = ForkTestGatewayConnection();
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          gatewayConnectionProvider.overrideWithValue(connection),
+        ],
+      )..read(gatewayReconnectBannerListenerProvider);
+
+      container.read(appUiForegroundProvider.notifier).setResumed(true);
+      connection.emit(GatewayState.connected);
+      container.read(appUiForegroundProvider.notifier).setResumed(false);
+      connection.emit(GatewayState.reconnecting);
+      async.elapse(const Duration(seconds: 5));
+      expect(
+        container.read(gatewayReconnectBannerProvider),
+        GatewayReconnectBannerPhase.hidden,
+      );
+
+      container.read(appUiForegroundProvider.notifier).setResumed(true);
+      async.elapse(kReconnectBannerDelay);
+      expect(
+        container.read(gatewayReconnectBannerProvider),
+        GatewayReconnectBannerPhase.reconnecting,
+      );
+
+      container.dispose();
+      unawaited(connection.dispose());
+    });
+  });
+
   test(
     'banner hold expires if wall-clock deadline passes while backgrounded',
     () {
