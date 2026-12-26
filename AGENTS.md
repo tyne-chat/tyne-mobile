@@ -178,13 +178,16 @@ and failing responses as in `test/core/permissions/channel_effective_permissions
 
 Routine alongside every regression test: check whether a bug fix, post-mortem or audit finding has
 an AST-detectable shape (or propose a rule on the issue). Add/tighten a pass in `tool/fork_lint.dart`
-+ `tool/fork_lint/` (`safety_pass.dart`, `async_ref_pass.dart`, `string_pass.dart`; legacy
-`tool/fork_*_lint.dart` wrappers delegate to the same pipeline) reusing `DartFileIR`: verify it fires
-on the unfixed file (`git show <fix>^:<file>`), keep a reduced `tool/fork_lint/fixtures/*.dart.fixture`
-reproduction, add positive/negative/near-miss unit tests (`try`, loops, deferred closures under
-`test/tool/`, `test/l10n_fork/`), sweep `--all` (proving real siblings with failing tests,
-cataloguing verified benign upstream idioms in `tool/fork_lint_reviewed.json` with `--check-reviewed`),
-and keep enforced prose concise alongside any material static gap.
++ `tool/fork_lint/` (`safety_pass.dart`, `async_ref_pass.dart`, `string_pass.dart`) reusing
+`DartFileIR`: verify it fires on the unfixed file (`git show <fix>^:<file>`), keep a reduced
+`tool/fork_lint/fixtures/*.dart.fixture` reproduction, add positive/negative/near-miss unit tests
+(`try`, loops, deferred closures under `test/tool/`, `test/l10n_fork/`), sweep `--all` (proving real
+siblings with failing tests, cataloguing verified benign upstream idioms in
+`tool/fork_lint_reviewed.json` with `--check-reviewed`), and keep enforced prose concise alongside any
+material static gap.
+
+Look for places for formal verification as routinely, in features too, wherever the order of events
+decides (`docs/formal-verification.md` in `tyne-chat/tyne`; skip it when nothing there fits).
 
 ## Before committing
 
