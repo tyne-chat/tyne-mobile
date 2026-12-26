@@ -477,6 +477,10 @@ class EditMatchResult {
   final bool isRootAccount;
 }
 
+/// What an edit leaves of the text, and the persona it asks for, if any.
+///
+/// The same rule as `matchEditMessage` in the web app's `PersonaStore.ts`.
+/// Neither is in the Lean model of [matchPersona]: change the two together.
 EditMatchResult matchEditMessage({
   required String content,
   required List<Persona> personas,
