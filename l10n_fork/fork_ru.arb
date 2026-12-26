@@ -133,6 +133,7 @@
     "personaScopeGlobalDescription": "Одна персона для всех каналов.",
     "personaScopeChannel": "В каждом канале",
     "personaScopeChannelDescription": "Каждый канал хранит свою персону. Новые каналы начинаются с вашего аккаунта.",
+    "personaActiveForChannel": "Активная персона для этого канала",
     "personaPickerChannelOnly": "Только для этого канала",
     "personaProfilePrivate": "Профиль этой персоны приватный.",
     "imageFileTooLargeMaxSize": "Файл изображения слишком большой. Пожалуйста, выберите файл размером менее {maxSize}.",
