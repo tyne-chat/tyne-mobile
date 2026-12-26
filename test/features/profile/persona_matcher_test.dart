@@ -253,9 +253,21 @@ void main() {
       },
     );
 
-    test('returns unmatched when text is empty and no attachments', () {
-      final res = matchPersona('', personas, alice.id, hasAttachments: false);
-      expect(res.matched, isFalse);
+    // As on the web (tyne-chat/tyne#358): a selection never turns into the
+    // account by itself.
+    test('keeps the latched persona for blank text without attachments', () {
+      for (final String text in <String>['', '  ']) {
+        final res = matchPersona(
+          text,
+          personas,
+          alice.id,
+          hasAttachments: false,
+        );
+        expect(res.matched, isTrue);
+        expect(res.persona?.id, alice.id);
+        expect(res.isFromTag, isFalse);
+        expect(res.strippedContent, text);
+      }
     });
 
     test('matches tag with attachment when text is only prefix or suffix', () {
@@ -729,6 +741,18 @@ void main() {
         expect(res.shouldUpdatePersona, isFalse);
       },
     );
+
+    test('a space in front of the backslash changes nothing, as the edit is '
+        'trimmed before it is saved (tyne-chat/tyne#1395)', () {
+      final res = matchEditMessage(
+        content: r' \hello',
+        personas: personas,
+        currentPersonaId: alice.id,
+        originalContent: 'hello',
+      );
+      expect(res.finalContent, 'hello');
+      expect(res.isRootAccount, isTrue);
+    });
 
     test('root message edited without tags remains root', () {
       final res = matchEditMessage(
