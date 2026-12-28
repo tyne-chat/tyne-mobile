@@ -83,6 +83,33 @@ void main() {
     }
   }
 
+  test('a reload shows the pages it got when only the question about later '
+      'messages fails', () async {
+    final LateAnswerScene scene = await openLateAnswerChannel();
+    final String newest = scene.server.historyIds.last;
+    final String older =
+        scene.server.historyIds[scene.server.history.length - 3];
+    _reader(scene.container, atBottom: false);
+    await _settle();
+
+    scene.server
+      ..history.removeWhere(
+        (Map<String, Object?> row) => row['id'] == newest || row['id'] == older,
+      )
+      ..afterStatus = 500;
+    scene.container.read(gatewayFullRecoveryProvider.notifier).bump();
+    await _settle();
+    expect(scene.server.requests.last, startsWith('after'));
+    expect(_shown(scene), isNot(contains(older)));
+    expect(_shown(scene), contains(newest));
+    expect(lateAnswerState(scene).errorMessage, isNull);
+
+    scene.server.afterStatus = null;
+    scene.container.read(gatewayFullRecoveryProvider.notifier).bump();
+    await _settle();
+    expect(_shown(scene), isNot(contains(newest)));
+  });
+
   test('a message of mine sent while the list was reloading stays', () async {
     final LateAnswerScene scene = await openLateAnswerChannel();
     _reader(scene.container, atBottom: false);

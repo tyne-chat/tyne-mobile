@@ -312,6 +312,7 @@ class MessageSync {
             window: forkWindow,
             asked: windowParamsList,
             pages: loaded.pages,
+            retryable: _isRetryableSyncError,
           );
           if (page.messages.isEmpty) {
             reconcilePages = null;

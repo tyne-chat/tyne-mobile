@@ -59,6 +59,10 @@ class GapServer extends PaginatingAdapter {
   /// Sends the server refuses, from the next one on.
   int refusedSends = 0;
 
+  /// While set, the server answers a question about what comes after a message
+  /// with this status.
+  int? afterStatus;
+
   List<Map<String, Object?>> get history => messagesByChannel[kGapChannelId]!;
 
   List<String> get historyIds => <String>[
@@ -134,6 +138,9 @@ class GapServer extends PaginatingAdapter {
       );
       if (cursor == 'around') {
         return _json(_aroundPage(query['around']!, query['limit']));
+      }
+      if (cursor == 'after' && afterStatus != null) {
+        return ResponseBody.fromString('', afterStatus!);
       }
     }
     if (options.method == 'POST' && path.endsWith('/read-states/ack')) {
