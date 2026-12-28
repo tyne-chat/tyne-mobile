@@ -262,7 +262,8 @@ of one message (tyne-chat/tyne#1405), are the web app's too
 - **What the server no longer has goes at a reload.** A window that ends after the newest message in the
   reload's pages holds messages deleted while the phone was away, or newer ones that came meanwhile.
   `forkFindGoneTail` (`providers/core/fork_around_page.dart`) asks once for what comes after the page and
-  removes what the answer does not name (tyne-chat/tyne#1409).
+  removes what the answer does not name (tyne-chat/tyne#1409). If only that question fails, for good, the
+  reload shows its pages and removes nothing (tyne-chat/tyne#1421).
 - **A send that a new session has overtaken is asked about.** Between a lost connection and READY its message can
   have been deleted, and no event says so any more. So `MessageRepository._forkOvertakenSend`
   (`data/fork_overtaken_send.dart`) asks the server for the message once before it believes the answer; "not

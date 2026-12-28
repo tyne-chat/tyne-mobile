@@ -73,14 +73,17 @@ void main() {
       required List<Message> window,
       required List<Message> page,
       List<Message> after = const <Message>[],
+      Exception? failure,
+      bool retryable = false,
     }) async {
-      final _Server server = _Server(after);
+      final _Server server = _Server(after, failure: failure);
       final Set<String> ids = await forkFindGoneTail(
         server,
         kGapChannelId,
         window: window,
         asked: <VisibleWindowReconcileParams>[_around(7)],
         pages: <List<Message>>[page],
+        retryable: (_) => retryable,
         limit: 3,
       );
       return (
@@ -99,6 +102,28 @@ void main() {
       );
       expect(ids, <String>['8', '9']);
       expect(asked, <String?>[gapHistoryId(7)]);
+    });
+
+    test('stay when the question fails', () async {
+      final (List<String> ids, List<String?> asked) = await gone(
+        window: _messages(5, 9),
+        page: _messages(5, 7),
+        failure: const FormatException('refused'),
+      );
+      expect(ids, isEmpty);
+      expect(asked, hasLength(1));
+    });
+
+    test('leave an error that a retry can mend to the reload', () async {
+      await expectLater(
+        gone(
+          window: _messages(5, 9),
+          page: _messages(5, 7),
+          failure: const FormatException('offline'),
+          retryable: true,
+        ),
+        throwsFormatException,
+      );
     });
 
     test('stay when the server names them after all', () async {
@@ -151,9 +176,10 @@ void main() {
 
 /// Answers a question about what comes after a message.
 class _Server extends Fake implements MessageRepository {
-  _Server(this.after);
+  _Server(this.after, {this.failure});
 
   final List<Message> after;
+  final Exception? failure;
   final List<String?> asked = <String?>[];
 
   @override
@@ -166,6 +192,9 @@ class _Server extends Fake implements MessageRepository {
     bool fresh = false,
   }) async {
     asked.add(after);
+    if (failure case final Exception error) {
+      throw error;
+    }
     return MessageListLoadResult(messages: this.after);
   }
 }
