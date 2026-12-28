@@ -18,10 +18,8 @@ import 'dart:math';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
-import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
-import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
 
 import '../../../../fork_support/wait_until.dart';
 import '../../../../helpers/chat_view_model_pagination_test_harness.dart';
@@ -78,12 +76,18 @@ class _Request {
   _Request(this.number, this.call, this.done);
 
   final int number;
-  final HeldCall call;
+
+  /// What the app asked. Once a send is answered, it can ask for the message in
+  /// its place.
+  HeldCall call;
 
   /// Ends once the app has done with the answer what it does with it.
   final Future<void> Function() done;
   String stage = 'asked';
   _Copy copy = _nothing;
+
+  /// A new session began after the app asked.
+  bool overtaken = false;
 
   String get kind => call.kind;
 }
@@ -118,6 +122,9 @@ class _Run {
   bool _open = false;
   bool _online = true;
   late final bool _mayBreak = _random.nextBool();
+
+  /// Whether the message is mine. Otherwise somebody else may send it first.
+  late final bool _mine = _random.nextBool();
   int _breaks = 0;
 
   /// The connection came back while a page was out: another one follows it.
@@ -283,12 +290,37 @@ class _Run {
     final bool page = request.kind == 'page';
     request.stage = 'done';
     _open = _open || page;
+    final int looks = _held.server.looks.length;
+    final bool asksAgain =
+        request.overtaken &&
+        (request.kind == 'send' || request.kind == 'look') &&
+        request.copy.there;
     Future<void> arrive() async {
-      request.call.answer(
-        page ? _page(request.call, request.copy) : _wire(request.copy),
-      );
+      if (request.copy.there || page) {
+        request.call.answer(
+          page ? _page(request.call, request.copy) : _wire(request.copy),
+        );
+      } else {
+        request.call.notFound();
+      }
       await request.done();
+      if (asksAgain) {
+        await waitUntil(
+          () => _held.server.looks.length > looks,
+          'run $_number: the app to ask for the message',
+        );
+        request
+          ..call = _held.server.looks.last
+          ..copy = _nothing
+          ..overtaken = false
+          ..stage = 'asked';
+      }
       await paginationFlushAsync();
+      expect(
+        _held.server.looks,
+        hasLength(asksAgain ? looks + 1 : looks),
+        reason: 'run $_number: how often the app asks for the message',
+      );
     }
 
     if (page && _again) {
@@ -305,16 +337,7 @@ class _Run {
   Future<void> _reconnect() async {
     _online = true;
     if (_open) {
-      // The reader looks at the newest message.
-      _held.scene.container.read(chatReadViewportProvider.notifier)
-        ..setViewportActive(channelId: kGapChannelId, isActive: true)
-        ..updateViewport(
-          channelId: kGapChannelId,
-          nearLoadedTail: true,
-          distanceFromBottom: 0,
-          sampledTailId: null,
-        );
-      await paginationFlushAsync();
+      await _held.readNewest();
     }
     if (_row.there) {
       // The new session tells which message is the channel's newest.
@@ -327,16 +350,16 @@ class _Run {
         ),
       );
     }
-    _held.scene.db.messageDao.forkNews.forget(); // as READY does
-    void recover() =>
-        _held.scene.container.read(gatewayFullRecoveryProvider.notifier).bump();
+    for (final _Request request in _outstanding) {
+      request.overtaken = true;
+    }
     _again = _isOut('page');
     if (_again || !_open) {
-      recover();
+      _held.beginSession();
       await paginationFlushAsync();
     } else {
       await _asks('page', () {
-        recover();
+        _held.beginSession();
         return null;
       });
     }
@@ -358,7 +381,7 @@ class _Run {
         'delete',
       ])
         if (_possible(kind) &&
-            !(kind == 'send' && _isOut('send')) &&
+            !(kind == 'send' && (_mine || _isOut('send'))) &&
             (kind != 'delete' || _random.nextDouble() < 0.4))
           () async {
             _store(kind, nonce: kind == 'send' ? 'elsewhere' : null);
@@ -429,14 +452,14 @@ class _Run {
     final String kind = request.kind;
     final bool asked = request.stage == 'asked';
     return <Future<void> Function()>[
-      if (asked && kind == 'page')
+      if (asked && (kind == 'page' || kind == 'look'))
         () async {
           request
             ..copy = _row
             ..stage = 'answered';
           _line('serve', which);
         },
-      if (asked && kind != 'page' && _possible(kind))
+      if (asked && (kind == 'send' || kind == 'edit') && _possible(kind))
         () async {
           _store(
             kind,
@@ -519,22 +542,23 @@ class _Run {
 
   /// Lets go what is still out, so that nothing of this run reaches the next.
   Future<void> _finish() async {
-    bool waiting() =>
-        _held.server.calls.any((HeldCall call) => !call.isAnswered);
-    while (waiting()) {
-      for (final HeldCall call in <HeldCall>[..._held.server.calls]) {
-        if (call.isAnswered) {
-          continue;
-        }
+    Iterable<HeldCall> waiting() => <HeldCall>[
+      ..._held.server.calls,
+      ..._held.server.looks,
+    ].where((HeldCall call) => !call.isAnswered);
+    while (waiting().isNotEmpty) {
+      for (final HeldCall call in waiting().toList()) {
         if (call.kind == 'page') {
           call.answer(_page(call, _row));
+        } else if (call.kind == 'look' && _row.there) {
+          call.answer(_wire(_row));
         } else {
           call.refuse();
         }
       }
       await paginationFlushAsync();
       // The app may have asked for one more page.
-      if (!waiting()) {
+      if (waiting().isEmpty) {
         await _pageShown();
         await paginationFlushAsync();
       }

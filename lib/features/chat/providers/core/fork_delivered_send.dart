@@ -5,18 +5,23 @@
 // message (a link's embed, an edit) comes by MESSAGE_UPDATE. The answer travels over HTTP and the
 // events over the gateway, so the answer can arrive after an update. It is the message as created,
 // so putting it in place of the gateway's copy loses what the updates added (a link drawn with its
-// player for a moment, then bare) until the channel is fetched again. The gateway's copy is never
-// older than the answer, so it is kept: in the list (`Outbox.commitDeliveredOptimisticSend`) and in
-// the database (`MessageRepository._forkPersistCreatedMessage`).
+// player for a moment, then bare) until the channel is fetched again. The gateway's copy is not older
+// than the answer, unless their versions say so, and is kept: in the list
+// (`Outbox.commitDeliveredOptimisticSend`) and in the database
+// (`MessageRepository._forkPersistCreatedMessage`).
 //
 // Likewise a message deleted before the answer came (by a moderator, a bot or another device) stays
 // deleted (tyne-chat/tyne#1287): with no copy left to keep, upstream inserted the answer as if new.
-// The database already refuses a recently deleted message (`MessageDao.upsertMessages`).
+// The database already refuses a recently deleted message (`MessageDao.upsertMessages`). If a new
+// session began before the answer came, the phone may have missed the deletion, and the repository
+// asks the server (tyne-chat/tyne#1413, `fork_overtaken_send.dart`).
 //
 // And a send that fails although its message is in the list gives way to that message, but only to
 // its own (tyne-chat/tyne#1260, `fork_send_match.dart`).
 
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/chat/data/fork_message_news.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
@@ -24,20 +29,24 @@ import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controlle
 import 'package:fluxer_app/features/chat/utils/messages/fork_send_match.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 
-/// The copy of a sent message to keep when its send's [answer] arrives: the copy the gateway already
-/// delivered to [messages], when there is one, else the answer.
+/// The copy of a sent message to keep when its send's [answer] arrives: the copy that [messages] already
+/// has, when there is one that is not older, else the answer. The answer can be newer when the server read
+/// the message again for it, or was asked for it once more (`fork_overtaken_send.dart`).
 Message forkDeliveredSendToKeep(List<Message> messages, Message answer) {
   for (final Message message in messages) {
     if (message.id == answer.id &&
         message.deliveryState == MessageDeliveryState.sent) {
-      return message;
+      return forkIsOlderVersion(message.version, answer.version)
+          ? answer
+          : message;
     }
   }
   return answer;
 }
 
-/// Drops a send's [answer] for a message the gateway delivered and then deleted, with the pending copy
-/// [optimisticMessageId] if it is still listed. Returns whether it did, so the caller stops.
+/// Drops a send's [answer] for a message that the gateway delivered and then deleted, or that the server
+/// no longer has (`fork_overtaken_send.dart`), with the pending copy [optimisticMessageId] if it is still
+/// listed. Returns whether it did, so the caller stops.
 bool forkDropDeletedSendAnswer(
   ViewModelContext ctx, {
   required String channelId,
@@ -46,7 +55,12 @@ bool forkDropDeletedSendAnswer(
 }) {
   final List<Message> messages = ctx.state.messages;
   if (messages.any((Message m) => m.id == answer.id) ||
-      !ctx.realtime.forkWasRecentlyDeleted(channelId, answer.id)) {
+      !ctx.realtime.forkWasRecentlyDeleted(channelId, answer.id) &&
+          !ctx.ref
+              .read(fluxerDatabaseProvider)
+              .messageDao
+              .forkNews
+              .isGone(answer.id)) {
     return false;
   }
   final List<Message>? next = ctx.removeIds(messages, <String>{

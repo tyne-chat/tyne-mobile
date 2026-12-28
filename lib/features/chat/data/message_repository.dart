@@ -30,6 +30,7 @@ import 'package:fluxer_dart/rest.dart';
 // Fork imports.
 // ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/features/chat/data/fork_overtaken_send.dart';
 import 'package:fluxer_app/features/chat/utils/messages/fork_send_match.dart';
 import 'package:fluxer_app/features/profile/data/known_personas.dart';
 
@@ -150,6 +151,8 @@ class MessageRepository {
   final String? _currentUserId;
   final MessageMentionContextCache? _mentionContextCache;
   final String? Function()? _gatewaySessionId;
+  // Fork: asks about sends that a new session has overtaken (tyne-chat/tyne#1413).
+  final ForkOvertakenSends? _forkOvertakenSends;
   late final FluxerWorkerApi _workerApi = FluxerWorkerApi(_dio);
   final Map<String, Future<MessageListLoadResult>> _inFlightPages =
       <String, Future<MessageListLoadResult>>{};
@@ -160,6 +163,7 @@ class MessageRepository {
     this._db,
     this._currentUserId, {
     int? forkExpectedSessionEpoch,
+    this._forkOvertakenSends,
     this._mentionContextCache,
     this._gatewaySessionId,
     // Fork: keeps public named constructor parameter while storing a private field (tyne-chat/tyne#955).
@@ -990,6 +994,7 @@ class MessageRepository {
             ),
           );
         }
+        final int forkAsked = _db.messageDao.forkNews.mark();
         final Response<Map<String, dynamic>> response = await _dio
             .post<Map<String, dynamic>>(
               '/channels/$channelId/messages',
@@ -1020,7 +1025,11 @@ class MessageRepository {
           return Message.fromSdk(schema, currentUserId: _currentUserId);
         }
         // Fork: a copy the gateway stored first is kept (tyne-chat/tyne#1284).
-        return await _forkPersistCreatedMessage(channelId, schema);
+        return await _forkPersistCreatedMessage(
+          channelId,
+          schema,
+          asked: forkAsked,
+        );
       }
 
       final Message sent = await _postMessage(
@@ -1106,6 +1115,7 @@ class MessageRepository {
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
   }) async {
+    final int forkAsked = _db.messageDao.forkNews.mark();
     final Response<Map<String, dynamic>> response = await _dio
         .post<Map<String, dynamic>>(
           '/channels/$channelId/messages',
@@ -1132,7 +1142,11 @@ class MessageRepository {
       return Message.fromSdk(schema, currentUserId: _currentUserId);
     }
     // Fork: a copy the gateway stored first is kept (tyne-chat/tyne#1284).
-    return await _forkPersistCreatedMessage(channelId, schema);
+    return await _forkPersistCreatedMessage(
+      channelId,
+      schema,
+      asked: forkAsked,
+    );
   }
 
   Future<Message> _persistSdkMessage({
@@ -1543,8 +1557,16 @@ class MessageRepository {
   // (voice_message_recording_controller_fork_test, F-244).
   Future<Message> _forkPersistCreatedMessage(
     String channelId,
-    MessageResponseSchema schema,
-  ) async {
+    MessageResponseSchema schema, {
+    required int asked,
+  }) async {
+    if (await _forkOvertakenSend(channelId, schema, asked: asked)
+        case final Message now) {
+      return now;
+    }
+    if (!forkCanPersistExpectedSessionResponse()) {
+      return Message.fromSdk(schema, currentUserId: _currentUserId);
+    }
     final bool newest = _db.messageDao.forkNews.isNewer(schema);
     if (await _forkNewerThanAnswer(channelId, schema)
         case final Message newer) {
@@ -1554,9 +1576,63 @@ class MessageRepository {
         ? null
         : await _db.messageDao.getMessage(channelId, schema.id);
     if (stored != null) {
-      return await _withStoredPollResults(Message.fromRow(stored));
+      // With the version of the event that brought it, for the list to compare.
+      return _db.messageDao.forkNews.catchUp(<Message>[
+        await _withStoredPollResults(Message.fromRow(stored)),
+      ]).single;
     }
     return await _persistSdkMessage(channelId: channelId, schema: schema);
+  }
+
+  // Fork (tyne-chat/tyne#1413, `fork_overtaken_send.dart`): the message of a send whose [answer] a new
+  // session has overtaken, as the server has it now. If it is gone, the app hears of the deletion, and
+  // the list drops the answer. Null when the answer counts: the usual case, or the server does not say.
+  Future<Message?> _forkOvertakenSend(
+    String channelId,
+    MessageResponseSchema answer, {
+    required int asked,
+  }) async {
+    final ForkOvertakenSends? overtaken = _forkOvertakenSends;
+    int lookedAt = asked;
+    MessageResponseSchema? now;
+    try {
+      // Again only if yet another session began while the server was asked.
+      while (overtaken != null &&
+          _db.messageDao.forkNews.beganSince(lookedAt) &&
+          await overtaken.canReadHistory(channelId)) {
+        lookedAt = _db.messageDao.forkNews.mark();
+        final Response<Map<String, dynamic>> response = await _dio
+            .get<Map<String, dynamic>>(
+              '/channels/$channelId/messages/${answer.id}',
+              options: Options(
+                receiveTimeout: kForkOvertakenSendTimeout,
+                extra: <String, Object>{
+                  kForkExpectedSessionUserIdKey: ?_currentUserId,
+                  kForkExpectedSessionEpochKey: ?_forkExpectedSessionEpoch,
+                  kNoRetryKey: true,
+                },
+              ),
+            );
+        now = MessageResponseSchema.fromJson(<String, dynamic>{
+          ...response.data!,
+          'nonce': answer.nonce,
+        });
+      }
+    } on Object catch (error) {
+      if (error is DioException &&
+          error.response?.statusCode == 404 &&
+          forkCanPersistExpectedSessionResponse()) {
+        await _db.messageDao.deleteMessages(channelId, <String>[answer.id]);
+        _db.messageDao.forkNews.hearGone(answer.id);
+        overtaken?.hearDeleted(channelId, answer.id);
+        return Message.fromSdk(answer, currentUserId: _currentUserId);
+      }
+      talker.warning('[MessageRepository] sent message not found out: $error');
+      return null;
+    }
+    return now == null || !forkCanPersistExpectedSessionResponse()
+        ? null
+        : await _persistSdkMessage(channelId: channelId, schema: now);
   }
 
   // Fork (tyne-chat/tyne#1286, `fork_delivered_edit.dart`): the answer to a content edit is the
