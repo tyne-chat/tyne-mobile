@@ -20,6 +20,10 @@ import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/providers/database_provider.dart';
+
 class ViewModelContext {
   ViewModelContext({
     required this._read,
@@ -49,8 +53,12 @@ class ViewModelContext {
 
   final GuildUserDisplayWarmer displayWarmer = GuildUserDisplayWarmer();
 
-  Message toDomain(MessageResponseSchema schema) =>
-      Message.fromSdk(schema, currentUserId: ref.read(currentUserIdProvider));
+  // Fork: in the newest copy the server has told of (tyne-chat/tyne#1405).
+  Message toDomain(MessageResponseSchema schema) => ref
+      .read(fluxerDatabaseProvider)
+      .messageDao
+      .forkNews
+      .created(schema, currentUserId: ref.read(currentUserIdProvider));
 
   bool isMessageInLoadedWindow(String messageId) {
     if (state.messages.isEmpty) {

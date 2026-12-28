@@ -28,6 +28,10 @@ import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/providers/core/fork_around_page.dart';
+
 class MessageSync {
   MessageSync(this._ctx);
 
@@ -286,11 +290,14 @@ class MessageSync {
       MessageListLoadResult page;
       List<List<Message>>? reconcilePages;
       bool isLatestPage = false;
+      // Fork: messages at the end of the window that were deleted while away (tyne-chat/tyne#1409).
+      Set<String> forkGone = const <String>{};
       if (preserveLoadedWindow &&
           state.messages.isNotEmpty &&
           effectiveAroundMessageId == null) {
         final List<VisibleWindowReconcileParams> windowParamsList =
             reconcileParamsListForVisibleWindow(window: state.messages);
+        final List<Message> forkWindow = state.messages;
         if (windowParamsList.isNotEmpty) {
           final _ReconcilePages loaded = await _loadReconcilePages(
             repo: repo,
@@ -299,6 +306,13 @@ class MessageSync {
           );
           page = loaded.merged;
           reconcilePages = loaded.pages;
+          forkGone = await forkFindGoneTail(
+            repo,
+            channelId,
+            window: forkWindow,
+            asked: windowParamsList,
+            pages: loaded.pages,
+          );
           if (page.messages.isEmpty) {
             reconcilePages = null;
             page = await repo.loadMessagePage(
@@ -353,6 +367,12 @@ class MessageSync {
           }
         }
       }
+      if (forkGone.isNotEmpty) {
+        await ref
+            .read(fluxerDatabaseProvider)
+            .messageDao
+            .deleteMessages(channelId, forkGone.toList());
+      }
       await _ctx.mutations.forkSyncOverlaidReactionsToDatabase(
         channelId,
         page.messages,
@@ -391,7 +411,7 @@ class MessageSync {
               );
         return _ctx.mutations.finalizeLoadedMessages(
           channelId,
-          reconciled,
+          _ctx.removeIds(reconciled, forkGone) ?? reconciled,
           effectiveFetchOrdinal,
         );
       }

@@ -8,7 +8,10 @@
 // with few newer ones, such as the newest, showed the start-of-channel header
 // 24 messages above it and stopped loading older history.
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
+import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/providers/core/pagination.dart';
+import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 
 /// Whether messages older than [page] may exist, for a page loaded around
 /// [targetId] with [limit]: only when its older side is full. A shorter older
@@ -28,4 +31,69 @@ bool forkAroundPageHasOlder(
     }
   }
   return olderLimit > 0 && older >= olderLimit;
+}
+
+/// The channel's newest message, when one of the [pages] loaded around a window
+/// reaches it; [asked] are the requests they answer, in the same order. Null
+/// when none does, and the pages say nothing about what comes after them.
+String? forkNewestIfReached(
+  List<VisibleWindowReconcileParams> asked,
+  List<List<Message>> pages,
+) {
+  String? newest;
+  for (int i = 0; i < asked.length && i < pages.length; i++) {
+    if (aroundPageReachesLiveTail(
+          anchorId: asked[i].aroundId,
+          page: pages[i],
+          limit: asked[i].limit,
+        ) &&
+        compareSnowflakeIds(pages[i].last.id, newest) > 0) {
+      newest = pages[i].last.id;
+    }
+  }
+  return newest;
+}
+
+/// The messages at the end of [window] that are gone: deleted while the phone
+/// was away, so that no event told of it (tyne-chat/tyne#1409). [pages] are the
+/// answers to a reload [asked] for around the messages of [window]; upstream
+/// takes them to say nothing of what comes after their last message.
+///
+/// When they reach the channel's newest message and [window] shows later ones,
+/// the server is asked once more, for what comes after it: those it does not
+/// name are gone. Otherwise no request is made.
+Future<Set<String>> forkFindGoneTail(
+  MessageRepository repo,
+  String channelId, {
+  required List<Message> window,
+  required List<VisibleWindowReconcileParams> asked,
+  required List<List<Message>> pages,
+  int limit = kPageSize,
+}) async {
+  final String? newest = forkNewestIfReached(asked, pages);
+  if (newest == null) {
+    return const <String>{};
+  }
+  final Set<String> gone = <String>{
+    for (final Message message in window)
+      if (!isLocalOnlyMessage(message) &&
+          compareSnowflakeIds(message.id, newest) > 0)
+        message.id,
+  };
+  if (gone.isEmpty) {
+    return gone;
+  }
+  final List<Message> after = (await repo.loadMessagePage(
+    channelId: channelId,
+    after: newest,
+    limit: limit,
+  )).messages;
+  for (final Message message in after) {
+    gone.remove(message.id);
+  }
+  if (after.length >= limit) {
+    // A full page says nothing of what comes after it.
+    gone.removeWhere((String id) => compareSnowflakeIds(id, after.last.id) > 0);
+  }
+  return gone;
 }
