@@ -276,6 +276,12 @@ messages and forum lists do not compare yet (tyne-chat/tyne#1412), and a send an
 session has begun can bring back a message deleted in between, until the next reload
 (tyne-chat/tyne#1413).
 
+**To change one of these rules, change the model first** (`fluxer_app/formal/tla/Shown.tla` in `tyne`; "Changing
+something" in the README beside it). `test/features/chat/providers/core/chat_view_model_shown_runs_fork_test.dart`
+plays random orders of everything that can happen to a message on the real view model, repository and database.
+With `SHOWN_OUT` it writes them down, and `fluxer_app/formal/run.sh runs` in `tyne` says whether the model allows them;
+the maintainers' check before a push does both.
+
 ## Where the fork's code sits
 
 The largest fork edits inside upstream's lines, which conflict first when upstream changes them:
