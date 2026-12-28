@@ -190,42 +190,56 @@ void main() {
     expect((await lateAnswerStored(scene, id))!.content, kLateAnswerLink);
   });
 
-  test("takes the gateway's copy only for the same content edited at the "
-      'same moment', () {
-    Message message({
-      String content = kLateAnswerLink,
-      String? editedAt = kLateAnswerEditedAt,
-    }) => Message.fromSdk(
-      MessageResponseSchema.fromJson(
-        lateAnswerRow('2', 'n', content: content, editedTimestamp: editedAt),
-      ),
-      currentUserId: 'me',
-    );
-    final Message answer = message();
-    final Message delivered = message();
+  test(
+    'without versions, only the same edit or a later one has the answer',
+    () {
+      Message message({
+        String content = kLateAnswerLink,
+        String? editedAt = kLateAnswerEditedAt,
+        int? version,
+      }) => Message.fromSdk(
+        MessageResponseSchema.fromJson(<String, Object?>{
+          ...lateAnswerRow(
+            '2',
+            'n',
+            content: content,
+            editedTimestamp: editedAt,
+          ),
+          'version': ?version,
+        }),
+        currentUserId: 'me',
+      );
+      const String later = '2026-12-19T00:00:00.124Z';
+      const String earlier = '2026-12-19T00:00:00.122Z';
+      final Message answer = message();
 
-    expect(forkIsDeliveredCopyOfEdit(delivered, answer), isTrue);
-    expect(
-      forkDeliveredEditToKeep(<Message>[delivered], answer),
-      same(delivered),
-    );
-    expect(
-      forkIsDeliveredCopyOfEdit(message(content: 'hello'), answer),
-      isFalse,
-    );
-    // An optimistic copy, stamped by the device's clock.
-    expect(
-      forkIsDeliveredCopyOfEdit(
-        message(editedAt: '2026-12-19T00:00:00.124Z'),
-        answer,
-      ),
-      isFalse,
-    );
-    expect(forkIsDeliveredCopyOfEdit(message(editedAt: null), answer), isFalse);
-    expect(
-      forkIsDeliveredCopyOfEdit(delivered, message(editedAt: null)),
-      isFalse,
-    );
-    expect(forkDeliveredEditToKeep(<Message>[], answer), same(answer));
-  });
+      expect(forkHasEditAnswer(message(), answer), isTrue);
+      expect(forkHasEditAnswer(message(editedAt: later), answer), isTrue);
+      expect(
+        forkHasEditAnswer(message(content: 'hello', editedAt: later), answer),
+        isTrue,
+      );
+      expect(forkHasEditAnswer(message(content: 'hello'), answer), isFalse);
+      expect(forkHasEditAnswer(message(editedAt: earlier), answer), isFalse);
+      expect(forkHasEditAnswer(message(editedAt: null), answer), isFalse);
+      expect(forkHasEditAnswer(message(), message(editedAt: null)), isFalse);
+
+      // Versions decide when both copies have one, whatever the clock said.
+      expect(
+        forkHasEditAnswer(
+          message(content: 'hello', editedAt: earlier, version: 3),
+          message(version: 2),
+        ),
+        isTrue,
+      );
+      expect(
+        forkHasEditAnswer(
+          message(editedAt: later, version: 1),
+          message(version: 2),
+        ),
+        isFalse,
+      );
+      expect(forkHasEditAnswer(message(version: 3), message()), isTrue);
+    },
+  );
 }

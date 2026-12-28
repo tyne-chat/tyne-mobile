@@ -1074,6 +1074,11 @@ class Message {
   final String? commandGuildId;
   final String? commandName;
 
+  /// Fork: which copy of the message this is, raised by the server with every
+  /// change. Null from a server that does not send it, and for a copy read from
+  /// the database: versions hold for one session only (`fork_message_news.dart`).
+  final int? version;
+
   bool get isDeletedAuthor =>
       (authorPublicFlags & (UserFlagBits.deleted | UserFlagBits.selfDeleted)) !=
       0;
@@ -1129,6 +1134,7 @@ class Message {
     this.commandId,
     this.commandGuildId,
     this.commandName,
+    this.version,
   });
 
   factory Message.fromSdk(MessageResponseSchema sdk, {String? currentUserId}) {
@@ -1195,6 +1201,7 @@ class Message {
       commandId: sdk.command?.id,
       commandGuildId: sdk.command?.guildId,
       commandName: sdk.command?.name,
+      version: sdk.version,
     );
   }
 
@@ -1264,6 +1271,7 @@ class Message {
       commandId: sdk.command?.id,
       commandGuildId: sdk.command?.guildId,
       commandName: sdk.command?.name,
+      version: sdk.version,
     );
   }
 
@@ -1689,6 +1697,7 @@ class Message {
     Object? commandId = _unset,
     Object? commandGuildId = _unset,
     Object? commandName = _unset,
+    Object? version = _unset,
   }) {
     return Message(
       id: id ?? this.id,
@@ -1757,6 +1766,7 @@ class Message {
       commandName: commandName == _unset
           ? this.commandName
           : commandName as String?,
+      version: version == _unset ? this.version : version as int?,
     );
   }
 
@@ -1802,6 +1812,7 @@ class Message {
       commandId: incoming.commandId,
       commandGuildId: incoming.commandGuildId,
       commandName: incoming.commandName,
+      version: incoming.version,
       translation: contentChanged ? null : _unset,
       poll: MessagePoll.merge(poll, incoming.poll),
     );
