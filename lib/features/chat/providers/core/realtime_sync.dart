@@ -612,6 +612,10 @@ class RealtimeSync {
         if (state.hasMoreNewerMessages) {
           return null;
         }
+        // Fork: the server said that it is gone before this came (tyne-chat/tyne#1413).
+        if (forkWasRecentlyDeleted(state.channelId, msg.id)) {
+          return null;
+        }
         if (_liveCreateSkipsMessages(
           channelId: state.channelId,
           messageId: msg.id,
