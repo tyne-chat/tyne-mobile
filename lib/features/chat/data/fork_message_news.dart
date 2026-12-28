@@ -36,13 +36,30 @@ class ForkMessageNews {
   final Map<String, _News> _news = <String, _News>{};
 
   int _clock = 0;
+  int _sessionStart = 0;
 
-  /// The moment a request for a page is sent, to give to [catchUp] when its
+  /// The moment a request is sent, to give to [catchUp] or [beganSince] when its
   /// answer comes.
   int mark() => _clock;
 
   /// READY: a new session, whose versions cannot be compared with the last one's.
-  void forget() => _news.clear();
+  void forget() {
+    _news.clear();
+    _gone.clear();
+    _sessionStart = ++_clock;
+  }
+
+  /// Whether this session began only after a request was [asked], so that events
+  /// can have been missed meanwhile (tyne-chat/tyne#1413).
+  bool beganSince(int asked) => asked < _sessionStart;
+
+  final Set<String> _gone = <String>{};
+
+  /// The server has said, when asked, that the message is gone. The lists hear of
+  /// it over the realtime bus, but only after the answer they are waiting for.
+  void hearGone(String messageId) => _gone.add(messageId);
+
+  bool isGone(String messageId) => _gone.contains(messageId);
 
   /// Whether a newer copy of the message than [copy] is known.
   bool isOlder(MessageResponseSchema copy) =>

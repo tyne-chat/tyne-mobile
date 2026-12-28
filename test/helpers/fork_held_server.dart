@@ -6,12 +6,16 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
+import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/guild/composer_access_provider.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../fork_support/wait_until.dart';
 import 'chat_view_model_pagination_test_harness.dart';
@@ -19,7 +23,8 @@ import 'fork_late_answer_harness.dart';
 import 'fork_message_gap_harness.dart';
 import 'open_test_database.dart';
 
-/// A request that waits for its answer: a `send`, an `edit` or a `page`.
+/// A request that waits for its answer: a `send`, an `edit`, a `page`, or a
+/// `look`, which asks for the followed message alone.
 class HeldCall {
   HeldCall(this.kind, this.body);
 
@@ -39,14 +44,19 @@ class HeldCall {
     ),
   );
 
-  void refuse() => answer(<String, Object?>{
+  void refuse({int status = 400}) => answer(<String, Object?>{
     'code': 'REFUSED',
     'message': 'refused',
-  }, status: 400);
+  }, status: status);
+
+  /// The answer to a `look` when the server does not have the message.
+  void notFound() => refuse(status: 404);
 }
 
 class HeldServer extends LateAnswerServer {
+  /// The sends, edits and pages, in the order they were asked for.
   final List<HeldCall> calls = <HeldCall>[];
+  final List<HeldCall> looks = <HeldCall>[];
 
   @override
   Future<ResponseBody> fetch(
@@ -61,6 +71,11 @@ class HeldServer extends LateAnswerServer {
       'PATCH' when path.contains('/channels/$kGapChannelId/messages/') =>
         'edit',
       'GET' when list => 'page',
+      'GET'
+          when path.endsWith(
+            '/channels/$kGapChannelId/messages/${HeldScene.messageId}',
+          ) =>
+        'look',
       _ => null,
     };
     if (kind == null) {
@@ -68,11 +83,11 @@ class HeldServer extends LateAnswerServer {
     }
     final HeldCall call = HeldCall(
       kind,
-      kind == 'page'
+      options.method == 'GET'
           ? options.uri.queryParameters
           : await _bodyOf(options, requestStream),
     );
-    calls.add(call);
+    (kind == 'look' ? looks : calls).add(call);
     return await call._answer.future;
   }
 }
@@ -112,9 +127,23 @@ class HeldScene {
 
   /// [historyLength] is what the app knows of the channel when it starts: 3 when
   /// nobody has sent the message yet.
-  static Future<HeldScene> create({int historyLength = 4}) async {
+  static Future<HeldScene> create({
+    int historyLength = 4,
+    bool canReadHistory = true,
+  }) async {
     final FluxerDatabase db = openTestDatabase();
     await seedGapChannels(db, historyLength: historyLength);
+    // The role of everybody in the community has its id.
+    await db.roleDao.upsertRoles(<RolesCompanion>[
+      RolesCompanion.insert(
+        id: 'guild-1',
+        guildId: 'guild-1',
+        name: '@everyone',
+        permissions: Value(
+          '${PermissionBits.viewChannel | PermissionBits.sendMessages | (canReadHistory ? PermissionBits.readMessageHistory : 0)}',
+        ),
+      ),
+    ]);
     final HeldServer server = HeldServer();
     final ProviderContainer container = paginationContainer(db, server);
     addTearDown(container.dispose);
@@ -184,6 +213,26 @@ class HeldScene {
 
   Future<(HeldCall, Future<void>)> reload() =>
       asked(scene.notifier.reloadCurrentChannel);
+
+  /// The reader looks at the newest message.
+  Future<void> readNewest() async {
+    scene.container.read(chatReadViewportProvider.notifier)
+      ..setViewportActive(channelId: kGapChannelId, isActive: true)
+      ..updateViewport(
+        channelId: kGapChannelId,
+        nearLoadedTail: true,
+        distanceFromBottom: 0,
+        sampledTailId: null,
+      );
+    await paginationFlushAsync();
+  }
+
+  /// READY after a lost connection: a new session, without the events that the
+  /// last one missed, and the chat asks for the channel again.
+  void beginSession() {
+    scene.db.messageDao.forkNews.forget();
+    scene.container.read(gatewayFullRecoveryProvider.notifier).bump();
+  }
 
   /// Waits for what [finish] ends, and for the list to settle.
   Future<void> settle(Future<void> finish) async {
