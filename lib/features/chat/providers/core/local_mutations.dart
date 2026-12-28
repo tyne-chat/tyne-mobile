@@ -9,6 +9,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_delivered_edit.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_own_edits.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_pending_reaction_mutations.dart';
 
 class LocalMutations {
@@ -57,6 +59,14 @@ class LocalMutations {
     String? content,
     DateTime? editedTimestamp,
   }) {
+    // Fork: the server's text is kept while my edit covers it (tyne-chat/tyne#1410).
+    if (kind == LocalMutationKind.editContent) {
+      forkOwnEdits.begin(
+        messageId,
+        content: content,
+        editedTimestamp: editedTimestamp,
+      );
+    }
     final int ordinal = ++_pageFetchOrdinal;
     localMutations
         .putIfAbsent(messageId, () => <LocalMutation>[])
@@ -148,6 +158,19 @@ class LocalMutations {
         if (fetchOrdinal >= op.ackOrdinal) {
           continue;
         }
+        // Fork: a page as new as the edit's answer keeps its own text (tyne-chat/tyne#1411).
+        if (op.forkAnswer case final Message answer) {
+          if (!forkHasEditAnswer(current, answer)) {
+            current = current.copyWith(
+              content: answer.content,
+              editedTimestamp: answer.editedTimestamp,
+            );
+          }
+          continue;
+        }
+        if (forkOwnEdits.isPast(message.id, op)) {
+          continue;
+        }
         switch (op.kind) {
           case LocalMutationKind.deleteMessage:
             deleted = true;
@@ -191,7 +214,7 @@ class LocalMutations {
         channelId,
         forkReactionMutations.apply(
           _applyPendingLocalMutations(
-            _retainMessagesForChannel(channelId, messages),
+            forkNewestCopies(_retainMessagesForChannel(channelId, messages)),
             fetchOrdinal,
           ),
           fetchOrdinal: fetchOrdinal,
@@ -220,6 +243,31 @@ class LocalMutations {
   void reset() {
     localMutations.clear();
     forkReactionMutations.clear();
+    forkOwnEdits.clear();
+  }
+
+  // Fork: the server's text under my unanswered edits (tyne-chat/tyne#1410).
+  late final ForkOwnEdits forkOwnEdits = ForkOwnEdits(this);
+
+  // Fork: loaded messages, each in the newest copy the server has told of, with my unanswered edits on
+  // top (tyne-chat/tyne#1405, #1411).
+  List<Message> forkNewestCopies(List<Message> messages) => forkOwnEdits.show(
+    ref.read(fluxerDatabaseProvider).messageDao.forkNews.catchUp(messages),
+  );
+
+  // Fork: what to show of a message once the server has answered the edit begun at [startOrdinal], or
+  // refused it (tyne-chat/tyne#1402, #1410).
+  Message? forkSettleEdit(
+    String messageId,
+    int startOrdinal, {
+    Message? answer,
+  }) {
+    _findLocalMutation(messageId, startOrdinal)?.forkAnswer = answer;
+    return forkOwnEdits.settle(
+      messageId,
+      ordinal: startOrdinal,
+      answer: answer,
+    );
   }
 
   // Fork: the reaction tracker's ordinals come from the same counter as the
@@ -281,4 +329,9 @@ class LocalMutation {
   final DateTime? editedTimestamp;
 
   int ackOrdinal = _kUnacknowledgedOrdinal;
+
+  // Fork: a content edit's answer, which later pages are compared with (tyne-chat/tyne#1411).
+  Message? forkAnswer;
+
+  bool get forkUnanswered => ackOrdinal == _kUnacknowledgedOrdinal;
 }

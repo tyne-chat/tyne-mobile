@@ -8,6 +8,10 @@ import 'package:fluxer_app/features/chat/domain/message.dart'
 import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/data/fork_message_news.dart';
+
 part 'message_dao.g.dart';
 
 typedef MessageKey = ({String channelId, String id});
@@ -881,6 +885,9 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       if (value.clientNonce case final String nonce when nonce.isNotEmpty)
         key: nonce,
   };
+
+  // Fork (tyne-chat/tyne#1405): the newest copy of each message the server has told of.
+  final ForkMessageNews forkNews = ForkMessageNews();
 }
 
 Message _messageFromDmListPreviewRow(QueryRow row) {

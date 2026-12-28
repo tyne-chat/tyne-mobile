@@ -38,7 +38,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/data/persona_sent_emoji_usage.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
-import 'package:fluxer_app/features/chat/providers/core/fork_delivered_edit.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_edit_files.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_reaction_persona.dart';
@@ -589,18 +588,19 @@ class MessageEdits {
             updatePersona: editMatch.shouldUpdatePersona,
           );
       _ctx.mutations.acknowledgeLocalMutation(messageId, mutationOrdinal);
-      if (state.channelId != channelId ||
-          _hasNewerContentEdit(messageId, mutationOrdinal)) {
+      // Fork: a newer copy that the gateway brought first is kept (tyne-chat/tyne#1286, #1402).
+      final Message? forkUpdated = _ctx.mutations.forkSettleEdit(
+        messageId,
+        mutationOrdinal,
+        answer: updatedMessage,
+      );
+      // Fork: an edit begun since lies on top of it, so what the answer brings shows at once.
+      if (state.channelId != channelId) {
         return;
       }
-      // Fork: the gateway's copy of this edit keeps its updates (tyne-chat/tyne#1286).
-      final Message forkUpdated = forkDeliveredEditToKeep(
-        state.messages,
-        updatedMessage,
-      );
       final List<Message>? nextMessages = _ctx.replaceById(
         state.messages,
-        forkUpdated,
+        forkUpdated ?? updatedMessage,
       );
       state = state.copyWith(
         write: (
@@ -785,6 +785,11 @@ class MessageEdits {
     required String editedContent,
   }) {
     _ctx.mutations.withdrawLocalMutation(messageId, mutationOrdinal);
+    // Fork: what shows again is the server's text, not what the list had (tyne-chat/tyne#1410).
+    final Message? forkServer = _ctx.mutations.forkSettleEdit(
+      messageId,
+      mutationOrdinal,
+    );
     if (original == null ||
         state.channelId != original.channelId ||
         _hasNewerContentEdit(messageId, mutationOrdinal)) {
@@ -801,8 +806,8 @@ class MessageEdits {
         messages: _ctx.replaceById(
           state.messages,
           current.copyWith(
-            content: original.content,
-            editedTimestamp: original.editedTimestamp,
+            content: (forkServer ?? original).content,
+            editedTimestamp: (forkServer ?? original).editedTimestamp,
           ),
         )!,
         origin: MessagesOrigin.localMutation,
@@ -901,14 +906,14 @@ class MessageEdits {
             personaData: personaData,
             updatePersona: editMatch.shouldUpdatePersona,
           );
-      // Fork: the gateway's copy of this edit keeps its updates (tyne-chat/tyne#1286).
-      final Message forkUpdated = forkDeliveredEditToKeep(
-        state.messages,
-        updatedMessage,
+      // Fork: a newer copy that the gateway brought first is kept (tyne-chat/tyne#1286, #1402).
+      final Message? forkUpdated = _ctx.mutations.forkOwnEdits.settle(
+        updatedMessage.id,
+        answer: updatedMessage,
       );
       final List<Message>? nextMessages = _ctx.replaceById(
         state.messages,
-        forkUpdated,
+        forkUpdated ?? updatedMessage,
       );
       state = state.copyWith(
         write: (

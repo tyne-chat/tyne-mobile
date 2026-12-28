@@ -47,6 +47,8 @@ class ReadyHandler {
         'READY for ${event.user.id} does not match account $expectedUserId',
       );
     }
+    // Fork: message versions hold for one session (tyne-chat/tyne#1405).
+    _gateway.database.messageDao.forkNews.forget();
     _ctx.presenceUpdateBatcher.discardPendingPresences();
     final Stopwatch readyStopwatch = Stopwatch()..start();
     final bool isSameUserReconnect =
