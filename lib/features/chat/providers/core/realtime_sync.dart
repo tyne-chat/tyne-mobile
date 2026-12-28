@@ -288,6 +288,15 @@ class RealtimeSync {
     MessageRealtimeEvent ev,
     db.Message? prefetchedRow,
   ) {
+    // Fork: an answer or a page has overtaken this update while it waited (tyne-chat/tyne#1402).
+    if (ev is MessageUpdated &&
+        ref
+            .read(fluxerDatabaseProvider)
+            .messageDao
+            .forkNews
+            .isOlder(ev.event.message)) {
+      return;
+    }
     _ctx.parked.dropDeletedFromParkedWindow(ev);
     _ctx.parked.appendCreatedToParkedWindow(ev);
     _ctx.parked.applyChangeToParkedWindow(ev);
@@ -314,6 +323,8 @@ class RealtimeSync {
         nextMessages = trim.messages;
         droppedOlder = trim.droppedOlder;
       }
+      // Fork: my unanswered edits stay on top of the server's news (tyne-chat/tyne#1410).
+      nextMessages = _ctx.mutations.forkOwnEdits.show(nextMessages);
       var pendingAutoAckMessageId = state.pendingAutoAckMessageId;
       if (ev is MessageCreated &&
           ev.snapshot.acknowledgedByGateway &&

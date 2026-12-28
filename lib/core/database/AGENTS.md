@@ -50,6 +50,10 @@ see a value the caller read and handed in, or a read and a write in different cl
 To test one, start the second write 0 to 40 turns (`await Future<void>.value()`) after the first, as in
 `channel_dao_fork_test.dart`.
 
+A message has more writers than one row's transaction can order: events, answers and pages carry copies of
+different age. `MessageDao.forkNews` says which is newer (`lib/features/chat/AGENTS.md`, "Which copy of a
+message is newer"). It is kept in memory only: versions of the last session mean nothing in this one.
+
 ## Schema changes
 
 **Upstream's way:** `onCreate` runs `createAll()`, so a new install gets every declared column and runs no

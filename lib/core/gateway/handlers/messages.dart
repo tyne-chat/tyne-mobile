@@ -40,6 +40,8 @@ class MessageHandler {
   GatewayEventHandler get _gateway => _ctx.gateway;
 
   Future<void> handleMessageCreate(MessageCreateEvent event) async {
+    // Fork: pages and answers still on their way are held to this copy (tyne-chat/tyne#1405).
+    _gateway.database.messageDao.forkNews.hearEvent(event.message);
     _ctx.members.hydrateEmbeddedMember(event.guildId, event.member);
     _ctx.members.hydrateMentionMembers(event.guildId, event.mentionMembers);
     await _ingestMessageThread(event.message, event.guildId);
@@ -108,10 +110,9 @@ class MessageHandler {
           isDm: isDm,
           fallback: previousChannelLastMessageId,
         );
-    final msg = Message.fromSdk(
-      event.message,
-      currentUserId: _ctx.selfUserId,
-    ).copyWith(isMentioned: mentionsCurrentUser);
+    final msg = _gateway.database.messageDao.forkNews
+        .created(event.message, currentUserId: _ctx.selfUserId)
+        .copyWith(isMentioned: mentionsCurrentUser);
 
     _ctx.emit(() => _gateway.onTypingClear?.call(msg.channelId, msg.authorId));
     _notifyOwnMessageCreated(event);
@@ -328,6 +329,10 @@ class MessageHandler {
   }
 
   Future<void> handleMessageUpdate(MessageUpdateEvent event) async {
+    // Fork: an update older than a copy already here has nothing to add (tyne-chat/tyne#1405).
+    if (!_gateway.database.messageDao.forkNews.hearEvent(event.message)) {
+      return;
+    }
     _ctx.members.hydrateEmbeddedMember(event.guildId, event.member);
     _ctx.members.hydrateMentionMembers(event.guildId, event.mentionMembers);
     await _ingestMessageThread(event.message, event.guildId);

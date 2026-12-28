@@ -101,7 +101,11 @@ class ChannelSwitcher {
       _offerRestoredScrollAnchor(channelId, parked);
       _replaceLiveWindow(
         channelId: channelId,
-        messages: _ctx.outbox.mergeInFlightSends(channelId, parked.messages),
+        messages: _ctx.outbox.mergeInFlightSends(
+          channelId,
+          // Fork: an edit may have been answered or refused meanwhile (tyne-chat/tyne#1410).
+          _ctx.mutations.forkNewestCopies(parked.messages),
+        ),
         isLoading: false,
         isSyncingMessages: false,
         hasMoreMessages: parked.hasMoreMessages,
