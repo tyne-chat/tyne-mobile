@@ -237,6 +237,45 @@ stay mounted (tyne-chat/tyne#942, tyne-chat/tyne#943).
   from `myPersonasProvider`, unless set to nobody (tyne-chat/tyne#652). Do not add callers, and
   count requests in a test if you change it (root `AGENTS.md`, "Network calls").
 
+## Which copy of a message is newer (fork)
+
+Copies of a message come as events, as answers to a send or an edit, and in pages, and not in the order
+the server read them. Whoever wrote last used to win, in Drift and on screen, so a late answer or page
+undid what an event had brought (tyne-chat/tyne#1284, #1286, #1402). The rules, taken from a TLA+ model
+of one message (tyne-chat/tyne#1405), are the web app's too
+(`fluxer_app/src/features/messaging/AGENTS.md` in `tyne`):
+
+- **A copy with a lower `version` never replaces one with a higher.** The server sends `version` with
+  every copy and raises it with every change. `ForkMessageNews` (`data/fork_message_news.dart`) keeps the
+  newest copy of the last 1,000 messages it has heard of, in `MessageDao.forkNews`, so Drift, every pane
+  and every list compare with the same one. The gateway handler hears each event before anything else
+  sees it, and drops an update that is older; `MessageRepository` hears pages and answers.
+- **An equal version is applied** when it comes as an event: reactions, poll votes and a renamed author do
+  not raise it.
+- **A page is caught up** with the events that came while it was on its way (`_forkCatchUpPage`), before
+  it is stored and again before it is returned. So is a parked window when its channel opens again
+  (`forkNewestCopies`).
+- **My unanswered edits lie on top of the server's copy**, and are never mixed into it. `ForkOwnEdits`
+  (`providers/core/fork_own_edits.dart`) keeps the server's text underneath, so that a refused edit
+  uncovers what the server has now, not what it had when I began (tyne-chat/tyne#1410, #1411). An
+  answer goes through `forkSettleEdit`.
+- **What the server no longer has goes at a reload.** A window that ends after the newest message in the
+  reload's pages holds messages deleted while the phone was away, or newer ones that came meanwhile.
+  `forkFindGoneTail` (`providers/core/fork_around_page.dart`) asks once for what comes after the page and
+  removes what the answer does not name (tyne-chat/tyne#1409).
+- **A session is the limit of a comparison.** A restored database counts from lower numbers again. So
+  READY forgets everything heard, and versions are not stored: a copy read from Drift has none, and
+  gives way to an event of this session only.
+- **Without versions** (Fluxer's servers, older Tyne ones) nothing counts as older: a page gives way to
+  the events that came meanwhile, and an edit's answer falls back on edit time and content. Keep that
+  path working: this app connects to other servers.
+
+New code that stores or shows a message from a response goes through `MessageRepository`'s
+`_persistSdkMessage`, or asks `forkNews` itself. Known gaps: search results, pins, mentions, saved
+messages and forum lists do not compare yet (tyne-chat/tyne#1412), and a send answered only after a new
+session has begun can bring back a message deleted in between, until the next reload
+(tyne-chat/tyne#1413).
+
 ## Where the fork's code sits
 
 The largest fork edits inside upstream's lines, which conflict first when upstream changes them:

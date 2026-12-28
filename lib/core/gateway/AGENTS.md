@@ -35,6 +35,9 @@ the persona and signal-bar events.
   error, and the queue goes on.
 - **`onMessageCreate` fires before Drift has the row:** the handler queues the message write after the
   callback. Code that reacts to the callback must not read the message back from Drift.
+- **Fork: an older copy of a message is dropped.** Message create and update are first told to
+  `MessageDao.forkNews`, which compares their `version` with the newest copy heard of; READY makes it forget
+  (`lib/features/chat/AGENTS.md`, "Which copy of a message is newer").
 
 ## READY, resume and reconnect
 

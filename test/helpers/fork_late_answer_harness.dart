@@ -143,10 +143,9 @@ Map<String, Object?> lateAnswerRow(
 
 Future<void> _store(FluxerDatabase db, Map<String, Object?> row) =>
     db.messageDao.upsertMessage(
-      Message.fromSdk(
-        MessageResponseSchema.fromJson(row),
-        currentUserId: 'me',
-      ).toCompanion(),
+      db.messageDao.forkNews
+          .created(MessageResponseSchema.fromJson(row), currentUserId: 'me')
+          .toCompanion(),
     );
 
 /// What the gateway handler does with a MESSAGE_CREATE: store the message and
@@ -155,6 +154,7 @@ Future<void> lateAnswerGatewayCreate(
   LateAnswerScene scene,
   Map<String, Object?> row,
 ) async {
+  scene.db.messageDao.forkNews.hearEvent(MessageResponseSchema.fromJson(row));
   await _store(scene.db, row);
   await scene.db.channelDao.updateLastMessageId(
     kGapChannelId,
@@ -164,13 +164,19 @@ Future<void> lateAnswerGatewayCreate(
   await paginationFlushAsync();
 }
 
-/// Hands a MESSAGE_UPDATE for [row] to the chat, after storing it unless
+/// What the gateway handler does with a MESSAGE_UPDATE for [row]: nothing when a
+/// newer copy is known, else hand it to the chat, after storing it unless
 /// [stored] is false.
 Future<void> lateAnswerGatewayUpdate(
   LateAnswerScene scene,
   Map<String, Object?> row, {
   bool stored = true,
 }) async {
+  if (!scene.db.messageDao.forkNews.hearEvent(
+    MessageResponseSchema.fromJson(row),
+  )) {
+    return;
+  }
   if (stored) {
     await _store(scene.db, row);
   }
