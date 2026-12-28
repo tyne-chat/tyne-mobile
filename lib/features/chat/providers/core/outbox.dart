@@ -341,7 +341,11 @@ class Outbox {
         );
     _ctx.reads.followLiveTailAppend(nextMessages);
     state = state.copyWith(
-      write: (messages: nextMessages, origin: MessagesOrigin.localMutation),
+      // Fork: my unanswered edits stay on top of the server's copy (tyne-chat/tyne#1413).
+      write: (
+        messages: _ctx.mutations.forkOwnEdits.show(nextMessages),
+        origin: MessagesOrigin.localMutation,
+      ),
       pendingAutoAckMessageId: _ctx.reads.pendingAutoAckCovering(sent.id),
     );
   }
