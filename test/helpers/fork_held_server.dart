@@ -110,9 +110,11 @@ class HeldScene {
 
   static final String messageId = gapHistoryId(3);
 
-  static Future<HeldScene> create() async {
+  /// [historyLength] is what the app knows of the channel when it starts: 3 when
+  /// nobody has sent the message yet.
+  static Future<HeldScene> create({int historyLength = 4}) async {
     final FluxerDatabase db = openTestDatabase();
-    await seedGapChannels(db, historyLength: 4);
+    await seedGapChannels(db, historyLength: historyLength);
     final HeldServer server = HeldServer();
     final ProviderContainer container = paginationContainer(db, server);
     addTearDown(container.dispose);
