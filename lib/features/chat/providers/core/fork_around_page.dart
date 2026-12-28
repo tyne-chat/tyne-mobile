@@ -7,6 +7,7 @@
 // shorter than the limit as the start of the channel, so a jump to a message
 // with few newer ones, such as the newest, showed the start-of-channel header
 // 24 messages above it and stopped loading older history.
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
@@ -62,12 +63,17 @@ String? forkNewestIfReached(
 /// When they reach the channel's newest message and [window] shows later ones,
 /// the server is asked once more, for what comes after it: those it does not
 /// name are gone. Otherwise no request is made.
+///
+/// If that question fails, none count as gone, and the reload shows the pages it
+/// got (tyne-chat/tyne#1421). An error that is [retryable] goes on to the caller,
+/// which tries the whole reload again.
 Future<Set<String>> forkFindGoneTail(
   MessageRepository repo,
   String channelId, {
   required List<Message> window,
   required List<VisibleWindowReconcileParams> asked,
   required List<List<Message>> pages,
+  required bool Function(Exception error) retryable,
   int limit = kPageSize,
 }) async {
   final String? newest = forkNewestIfReached(asked, pages);
@@ -83,11 +89,22 @@ Future<Set<String>> forkFindGoneTail(
   if (gone.isEmpty) {
     return gone;
   }
-  final List<Message> after = (await repo.loadMessagePage(
-    channelId: channelId,
-    after: newest,
-    limit: limit,
-  )).messages;
+  final List<Message> after;
+  try {
+    after = (await repo.loadMessagePage(
+      channelId: channelId,
+      after: newest,
+      limit: limit,
+    )).messages;
+  } on Exception catch (error) {
+    if (retryable(error)) {
+      rethrow;
+    }
+    talker.warning(
+      '[ChatViewModel] Could not ask for deleted messages: $error',
+    );
+    return const <String>{};
+  }
   for (final Message message in after) {
     gone.remove(message.id);
   }
