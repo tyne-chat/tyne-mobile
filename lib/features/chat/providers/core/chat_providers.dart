@@ -10,6 +10,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // Fork imports.
 // ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/features/chat/data/fork_overtaken_send.dart';
 
 part 'chat_providers.g.dart';
 
@@ -29,6 +30,7 @@ MessageRepository messageRepository(Ref ref) {
     db,
     currentUserId,
     forkExpectedSessionEpoch: authSessionEpoch,
+    forkOvertakenSends: ForkOvertakenSends(ref),
     mentionContextCache: mentionCache,
     gatewaySessionId: () => readGatewaySessionId(ref),
   );
