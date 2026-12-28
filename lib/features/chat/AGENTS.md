@@ -263,6 +263,11 @@ of one message (tyne-chat/tyne#1405), are the web app's too
   reload's pages holds messages deleted while the phone was away, or newer ones that came meanwhile.
   `forkFindGoneTail` (`providers/core/fork_around_page.dart`) asks once for what comes after the page and
   removes what the answer does not name (tyne-chat/tyne#1409).
+- **A send that a new session has overtaken is asked about.** Between a lost connection and READY its message can
+  have been deleted, and no event says so any more. So `MessageRepository._forkOvertakenSend`
+  (`data/fork_overtaken_send.dart`) asks the server for the message once before it believes the answer; "not
+  found" counts as a MESSAGE_DELETE (tyne-chat/tyne#1413). A copy in Drift proves nothing: a pin announced
+  after the deletion stores the message again. If the server cannot be asked, the answer counts.
 - **A session is the limit of a comparison.** A restored database counts from lower numbers again. So
   READY forgets everything heard, and versions are not stored: a copy read from Drift has none, and
   gives way to an event of this session only.
@@ -272,9 +277,7 @@ of one message (tyne-chat/tyne#1405), are the web app's too
 
 New code that stores or shows a message from a response goes through `MessageRepository`'s
 `_persistSdkMessage`, or asks `forkNews` itself. Known gaps: search results, pins, mentions, saved
-messages and forum lists do not compare yet (tyne-chat/tyne#1412), and a send answered only after a new
-session has begun can bring back a message deleted in between, until the next reload
-(tyne-chat/tyne#1413).
+messages and forum lists do not compare yet (tyne-chat/tyne#1412).
 
 **To change one of these rules, change the model first** (`fluxer_app/formal/tla/Shown.tla` in `tyne`; "Changing
 something" in the README beside it). `test/features/chat/providers/core/chat_view_model_shown_runs_fork_test.dart`
