@@ -272,6 +272,8 @@ class MessageRepository {
     final String? localTailBeforeFetch = isLatestPage
         ? await _db.messageDao.newestServerMessageId(channelId)
         : null;
+    // Fork: what the page is later held to (tyne-chat/tyne#1405).
+    final int forkAsked = _db.messageDao.forkNews.mark();
 
     try {
       final List<MessageResponseSchema> data = await _workerApi.listMessages(
@@ -328,6 +330,10 @@ class MessageRepository {
           .toList()
           .reversed
           .toList();
+      _db.messageDao.forkNews.hearPage(data);
+      // Fork: an event that came while the page was on its way is newer (tyne-chat/tyne#1405).
+      List<Message> forkCatchUp(List<Message> page) =>
+          _forkCatchUpPage(page, asked: forkAsked, mentionCtx: mentionCtx);
 
       final Map<String, db.UsersCompanion> pageUsersById =
           <String, db.UsersCompanion>{};
@@ -355,7 +361,7 @@ class MessageRepository {
         }
         await upsertKnownPersonasFromSdk(_db, data);
         mark('users');
-        persisted = await _upsertKeepingTranslations(messages);
+        persisted = await _upsertKeepingTranslations(forkCatchUp(messages));
         await _pruneStaleMessagesForNetworkPage(
           channelId,
           persisted,
@@ -402,8 +408,8 @@ class MessageRepository {
       );
 
       return MessageListLoadResult(
-        messages: persisted,
-        embeddedReplyParents: embeddedReplyParents,
+        messages: forkCatchUp(persisted),
+        embeddedReplyParents: forkCatchUp(embeddedReplyParents),
       );
     } on DioException catch (e) {
       if (e.response?.statusCode == 200) {
@@ -418,7 +424,9 @@ class MessageRepository {
           after: after,
           around: around,
         );
-        return MessageListLoadResult(messages: messages);
+        return MessageListLoadResult(
+          messages: _db.messageDao.forkNews.catchUp(messages, asked: forkAsked),
+        );
       }
       rethrow;
     }
@@ -433,6 +441,10 @@ class MessageRepository {
         channelId: channelId,
         messageId: messageId,
       );
+      // Fork: an event may have told of a newer copy meanwhile (tyne-chat/tyne#1405).
+      if (await _forkNewerThanAnswer(channelId, sdk) case final Message newer) {
+        return newer;
+      }
       if (sdk.webhookId == null) {
         await _db.userDao.upsertUserIfChanged(userFromPartialSdk(sdk.author));
       }
@@ -504,6 +516,8 @@ class MessageRepository {
     if (data.isEmpty) {
       return;
     }
+    // Fork: the previews are held to the newest copies too (tyne-chat/tyne#1405).
+    data.forEach(_db.messageDao.forkNews.hearAnswer);
     final Map<String, db.UsersCompanion> usersById =
         <String, db.UsersCompanion>{};
     final List<Message> messages = <Message>[];
@@ -539,7 +553,7 @@ class MessageRepository {
     await _db.transaction(() async {
       await upsertUsersCompanions(_db, usersById.values);
       for (final Message message in await _upsertKeepingTranslations(
-        messages,
+        _db.messageDao.forkNews.catchUp(messages),
       )) {
         await _db.dmChannelDao.updateLastMessage(
           message.channelId,
@@ -654,6 +668,7 @@ class MessageRepository {
             supplementalUserIds: _supplementalUserIdsFromJson(map),
             type: (map['type'] as int?) ?? 0,
             flags: (map['flags'] as int?) ?? 0,
+            version: map['version'] as int?,
           ),
         );
 
@@ -1124,6 +1139,11 @@ class MessageRepository {
     required String channelId,
     required MessageResponseSchema schema,
   }) async {
+    // Fork: an event may have told of a newer copy already (tyne-chat/tyne#1402).
+    if (await _forkNewerThanAnswer(channelId, schema)
+        case final Message newer) {
+      return newer;
+    }
     final Message base = Message.fromSdk(schema, currentUserId: _currentUserId);
     final mentionCtx = await buildMessageMentionContext(
       _db,
@@ -1444,7 +1464,9 @@ class MessageRepository {
     // would be lost otherwise (tyne-chat/tyne#1377).
     final bool persisted = await _db.messageDao.forkUpsertMessagesIfAllowed(
       messages.map((Message message) => message.toCompanion()).toList(),
-      canPersist: forkCanPersistExpectedSessionResponse,
+      canPersist: () =>
+          forkCanPersistExpectedSessionResponse() &&
+          !_forkOvertakenAnswer(messages),
     );
     if (!persisted) {
       return messages;
@@ -1462,24 +1484,75 @@ class MessageRepository {
     final List<Message> persisted = await _upsertKeepingTranslations(<Message>[
       message,
     ]);
-    return persisted.first;
+    // Fork: an event may have come while the answer was stored (tyne-chat/tyne#1402).
+    return _db.messageDao.forkNews.catchUp(persisted).first;
   }
 
+  // Fork (tyne-chat/tyne#1402): whether [messages] is one message, an answer, that an event has
+  // overtaken: then the database has the event's copy, or is about to. A page is stored whole, and
+  // caught up with the events first.
+  bool _forkOvertakenAnswer(List<Message> messages) =>
+      messages.length == 1 &&
+      !identical(_db.messageDao.forkNews.catchUp(messages), messages);
+
+  // Fork (tyne-chat/tyne#1402): the newest copy of the message, when the server's [answer] is older
+  // than one already known; else null, and the answer is the newest. The older answer is not stored.
+  Future<Message?> _forkNewerThanAnswer(
+    String channelId,
+    MessageResponseSchema answer,
+  ) async {
+    if (_db.messageDao.forkNews.hearAnswer(answer)) {
+      return null;
+    }
+    final db.Message? stored = await _db.messageDao.getMessage(
+      channelId,
+      answer.id,
+    );
+    final Message known = stored == null
+        ? Message.fromSdk(answer, currentUserId: _currentUserId)
+        : await _withStoredPollResults(Message.fromRow(stored));
+    return _db.messageDao.forkNews.newest(known);
+  }
+
+  // Fork (tyne-chat/tyne#1405): a page's messages, brought up to date with the events that came since
+  // it was [asked] for.
+  List<Message> _forkCatchUpPage(
+    List<Message> page, {
+    required int asked,
+    required MessageMentionContext mentionCtx,
+  }) => _db.messageDao.forkNews.catchUp(
+    page,
+    asked: asked,
+    isMentioned: (MessageResponseSchema copy) => messageMentionsUser(
+      mentionCtx,
+      authorId: copy.author.id,
+      mentionedUserIds: copy.mentions
+          .map((UserPartialResponse user) => user.id)
+          .toList(),
+      mentionEveryone: copy.mentionEveryone,
+      mentionRoleIds: copy.mentionRoles,
+    ),
+  );
+
   // Fork (tyne-chat/tyne#1284, `fork_delivered_send.dart`): the answer to a create is the message
-  // as created. A copy the gateway has already stored is never older, so it is kept rather than
-  // overwritten. A gateway write that lands while the answer is being stored can still be
-  // overwritten; the list keeps its copy, and the next fetch of the channel puts the stored one
-  // right. A transaction around the check and the write would close that gap, but it holds every
-  // other write back while the answer is stored (voice_message_recording_controller_fork_test,
-  // F-244).
+  // as created. A copy the gateway has already stored is not older, unless the versions say so, and
+  // is kept rather than overwritten. From a server that sends no versions, a gateway write that lands while the answer
+  // is being stored can still be overwritten; the list keeps its copy, and the next fetch of the
+  // channel puts the stored one right. A transaction around the check and the write would close
+  // that gap, but it holds every other write back while the answer is stored
+  // (voice_message_recording_controller_fork_test, F-244).
   Future<Message> _forkPersistCreatedMessage(
     String channelId,
     MessageResponseSchema schema,
   ) async {
-    final db.Message? stored = await _db.messageDao.getMessage(
-      channelId,
-      schema.id,
-    );
+    final bool newest = _db.messageDao.forkNews.isNewer(schema);
+    if (await _forkNewerThanAnswer(channelId, schema)
+        case final Message newer) {
+      return newer;
+    }
+    final db.Message? stored = newest
+        ? null
+        : await _db.messageDao.getMessage(channelId, schema.id);
     if (stored != null) {
       return await _withStoredPollResults(Message.fromRow(stored));
     }
@@ -1487,30 +1560,40 @@ class MessageRepository {
   }
 
   // Fork (tyne-chat/tyne#1286, `fork_delivered_edit.dart`): the answer to a content edit is the
-  // message as edited. A copy of the same edit the gateway has already stored (the same content,
-  // edited at the same time) is never older, so it is kept rather than overwritten, with the same
-  // gap as `_forkPersistCreatedMessage`. The database keeps edit times to the second, so they are
-  // compared to the second, and the copy returned takes the answer's exact time back, which the
-  // list compares to the millisecond.
+  // message as edited. The copy with the higher version is newer (tyne-chat/tyne#1402). If that does
+  // not settle it, a copy of the same edit the gateway has already stored (the same content, edited
+  // at the same time) is not older, and neither is one edited later, so it is kept rather than
+  // overwritten, with the same gap as `_forkPersistCreatedMessage`. The database keeps edit times to the second, so they
+  // are compared to the second, and the copy returned takes the answer's exact time back, which the
+  // list compares to the millisecond, and its version, which the database does not keep.
   Future<Message> _forkPersistEditedMessage(
     String channelId,
     MessageResponseSchema schema,
   ) async {
-    final db.Message? stored = await _db.messageDao.getMessage(
-      channelId,
-      schema.id,
-    );
+    final bool newest = _db.messageDao.forkNews.isNewer(schema);
+    if (await _forkNewerThanAnswer(channelId, schema)
+        case final Message newer) {
+      return newer;
+    }
+    final db.Message? stored = newest
+        ? null
+        : await _db.messageDao.getMessage(channelId, schema.id);
     final DateTime? editedAt = schema.editedTimestamp;
     final DateTime? storedEditedAt = stored?.editedTimestamp;
-    if (stored != null &&
-        stored.content == schema.content &&
-        editedAt != null &&
-        storedEditedAt != null &&
-        storedEditedAt.millisecondsSinceEpoch ~/ 1000 ==
-            editedAt.millisecondsSinceEpoch ~/ 1000) {
-      return await _withStoredPollResults(
-        Message.fromRow(stored).copyWith(editedTimestamp: editedAt),
-      );
+    if (stored != null && editedAt != null && storedEditedAt != null) {
+      final int laterBy =
+          storedEditedAt.millisecondsSinceEpoch ~/ 1000 -
+          editedAt.millisecondsSinceEpoch ~/ 1000;
+      if (laterBy > 0) {
+        return await _withStoredPollResults(Message.fromRow(stored));
+      }
+      if (laterBy == 0 && stored.content == schema.content) {
+        return await _withStoredPollResults(
+          Message.fromRow(
+            stored,
+          ).copyWith(editedTimestamp: editedAt, version: schema.version),
+        );
+      }
     }
     return await _persistSdkMessage(channelId: channelId, schema: schema);
   }
