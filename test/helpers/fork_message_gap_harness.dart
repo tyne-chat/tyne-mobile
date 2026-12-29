@@ -11,6 +11,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
+import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
@@ -165,14 +166,17 @@ class GapServer extends PaginatingAdapter {
     final int limit = int.tryParse(limitText ?? '') ?? pageLimit;
     final int newerLimit = limit ~/ 2;
     final int olderLimit = limit - 1 - newerLimit;
-    final int index = historyIds.indexOf(aroundId);
-    if (index == -1) {
-      return const <Map<String, Object?>>[];
-    }
+    // A message that is gone leaves its neighbours on the page.
+    final int index = historyIds
+        .takeWhile((String id) => compareSnowflakeIds(id, aroundId) < 0)
+        .length;
+    final int newer = historyIds.elementAtOrNull(index) == aroundId
+        ? index + 1
+        : index;
     final int start = index - olderLimit < 0 ? 0 : index - olderLimit;
-    final int end = index + newerLimit + 1 > history.length
+    final int end = newer + newerLimit > history.length
         ? history.length
-        : index + newerLimit + 1;
+        : newer + newerLimit;
     return history.sublist(start, end).reversed.toList();
   }
 
@@ -254,7 +258,9 @@ Future<void> seedGapChannels(
       id: kGapChannelId,
       guildId: 'guild-1',
       name: 'lounge',
-      lastMessageId: Value(gapHistoryId(historyLength - 1)),
+      lastMessageId: Value(
+        historyLength == 0 ? null : gapHistoryId(historyLength - 1),
+      ),
     ),
   );
   await db.channelDao.upsertChannel(

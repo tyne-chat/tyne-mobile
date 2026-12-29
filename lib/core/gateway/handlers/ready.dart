@@ -47,8 +47,10 @@ class ReadyHandler {
         'READY for ${event.user.id} does not match account $expectedUserId',
       );
     }
-    // Fork: message versions hold for one session (tyne-chat/tyne#1405).
-    _gateway.database.messageDao.forkNews.forget();
+    // Fork: message versions hold for one session, and so does what the phone has seen of a
+    // channel (tyne-chat/tyne#1405, #1430).
+    await _gateway.messageWriteBatcher?.flush();
+    _gateway.database.messageDao.forkBeginSession();
     _ctx.presenceUpdateBatcher.discardPendingPresences();
     final Stopwatch readyStopwatch = Stopwatch()..start();
     final bool isSameUserReconnect =

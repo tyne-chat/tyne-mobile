@@ -9,6 +9,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/chat/data/fork_message_news.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_delivered_edit.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_own_edits.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_pending_reaction_mutations.dart';
@@ -250,10 +251,14 @@ class LocalMutations {
   late final ForkOwnEdits forkOwnEdits = ForkOwnEdits(this);
 
   // Fork: loaded messages, each in the newest copy the server has told of, with my unanswered edits on
-  // top (tyne-chat/tyne#1405, #1411).
-  List<Message> forkNewestCopies(List<Message> messages) => forkOwnEdits.show(
-    ref.read(fluxerDatabaseProvider).messageDao.forkNews.catchUp(messages),
-  );
+  // top, and without those that it has said to be gone (tyne-chat/tyne#1405, #1411, #1428).
+  List<Message> forkNewestCopies(List<Message> messages) {
+    final ForkMessageNews news = ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .forkNews;
+    return forkOwnEdits.show(news.catchUp(news.withoutGone(messages)));
+  }
 
   // Fork: what to show of a message once the server has answered the edit begun at [startOrdinal], or
   // refused it (tyne-chat/tyne#1402, #1410).
