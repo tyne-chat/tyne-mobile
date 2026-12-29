@@ -645,6 +645,8 @@ class Pagination {
       _ctx.sync.pendingSessionResync = false;
       unawaited(_ctx.sync.reconcileCurrentChannelFromNetwork());
     }
+    // Fork: one may be owed without the flag (tyne-chat/tyne#1460).
+    _ctx.sync.forkOwedCheck.check();
   }
 
   Future<bool> jumpToLatestMessages() async {

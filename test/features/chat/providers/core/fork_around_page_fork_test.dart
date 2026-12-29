@@ -68,6 +68,32 @@ void main() {
     );
   });
 
+  test('a page with fewer older messages than asked for starts with the '
+      'oldest (tyne-chat/tyne#1435)', () {
+    // Of a page of six, two are older than the one in its middle.
+    expect(
+      forkOldestIfReached(
+        <VisibleWindowReconcileParams>[_around(1), _around(5)],
+        <List<Message>>[_messages(0, 4), _messages(3, 8)],
+      ),
+      gapHistoryId(0),
+    );
+    expect(
+      forkOldestIfReached(
+        <VisibleWindowReconcileParams>[_around(5)],
+        <List<Message>>[_messages(3, 8)],
+      ),
+      isNull,
+    );
+    expect(
+      forkOldestIfReached(
+        <VisibleWindowReconcileParams>[_around(5)],
+        <List<Message>>[<Message>[]],
+      ),
+      isNull,
+    );
+  });
+
   group('the messages past the newest', () {
     Future<(List<String>, List<String?>)> gone({
       required List<Message> window,
@@ -77,7 +103,7 @@ void main() {
       bool retryable = false,
     }) async {
       final _Server server = _Server(after, failure: failure);
-      final Set<String> ids = await forkFindGoneTail(
+      final Set<String> ids = await forkFindGoneEnds(
         server,
         kGapChannelId,
         window: window,
