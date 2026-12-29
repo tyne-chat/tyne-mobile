@@ -183,6 +183,11 @@ class RealtimeSync {
     } else {
       commit.done.complete(applied);
     }
+    // Fork: the page may have left the list empty (tyne-chat/tyne#1433).
+    if (ref.mounted) {
+      _ctx.sync.forkRefill.check();
+      _ctx.sync.forkOwedCheck.check();
+    }
   }
 
   Future<void> disarmWindowSwap(int token) async {
@@ -193,6 +198,11 @@ class RealtimeSync {
     while (_realtimeQueueEligible || _realtimeWorkerActive) {
       pumpRealtimeQueue();
       await _realtimeWorkerIdle;
+    }
+    // Fork: the page may not have come, and the list may be empty (tyne-chat/tyne#1433).
+    if (ref.mounted) {
+      _ctx.sync.forkRefill.check();
+      _ctx.sync.forkOwedCheck.check();
     }
   }
 
@@ -628,9 +638,13 @@ class RealtimeSync {
           channelLastId: snapshot.previousChannelLastMessageId,
         );
         if (forkLate != null) {
+          if (forkLate.index == null) {
+            _ctx.sync.forkRefill.missedNews();
+          }
           return forkInsertedAt(forkLate, msg, messages);
         }
         if (state.hasMoreNewerMessages) {
+          _ctx.sync.forkRefill.missedNews();
           return null;
         }
         if (_liveCreateSkipsMessages(
