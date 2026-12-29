@@ -618,6 +618,11 @@ class ChannelSwitcher {
       final int cacheOrdinal = _ctx.mutations.beginPageFetch();
       cacheFetchOrdinal = cacheOrdinal;
       cacheSwapToken = _ctx.realtime.armWindowSwap(channelId);
+      // Fork: before the stored history is read; news waits for the window from here on (tyne-chat/tyne#1431).
+      await _ctx.pagination.forkWriteNews();
+      if (!isCurrentSwitch()) {
+        return;
+      }
       final Future<bool> unreadFuture = _ctx.sync.channelHasNewUnreadMessages(
         channelId,
       );
