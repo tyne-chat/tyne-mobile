@@ -285,6 +285,7 @@ class MessageNavigation {
       if (isCurrentJump() && (state.isSyncingMessages || state.isLoading)) {
         state = state.copyWith(isSyncingMessages: false, isLoading: false);
       }
+      _ctx.sync.forkCheckAfterJump(channelId);
     }
   }
 

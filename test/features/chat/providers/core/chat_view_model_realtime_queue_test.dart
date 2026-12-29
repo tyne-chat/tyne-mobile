@@ -2272,6 +2272,9 @@ void main() {
       reason: "the superseded reconcile must not clear the jump's flag",
     );
 
+    // Fork: the check goes on as soon as the jump is over, and not only at the
+    // next visit (tyne-chat/tyne#1437).
+    final int aroundBefore = adapter.aroundFetchCalls;
     adapter.releaseLatestFetch();
     expect(await b, isTrue, reason: 'the jump still lands normally');
     await _flushAsync();
@@ -2286,7 +2289,6 @@ void main() {
       contains(_snowflakeForIndex(399)),
     );
 
-    final int aroundBefore = adapter.aroundFetchCalls;
     await notifier.switchChannel(_channelId);
     await _flushAsync();
     expect(

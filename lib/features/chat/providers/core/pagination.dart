@@ -734,6 +734,7 @@ class Pagination {
           state.isSyncingMessages) {
         state = state.copyWith(isSyncingMessages: false);
       }
+      _ctx.sync.forkCheckAfterJump(channelId);
     }
   }
 
