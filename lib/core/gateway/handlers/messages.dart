@@ -110,6 +110,18 @@ class MessageHandler {
           isDm: isDm,
           fallback: previousChannelLastMessageId,
         );
+    // Fork: news of a page that is on its way, and of a stretch that is known (tyne-chat/tyne#1429, #1430).
+    _gateway.database.messageDao
+      ..forkHearCreated(
+        channelId,
+        event.message.id,
+        isMentioned: mentionsCurrentUser,
+      )
+      ..forkHistory.sawNews(channelId, event.message.id, liveTailPredecessorId);
+    // Fork: the lists compare the news with this one, which does not go back past a message that never
+    // came (tyne-chat/tyne#1432).
+    final String? forkPredecessorId = _gateway.database.messageDao.forkHistory
+        .lastId(channelId, liveTailPredecessorId);
     final msg = _gateway.database.messageDao.forkNews
         .created(event.message, currentUserId: _ctx.selfUserId)
         .copyWith(isMentioned: mentionsCurrentUser);
@@ -251,7 +263,7 @@ class MessageHandler {
             acknowledgedByGateway: acknowledgedByGateway,
             notificationLevel: notificationLevel,
             isChannelMuted: forkMuted,
-            previousChannelLastMessageId: liveTailPredecessorId,
+            previousChannelLastMessageId: forkPredecessorId,
           ),
         ),
       ),
@@ -482,6 +494,8 @@ class MessageHandler {
     if (messageIds.isEmpty) {
       return;
     }
+    // Fork: pages still on their way lose them (tyne-chat/tyne#1428).
+    messageIds.forEach(_gateway.database.messageDao.forkNews.hearGone);
     _gateway.messageWriteBatcher?.dropPending(channelId, messageIds);
     await _gateway.messageWriteBatcher?.settle(channelId, messageIds);
 

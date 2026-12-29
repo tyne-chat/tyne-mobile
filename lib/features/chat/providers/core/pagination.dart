@@ -17,6 +17,13 @@ import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/chat/data/fork_message_news.dart';
+import 'package:fluxer_app/features/chat/data/fork_session_history.dart';
+
 class Pagination {
   Pagination(this._ctx);
 
@@ -101,8 +108,12 @@ class Pagination {
       );
     }
     final String requestedBeforeId = state.messages.first.id;
+    // Fork: nor does a page from before a new session go with what is checked in it (tyne-chat/tyne#1430).
+    final int forkAsked = _forkNews.mark();
     bool isStale() =>
-        state.channelId != channelId || state.windowEpoch != entryEpoch;
+        state.channelId != channelId ||
+        state.windowEpoch != entryEpoch ||
+        _forkNews.beganSince(forkAsked);
     state = state.copyWith(isLoadingMore: true, messageLoadFailed: false);
     final int fetchOrdinal = _ctx.mutations.beginPageFetch();
     _loadingMoreOwner = fetchOrdinal;
@@ -143,7 +154,7 @@ class Pagination {
               hasMoreOlder: state.hasMoreMessages,
               hasMoreNewer: state.hasMoreNewerMessages,
             ),
-            page: olderInRange,
+            page: _forkWithTold(olderInRange, before: requestedBeforeId),
             requestedBeforeId: requestedBeforeId,
             pageIndicatesMoreOlder: true,
           );
@@ -216,7 +227,11 @@ class Pagination {
           hasMoreOlder: state.hasMoreMessages,
           hasMoreNewer: state.hasMoreNewerMessages,
         ),
-        page: page.messages,
+        page: _forkWithTold(
+          page.messages,
+          before: requestedBeforeId,
+          reachesStart: page.messages.length < kPageSize,
+        ),
         requestedBeforeId: requestedBeforeId,
         pageIndicatesMoreOlder: page.messages.length >= kPageSize,
       );
@@ -333,8 +348,12 @@ class Pagination {
         hasMoreAtEdge: state.hasMoreNewerMessages,
       );
     }
+    // Fork: nor does a page from before a new session go with what is checked in it (tyne-chat/tyne#1430).
+    final int forkAsked = _forkNews.mark();
     bool isStale() =>
-        state.channelId != channelId || state.windowEpoch != entryEpoch;
+        state.channelId != channelId ||
+        state.windowEpoch != entryEpoch ||
+        _forkNews.beganSince(forkAsked);
     state = state.copyWith(isLoadingNewer: true, messageLoadFailed: false);
     final int fetchOrdinal = _ctx.mutations.beginPageFetch();
     _loadingNewerOwner = fetchOrdinal;
@@ -386,9 +405,11 @@ class Pagination {
               hasMoreOlder: state.hasMoreMessages,
               hasMoreNewer: state.hasMoreNewerMessages,
             ),
-            page: newerInRange,
+            page: _forkWithTold(newerInRange, after: requestedAfterId),
             requestedAfterId: requestedAfterId,
-            pageIndicatesMoreNewer: pageIndicatesMoreNewer,
+            pageIndicatesMoreNewer:
+                pageIndicatesMoreNewer ||
+                _forkNews.hasToldAfter(channelId, newerInRange.last.id),
           );
           switch (result) {
             case WindowPageSuperseded():
@@ -476,9 +497,14 @@ class Pagination {
           hasMoreOlder: state.hasMoreMessages,
           hasMoreNewer: state.hasMoreNewerMessages,
         ),
-        page: page.messages,
+        page: _forkWithTold(page.messages, after: requestedAfterId),
         requestedAfterId: requestedAfterId,
-        pageIndicatesMoreNewer: pageIndicatesMoreNewer,
+        pageIndicatesMoreNewer:
+            pageIndicatesMoreNewer ||
+            _forkNews.hasToldAfter(
+              channelId,
+              page.messages.lastOrNull?.id ?? requestedAfterId,
+            ),
       );
       switch (result) {
         case WindowPageSuperseded():
@@ -711,7 +737,7 @@ class Pagination {
     }
   }
 
-  Future<String?> channelLastMessagePointer(String channelId) async {
+  Future<String?> _forkStoredPointer(String channelId) async {
     final db.Channel? channel = await ref
         .read(fluxerDatabaseProvider)
         .channelDao
@@ -734,12 +760,27 @@ class Pagination {
     if (id == null || !ref.mounted) {
       return null;
     }
+    await forkWriteNews();
     final MessageSegmentRange? segment = await ref
         .read(fluxerDatabaseProvider)
         .messageSegmentDao
         .segmentContaining(channelId, id);
     if (segment == null) {
       return null;
+    }
+    // Fork: a checked channel goes by what this session has seen (tyne-chat/tyne#1430).
+    if (ref.mounted && !_ctx.sync.messagesNeedResync(channelId)) {
+      final ForkStretch? seen = ref
+          .read(fluxerDatabaseProvider)
+          .messageDao
+          .forkHistory
+          .seenPart(channelId, id, (
+            oldest: segment.oldest,
+            newest: segment.newest,
+          ));
+      return seen == null
+          ? null
+          : (oldest: '${seen.oldest}', newest: '${seen.newest}');
     }
     return (
       oldest: segment.oldest.toString(),
@@ -1016,6 +1057,46 @@ class Pagination {
 
   void reset() {
     pendingTrimAround = null;
+  }
+
+  ForkMessageNews get _forkNews =>
+      ref.read(fluxerDatabaseProvider).messageDao.forkNews;
+
+  // Fork: news that came while a page was read has no place in the list before it, and goes there with
+  // the page (tyne-chat/tyne#1429).
+  List<Message> _forkWithTold(
+    List<Message> page, {
+    String? before,
+    String? after,
+    bool reachesStart = false,
+  }) => _forkNews.withTold(
+    page,
+    channelId: state.channelId,
+    currentUserId: ref.read(currentUserIdProvider),
+    before: before,
+    after: after,
+    reachesStart: reachesStart,
+  );
+
+  // Fork: the gateway's news waits a moment to be written to the database in one go. Whoever reads
+  // the history there, or how far it goes, has it written first, or misses what the phone has just
+  // been told (tyne-chat/tyne#1431).
+  Future<void> forkWriteNews() => ref.read(messageWriteBatcherProvider).flush();
+
+  // Fork: the channel's last message, as far as its history goes. What the database has for it goes
+  // back when that message is deleted, maybe past one that never came (tyne-chat/tyne#1432).
+  Future<String?> channelLastMessagePointer(String channelId) async {
+    await forkWriteNews();
+    if (!ref.mounted) {
+      return null;
+    }
+    final ForkSessionHistory history = ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .forkHistory;
+    // Without one, whoever asked here asks the server, and has no use for a guess.
+    final String? stored = await _forkStoredPointer(channelId);
+    return stored == null ? null : history.lastId(channelId, stored);
   }
 
   // Fork: read by the fork's detached sends (fork_detached_send.dart, tyne-chat/tyne#212).

@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/fork_late_answer_harness.dart';
+import '../../../helpers/fork_message_gap_harness.dart';
 
 MessageResponseSchema _copy(String content, {int? version, String id = '7'}) =>
     MessageResponseSchema.fromJson(<String, Object?>{
@@ -106,5 +107,90 @@ void main() {
     expect(shown(_message('one', version: 1)), 'two');
     news.hearEvent(_copy('other', version: 1, id: '9999'));
     expect(shown(_message('one', version: 1)), 'one');
+  });
+
+  group('news of the channel that a page lacks (tyne-chat/tyne#1429)', () {
+    void tell(int id, {bool isMentioned = false}) => news
+      ..hearEvent(_copy('$id', id: '$id'))
+      ..tellCreated('$id', isMentioned: isMentioned);
+
+    Message page(int id) => Message.fromSdk(_copy('$id', id: '$id'));
+
+    String withTold(
+      List<int> ids, {
+      String? before,
+      String? after,
+      bool reachesStart = false,
+      bool reachesEnd = false,
+      String channelId = kGapChannelId,
+    }) => news
+        .withTold(
+          <Message>[for (final int id in ids) page(id)],
+          channelId: channelId,
+          before: before,
+          after: after,
+          reachesStart: reachesStart,
+          reachesEnd: reachesEnd,
+        )
+        .map((Message message) => message.id)
+        .join(' ');
+
+    test('comes with it between its first and last message', () {
+      tell(15);
+      tell(25);
+      expect(withTold(<int>[10, 20]), '10 15 20');
+      expect(withTold(<int>[10, 20], channelId: 'other'), '10 20');
+    });
+
+    test('comes with it up to the message that it was asked from', () {
+      tell(5);
+      tell(25);
+      expect(withTold(<int>[10, 20], before: '30'), '10 20 25');
+      expect(withTold(<int>[10, 20], before: '22'), '10 20');
+      expect(withTold(<int>[10, 20], after: '2'), '5 10 20');
+      expect(withTold(<int>[10, 20], after: '7'), '10 20');
+    });
+
+    test("comes with it up to the channel's end that it reaches", () {
+      tell(5);
+      tell(25);
+      expect(withTold(<int>[10, 20], reachesStart: true), '5 10 20');
+      expect(withTold(<int>[10, 20], reachesEnd: true), '10 20 25');
+      expect(withTold(<int>[], before: '10', reachesStart: true), '5');
+      expect(withTold(<int>[], before: '10'), '');
+    });
+
+    test('does not come when it is deleted, or only an edit was heard', () {
+      tell(15);
+      news
+        ..hearGone('15')
+        ..hearEvent(_copy('16', id: '16'));
+      expect(withTold(<int>[10, 20]), '10 20');
+    });
+
+    test('keeps its mention, also after an edit', () {
+      tell(15, isMentioned: true);
+      news.hearEvent(_copy('15, edited', id: '15'));
+      final Message told = news
+          .withTold(<Message>[page(10), page(20)], channelId: kGapChannelId)
+          .elementAt(1);
+      expect(told.isMentioned, isTrue);
+      expect(told.content, '15, edited');
+    });
+
+    test('says whether the channel goes on after a message', () {
+      tell(25);
+      expect(news.hasToldAfter(kGapChannelId, '20'), isTrue);
+      expect(news.hasToldAfter(kGapChannelId, '25'), isFalse);
+      expect(news.hasToldAfter('other', '20'), isFalse);
+      news.hearGone('25');
+      expect(news.hasToldAfter(kGapChannelId, '20'), isFalse);
+    });
+
+    test('is of this session only', () {
+      tell(15);
+      news.forget();
+      expect(withTold(<int>[10, 20]), '10 20');
+    });
   });
 }

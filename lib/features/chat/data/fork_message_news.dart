@@ -17,7 +17,9 @@
 // database, every pane and every list compare with the same copy. It holds one
 // session: a restored server counts from lower numbers again, so READY forgets
 // everything, and versions are never stored.
+import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_dart/export.dart';
 
 /// [version], or null when the server did not send one.
@@ -49,17 +51,34 @@ class ForkMessageNews {
     _sessionStart = ++_clock;
   }
 
+  /// Tells this session from those before it.
+  int get session => _sessionStart;
+
   /// Whether this session began only after a request was [asked], so that events
   /// can have been missed meanwhile (tyne-chat/tyne#1413).
   bool beganSince(int asked) => asked < _sessionStart;
 
   final Set<String> _gone = <String>{};
 
-  /// The server has said, when asked, that the message is gone. The lists hear of
-  /// it over the realtime bus, but only after the answer they are waiting for.
+  /// The server has said that the message is gone, by the gateway or when asked.
+  /// The lists hear of it over the realtime bus, but only after the answer that
+  /// they are waiting for, and a page on its way may still have the message
+  /// (tyne-chat/tyne#1428).
   void hearGone(String messageId) => _gone.add(messageId);
 
   bool isGone(String messageId) => _gone.contains(messageId);
+
+  /// How many messages the server has said to be gone.
+  int get goneCount => _gone.length;
+
+  /// [messages] without those that are gone.
+  List<Message> withoutGone(List<Message> messages) =>
+      messages.any((Message message) => isGone(message.id))
+      ? <Message>[
+          for (final Message message in messages)
+            if (!isGone(message.id)) message,
+        ]
+      : messages;
 
   /// Whether a newer copy of the message than [copy] is known.
   bool isOlder(MessageResponseSchema copy) =>
@@ -143,10 +162,61 @@ class ForkMessageNews {
     return next ?? messages;
   }
 
+  /// The gateway has told that the message was sent, and everybody hears of it now.
+  void tellCreated(String messageId, {required bool isMentioned}) =>
+      _news[messageId]?.toldMentioned = isMentioned;
+
+  /// [page] with every message of the channel that the gateway has told of and
+  /// that belongs there. The server can have put the page together before they
+  /// came, and the list that waits for it has no place for them until then
+  /// (tyne-chat/tyne#1429).
+  ///
+  /// The page goes on to the message that it was asked from, [before] or
+  /// [after], or to the channel's end on a side that it [reachesStart] or
+  /// [reachesEnd] of.
+  List<Message> withTold(
+    List<Message> page, {
+    required String channelId,
+    String? currentUserId,
+    String? before,
+    String? after,
+    bool reachesStart = false,
+    bool reachesEnd = false,
+  }) {
+    if (page.isEmpty && !reachesStart && !reachesEnd) {
+      return page;
+    }
+    final String? from = after ?? (reachesStart ? null : page.first.id);
+    final String? to = before ?? (reachesEnd ? null : page.last.id);
+    final Set<String> ids = <String>{for (final Message m in page) m.id};
+    final List<Message> told = <Message>[
+      for (final _News news in _news.values)
+        if (news.isToldIn(channelId) &&
+            !isGone(news.copy.id) &&
+            !ids.contains(news.copy.id) &&
+            (from == null || compareSnowflakeIds(news.copy.id, from) > 0) &&
+            (to == null || compareSnowflakeIds(news.copy.id, to) < 0))
+          Message.fromSdk(
+            news.copy,
+            currentUserId: currentUserId,
+          ).copyWith(isMentioned: news.toldMentioned),
+    ];
+    return told.isEmpty ? page : mergeMessagesSorted(page, told);
+  }
+
+  /// Whether the gateway has told of a message in the channel that is newer than
+  /// [messageId].
+  bool hasToldAfter(String channelId, String messageId) => _news.values.any(
+    (_News news) =>
+        news.isToldIn(channelId) &&
+        !isGone(news.copy.id) &&
+        compareSnowflakeIds(news.copy.id, messageId) > 0,
+  );
+
   void _remember(MessageResponseSchema copy, {required bool fromEvent}) {
-    _news
-      ..remove(copy.id)
-      ..[copy.id] = _News(copy, ++_clock, fromEvent: fromEvent);
+    final bool? toldMentioned = _news.remove(copy.id)?.toldMentioned;
+    _news[copy.id] = _News(copy, ++_clock, fromEvent: fromEvent)
+      ..toldMentioned = toldMentioned;
     if (_news.length > _kRememberedMessages) {
       _news.remove(_news.keys.first);
     }
@@ -156,11 +226,17 @@ class ForkMessageNews {
 const int _kRememberedMessages = 1000;
 
 class _News {
-  const _News(this.copy, this.heardAt, {required this.fromEvent});
+  _News(this.copy, this.heardAt, {required this.fromEvent});
 
   final MessageResponseSchema copy;
   final int heardAt;
   final bool fromEvent;
+
+  /// Whether its MESSAGE_CREATE mentions the user, once that has come.
+  bool? toldMentioned;
+
+  bool isToldIn(String channelId) =>
+      toldMentioned != null && copy.channelId == channelId;
 
   bool overtakes(Message message, {required int? asked}) {
     final int? version = forkKnownVersion(copy.version);

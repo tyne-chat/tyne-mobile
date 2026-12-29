@@ -25,6 +25,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/chat/data/fork_message_news.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
 import 'package:fluxer_app/features/chat/utils/messages/fork_message_place.dart';
 
@@ -75,6 +76,7 @@ class RealtimeSync {
       _rememberDeletedIds(event);
     }
     _realtimeQueue.add(_RealtimeWrite(++_ingressOrdinal, events));
+    _realtimeQueue.last.forkHeardAt = _forkNews.mark();
     pumpRealtimeQueue();
   }
 
@@ -115,6 +117,7 @@ class RealtimeSync {
   }
 
   Future<void> _applyRealtimeWriteSafely(_RealtimeWrite write) async {
+    _forkApplyingEarlierSession = _forkNews.beganSince(write.forkHeardAt);
     try {
       if (write.events.length == 1) {
         await _applyRealtimeEvent(write, write.events.first);
@@ -610,8 +613,10 @@ class RealtimeSync {
           }
           return null;
         }
-        // Fork: the server said that it is gone before this came (tyne-chat/tyne#1413).
-        if (forkWasRecentlyDeleted(state.channelId, msg.id)) {
+        // Fork: the server said that it is gone before this came (tyne-chat/tyne#1413), or a new
+        // session has begun since, which does not tell whether it is (tyne-chat/tyne#1430).
+        if (forkWasRecentlyDeleted(state.channelId, msg.id) ||
+            _forkApplyingEarlierSession) {
           return null;
         }
         // Fork: late news goes to its place, also in a list that ends before the newest message
@@ -782,6 +787,13 @@ class RealtimeSync {
     ++_windowSwapToken;
   }
 
+  // Fork: whether the news that is being applied waited for a page while a new session began
+  // (tyne-chat/tyne#1430).
+  bool _forkApplyingEarlierSession = false;
+
+  ForkMessageNews get _forkNews =>
+      ref.read(fluxerDatabaseProvider).messageDao.forkNews;
+
   // Fork: whether the gateway deleted the message lately, so a send's late
   // answer does not bring it back (tyne-chat/tyne#1287).
   bool forkWasRecentlyDeleted(String channelId, String messageId) =>
@@ -795,6 +807,9 @@ class _RealtimeWrite {
 
   final int ordinal;
   final List<MessageRealtimeEvent> events;
+
+  // Fork: to tell news of an earlier session (tyne-chat/tyne#1430).
+  int forkHeardAt = 0;
 }
 
 class ArmedWindowSwap {
