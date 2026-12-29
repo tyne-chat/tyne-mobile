@@ -42,6 +42,7 @@ import 'package:fluxer_app/features/chat/providers/core/fork_edit_files.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_message_persona.dart';
 import 'package:fluxer_app/features/chat/providers/core/fork_reaction_persona.dart';
 import 'package:fluxer_app/features/chat/utils/composer/fork_edit_sendable.dart';
+import 'package:fluxer_app/features/chat/utils/messages/fork_message_place.dart';
 import 'package:fluxer_app/features/chat/utils/reactions/own_reactions.dart';
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/domain/persona_matcher.dart';
@@ -122,6 +123,12 @@ class MessageEdits {
       messageId,
       LocalMutationKind.deleteMessage,
     );
+    // Fork: to tell what the server has said since (tyne-chat/tyne#1440).
+    final int forkAsked = ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .forkNews
+        .mark();
     final Future<void> deleteFuture = () async {
       try {
         await ref
@@ -136,15 +143,12 @@ class MessageEdits {
         }
         _ctx.mutations.withdrawLocalMutation(messageId, mutationOrdinal);
         if (state.channelId != channelId) {
+          // Fork: the window that was put away lacks the message (tyne-chat/tyne#1440).
+          _ctx.parked.dropParkedWindow(channelId);
           return;
         }
         if (deletedSnapshot != null) {
-          state = state.copyWith(
-            write: (
-              messages: mergeMessagesSorted(state.messages, [deletedSnapshot]),
-              origin: MessagesOrigin.localMutation,
-            ),
-          );
+          _forkPutBack(deletedSnapshot, asked: forkAsked);
         }
         unawaited(showApiErrorFromRoot(ApiErrorAction.deleteMessage, e));
       } finally {
@@ -1229,6 +1233,44 @@ class MessageEdits {
 
   void reset() {
     _pendingDeleteFutures.clear();
+  }
+
+  // Fork: the server has refused to delete the message [deleted], asked at [asked]. It comes back as
+  // the server has told of it since, unless it is gone after all, and only where the list reaches:
+  // elsewhere it comes with a page. What happened to it before a new session was not told, so then the
+  // list is checked again (tyne-chat/tyne#1440).
+  void _forkPutBack(Message deleted, {required int asked}) {
+    if (ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .forkNews
+        .beganSince(asked)) {
+      _ctx.sync.onSessionNeedsMessageResync();
+      return;
+    }
+    final Message? back = _ctx.mutations.forkNewestCopies(<Message>[
+      deleted,
+    ]).firstOrNull;
+    if (back == null ||
+        state.messages.any((Message shown) => shown.id == back.id)) {
+      return;
+    }
+    final ForkLatePlace? late = forkLatePlaceOf(
+      back.id,
+      state.messages,
+      hasMoreOlder: state.hasMoreMessages,
+      channelLastId: null,
+    );
+    final List<Message>? next = late != null
+        ? forkInsertedAt(late, back, state.messages)
+        : state.hasMoreNewerMessages
+        ? null
+        : mergeMessagesSorted(state.messages, <Message>[back]);
+    if (next != null) {
+      state = state.copyWith(
+        write: (messages: next, origin: MessagesOrigin.localMutation),
+      );
+    }
   }
 
   // Fork: "React as several personas at once" (tyne-chat/tyne#86). With it off the account has one
