@@ -261,9 +261,10 @@ of one message (tyne-chat/tyne#1405), are the web app's too
   answer goes through `forkSettleEdit`.
 - **What the server no longer has goes at a reload.** A window that ends after the newest message in the
   reload's pages holds messages deleted while the phone was away, or newer ones that came meanwhile.
-  `forkFindGoneTail` (`providers/core/fork_around_page.dart`) asks once for what comes after the page and
-  removes what the answer does not name (tyne-chat/tyne#1409). If only that question fails, for good, the
-  reload shows its pages and removes nothing (tyne-chat/tyne#1421).
+  `forkFindGoneEnds` (`providers/core/fork_around_page.dart`) asks once for what comes after the page and
+  removes what the answer does not name (tyne-chat/tyne#1409); the same for what comes before it
+  (tyne-chat/tyne#1435). If only that question fails, for good, the reload shows its pages and removes
+  nothing (tyne-chat/tyne#1421).
 - **A send that a new session has overtaken is asked about.** Between a lost connection and READY its message can
   have been deleted, and no event says so any more. So `MessageRepository._forkOvertakenSend`
   (`data/fork_overtaken_send.dart`) asks the server for the message once before it believes the answer; "not
@@ -285,6 +286,55 @@ something" in the README beside it). `test/features/chat/providers/core/chat_vie
 plays random orders of everything that can happen to a message on the real view model, repository and database.
 With `SHOWN_OUT` it writes them down, and `fluxer_app/formal/run.sh runs` in `tyne` says whether the model allows them;
 the maintainers' check before a push does both.
+
+## Which messages the list holds (fork)
+
+News, pages, database writes, deletions and new sessions come in any order. Whatever the order, the list
+must hold every message that the phone was told of between its first and its last one, in order; when it
+says that nothing more comes at an end, nothing may be missing there; and no message may stay that the phone
+heard to be deleted. The rules for that come from a model with a proof for any number of messages
+(`fluxer_app/formal/phone-history/` in `tyne`, tyne-chat/tyne#1425; its README names each rule):
+
+- **News goes to its place** (`utils/messages/fork_message_place.dart`): the server announces a picture
+  after a text that was written later. Between two shown messages it goes in; above the list, or below one
+  that ends before the newest, it comes with the page that is asked for next. The same for parked windows.
+- **A page knows nothing of what the phone heard while it was on its way.** `ForkMessageNews.withTold` adds
+  what was told and belongs there, before the page prunes the database and before it goes into the list
+  (tyne-chat/tyne#1429). `withoutGone` takes out what was deleted, and `MessageDao.upsertMessages` does not
+  store it (tyne-chat/tyne#1428).
+- **A session has to see for itself.** READY does not tell what was deleted, edited or sent meanwhile. The
+  notes in `message_segments` outlive the session, so while the phone is online they count only as far as
+  `ForkSessionHistory` (`data/fork_session_history.dart`) has seen the stretch too, in this session
+  (tyne-chat/tyne#1430). A page asked for in an earlier session is not stored, nor shared with one who
+  asks in this one (tyne-chat/tyne#1436).
+- **A page that is on its way is shared only while no news of the channel has come** since it was asked for
+  (`_forkShareOnlyWhatIsNew` in `data/message_repository.dart`, tyne-chat/tyne#1462). All else here relies on
+  a page being no older than the question.
+- **What was heard is written before the database is read** (`Pagination.forkWriteNews`): the gateway's
+  writes wait a moment to go in one batch (tyne-chat/tyne#1431).
+- **The channel's last message** is `Pagination.channelLastMessagePointer`, not the column: that goes back
+  when the last message is deleted, maybe past one that never came (tyne-chat/tyne#1432). News brings the
+  same with it (`previousChannelLastMessageId`): both ask `ForkSessionHistory.lastId`.
+- **A list that runs empty asks for the newest page** (`providers/core/fork_refill.dart`), once for each time
+  (tyne-chat/tyne#1433). Upstream shows the start of the channel there.
+- **A check after a lost connection is owed until it is done** (`providers/core/fork_owed_check.dart`,
+  tyne-chat/tyne#1437, #1460). Upstream asks for one when something happens (READY, a visit, the end of a load).
+  `ForkOwedCheck` looks at the state after every change: nothing loads or is scrolled, and what is shown is older than
+  the last lost connection. So a load that loses its turn asks for nothing; upstream's did, and two of them
+  could start each other without end (tyne-chat/tyne#1459).
+- **A page drops the list from an earlier visit**, or deleted messages come back with it at the next one
+  (`parkedWindows` in `MessageSync.refreshMessagesFromNetwork`, tyne-chat/tyne#1461).
+- **While a window is put together from the database, news waits for it** (`armWindowSwap`), or the window is not
+  used: one that is not put away yet hears of nothing (`_forkHasMissedNews`, tyne-chat/tyne#1438).
+- **A deletion that the server refuses** brings the message back as the news has it by then, and only where the
+  list reaches (`_forkPutBack` in `message_edits.dart`, tyne-chat/tyne#1440).
+
+**To change one of these rules, change the model first.** `chat_view_model_history_fork_test.dart` in
+`test/features/chat/providers/core/` has a case for each, and `chat_view_model_history_runs_fork_test.dart`
+plays random orders on the real event handler, database, repository and view model, and looks at the list
+after every step (`HISTORY_RUNS`, `HISTORY_SEED`). Known gaps: the register remembers the last 1,000 messages it
+heard of, and with more than 100 messages loaded, one that came late right above the first is missed when the
+list claims the start of the channel.
 
 ## Where the fork's code sits
 
