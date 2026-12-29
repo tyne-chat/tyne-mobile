@@ -31,6 +31,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/chat/providers/core/fork_around_page.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_owed_check.dart';
+import 'package:fluxer_app/features/chat/providers/core/fork_refill.dart';
 
 class MessageSync {
   MessageSync(this._ctx);
@@ -273,13 +275,15 @@ class MessageSync {
     final ResyncGenerations fetchGenerations = currentResyncGenerations();
     final bool resyncRequested = messagesNeedResync(channelId);
     final int swapToken = _ctx.realtime.armWindowSwap(channelId);
-    bool ownsSwap() {
-      final bool owns = _ctx.realtime.armedSwap?.token == swapToken;
-      if (!owns && resyncRequested && targetMessageId == null) {
-        pendingSessionResync = true;
-      }
-      return owns;
+    if (showLoadingSpinner) {
+      _forkSpinnerToken = swapToken;
     }
+    if (targetMessageId == null) {
+      forkOwedCheck.begins();
+    }
+    // Fork: upstream asks for another check when the turn is lost, also to one
+    // that is on its way already (tyne-chat/tyne#1459). ForkOwedCheck sees to it.
+    bool ownsSwap() => _ctx.realtime.armedSwap?.token == swapToken;
 
     final int fetchOrdinal = _ctx.mutations.beginPageFetch();
     try {
@@ -290,7 +294,7 @@ class MessageSync {
       MessageListLoadResult page;
       List<List<Message>>? reconcilePages;
       bool isLatestPage = false;
-      // Fork: messages at the end of the window that were deleted while away (tyne-chat/tyne#1409).
+      // Fork: messages at the ends of the window that were deleted while away (tyne-chat/tyne#1409).
       Set<String> forkGone = const <String>{};
       if (preserveLoadedWindow &&
           state.messages.isNotEmpty &&
@@ -306,7 +310,7 @@ class MessageSync {
           );
           page = loaded.merged;
           reconcilePages = loaded.pages;
-          forkGone = await forkFindGoneTail(
+          forkGone = await forkFindGoneEnds(
             repo,
             channelId,
             window: forkWindow,
@@ -321,6 +325,28 @@ class MessageSync {
               limit: effectiveLimit,
             );
             isLatestPage = true;
+          }
+          // Fork: a page around one of the window's messages names older ones, if there are any, and
+          // all that is left of the window. So when all are newer than the window, nothing is left of it,
+          // and the newest page takes its place (tyne-chat/tyne#1434).
+          if (!networkPageOverlapsWindow(
+            window: forkWindow,
+            networkPage: page.messages,
+          )) {
+            if (!isLatestPage) {
+              page = await repo.loadMessagePage(
+                channelId: channelId,
+                limit: effectiveLimit,
+              );
+            }
+            forkGone = <String>{
+              for (final Message message in forkWindow)
+                if (!isLocalOnlyMessage(message)) message.id,
+            };
+            reconcilePages = null;
+            isLatestPage = true;
+            // ignore: parameter_assignments // Fork: upstream reads it below.
+            preserveLoadedWindow = false;
           }
         } else {
           page = await repo.loadMessagePage(
@@ -505,6 +531,10 @@ class MessageSync {
             _ctx.contiguity.setVerified(channelId, page.messages);
           }
           _ctx.contiguityTrusted = true;
+          // Fork: what is shown needs no check now (tyne-chat/tyne#1460).
+          forkOwedCheck.shows(channelId, asOf: fetchGenerations);
+          // Fork: the list from an earlier visit must not come back over it (tyne-chat/tyne#1461).
+          _ctx.parked.parkedWindows.remove(channelId);
         },
       );
       if (!applied || !stillCurrent()) {
@@ -548,6 +578,9 @@ class MessageSync {
       final bool hasCachedMessages = state.messages.isNotEmpty;
       if (retryQuietly) {
         _scheduleSyncRetry(channelId);
+      } else if (targetMessageId == null) {
+        // Fork: asking again does not help (tyne-chat/tyne#1460).
+        forkOwedCheck.refused();
       }
       state = state.copyWith(
         isLoading: false,
@@ -563,6 +596,14 @@ class MessageSync {
     } finally {
       _ctx.mutations.endPageFetch(fetchOrdinal);
       await _ctx.realtime.disarmWindowSwap(swapToken);
+      // Fork: something else has taken the window over, which does not end the loading that began here
+      // (tyne-chat/tyne#1437).
+      if (ref.mounted &&
+          stillCurrent() &&
+          state.isLoading &&
+          _forkSpinnerToken == swapToken) {
+        state = state.copyWith(isLoading: false);
+      }
       if (ref.mounted && stillCurrent() && state.isSyncingMessages) {
         state = state.copyWith(isSyncingMessages: false);
       }
@@ -779,6 +820,17 @@ class MessageSync {
     pendingSessionResync = false;
     clearSyncRetry();
   }
+
+  // Fork: a check after a lost connection is owed until it is made (tyne-chat/tyne#1460).
+  late final ForkOwedCheck forkOwedCheck = ForkOwedCheck(_ctx);
+
+  void forkCheckLater(String channelId) => _scheduleSyncRetry(channelId);
+
+  // Fork: the last load that shows as loading (tyne-chat/tyne#1437).
+  int? _forkSpinnerToken;
+
+  // Fork: a list that has run empty asks for messages (tyne-chat/tyne#1433).
+  late final ForkRefill forkRefill = ForkRefill(_ctx);
 }
 
 const Duration _kChannelNetworkRefreshTtl = Duration(seconds: 30);

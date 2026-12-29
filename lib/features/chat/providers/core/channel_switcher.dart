@@ -25,6 +25,10 @@ import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/data/fork_message_news.dart';
+
 class ChannelSwitcher {
   ChannelSwitcher(this._ctx);
 
@@ -305,6 +309,10 @@ class ChannelSwitcher {
           _ctx.parked.parkedWindows.containsKey(channelId) ||
           ref.read(currentUserIdProvider) != currentUserId ||
           _ctx.sync.currentResyncGenerations() != verifiedAt) {
+        return;
+      }
+      // Fork: a window that is not put away yet hears of nothing (tyne-chat/tyne#1438).
+      if (_forkHasMissedNews(channelId, cached)) {
         return;
       }
       parked = true;
@@ -871,6 +879,8 @@ class ChannelSwitcher {
           state.messages.isEmpty &&
           state.messageLoadFailed &&
           _ctx.sync.syncRetryTimer != null) {
+        // Fork: news waits for the window (tyne-chat/tyne#1438).
+        cacheSwapToken = _ctx.realtime.armWindowSwap(channelId);
         await showStoredHistory(isSyncing: false);
       }
       await draftApplied;
@@ -954,6 +964,22 @@ class ChannelSwitcher {
     _restoredScrollAnchor = null;
     _switchInFlightRequest = null;
     _switchInFlightFuture = null;
+  }
+
+  // Fork: whether a message came or went since the channel's newest stored [messages] were read.
+  bool _forkHasMissedNews(String channelId, List<Message> messages) {
+    final ForkMessageNews news = ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .forkNews;
+    return !identical(
+      news.withTold(
+        news.withoutGone(messages),
+        channelId: channelId,
+        reachesEnd: true,
+      ),
+      messages,
+    );
   }
 }
 

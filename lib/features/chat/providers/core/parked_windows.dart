@@ -195,6 +195,8 @@ class ParkedWindows {
       return;
     }
     if (channelId.isEmpty || state.messages.isEmpty) {
+      // Fork: the window from an earlier visit has not heard of this one's news (tyne-chat/tyne#1438).
+      parkedWindows.remove(channelId);
       return;
     }
     final MessageWindowTrim trim = pendingTrim?.channelId == channelId
