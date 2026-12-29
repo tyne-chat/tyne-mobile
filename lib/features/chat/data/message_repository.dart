@@ -240,6 +240,8 @@ class MessageRepository {
     }
     final String key =
         '$channelId|${before ?? ''}|${after ?? ''}|${around ?? ''}|$limit';
+    // Fork: a page on its way may be older than what the one who asks now has seen already.
+    _forkShareOnlyWhatIsNew(channelId, key);
     final Future<MessageListLoadResult>? existing = _inFlightPages[key];
     if (existing != null) {
       return existing;
@@ -255,6 +257,7 @@ class MessageRepository {
           _inFlightPages.removeWhere((k, _) => k == key);
         });
     _inFlightPages[key] = future;
+    _forkAskedAt[future] = _db.messageDao.forkNews.mark();
     return future;
   }
 
@@ -339,6 +342,15 @@ class MessageRepository {
       List<Message> forkCatchUp(List<Message> page) =>
           _forkCatchUpPage(page, asked: forkAsked, mentionCtx: mentionCtx);
 
+      // Fork: a page from before this session is shown until the chat has checked it, which follows every
+      // READY, but not stored: it knows less than what is stored since then (tyne-chat/tyne#1430).
+      if (_db.messageDao.forkNews.beganSince(forkAsked)) {
+        return MessageListLoadResult(
+          messages: forkCatchUp(messages),
+          embeddedReplyParents: forkCatchUp(embeddedReplyParents),
+        );
+      }
+
       final Map<String, db.UsersCompanion> pageUsersById =
           <String, db.UsersCompanion>{};
       for (final sdk in data) {
@@ -366,13 +378,24 @@ class MessageRepository {
         await upsertKnownPersonasFromSdk(_db, data);
         mark('users');
         persisted = await _upsertKeepingTranslations(forkCatchUp(messages));
+        // Fork: the gateway may have told of more since the server put the page together, which is no
+        // proof against that (tyne-chat/tyne#1429).
+        final List<Message> forkThere = _db.messageDao.forkNews.withTold(
+          persisted,
+          channelId: channelId,
+          before: before,
+          after: after,
+          reachesStart: data.length < limit && (isLatestPage || before != null),
+          reachesEnd: isLatestPage,
+        );
         await _pruneStaleMessagesForNetworkPage(
           channelId,
-          persisted,
+          forkThere,
           isLatestPage: isLatestPage,
           localTailBeforeFetch: localTailBeforeFetch,
           emptyLatestConfirmed: emptyLatestConfirmed,
         );
+        await _forkPruneToCursor(channelId, forkThere, cursor: before ?? after);
         await _recordPageSegment(
           channelId,
           persisted,
@@ -393,6 +416,14 @@ class MessageRepository {
         }
         mark('tail');
       });
+      _forkSawPage(
+        channelId,
+        persisted,
+        asked: forkAsked,
+        before: before,
+        after: after,
+        reachesEnd: isLatestPage,
+      );
 
       if (persisted.any((m) => m.isMentioned)) {
         final ReadStateRepository readStates = ReadStateRepository(
@@ -428,6 +459,8 @@ class MessageRepository {
           after: after,
           around: around,
         );
+        // Fork: this page was not held to the news (tyne-chat/tyne#1430).
+        _db.messageDao.forkHistory.forgetChannel(channelId);
         return MessageListLoadResult(
           messages: _db.messageDao.forkNews.catchUp(messages, asked: forkAsked),
         );
@@ -1547,6 +1580,76 @@ class MessageRepository {
       mentionRoleIds: copy.mentionRoles,
     ),
   );
+
+  // Fork (tyne-chat/tyne#1430): a page also says that there is nothing between it and the message it was
+  // asked from, and the notes about the stored history say so too (`_recordPageSegment`). What the
+  // database has there was deleted while the phone was away.
+  Future<void> _forkPruneToCursor(
+    String channelId,
+    List<Message> page, {
+    required String? cursor,
+  }) async {
+    if (cursor == null || page.isEmpty) {
+      return;
+    }
+    final bool isAbove = compareSnowflakeIds(page.last.id, cursor) < 0;
+    final String edge = isAbove ? page.last.id : page.first.id;
+    final List<String> stored = await _db.messageDao
+        .getMessageIdsInSnowflakeRange(
+          channelId,
+          isAbove ? edge : cursor,
+          isAbove ? cursor : edge,
+        );
+    await _db.messageDao.deleteMessages(channelId, <String>[
+      for (final String id in stored)
+        if (id != edge && id != cursor) id,
+    ]);
+  }
+
+  final Expando<int> _forkAskedAt = Expando<int>();
+
+  // Fork: a page that was asked for in an earlier session (tyne-chat/tyne#1430), or before news of the
+  // channel came (tyne-chat/tyne#1462), is not shared with who asks now: it can lack a message
+  // that the list shows already, and would take it away.
+  void _forkShareOnlyWhatIsNew(String channelId, String key) {
+    final Future<MessageListLoadResult>? onItsWay = _inFlightPages[key];
+    if (onItsWay != null &&
+        _db.messageDao.forkNews.hasNewsSince(
+          channelId,
+          _forkAskedAt[onItsWay] ?? 0,
+        )) {
+      _inFlightPages.removeWhere((k, _) => k == key);
+    }
+  }
+
+  // Fork (tyne-chat/tyne#1430): notes which stretch of the channel this [page] has shown whole. The
+  // message that it was asked from is not on it, and may be gone.
+  void _forkSawPage(
+    String channelId,
+    List<Message> page, {
+    required int asked,
+    required String? before,
+    required String? after,
+    required bool reachesEnd,
+  }) {
+    if (_db.messageDao.forkNews.beganSince(asked)) {
+      return;
+    }
+    final int? cursorBefore = int.tryParse(before ?? '');
+    final int? cursorAfter = int.tryParse(after ?? '');
+    final int? oldest = int.tryParse(page.firstOrNull?.id ?? '');
+    final int? newest = int.tryParse(page.lastOrNull?.id ?? '');
+    if (oldest != null && newest != null) {
+      _db.messageDao.forkHistory.sawStretch(
+        channelId,
+        cursorAfter == null ? oldest : cursorAfter + 1,
+        cursorBefore == null ? newest : cursorBefore - 1,
+      );
+    }
+    if (reachesEnd) {
+      _db.messageDao.forkHistory.sawEnd(channelId, newest ?? 0);
+    }
+  }
 
   // Fork (tyne-chat/tyne#1284, `fork_delivered_send.dart`): the answer to a create is the message
   // as created. A copy the gateway has already stored is not older, unless the versions say so, and
