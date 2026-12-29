@@ -26,6 +26,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/chat/providers/core/fork_detached_send.dart';
+import 'package:fluxer_app/features/chat/utils/messages/fork_message_place.dart';
 
 class RealtimeSync {
   RealtimeSync(this._ctx);
@@ -609,11 +610,22 @@ class RealtimeSync {
           }
           return null;
         }
-        if (state.hasMoreNewerMessages) {
-          return null;
-        }
         // Fork: the server said that it is gone before this came (tyne-chat/tyne#1413).
         if (forkWasRecentlyDeleted(state.channelId, msg.id)) {
+          return null;
+        }
+        // Fork: late news goes to its place, also in a list that ends before the newest message
+        // (tyne-chat/tyne#1425).
+        final ForkLatePlace? forkLate = forkLatePlaceOf(
+          msg.id,
+          messages,
+          hasMoreOlder: state.hasMoreMessages,
+          channelLastId: snapshot.previousChannelLastMessageId,
+        );
+        if (forkLate != null) {
+          return forkInsertedAt(forkLate, msg, messages);
+        }
+        if (state.hasMoreNewerMessages) {
           return null;
         }
         if (_liveCreateSkipsMessages(
