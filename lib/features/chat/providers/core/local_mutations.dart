@@ -257,7 +257,11 @@ class LocalMutations {
         .read(fluxerDatabaseProvider)
         .messageDao
         .forkNews;
-    return forkOwnEdits.show(news.catchUp(news.withoutGone(messages)));
+    final List<Message> there = news.withoutGone(messages);
+    if (there.isEmpty && messages.isNotEmpty) {
+      _ctx.sync.forkRefill.lostPage(messages.first.channelId);
+    }
+    return forkOwnEdits.show(news.catchUp(there));
   }
 
   // Fork: what to show of a message once the server has answered the edit begun at [startOrdinal], or

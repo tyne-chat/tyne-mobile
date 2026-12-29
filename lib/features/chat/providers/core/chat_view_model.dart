@@ -95,6 +95,8 @@ class ChatViewModel extends _$ChatViewModel {
     _removeReadAckStateListener = listenSelf((_, _) {
       _ctx.reads.syncReadAckEligibility(ref.read(chatReadViewportProvider));
       _ctx.edits.forkEditFiles.stopSavesOfClosedEdits();
+      _ctx.sync.forkRefill.check();
+      _ctx.sync.forkOwedCheck.check();
     });
     ref
       ..listen<ChatReadViewportState>(
@@ -563,6 +565,8 @@ class ChatViewModel extends _$ChatViewModel {
 
   void _forkResetAdditionalState() {
     _ctx.reads.forkResetOnBuild();
+    _ctx.sync.forkRefill.reset();
+    _ctx.sync.forkOwedCheck.reset();
     _ctx.drafts.draftSaveTimer?.cancel();
     _ctx.drafts.draftSaveTimer = null;
     _ctx.switcher.jumpHighlightTimer?.cancel();

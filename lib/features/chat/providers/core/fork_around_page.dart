@@ -55,19 +55,42 @@ String? forkNewestIfReached(
   return newest;
 }
 
-/// The messages at the end of [window] that are gone: deleted while the phone
-/// was away, so that no event told of it (tyne-chat/tyne#1409). [pages] are the
-/// answers to a reload [asked] for around the messages of [window]; upstream
-/// takes them to say nothing of what comes after their last message.
+/// The same for the channel's oldest message.
+String? forkOldestIfReached(
+  List<VisibleWindowReconcileParams> asked,
+  List<List<Message>> pages,
+) {
+  String? oldest;
+  for (int i = 0; i < asked.length && i < pages.length; i++) {
+    if (pages[i].isNotEmpty &&
+        !forkAroundPageHasOlder(
+          pages[i],
+          targetId: asked[i].aroundId,
+          limit: asked[i].limit,
+        ) &&
+        (oldest == null ||
+            compareSnowflakeIds(pages[i].first.id, oldest) < 0)) {
+      oldest = pages[i].first.id;
+    }
+  }
+  return oldest;
+}
+
+/// The messages at the ends of [window] that are gone: deleted while the phone
+/// was away, so that no event told of it (tyne-chat/tyne#1409, #1435). [pages]
+/// are the answers to a reload [asked] for around the messages of [window];
+/// upstream takes them to say nothing of what comes before their first message
+/// and after their last.
 ///
 /// When they reach the channel's newest message and [window] shows later ones,
 /// the server is asked once more, for what comes after it: those it does not
-/// name are gone. Otherwise no request is made.
+/// name are gone. The same for the channel's oldest message. Otherwise no
+/// request is made.
 ///
-/// If that question fails, none count as gone, and the reload shows the pages it
+/// If a question fails, none count as gone, and the reload shows the pages it
 /// got (tyne-chat/tyne#1421). An error that is [retryable] goes on to the caller,
 /// which tries the whole reload again.
-Future<Set<String>> forkFindGoneTail(
+Future<Set<String>> forkFindGoneEnds(
   MessageRepository repo,
   String channelId, {
   required List<Message> window,
@@ -76,41 +99,59 @@ Future<Set<String>> forkFindGoneTail(
   required bool Function(Exception error) retryable,
   int limit = kPageSize,
 }) async {
-  final String? newest = forkNewestIfReached(asked, pages);
-  if (newest == null) {
+  if (!pages.any(
+    (List<Message> page) =>
+        page.isNotEmpty &&
+        networkPageOverlapsWindow(window: window, networkPage: page),
+  )) {
+    // Nothing is left of the window, which the caller sees for itself.
     return const <String>{};
   }
-  final Set<String> gone = <String>{
-    for (final Message message in window)
-      if (!isLocalOnlyMessage(message) &&
-          compareSnowflakeIds(message.id, newest) > 0)
-        message.id,
-  };
-  if (gone.isEmpty) {
+  Future<Set<String>> goneBeyond(String? edge, {required bool newer}) async {
+    if (edge == null) {
+      return const <String>{};
+    }
+    bool isBeyond(String id, String of) => newer
+        ? compareSnowflakeIds(id, of) > 0
+        : compareSnowflakeIds(id, of) < 0;
+    final Set<String> gone = <String>{
+      for (final Message message in window)
+        if (!isLocalOnlyMessage(message) && isBeyond(message.id, edge))
+          message.id,
+    };
+    if (gone.isEmpty) {
+      return gone;
+    }
+    final List<Message> there;
+    try {
+      there = (await repo.loadMessagePage(
+        channelId: channelId,
+        before: newer ? null : edge,
+        after: newer ? edge : null,
+        limit: limit,
+      )).messages;
+    } on Exception catch (error) {
+      if (retryable(error)) {
+        rethrow;
+      }
+      talker.warning(
+        '[ChatViewModel] Could not ask for deleted messages: $error',
+      );
+      return const <String>{};
+    }
+    for (final Message message in there) {
+      gone.remove(message.id);
+    }
+    if (there.length >= limit) {
+      // A full page says nothing of what comes beyond it.
+      final String end = newer ? there.last.id : there.first.id;
+      gone.removeWhere((String id) => isBeyond(id, end));
+    }
     return gone;
   }
-  final List<Message> after;
-  try {
-    after = (await repo.loadMessagePage(
-      channelId: channelId,
-      after: newest,
-      limit: limit,
-    )).messages;
-  } on Exception catch (error) {
-    if (retryable(error)) {
-      rethrow;
-    }
-    talker.warning(
-      '[ChatViewModel] Could not ask for deleted messages: $error',
-    );
-    return const <String>{};
-  }
-  for (final Message message in after) {
-    gone.remove(message.id);
-  }
-  if (after.length >= limit) {
-    // A full page says nothing of what comes after it.
-    gone.removeWhere((String id) => compareSnowflakeIds(id, after.last.id) > 0);
-  }
-  return gone;
+
+  return <String>{
+    ...await goneBeyond(forkNewestIfReached(asked, pages), newer: true),
+    ...await goneBeyond(forkOldestIfReached(asked, pages), newer: false),
+  };
 }
