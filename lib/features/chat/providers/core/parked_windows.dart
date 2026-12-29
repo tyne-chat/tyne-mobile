@@ -14,6 +14,10 @@ import 'package:fluxer_app/features/chat/providers/panes/role_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/utils/messages/fork_message_place.dart';
+
 class ParkedWindows {
   ParkedWindows(this._ctx);
 
@@ -43,6 +47,7 @@ class ParkedWindows {
     if (channelId == state.channelId ||
         parked == null ||
         parked.messages.isEmpty ||
+        _forkPlacedLate(ev, parked) ||
         parked.hasMoreNewerMessages) {
       return;
     }
@@ -260,6 +265,44 @@ class ParkedWindows {
   void reset() {
     parkedWindows.clear();
     _forgottenLiveChannelId = null;
+  }
+
+  // Fork: late news goes to its place in a window that is put away, as in the open one. True when
+  // that was all there is to do with it (tyne-chat/tyne#1425).
+  bool _forkPlacedLate(MessageCreated ev, ParkedChannelWindow parked) {
+    final String channelId = ev.event.message.channelId;
+    final String messageId = ev.event.message.id;
+    if (parked.messages.any((Message shown) => shown.id == messageId) ||
+        _ctx.realtime.forkWasRecentlyDeleted(channelId, messageId)) {
+      return true;
+    }
+    final ForkLatePlace? late = forkLatePlaceOf(
+      messageId,
+      parked.messages,
+      hasMoreOlder: parked.hasMoreMessages,
+      channelLastId: ev.snapshot.previousChannelLastMessageId,
+    );
+    if (late == null) {
+      return false;
+    }
+    final List<Message>? messages = forkInsertedAt(
+      late,
+      _ctx
+          .toDomain(ev.event.message)
+          .copyWith(isMentioned: ev.snapshot.mentionsCurrentUser),
+      parked.messages,
+    );
+    if (messages != null) {
+      parkedWindows[channelId] = ParkedChannelWindow(
+        messages: List<Message>.unmodifiable(messages),
+        hasMoreMessages: parked.hasMoreMessages,
+        hasMoreNewerMessages: parked.hasMoreNewerMessages,
+        scrollAnchor: parked.scrollAnchor,
+        verifiedAt: parked.verifiedAt,
+        fromCache: parked.fromCache,
+      );
+    }
+    return true;
   }
 }
 
