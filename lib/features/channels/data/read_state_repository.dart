@@ -421,6 +421,12 @@ class ReadStateRepository {
       if (wasDmTail || hasRemainingUnreadAfterAck || mentionCount == 0) {
         final Message? lastCachedAfterTailWalk = await _db.messageDao
             .getLastMessage(channelId);
+        // Fork: that is the last one the phone has, not the channel (tyne-chat/tyne#1432).
+        _db.messageDao.forkHistory.lostLast(
+          channelId,
+          (wasChannelTail ? channel.lastMessageId : dm?.lastMessageId)!,
+          lastCachedAfterTailWalk?.id,
+        );
         if (wasChannelTail) {
           await _db.channelDao.setLastMessageId(
             channelId,

@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/chat/data/fork_message_news.dart';
+import 'package:fluxer_app/features/chat/data/fork_session_history.dart';
 
 part 'message_dao.g.dart';
 
@@ -57,6 +58,12 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     Map<MessageKey, MessageTranslationSnapshot>? snapshots,
   }) => transaction(() async {
     _forgetExpiredDeletions();
+    // Fork: nor is a message stored that the server has said to be gone (tyne-chat/tyne#1428).
+    // ignore: parameter_assignments // Fork: upstream reads it below.
+    incoming = <MessagesCompanion>[
+      for (final MessagesCompanion message in incoming)
+        if (!forkNews.isGone(message.id.value)) message,
+    ];
     final List<MessagesCompanion> messageList = _recentlyDeleted.isEmpty
         ? incoming
         : <MessagesCompanion>[
@@ -888,6 +895,29 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
 
   // Fork (tyne-chat/tyne#1405): the newest copy of each message the server has told of.
   final ForkMessageNews forkNews = ForkMessageNews();
+
+  // Fork (tyne-chat/tyne#1430): the stretches of each channel that this session has seen.
+  final ForkSessionHistory forkHistory = ForkSessionHistory();
+
+  // Fork: READY. What the last session has told no longer holds, nor do the messages it kept out.
+  void forkBeginSession() {
+    forkNews.forget();
+    forkHistory.forget();
+    _recentlyDeleted.clear();
+  }
+
+  // Fork (tyne-chat/tyne#1429): the server tells of the message, so a page that did not have it was
+  // older, and it may be stored again.
+  void forkHearCreated(
+    String channelId,
+    String messageId, {
+    required bool isMentioned,
+  }) {
+    if (!forkNews.isGone(messageId)) {
+      forkNews.tellCreated(messageId, isMentioned: isMentioned);
+      _recentlyDeleted.remove('$channelId:$messageId');
+    }
+  }
 }
 
 Message _messageFromDmListPreviewRow(QueryRow row) {
