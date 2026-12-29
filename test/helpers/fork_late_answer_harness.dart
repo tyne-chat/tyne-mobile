@@ -154,7 +154,13 @@ Future<void> lateAnswerGatewayCreate(
   LateAnswerScene scene,
   Map<String, Object?> row,
 ) async {
-  scene.db.messageDao.forkNews.hearEvent(MessageResponseSchema.fromJson(row));
+  scene.db.messageDao
+    ..forkNews.hearEvent(MessageResponseSchema.fromJson(row))
+    ..forkHearCreated(
+      row['channel_id']! as String,
+      row['id']! as String,
+      isMentioned: false,
+    );
   await _store(scene.db, row);
   await scene.db.channelDao.updateLastMessageId(
     kGapChannelId,
@@ -194,6 +200,7 @@ Future<void> lateAnswerGatewayUpdate(
 /// What the gateway handler does with a MESSAGE_DELETE: forget the message,
 /// then tell the chat.
 Future<void> lateAnswerGatewayDelete(LateAnswerScene scene, String id) async {
+  scene.db.messageDao.forkNews.hearGone(id);
   await scene.db.messageDao.deleteMessages(kGapChannelId, <String>[id]);
   scene.container
       .read(messageRealtimeBusProvider)
