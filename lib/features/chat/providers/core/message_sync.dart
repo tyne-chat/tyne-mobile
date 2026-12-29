@@ -460,6 +460,18 @@ class MessageSync {
         );
       }
 
+      // Fork: a message from before the window's first, which was the channel's first
+      // (tyne-chat/tyne#1425).
+      if (preserveLoadedWindow &&
+          !state.hasMoreMessages &&
+          page.messages.isNotEmpty &&
+          compareSnowflakeIds(
+                page.messages.first.id,
+                state.messages.firstOrNull?.id,
+              ) <
+              0) {
+        state = state.copyWith(hasMoreMessages: true);
+      }
       final bool hasMoreOlder =
           aroundTargetMissing ||
           (preserveLoadedWindow
