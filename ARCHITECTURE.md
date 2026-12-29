@@ -118,8 +118,8 @@ its media service from any engine (tyne-chat/tyne#210).
 2. The handler calls `onMessageCreate`, then queues the Drift write itself (`MessageWriteBatcher`).
    `gateway_provider.dart` passes the message to `MessageRealtimeBus`.
 3. `ChatViewModel` applies new messages at the start of the next frame
-   (`MessageRealtimeFrameBatcher`): other channels are ignored, a local send is replaced by nonce, the
-   window is trimmed.
+   (`MessageRealtimeFrameBatcher`): other channels are ignored, a local send is replaced by nonce, a
+   message that comes late goes to its place (fork), the window is trimmed.
 4. `MessageList` follows the tail if it was there; `MessageItem` draws the row through
    `MessageMarkdown` and the native parser.
 
