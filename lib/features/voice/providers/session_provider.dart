@@ -28,7 +28,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
-import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 
 part 'session_provider.g.dart';
 
@@ -389,13 +389,13 @@ class VoiceSession extends _$VoiceSession {
     if (roomToDisconnect != null) {
       unawaited(_ctx.teardown.disconnectAndDisposeRoom(roomToDisconnect));
     }
-    final VoiceMeshTransport? meshToClose = _ctx.managedMesh;
-    _ctx.managedMesh = null;
-    if (meshToClose != null) {
-      unawaited(meshToClose.close());
+    final VoiceTransport? transportToClose = _ctx.managedTransport;
+    _ctx.managedTransport = null;
+    if (transportToClose != null) {
+      unawaited(transportToClose.close());
     }
-    _ctx.mesh.meshConversionTimer?.cancel();
-    _ctx.mesh.meshConversionTimer = null;
+    _ctx.mesh.cancelConversion();
+    _ctx.engine.forkResetOnBuild();
     _ctx.voiceMovePreviousChannelId = null;
     _ctx.lastChannelBitrate = null;
     _ctx.voiceServerRoom = null;
