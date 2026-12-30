@@ -229,22 +229,6 @@
       "linter": "safety",
       "rule": "keepalive-reset",
       "file": "lib/features/voice/providers/active_speakers_provider.dart",
-      "symbol": "VoiceActiveSpeakers._attachedMesh",
-      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
-      "hash": "ecd8f859b2a2cb6f"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/active_speakers_provider.dart",
-      "symbol": "VoiceActiveSpeakers._meshListener",
-      "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
-      "hash": "20d4c1ff5ffc47be"
-    },
-    {
-      "linter": "safety",
-      "rule": "keepalive-reset",
-      "file": "lib/features/voice/providers/active_speakers_provider.dart",
       "symbol": "VoiceActiveSpeakers._speakingKeys",
       "reason": "Checked in source (tyne-chat/tyne#976 F-008): `ref.onDispose(_detachForDispose)` follows only `ref.watch(voiceSessionProvider.select(...))`. If that throws, `_attachTo` never runs, and it alone attaches the listeners and timers that write this field; the previous build's `_detachForDispose` already cancelled them and reset the field.",
       "hash": "50cc730b19b56628"
