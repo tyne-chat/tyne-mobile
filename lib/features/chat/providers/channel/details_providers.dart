@@ -171,8 +171,8 @@ class ChannelPins extends _$ChannelPins {
         return;
       }
       state = AsyncData(
-        current.copyWith(
-          items: [...current.items, ...page.items],
+        _forkNow(current).copyWith(
+          items: [..._forkNow(current).items, ...page.items],
           hasMore: page.hasMore,
           isLoadingMore: false,
           errorMessage: null,
@@ -183,7 +183,7 @@ class ChannelPins extends _$ChannelPins {
         return;
       }
       state = AsyncData(
-        current.copyWith(
+        _forkNow(current).copyWith(
           isLoadingMore: false,
           errorMessage: 'Failed to load pinned messages',
         ),
@@ -205,14 +205,19 @@ class ChannelPins extends _$ChannelPins {
     }
 
     state = AsyncData(
-      current.copyWith(
+      _forkNow(current).copyWith(
         items: [
-          for (final item in current.items)
+          for (final item in _forkNow(current).items)
             if (item.message.id != entry.message.id) item,
         ],
       ),
     );
   }
+
+  // Fork (tyne-chat/tyne#1476): the list as it is once an answer has come. [asked] is the list from before the
+  // request, which misses every edit and deletion since.
+  ChannelPinsState _forkNow(ChannelPinsState asked) =>
+      state.asData?.value ?? asked;
 }
 
 const Object _unset = Object();
