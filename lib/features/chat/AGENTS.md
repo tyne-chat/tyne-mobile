@@ -332,9 +332,14 @@ heard to be deleted. The rules for that come from a model with a proof for any n
 **To change one of these rules, change the model first.** `chat_view_model_history_fork_test.dart` in
 `test/features/chat/providers/core/` has a case for each, and `chat_view_model_history_runs_fork_test.dart`
 plays random orders on the real event handler, database, repository and view model, and looks at the list
-after every step (`HISTORY_RUNS`, `HISTORY_SEED`). Known gaps: the register remembers the last 1,000 messages it
-heard of, and with more than 100 messages loaded, one that came late right above the first is missed when the
-list claims the start of the channel.
+after every step (`HISTORY_RUNS`, `HISTORY_SEED`). `chat_view_model_rules_fork_test.dart` has what no other test
+noticed when the code of a rule was taken out, one place at a time. Some places stand in for each other, and a test
+fails only without both: `forkWriteNews` before stored pages and `withTold`; `hasToldAfter` and the channel's last
+message; `upsertMessages`, which leaves out what is gone, and `forkHearCreated`, which does not lift its ban. The
+line in `ForkRefill.check` that drops the parked list is a spare one.
+
+Known gaps: the register remembers the last 1,000 messages it heard of, and with more than 100 messages loaded, one
+that came late right above the first is missed when the list claims the start of the channel.
 
 ## Where the fork's code sits
 
