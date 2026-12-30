@@ -104,7 +104,13 @@ class ChannelPinsRepository {
     }
 
     return PinnedMessagesPage(
-      items: _forkCaughtUp(entries, asked: forkAsked),
+      items: _database.messageDao.forkCaughtUpEntries(
+        entries,
+        asked: forkAsked,
+        messageOf: (entry) => entry.message,
+        withMessage: (entry, message) =>
+            PinnedMessageEntry(message: message, pinnedAt: entry.pinnedAt),
+      ),
       hasMore: response.hasMore,
     );
   }
@@ -143,23 +149,5 @@ class ChannelPinsRepository {
     await _database.messageDao.upsertMessage(
       Message.fromRow(row).copyWith(isPinned: false).toCompanion(),
     );
-  }
-
-  // Fork (tyne-chat/tyne#1412): the pins as the gateway has told of them since.
-  List<PinnedMessageEntry> _forkCaughtUp(
-    List<PinnedMessageEntry> answered, {
-    required int asked,
-  }) {
-    final Map<String, DateTime> pinnedAt = <String, DateTime>{
-      for (final PinnedMessageEntry entry in answered)
-        entry.message.id: entry.pinnedAt,
-    };
-    return <PinnedMessageEntry>[
-      for (final Message message in _database.messageDao.forkCaughtUp(
-        answered.map((entry) => entry.message).toList(),
-        asked: asked,
-      ))
-        PinnedMessageEntry(message: message, pinnedAt: pinnedAt[message.id]!),
-    ];
   }
 }

@@ -16,12 +16,27 @@ import 'package:fluxer_dart/export.dart';
 ///  1. [ForkMessageNews.mark] before the request;
 ///  2. [ForkMessageNews.hearPage] with the answer, so that an older event which
 ///     comes after it does not count as news;
-///  3. [forkStoreAnswered], and [forkCaughtUp] for a list with copies of its own.
+///  3. [forkStoreAnswered], and [forkCaughtUpEntries] for a list with copies of
+///     its own.
 extension ForkAnsweredList on MessageDao {
   /// The [answered] messages in the newest copies heard of, without those that
   /// are gone. [asked] is the moment of the request, by `forkNews.mark()`.
   List<Message> forkCaughtUp(List<Message> answered, {required int asked}) =>
       forkNews.catchUp(forkNews.withoutGone(answered), asked: asked);
+
+  /// The same for a list whose [entries] say more than their message.
+  List<T> forkCaughtUpEntries<T>(
+    List<T> entries, {
+    required int asked,
+    required Message Function(T entry) messageOf,
+    required T Function(T entry, Message message) withMessage,
+  }) => <T>[
+    for (final T entry in entries)
+      for (final Message message in forkCaughtUp(<Message>[
+        messageOf(entry),
+      ], asked: asked))
+        withMessage(entry, message),
+  ];
 
   /// Stores the [answered] messages like that. An answer from before this
   /// session stays out: it may have a message that was deleted while the phone
