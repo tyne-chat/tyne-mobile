@@ -60,6 +60,8 @@ class MentionFeedWriteBatcher {
   Future<void> dispose() => flush();
 
   Future<void> _applyFlush(List<_MentionFeedIntent> batch) async {
+    // Fork: the message can have been deleted while its mention waited here (tyne-chat/tyne#1412).
+    batch.removeWhere((e) => _database.messageDao.forkNews.isGone(e.messageId));
     if (batch.isEmpty) {
       return;
     }
