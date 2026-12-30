@@ -33,10 +33,7 @@ Future<void> openSearchResultMessage({
     );
     return;
   }
-  await container
-      .read(fluxerDatabaseProvider)
-      .messageDao
-      .upsertMessage(message.toCompanion());
+  // Fork: the result can be older than the stored message, and the jump loads it anyway (tyne-chat/tyne#1412).
   await navigateToChannelJumpLink(
     container: container,
     context: context != null && context.mounted ? context : null,

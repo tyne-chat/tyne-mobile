@@ -20,7 +20,7 @@ Future<void> executeChannelDetailsJumpRequest({
     return;
   }
   final db.FluxerDatabase database = container.read(fluxerDatabaseProvider);
-  await database.messageDao.upsertMessage(request.message.toCompanion());
+  // Fork: the pin can be older than the stored message, and the jump loads it anyway (tyne-chat/tyne#1412).
   final String? resolvedGuildId =
       request.guildId ??
       (await database.channelDao.getChannelById(
