@@ -402,6 +402,7 @@ class _FakeWellKnown extends WellKnown {
           themeColor: null,
           statusPageUrl: null,
           statusPageInstatus: false,
+          statusPageFormat: null,
           statusPageIncidentHistoryUrl: null,
           premiumProductName: 'Plutonium',
           premiumInfoUrl: null,
