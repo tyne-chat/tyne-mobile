@@ -6,16 +6,20 @@
 // stored marks at once until upstream fixed the same cases (ee49f13210 stores the ack of the user's
 // own message, 4964963f42 and 1c5ea31859 make the DM list and the NEW divider apply the marks held
 // in memory). These tests stay as the guard, on what the user sees.
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/gateway/event_handler.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/channels/data/read_state_repository.dart';
 import 'package:fluxer_app/features/channels/providers/read_state_write_batcher_provider.dart';
 import 'package:fluxer_app/features/chat/data/message_write_batcher.dart';
 import 'package:fluxer_app/features/chat/providers/core/message_list_read_state_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/dm/providers/unread_dm_provider.dart';
+import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 import '../../helpers/open_test_database.dart';
@@ -29,6 +33,9 @@ final String _readId = forkUpstream.snowflakeForUtc(
 );
 final String _newId = forkUpstream.snowflakeForUtc(
   DateTime.utc(2026, 11, 2, 12, 1),
+);
+final String _newerId = forkUpstream.snowflakeForUtc(
+  DateTime.utc(2026, 11, 2, 12, 2),
 );
 
 /// A DM whose last message, [_readId], is read.
@@ -223,4 +230,78 @@ void main() {
       },
     );
   });
+
+  // What waits to be written is not in the database, nor in the index that is filled with it
+  // (tyne-chat/tyne#1463). The lists tell by the answer whether they lack a message.
+  test('the last message is one that still waits to be written', () async {
+    final FluxerDatabase db = openTestDatabase();
+    await _seedReadDm(db);
+    final MessageWriteBatcher batcher = MessageWriteBatcher(
+      database: db,
+      window: const Duration(hours: 1),
+    );
+    addTearDown(batcher.dispose);
+    final List<(String, String?)> asked = <(String, String?)>[];
+    final GatewayEventHandler handler = GatewayEventHandler(
+      database: db,
+      currentUserId: 'me',
+      messageWriteBatcher: batcher,
+      loadedTailBehindServer:
+          ({
+            required String channelId,
+            required String messageId,
+            required String? previousChannelLastMessageId,
+          }) {
+            asked.add((messageId, previousChannelLastMessageId));
+            return false;
+          },
+    );
+
+    await handler.handle(_created(_newId, authorId: 'other'));
+    await handler.handle(_created(_newerId, authorId: 'other'));
+
+    expect(asked, [(_newId, _readId), (_newerId, _newId)]);
+  });
+
+  // As it does for one that was written (tyne-chat/tyne#1432): there may be messages before it that the
+  // phone does not have.
+  for (final bool hasAll in <bool>[false, true]) {
+    test(
+      'a last message that is deleted before it was written '
+      '${hasAll ? 'gives way to the one before it, if the phone has all in between' : 'stays the last one'}',
+      () async {
+        final FluxerDatabase db = openTestDatabase();
+        await _seedReadDm(db);
+        final MessageWriteBatcher batcher = MessageWriteBatcher(
+          database: db,
+          window: const Duration(hours: 1),
+        );
+        addTearDown(batcher.dispose);
+        final List<String?> previous = <String?>[];
+        final GatewayEventHandler handler = GatewayEventHandler(
+          database: db,
+          currentUserId: 'me',
+          messageWriteBatcher: batcher,
+          readStateRepository: ReadStateRepository(FluxerClient(Dio()), db),
+          onMessageCreate: (MessageCreateDispatch dispatch) =>
+              previous.add(dispatch.snapshot.previousChannelLastMessageId),
+        );
+        await handler.handle(_created(_readId, authorId: 'other'));
+        await batcher.flush();
+        if (hasAll) {
+          final int read = int.parse(_readId);
+          db.messageDao.forkHistory.sawStretch(_dmId, read, read);
+        }
+        previous.clear();
+
+        await handler.handle(_created(_newId, authorId: 'other'));
+        await handler.handle(
+          MessageDeleteEvent(channelId: _dmId, messageId: _newId),
+        );
+        await handler.handle(_created(_newerId, authorId: 'other'));
+
+        expect(previous, [_readId, if (hasAll) _readId else _newId]);
+      },
+    );
+  }
 }
