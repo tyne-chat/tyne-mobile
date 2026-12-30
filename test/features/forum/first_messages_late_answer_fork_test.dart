@@ -4,16 +4,22 @@
 @Tags(['slow'])
 library;
 
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
+import 'package:fluxer_app/core/gateway/event_handler.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart'
     show ChannelType;
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
+import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
 import 'package:fluxer_app/features/forum/data/forum_repository.dart';
 import 'package:fluxer_app/features/forum/providers/first_messages_provider.dart';
 import 'package:fluxer_app/features/forum/providers/posts_provider.dart';
+import 'package:fluxer_dart/gateway.dart';
 
 import '../../fork_support/wait_until.dart';
 import '../../helpers/chat_view_model_pagination_test_harness.dart';
@@ -203,5 +209,60 @@ void main() {
       await answer(await asked(), first('there', version: 2));
       expect(text(), 'there');
     });
+  });
+
+  // The card takes the message from the database when somebody reacts, and a
+  // post that was opened before has a copy there from that time.
+  test(
+    'a reaction counts on from the answer, not from an earlier visit',
+    () async {
+      Future<void> store(List<Reaction> reactions) =>
+          held.scene.db.messageDao.upsertMessage(
+            MessagesCompanion.insert(
+              id: post,
+              channelId: post,
+              authorId: 'me',
+              content: 'from an earlier visit',
+              timestamp: DateTime.utc(2026, 12, 27),
+              reactionsJson: Value(jsonEncode(reactions)),
+            ),
+          );
+      await store(const <Reaction>[Reaction(emoji: '👍', count: 1)]);
+      await answer(await asked(), <String, Object?>{
+        ...first('new', version: 2),
+        'reactions': <Object?>[
+          <String, Object?>{
+            'emoji': <String, Object?>{'id': null, 'name': '👍'},
+            'count': 5,
+          },
+        ],
+      });
+      expect(shown()[post]!.reactions.single.count, 5);
+
+      await GatewayEventHandler(
+        database: held.scene.db,
+        currentUserId: 'me',
+      ).handle(
+        MessageReactionAddEvent(
+          channelId: post,
+          messageId: post,
+          userId: 'other',
+          emoji: const ReactionEmoji(name: '👍'),
+        ),
+      );
+      held.scene.container
+          .read(messageRealtimeBusProvider)
+          .emit(MessageReactionsChanged(channelId: post, messageId: post));
+      await paginationFlushAsync();
+
+      expect(text(), 'new');
+      expect(shown()[post]!.reactions.single.count, 6);
+    },
+  );
+
+  test('a post that nobody has opened is not stored', () async {
+    await answer(await asked(), first('new'));
+
+    expect(await held.scene.db.messageDao.getMessage(post, post), isNull);
   });
 }
