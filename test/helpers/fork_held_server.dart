@@ -24,8 +24,9 @@ import 'fork_message_gap_harness.dart';
 import 'open_test_database.dart';
 
 /// A request that waits for its answer: a `send`, an `edit`, a `page`, a
-/// `look`, which asks for the followed message alone, `pins`, a `search` or
-/// `mentions`.
+/// `look`, which asks for the followed message alone, `pins`, a `search`,
+/// `mentions`, the first messages of a forum's `posts`, a `postSearch` or a
+/// `newPost`.
 class HeldCall {
   HeldCall(this.kind, this.body);
 
@@ -61,6 +62,9 @@ class HeldServer extends LateAnswerServer {
   final List<HeldCall> pins = <HeldCall>[];
   final List<HeldCall> searches = <HeldCall>[];
   final List<HeldCall> mentions = <HeldCall>[];
+  final List<HeldCall> posts = <HeldCall>[];
+  final List<HeldCall> postSearches = <HeldCall>[];
+  final List<HeldCall> newPosts = <HeldCall>[];
 
   @override
   Future<ResponseBody> fetch(
@@ -84,6 +88,9 @@ class HeldServer extends LateAnswerServer {
         'pins',
       'POST' when path.endsWith('/search/messages') => 'search',
       'GET' when path.endsWith('/users/@me/mentions') => 'mentions',
+      'POST' when path.endsWith('/post-data') => 'posts',
+      'POST' when path.endsWith('/threads') => 'newPost',
+      'GET' when path.endsWith('/threads/search') => 'postSearch',
       _ => null,
     };
     if (kind == null) {
@@ -100,6 +107,9 @@ class HeldServer extends LateAnswerServer {
       'pins' => pins,
       'search' => searches,
       'mentions' => mentions,
+      'posts' => posts,
+      'postSearch' => postSearches,
+      'newPost' => newPosts,
       _ => calls,
     }).add(call);
     return await call._answer.future;
