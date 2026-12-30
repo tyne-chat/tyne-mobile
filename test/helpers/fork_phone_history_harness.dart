@@ -321,11 +321,26 @@ class PhoneHistory {
       messageWriteBatcher: batcher,
       readStateRepository: container.read(readStateRepositoryProvider),
       currentUserId: 'me',
-      onMessageCreate: (MessageCreateDispatch dispatch) => container
-          .read(messageRealtimeBusProvider)
-          .emit(
-            MessageCreated(event: dispatch.event, snapshot: dispatch.snapshot),
-          ),
+      onMessageCreate: (MessageCreateDispatch dispatch) {
+        final String? previous = dispatch.snapshot.previousChannelLastMessageId;
+        server.recorder?.toldOf(
+          numberOf(dispatch.event.message.id),
+          previous: previous == null ? null : numberOf(previous),
+        );
+        void tell() => container
+            .read(messageRealtimeBusProvider)
+            .emit(
+              MessageCreated(
+                event: dispatch.event,
+                snapshot: dispatch.snapshot,
+              ),
+            );
+        if (listHold case final Completer<void> hold) {
+          unawaited(hold.future.then((_) => tell()));
+        } else {
+          tell();
+        }
+      },
       onMessageDelete: (MessageDeleteEvent event) => container
           .read(messageRealtimeBusProvider)
           .emit(MessageDeleted(event)),
@@ -338,6 +353,10 @@ class PhoneHistory {
   final MessageWriteBatcher batcher;
   final _HeldAnswer? _answer;
   late final GatewayEventHandler handler;
+
+  /// While set, the lists hear of a message only once it completes: the gateway's
+  /// handler has more to do in between.
+  Completer<void>? listHold;
 
   static Future<PhoneHistory> create({
     int historyLength = kGapHistoryLength,

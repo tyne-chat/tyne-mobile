@@ -56,6 +56,48 @@ void main() {
     },
   );
 
+  group('lastAtOnce: what waits to be written can be the last message', () {
+    test('for late news to a list that failed to load', () async {
+      final PhoneHistory phone = await PhoneHistory.create();
+      phone.server
+        ..add(100)
+        ..add(101);
+      await phone.hear(101, write: false);
+      // The reader opens the channel while the news of 100 is on its way to the
+      // lists.
+      final Completer<void> hold = phone.listHold = Completer<void>();
+      await phone.hear(100, write: false);
+      final (PageCall call, Future<void> done) = await phone.asked(phone.open);
+      hold.complete();
+      await phone.settle();
+      await call.answer(status: 500);
+      await done;
+      await phone.settle();
+      expect(phone.wrong, isEmpty);
+    });
+
+    test('for a page from before it came', () async {
+      final PhoneHistory phone = await PhoneHistory.create();
+      await phone.notifier.switchChannel(
+        kGapChannelId,
+        targetMessageId: gapHistoryId(40),
+      );
+      await phone.settle();
+      expect(phone.state.hasMoreNewerMessages, isTrue);
+      final (PageCall call, Future<void> done) = await phone.asked(
+        phone.notifier.loadNewer,
+      );
+      await call.read();
+      phone.server.add(100);
+      await phone.hear(100, write: false);
+      await call.answer();
+      await done;
+      await phone.settle();
+      expect(phone.shown.last, 99);
+      expect(phone.wrong, isEmpty);
+    });
+  });
+
   group(
     'joinsNews: what is heard while messages are loaded comes with them',
     () {

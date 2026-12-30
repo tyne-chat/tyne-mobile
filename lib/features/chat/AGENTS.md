@@ -312,9 +312,10 @@ heard to be deleted. The rules for that come from a model with a proof for any n
   a page being no older than the question.
 - **What was heard is written before the database is read** (`Pagination.forkWriteNews`): the gateway's
   writes wait a moment to go in one batch (tyne-chat/tyne#1431).
-- **The channel's last message** is `Pagination.channelLastMessagePointer`, not the column: that goes back
-  when the last message is deleted, maybe past one that never came (tyne-chat/tyne#1432). News brings the
-  same with it (`previousChannelLastMessageId`): both ask `ForkSessionHistory.lastId`.
+- **The channel's last message** is `MessageDao.forkLastId`, for pages (`Pagination.channelLastMessagePointer`)
+  and for news (`currentLastMessageId` in the gateway's handler), not the column. That goes back when the last
+  message is deleted, maybe past one that never came (tyne-chat/tyne#1432), and lacks what waits to be written
+  (tyne-chat/tyne#1463).
 - **A list that runs empty asks for the newest page** (`providers/core/fork_refill.dart`), once for each time
   (tyne-chat/tyne#1433). Upstream shows the start of the channel there.
 - **A check after a lost connection is owed until it is done** (`providers/core/fork_owed_check.dart`,
