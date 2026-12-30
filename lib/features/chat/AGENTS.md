@@ -309,6 +309,8 @@ heard to be deleted. The rules for that come from a model with a proof for any n
   asks in this one (tyne-chat/tyne#1436). News of an earlier session is not shown: the lists hear of it with
   the next frame, which may be long after in the background, so the gateway's handler notes when it came
   (`MessagePersistSnapshot.forkHeardAt`, tyne-chat/tyne#1464).
+- **News after a gap is left out,** and the list says that there is more below: for the open list, for the rest
+  of the same batch, and for a list that is put away (tyne-chat/tyne#1466).
 - **A page that is on its way is shared only while no news of the channel has come** since it was asked for
   (`_forkShareOnlyWhatIsNew` in `data/message_repository.dart`, tyne-chat/tyne#1462). All else here relies on
   a page being no older than the question.
