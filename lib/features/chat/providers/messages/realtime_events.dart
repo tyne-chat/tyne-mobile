@@ -10,6 +10,7 @@ class MessagePersistSnapshot {
     this.notificationLevel,
     this.isChannelMuted = false,
     this.previousChannelLastMessageId,
+    this.forkHeardAt,
   });
 
   final bool mentionsCurrentUser;
@@ -18,6 +19,10 @@ class MessagePersistSnapshot {
   final UserNotificationSettings? notificationLevel;
   final bool isChannelMuted;
   final String? previousChannelLastMessageId;
+
+  // Fork: the ForkMessageNews.mark of when the gateway told of the message. The lists hear of it with
+  // the next frame, which can be in a later session (tyne-chat/tyne#1464).
+  final int? forkHeardAt;
 }
 
 class MessageCreateDispatch {
