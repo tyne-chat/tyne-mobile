@@ -354,6 +354,64 @@ void main() {
     },
   );
 
+  // No frame is drawn while the app is in the background, and the lists hear of news with the next one.
+  group('dropsOld: news that the lists hear of in a later session '
+      '(tyne#1464)', () {
+    test('does not bring back what was deleted meanwhile', () async {
+      final PhoneHistory phone = await PhoneHistory.create();
+      await phone.open();
+      phone.server.add(100);
+      phone.isInBackground = true;
+      await phone.hear(100);
+      phone.server.remove(100);
+      await phone.newSession();
+      await phone.comeToFront();
+      expect(phone.wrong, isEmpty);
+    });
+
+    test('nor into a list that is put away', () async {
+      final PhoneHistory phone = await PhoneHistory.create();
+      phone.server.remove(40);
+      await phone.notifier.switchChannel(
+        kGapChannelId,
+        targetMessageId: gapHistoryId(30),
+      );
+      await phone.settle();
+      expect(phone.state.hasMoreNewerMessages, isTrue);
+      await phone.open(kGapOtherChannelId);
+      phone.server.add(40);
+      phone.isInBackground = true;
+      await phone.hear(40);
+      phone.server.remove(40);
+      await phone.newSession();
+      await phone.comeToFront();
+      // Before the server has said anything of the channel.
+      final (PageCall call, Future<void> done) = await phone.asked(phone.open);
+      await phone.settle();
+      expect(phone.shown, contains(39));
+      expect(phone.wrong, isEmpty);
+      phone.server.holding = false;
+      await call.answer();
+      await done;
+      await phone.settle();
+      expect(phone.wrong, isEmpty);
+    });
+
+    test('is not lost when it is still there', () async {
+      final PhoneHistory phone = await PhoneHistory.create();
+      await phone.open();
+      phone.server.add(100);
+      phone.isInBackground = true;
+      await phone.hear(100);
+      await phone.newSession();
+      await phone.comeToFront();
+      await phone.notifier.loadNewer();
+      await phone.settle();
+      expect(phone.shown.last, 100);
+      expect(phone.wrong, isEmpty);
+    });
+  });
+
   group('refills: a list that runs empty asks for messages', () {
     test('when all of its first page is gone', () async {
       final PhoneHistory phone = await PhoneHistory.create();

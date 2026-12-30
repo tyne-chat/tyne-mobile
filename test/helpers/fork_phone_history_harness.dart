@@ -521,10 +521,24 @@ class PhoneHistory {
     throw StateError('message $id is not one of the channel');
   });
 
+  /// While set, no frame is drawn. The lists hear of news with the next one.
+  bool isInBackground = false;
+
   Future<void> settle() async {
     for (int i = 0; i < 6; i++) {
-      await paginationFlushAsync();
+      if (isInBackground) {
+        for (int turn = 0; turn < 16; turn++) {
+          await pumpEventQueue();
+        }
+      } else {
+        await paginationFlushAsync();
+      }
     }
+  }
+
+  Future<void> comeToFront() async {
+    isInBackground = false;
+    await settle();
   }
 
   Future<void> open([String channelId = kGapChannelId]) async {
