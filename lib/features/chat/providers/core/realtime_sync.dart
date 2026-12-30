@@ -76,7 +76,6 @@ class RealtimeSync {
       _rememberDeletedIds(event);
     }
     _realtimeQueue.add(_RealtimeWrite(++_ingressOrdinal, events));
-    _realtimeQueue.last.forkHeardAt = _forkNews.mark();
     pumpRealtimeQueue();
   }
 
@@ -117,7 +116,6 @@ class RealtimeSync {
   }
 
   Future<void> _applyRealtimeWriteSafely(_RealtimeWrite write) async {
-    _forkApplyingEarlierSession = _forkNews.beganSince(write.forkHeardAt);
     try {
       if (write.events.length == 1) {
         await _applyRealtimeEvent(write, write.events.first);
@@ -626,7 +624,7 @@ class RealtimeSync {
         // Fork: the server said that it is gone before this came (tyne-chat/tyne#1413), or a new
         // session has begun since, which does not tell whether it is (tyne-chat/tyne#1430).
         if (forkWasRecentlyDeleted(state.channelId, msg.id) ||
-            _forkApplyingEarlierSession) {
+            forkIsOfEarlierSession(snapshot)) {
           return null;
         }
         // Fork: late news goes to its place, also in a list that ends before the newest message
@@ -801,9 +799,13 @@ class RealtimeSync {
     ++_windowSwapToken;
   }
 
-  // Fork: whether the news that is being applied waited for a page while a new session began
-  // (tyne-chat/tyne#1430).
-  bool _forkApplyingEarlierSession = false;
+  // Fork: whether a new session has begun since the gateway told of the message, while the news waited
+  // for a frame or for a page (tyne-chat/tyne#1430, #1464).
+  bool forkIsOfEarlierSession(MessagePersistSnapshot news) =>
+      switch (news.forkHeardAt) {
+        final int heardAt => _forkNews.beganSince(heardAt),
+        null => false,
+      };
 
   ForkMessageNews get _forkNews =>
       ref.read(fluxerDatabaseProvider).messageDao.forkNews;
@@ -821,9 +823,6 @@ class _RealtimeWrite {
 
   final int ordinal;
   final List<MessageRealtimeEvent> events;
-
-  // Fork: to tell news of an earlier session (tyne-chat/tyne#1430).
-  int forkHeardAt = 0;
 }
 
 class ArmedWindowSwap {

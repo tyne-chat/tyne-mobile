@@ -275,7 +275,8 @@ class ParkedWindows {
     final String channelId = ev.event.message.channelId;
     final String messageId = ev.event.message.id;
     if (parked.messages.any((Message shown) => shown.id == messageId) ||
-        _ctx.realtime.forkWasRecentlyDeleted(channelId, messageId)) {
+        _ctx.realtime.forkWasRecentlyDeleted(channelId, messageId) ||
+        _ctx.realtime.forkIsOfEarlierSession(ev.snapshot)) {
       return true;
     }
     final ForkLatePlace? late = forkLatePlaceOf(
