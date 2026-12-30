@@ -241,10 +241,14 @@ class ForumRepository {
       threads: json['threads'] as List<Object?>? ?? const <Object?>[],
       members: json['members'] as List<Object?>? ?? const <Object?>[],
     );
+    final Map<String, Message> forkFirst = _firstMessages(
+      json['first_messages'],
+    );
+    await _forkRefreshStored(forkFirst.values, asked: forkAsked);
     return ForumSearchPage(
       postIds: ids,
       hasMore: json['has_more'] == true,
-      firstMessages: _firstMessages(json['first_messages']),
+      firstMessages: forkFirst,
       forkAsked: forkAsked,
     );
   }
@@ -280,6 +284,7 @@ class ForumRepository {
     required String forumId,
     required List<String> postIds,
   }) async {
+    final int forkAsked = _db.messageDao.forkNews.mark();
     final ThreadPostDataResponse response = await _client.channels
         .getChannelPostData(
           channelId: forumId,
@@ -289,7 +294,7 @@ class ForumRepository {
       for (final ThreadPostDataEntryResponse entry in response.threads.values)
         ?entry.firstMessage,
     ]);
-    return <String, Message?>{
+    final Map<String, Message?> forkFirst = <String, Message?>{
       for (final String id in postIds)
         id: switch (response.threads[id]?.firstMessage) {
           final MessageResponseSchema message => Message.fromSdk(
@@ -299,6 +304,8 @@ class ForumRepository {
           null => null,
         },
     };
+    await _forkRefreshStored(forkFirst.values.nonNulls, asked: forkAsked);
+    return forkFirst;
   }
 
   Future<({String postId, Message? firstMessage})> createPost({
@@ -475,6 +482,18 @@ class ForumRepository {
           emoji: emoji,
           sessionId: _gatewaySessionId?.call(),
         );
+
+  /// Fork (tyne-chat/tyne#1478): a card takes its message from the database once
+  /// somebody reacts to it, and a post that was opened before has a copy there
+  /// from that time.
+  Future<void> _forkRefreshStored(
+    Iterable<Message> first, {
+    required int asked,
+  }) => _db.messageDao.forkStoreAnswered(
+    first.toList(),
+    asked: asked,
+    onlyStored: true,
+  );
 }
 
 String _uploadName(ComposerUploadFile upload) =>
