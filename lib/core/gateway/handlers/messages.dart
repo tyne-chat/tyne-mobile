@@ -402,7 +402,7 @@ class MessageHandler {
         ? companion.copyWith(threadJson: const Value.absent())
         : companion;
     if (!(_gateway.messageWriteBatcher?.mergePendingUpdate(stored) ?? false)) {
-      await _gateway.database.messageDao.upsertMessage(stored);
+      await _gateway.database.messageDao.forkUpdateMessage(stored);
     }
     final db.DmChannel? dm = event.guildId == null
         ? await _gateway.database.dmChannelDao.getDmChannelById(msg.channelId)

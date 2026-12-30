@@ -12,6 +12,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
+import 'package:fluxer_app/core/gateway/event_handler.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/guild/composer_access_provider.dart';
@@ -141,74 +142,61 @@ Map<String, Object?> lateAnswerRow(
   ],
 };
 
-Future<void> _store(FluxerDatabase db, Map<String, Object?> row) =>
-    db.messageDao.upsertMessage(
-      db.messageDao.forkNews
-          .created(MessageResponseSchema.fromJson(row), currentUserId: 'me')
-          .toCompanion(),
-    );
+/// The app's own handler of gateway events, handing them on to the chat of
+/// [scene] as `gatewayEventHandlerProvider` does.
+GatewayEventHandler _gatewayOf(LateAnswerScene scene) {
+  final MessageRealtimeBus chat = scene.container.read(
+    messageRealtimeBusProvider,
+  );
+  return GatewayEventHandler(
+    database: scene.db,
+    currentUserId: 'me',
+    onMessageCreate: (MessageCreateDispatch dispatch) => chat.emit(
+      MessageCreated(event: dispatch.event, snapshot: dispatch.snapshot),
+    ),
+    onMessageUpdate: (event, {required bool mentionsCurrentUser}) => chat.emit(
+      MessageUpdated(event, mentionsCurrentUser: mentionsCurrentUser),
+    ),
+    onMessageDelete: (event) => chat.emit(MessageDeleted(event)),
+  );
+}
 
-/// What the gateway handler does with a MESSAGE_CREATE: store the message and
-/// move the channel's last message, then hand it to the chat.
+/// The app hears a MESSAGE_CREATE for [row].
 Future<void> lateAnswerGatewayCreate(
   LateAnswerScene scene,
   Map<String, Object?> row,
 ) async {
-  scene.db.messageDao
-    ..forkNews.hearEvent(MessageResponseSchema.fromJson(row))
-    ..forkHearCreated(
-      row['channel_id']! as String,
-      row['id']! as String,
-      isMentioned: false,
-    );
-  await _store(scene.db, row);
-  await scene.db.channelDao.updateLastMessageId(
-    kGapChannelId,
-    row['id']! as String,
-  );
-  emitGapCreate(scene.container, row);
+  await _gatewayOf(
+    scene,
+  ).handle(MessageCreateEvent(message: MessageResponseSchema.fromJson(row)));
   await paginationFlushAsync();
 }
 
-/// What the gateway handler does with a MESSAGE_UPDATE for [row]: nothing when a
-/// newer copy is known, else hand it to the chat, after storing it unless
-/// [stored] is false.
+/// The app hears a MESSAGE_UPDATE for [row]. With [stored] false the database
+/// cannot take it.
 Future<void> lateAnswerGatewayUpdate(
   LateAnswerScene scene,
   Map<String, Object?> row, {
   bool stored = true,
 }) async {
-  if (!scene.db.messageDao.forkNews.hearEvent(
-    MessageResponseSchema.fromJson(row),
-  )) {
-    return;
-  }
+  final MessageUpdateEvent event = MessageUpdateEvent(
+    message: MessageResponseSchema.fromJson(row),
+  );
   if (stored) {
-    await _store(scene.db, row);
+    await _gatewayOf(scene).handle(event);
+  } else if (scene.db.messageDao.forkNews.hearEvent(event.message)) {
+    scene.container
+        .read(messageRealtimeBusProvider)
+        .emit(MessageUpdated(event, mentionsCurrentUser: false));
   }
-  scene.container
-      .read(messageRealtimeBusProvider)
-      .emit(
-        MessageUpdated(
-          MessageUpdateEvent(message: MessageResponseSchema.fromJson(row)),
-          mentionsCurrentUser: false,
-        ),
-      );
   await paginationFlushAsync();
 }
 
-/// What the gateway handler does with a MESSAGE_DELETE: forget the message,
-/// then tell the chat.
+/// The app hears a MESSAGE_DELETE.
 Future<void> lateAnswerGatewayDelete(LateAnswerScene scene, String id) async {
-  scene.db.messageDao.forkNews.hearGone(id);
-  await scene.db.messageDao.deleteMessages(kGapChannelId, <String>[id]);
-  scene.container
-      .read(messageRealtimeBusProvider)
-      .emit(
-        MessageDeleted(
-          MessageDeleteEvent(channelId: kGapChannelId, messageId: id),
-        ),
-      );
+  await _gatewayOf(
+    scene,
+  ).handle(MessageDeleteEvent(channelId: kGapChannelId, messageId: id));
   await paginationFlushAsync();
 }
 

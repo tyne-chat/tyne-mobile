@@ -889,6 +889,16 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     }
   }
 
+  // Fork (tyne-chat/tyne#1475): a gateway event that changes [message]. One that is not stored stays out:
+  // it can have been deleted while the phone was away, and the change announced only after that. A page
+  // or its MESSAGE_CREATE brings it, in the newest copy that [forkNews] has heard of.
+  Future<void> forkUpdateMessage(MessagesCompanion message) =>
+      transaction(() async {
+        if (await _forkHasAll(<MessagesCompanion>[message])) {
+          await upsertMessage(message);
+        }
+      });
+
   Future<bool> _forkHasAll(List<MessagesCompanion> incoming) async {
     final Set<MessageKey> keys = <MessageKey>{
       for (final MessagesCompanion message in incoming)
