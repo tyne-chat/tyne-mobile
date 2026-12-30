@@ -10,6 +10,11 @@ import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.da
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
+import 'package:fluxer_app/features/chat/data/fork_message_news.dart';
+
 part 'details_providers.g.dart';
 
 @Riverpod(keepAlive: true)
@@ -68,6 +73,7 @@ class ChannelPins extends _$ChannelPins {
     unawaited(_realtimeSub?.cancel());
     _realtimeSub = bus.stream.listen(_onRealtimeEvent);
     ref.onDispose(() => unawaited(_realtimeSub?.cancel()));
+    _forkAskAgainInNewSession();
     final page = await ref
         .read(channelPinsRepositoryProvider)
         .listPinnedMessages(channelId: channelId);
@@ -160,6 +166,11 @@ class ChannelPins extends _$ChannelPins {
     }
 
     state = AsyncData(current.copyWith(isLoadingMore: true));
+    final ForkMessageNews forkNews = ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .forkNews;
+    final int forkAsked = forkNews.mark();
     try {
       final page = await ref
           .read(channelPinsRepositoryProvider)
@@ -168,6 +179,10 @@ class ChannelPins extends _$ChannelPins {
             before: current.items.last.pinnedAt,
           );
       if (!ref.mounted) {
+        return;
+      }
+      if (forkNews.beganSince(forkAsked)) {
+        // The list begins anew, without this page.
         return;
       }
       state = AsyncData(
@@ -213,6 +228,13 @@ class ChannelPins extends _$ChannelPins {
       ),
     );
   }
+
+  // Fork (tyne-chat/tyne#1412): a new session has not heard what was deleted, edited or unpinned while the phone
+  // was away. What the list has stays until the answer comes.
+  void _forkAskAgainInNewSession() => ref.listen<int>(
+    gatewayFullRecoveryProvider,
+    (_, _) => ref.invalidateSelf(),
+  );
 
   // Fork (tyne-chat/tyne#1476): the list as it is once an answer has come. [asked] is the list from before the
   // request, which misses every edit and deletion since.

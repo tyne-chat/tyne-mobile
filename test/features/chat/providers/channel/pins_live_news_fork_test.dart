@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/chat/data/channel_pins_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/channel/details_providers.dart';
@@ -12,6 +13,8 @@ import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.da
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
+
+import '../../../../helpers/open_test_database.dart';
 
 const String _channelId = 'channel-1';
 
@@ -127,6 +130,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         channelPinsRepositoryProvider.overrideWithValue(server),
+        fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
         shouldShowMatureContentGateProvider(
           _channelId,
         ).overrideWith((ref) => Future<bool>.value(false)),

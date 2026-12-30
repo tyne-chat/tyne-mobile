@@ -7,6 +7,10 @@ import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/rest.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/data/fork_answered_list.dart';
+
 const int kPinnedMessagesPageSize = 25;
 
 class PinnedMessageEntry {
@@ -40,10 +44,14 @@ class ChannelPinsRepository {
     required String channelId,
     DateTime? before,
   }) async {
+    final int forkAsked = _database.messageDao.forkNews.mark();
     final response = await _workerApi.listPinnedMessages(
       channelId: channelId,
       limit: kPinnedMessagesPageSize,
       before: before?.toUtc().toIso8601String(),
+    );
+    _database.messageDao.forkNews.hearPage(
+      response.items.map((pin) => forkPinnedCopy(pin.message)),
     );
 
     final mentionCtx = await buildMessageMentionContext(
@@ -78,14 +86,11 @@ class ChannelPinsRepository {
           .map((pin) => userFromPartialSdk(pin.message.author))
           .toList(),
     );
-    await _database.messageDao.upsertMessages(
-      entries
-          .map(
-            (entry) => entry.message.toCompanion().copyWith(
-              reactionsJson: const Value.absent(),
-            ),
-          )
-          .toList(),
+    await _database.messageDao.forkStoreAnswered(
+      entries.map((entry) => entry.message).toList(),
+      asked: forkAsked,
+      toCompanion: (message) =>
+          message.toCompanion().copyWith(reactionsJson: const Value.absent()),
     );
 
     if (entries.any((e) => e.message.isMentioned)) {
@@ -98,7 +103,10 @@ class ChannelPinsRepository {
       );
     }
 
-    return PinnedMessagesPage(items: entries, hasMore: response.hasMore);
+    return PinnedMessagesPage(
+      items: _forkCaughtUp(entries, asked: forkAsked),
+      hasMore: response.hasMore,
+    );
   }
 
   Future<void> pinMessage({
@@ -135,5 +143,23 @@ class ChannelPinsRepository {
     await _database.messageDao.upsertMessage(
       Message.fromRow(row).copyWith(isPinned: false).toCompanion(),
     );
+  }
+
+  // Fork (tyne-chat/tyne#1412): the pins as the gateway has told of them since.
+  List<PinnedMessageEntry> _forkCaughtUp(
+    List<PinnedMessageEntry> answered, {
+    required int asked,
+  }) {
+    final Map<String, DateTime> pinnedAt = <String, DateTime>{
+      for (final PinnedMessageEntry entry in answered)
+        entry.message.id: entry.pinnedAt,
+    };
+    return <PinnedMessageEntry>[
+      for (final Message message in _database.messageDao.forkCaughtUp(
+        answered.map((entry) => entry.message).toList(),
+        asked: asked,
+      ))
+        PinnedMessageEntry(message: message, pinnedAt: pinnedAt[message.id]!),
+    ];
   }
 }
