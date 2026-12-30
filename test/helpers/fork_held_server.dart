@@ -23,8 +23,8 @@ import 'fork_late_answer_harness.dart';
 import 'fork_message_gap_harness.dart';
 import 'open_test_database.dart';
 
-/// A request that waits for its answer: a `send`, an `edit`, a `page`, or a
-/// `look`, which asks for the followed message alone.
+/// A request that waits for its answer: a `send`, an `edit`, a `page`, a
+/// `look`, which asks for the followed message alone, or `pins`.
 class HeldCall {
   HeldCall(this.kind, this.body);
 
@@ -57,6 +57,7 @@ class HeldServer extends LateAnswerServer {
   /// The sends, edits and pages, in the order they were asked for.
   final List<HeldCall> calls = <HeldCall>[];
   final List<HeldCall> looks = <HeldCall>[];
+  final List<HeldCall> pins = <HeldCall>[];
 
   @override
   Future<ResponseBody> fetch(
@@ -76,6 +77,8 @@ class HeldServer extends LateAnswerServer {
             '/channels/$kGapChannelId/messages/${HeldScene.messageId}',
           ) =>
         'look',
+      'GET' when path.endsWith('/channels/$kGapChannelId/messages/pins') =>
+        'pins',
       _ => null,
     };
     if (kind == null) {
@@ -87,7 +90,11 @@ class HeldServer extends LateAnswerServer {
           ? options.uri.queryParameters
           : await _bodyOf(options, requestStream),
     );
-    (kind == 'look' ? looks : calls).add(call);
+    (switch (kind) {
+      'look' => looks,
+      'pins' => pins,
+      _ => calls,
+    }).add(call);
     return await call._answer.future;
   }
 }
