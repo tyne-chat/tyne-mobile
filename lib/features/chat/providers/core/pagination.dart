@@ -1085,20 +1085,19 @@ class Pagination {
   // been told (tyne-chat/tyne#1431).
   Future<void> forkWriteNews() => ref.read(messageWriteBatcherProvider).flush();
 
-  // Fork: the channel's last message, as far as its history goes. What the database has for it goes
-  // back when that message is deleted, maybe past one that never came (tyne-chat/tyne#1432).
+  // Fork: the channel's last message, as MessageDao.forkLastId has it for the news too.
   Future<String?> channelLastMessagePointer(String channelId) async {
-    await forkWriteNews();
+    final String? stored = await _forkStoredPointer(channelId);
     if (!ref.mounted) {
       return null;
     }
-    final ForkSessionHistory history = ref
-        .read(fluxerDatabaseProvider)
-        .messageDao
-        .forkHistory;
     // Without one, whoever asked here asks the server, and has no use for a guess.
-    final String? stored = await _forkStoredPointer(channelId);
-    return stored == null ? null : history.lastId(channelId, stored);
+    return stored == null
+        ? _forkNews.lastTold(channelId)
+        : ref
+              .read(fluxerDatabaseProvider)
+              .messageDao
+              .forkLastId(channelId, stored);
   }
 
   // Fork: read by the fork's detached sends (fork_detached_send.dart, tyne-chat/tyne#212).

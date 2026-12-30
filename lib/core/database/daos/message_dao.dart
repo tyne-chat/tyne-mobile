@@ -10,6 +10,8 @@ import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/channels/data/read_state_utils.dart'
+    show compareSnowflakeIds;
 import 'package:fluxer_app/features/chat/data/fork_message_news.dart';
 import 'package:fluxer_app/features/chat/data/fork_session_history.dart';
 
@@ -917,6 +919,15 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       forkNews.tellCreated(messageId, isMentioned: isMentioned);
       _recentlyDeleted.remove('$channelId:$messageId');
     }
+  }
+
+  // Fork: the channel's last message, as far as its history goes. What the database has for it, [stored],
+  // goes back when that message is deleted, maybe past one that never came (tyne-chat/tyne#1432), and
+  // lacks for a moment what the phone has just been told of (tyne-chat/tyne#1463).
+  String? forkLastId(String channelId, String? stored) {
+    final String? last = forkHistory.lastId(channelId, stored);
+    final String? told = forkNews.lastTold(channelId);
+    return compareSnowflakeIds(told, last) > 0 ? told : last;
   }
 }
 

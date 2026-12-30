@@ -60,7 +60,7 @@ class _Page {
 }
 
 class _Step {
-  _Step(this.words, {this.messages = const <int>[], this.page});
+  _Step(this.words, {this.messages = const <int>[], this.page, this.end});
 
   /// With the number of the request, if it is about one.
   final String words;
@@ -70,6 +70,9 @@ class _Step {
 
   /// For the page that the server puts together, whose ends follow.
   final _Page? page;
+
+  /// A last word.
+  final String? end;
 
   List<int> get _ends => switch (page) {
     final _Page page => <int>[?page.first, ?page.last],
@@ -92,6 +95,7 @@ class _Step {
   String text(int Function(int) block) => <String>[
     words,
     for (final int message in _ends) '${block(message)}',
+    ?end,
   ].join(' ');
 }
 
@@ -136,6 +140,20 @@ class HistoryRecorder {
   void hearCreate(int message) {
     _onItsWay.clear();
     add('hearCreate', message);
+  }
+
+  /// The app has told its lists of [message], and that [previous] was the channel's last message
+  /// before. They go by it, though it does not show (tyne-chat/tyne#1463).
+  void toldOf(int message, {required int? previous}) {
+    final int heard = _steps.lastIndexWhere(
+      (_Step step) =>
+          step.words == 'hearCreate' && step.messages.single == message,
+    );
+    _steps[heard] = _Step(
+      'hearCreate',
+      messages: <int>[message, ?previous],
+      end: previous == null ? 'none' : null,
+    );
   }
 
   void newSession(int? last) {
