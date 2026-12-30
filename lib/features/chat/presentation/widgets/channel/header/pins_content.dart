@@ -161,7 +161,7 @@ class _ChannelPinsContentState extends ConsumerState<ChannelPinsContent> {
   Future<void> _jumpToMessage(Message message) async {
     final ProviderContainer container = ref.container;
     final database = container.read(fluxerDatabaseProvider);
-    await database.messageDao.upsertMessage(message.toCompanion());
+    // Fork: the pin can be older than the stored message, and the jump loads it anyway (tyne-chat/tyne#1412).
     final String? resolvedGuildId =
         widget.guildId ??
         (await database.channelDao.getChannelById(message.channelId))?.guildId;
