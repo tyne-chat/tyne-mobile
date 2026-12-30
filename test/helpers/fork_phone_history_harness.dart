@@ -8,7 +8,9 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor, Value;
+import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -280,8 +282,40 @@ class _RecordedRepository extends MessageRepository {
   }
 }
 
+/// Keeps one answer of the database back. On a phone the database works beside
+/// the app, and much can happen before the app has the answer.
+class _HeldAnswer extends QueryInterceptor {
+  String? about;
+  Completer<void> reached = Completer<void>();
+  Completer<void> release = Completer<void>();
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    final List<Map<String, Object?>> rows = await executor.runSelect(
+      statement,
+      args,
+    );
+    if (about case final String part when statement.contains(part)) {
+      about = null;
+      reached.complete();
+      await release.future;
+    }
+    return rows;
+  }
+}
+
 class PhoneHistory {
-  PhoneHistory._(this.db, this.server, this.container, this.batcher) {
+  PhoneHistory._(
+    this.db,
+    this.server,
+    this.container,
+    this.batcher,
+    this._answer,
+  ) {
     handler = GatewayEventHandler(
       database: db,
       messageWriteBatcher: batcher,
@@ -302,14 +336,19 @@ class PhoneHistory {
   final PageServer server;
   final ProviderContainer container;
   final MessageWriteBatcher batcher;
+  final _HeldAnswer? _answer;
   late final GatewayEventHandler handler;
 
   static Future<PhoneHistory> create({
     int historyLength = kGapHistoryLength,
     bool isRecorded = false,
+    bool canStop = false,
   }) async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    final FluxerDatabase db = openTestDatabase();
+    final _HeldAnswer? answer = canStop ? _HeldAnswer() : null;
+    final FluxerDatabase db = answer == null
+        ? openTestDatabase()
+        : _openWith(answer);
     await seedGapChannels(db, historyLength: historyLength);
     final PageServer server = PageServer(historyLength: historyLength);
     final MessageWriteBatcher batcher = MessageWriteBatcher(
@@ -336,7 +375,18 @@ class PhoneHistory {
     addTearDown(container.dispose);
     container.read(gatewayReadyProvider.notifier).setReady();
     container.listen(guildComposerAccessProvider(kGapChannelId), (_, _) {});
-    return phone = PhoneHistory._(db, server, container, batcher);
+    return phone = PhoneHistory._(db, server, container, batcher, answer);
+  }
+
+  static FluxerDatabase _openWith(_HeldAnswer answer) {
+    final FluxerDatabase db = FluxerDatabase.forTesting(
+      NativeDatabase.memory().interceptWith(answer),
+    );
+    addTearDown(() async {
+      await flushTestWidgetBinding();
+      await db.close();
+    });
+    return db;
   }
 
   /// As `paginationContainer`, with the batcher that the gateway writes to.
@@ -520,6 +570,22 @@ class PhoneHistory {
     final Future<void> done = action();
     await waitUntil(() => server.calls.length > before, 'the request');
     return (server.calls.last, done);
+  }
+
+  /// Starts [action], and stops it when the database has answered a query with
+  /// [sql] in it. It goes on once the completer completes. For a phone that
+  /// [create] made with `canStop`.
+  Future<(Completer<void>, Future<void>)> stoppedAt(
+    String sql,
+    Future<void> Function() action,
+  ) async {
+    final _HeldAnswer answer = _answer!
+      ..about = sql
+      ..reached = Completer<void>()
+      ..release = Completer<void>();
+    final Future<void> done = action();
+    await waitUntil(() => answer.reached.isCompleted, 'the answer about $sql');
+    return (answer.release, done);
   }
 
   /// READY after a lost connection.
