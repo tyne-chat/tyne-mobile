@@ -235,13 +235,22 @@ class _Run {
         : _kChanges + int.parse(message.content.split(' ').last);
   }
 
-  void _line(String step, [String detail = '']) {
-    final Message? message = _shown;
+  /// [message] in the model's words.
+  String _copyOf(Message? message) {
     final String v = message?.embeds.single.title?.substring(1) ?? '0';
     final int text = message == null ? 0 : _textShown(message);
+    return '[v |-> $v, text |-> $text, there |-> ${_tla(message != null)}]';
+  }
+
+  Future<Message?> get _stored =>
+      lateAnswerStored(_held.scene, HeldScene.messageId);
+
+  /// Notes a step, with what the list shows and what the database has after it.
+  Future<void> _line(String step, [String detail = '']) async {
+    final String stored = _copyOf(await _stored);
     lines.add(
-      '[o |-> "$step"$detail, open |-> ${_tla(_open)}, seen |-> '
-      '[v |-> $v, text |-> $text, there |-> ${_tla(message != null)}]]',
+      '[o |-> "$step"$detail, open |-> ${_tla(_open)}, '
+      'seen |-> ${_copyOf(_shown)}, stored |-> $stored]',
     );
   }
 
@@ -273,7 +282,7 @@ class _Run {
 
   Future<void> _ask(String kind, Future<void> Function() start) async {
     await _asks(kind, start);
-    _line('ask', ', k |-> "$kind"');
+    await _line('ask', ', k |-> "$kind"');
   }
 
   Future<void> _hear(_Copy copy) async {
@@ -385,7 +394,7 @@ class _Run {
             (kind != 'delete' || _random.nextDouble() < 0.4))
           () async {
             _store(kind, nonce: kind == 'send' ? 'elsewhere' : null);
-            _line('change', ', k |-> "$kind"');
+            await _line('change', ', k |-> "$kind"');
           },
       for (final _Due change in _due)
         if (change.mustRead)
@@ -394,7 +403,7 @@ class _Run {
               ..read = true
               ..copy = _row.there ? _row : change.copy;
             change.by?.copy = change.copy;
-            _line('reread', ', v |-> ${change.made.v}');
+            await _line('reread', ', v |-> ${change.made.v}');
           }
         else
           () async {
@@ -403,7 +412,7 @@ class _Run {
               _live.add(change.copy);
             }
             change.by?.stage = 'answered';
-            _line('announce', ', v |-> ${change.made.v}');
+            await _line('announce', ', v |-> ${change.made.v}');
           },
       if (room && _online && !_isOut('page'))
         () => _ask(
@@ -429,19 +438,19 @@ class _Run {
       if (_live.isNotEmpty)
         () async {
           await _hear(_live.removeAt(0));
-          _line('hear');
+          await _line('hear');
         },
       if (_online && _mayBreak && _breaks == 0)
         () async {
           _breaks++;
           _online = false;
           _live.clear();
-          _line('break');
+          await _line('break');
         },
       if (!_online)
         () async {
           await _reconnect();
-          _line('reconnect');
+          await _line('reconnect');
         },
     ];
   }
@@ -457,7 +466,7 @@ class _Run {
           request
             ..copy = _row
             ..stage = 'answered';
-          _line('serve', which);
+          await _line('serve', which);
         },
       if (asked && (kind == 'send' || kind == 'edit') && _possible(kind))
         () async {
@@ -470,7 +479,7 @@ class _Run {
           request
             ..copy = _row
             ..stage = 'stored';
-          _line('serve', which);
+          await _line('serve', which);
         },
       if (asked &&
           kind == 'edit' &&
@@ -480,12 +489,12 @@ class _Run {
           request.call.refuse();
           await request.done();
           await paginationFlushAsync();
-          _line('refuse', which);
+          await _line('refuse', which);
         },
       if (request.stage == 'answered')
         () async {
           await _answer(request);
-          _line('answer', which);
+          await _line('answer', which);
         },
     ];
   }
@@ -497,7 +506,7 @@ class _Run {
       while (_held.server.calls.length > _requests.length) {
         _note(_held.server.calls[_requests.length], _pageShown);
         expect(_requests.last.kind, 'page');
-        _line('ask', ', k |-> "page"');
+        await _line('ask', ', k |-> "page"');
       }
       if (_requests.length > _kRequests) {
         lines.clear(); // more than the model counts
@@ -513,7 +522,7 @@ class _Run {
       final List<Future<void> Function()> acts = _acts();
       if (acts.isEmpty) {
         rested = _open;
-        wrong = _open ? _whatIsWrong() : null;
+        wrong = _open ? await _whatIsWrong() : null;
         break;
       }
       await acts[_random.nextInt(acts.length)]();
@@ -521,23 +530,34 @@ class _Run {
     await _finish();
   }
 
-  String? _whatIsWrong() {
-    final Message? message = _shown;
-    if ((message != null) != _row.there) {
-      return '${message == null ? 'lacks' : 'shows'} the message, unlike the '
-          'server';
+  Future<String?> _whatIsWrong() async {
+    final String? onScreen = _unlikeTheServer(_shown);
+    if (onScreen != null) {
+      return 'the screen $onScreen';
     }
-    if (message != null &&
-        (message.embeds.single.title != 'v${_row.v}' ||
-            message.content != _row.content)) {
-      return 'shows ${message.embeds.single.title} "${message.content}", the '
-          'server has v${_row.v} "${_row.content}"';
+    final String? inDatabase = _unlikeTheServer(await _stored);
+    if (inDatabase != null) {
+      return 'the database $inDatabase';
     }
     return _state.messages.any(
           (Message m) => m.deliveryState != MessageDeliveryState.sent,
         )
         ? 'still shows the pending copy'
         : null;
+  }
+
+  String? _unlikeTheServer(Message? message) {
+    if ((message != null) != _row.there) {
+      return '${message == null ? 'lacks' : 'has'} the message, unlike the '
+          'server';
+    }
+    if (message != null &&
+        (message.embeds.single.title != 'v${_row.v}' ||
+            message.content != _row.content)) {
+      return 'has ${message.embeds.single.title} "${message.content}", the '
+          'server v${_row.v} "${_row.content}"';
+    }
+    return null;
   }
 
   /// Lets go what is still out, so that nothing of this run reaches the next.

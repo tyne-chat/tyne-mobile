@@ -57,6 +57,7 @@ void main() {
     Future<String?> stored() async =>
         (await database.messageDao.getMessage(kGapChannelId, _id))?.content;
 
+    await handler.handle(_create('as sent', 1));
     await handler.handle(_update('nine', 9));
     await handler.handle(_update('eight', 8));
     expect(await stored(), 'nine');
@@ -74,6 +75,9 @@ void main() {
         users: const <Map<String, dynamic>>[],
       ),
     );
+    // The community is not in this READY, so its messages have gone with it.
+    await handler.handle(_create('three, after a restore', 3));
+    expect(await stored(), 'three, after a restore');
     await handler.handle(_update('four, after a restore', 4));
     expect(await stored(), 'four, after a restore');
     expect(shown.last, 'four, after a restore');
