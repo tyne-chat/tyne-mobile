@@ -2,6 +2,9 @@
 // phone has no connection, and the answer to its send arrives only after the
 // next session has begun. No event of the deletion comes any more, so the phone
 // asks the server for the message before it believes the answer.
+//
+// The same for the answer to a question about a message, when that of the send
+// was lost (tyne-chat/tyne#1446).
 @Tags(['slow'])
 library;
 
@@ -195,5 +198,77 @@ void main() {
 
     expect(looks(), isEmpty);
     expect(held.shown!.content, 'hello');
+  });
+
+  // tyne-chat/tyne#1446: the answer never came, so the phone looks the message
+  // up in the channel, and asks for it.
+  group('a send whose answer is lost', () {
+    late Map<String, Object?> copy;
+    late Future<void> done;
+
+    setUp(() async {
+      final (HeldCall sent, Future<void> ended) = await send();
+      done = ended;
+      copy = <String, Object?>{
+        ...held.copy('hello', version: 1),
+        'nonce': sent.body['nonce'],
+      };
+      final int before = held.server.calls.length;
+      sent.refuse(status: 502);
+      await waitUntil(() => held.server.calls.length > before, 'the lookup');
+      held.server.calls.last.answer(<Object?>[copy]);
+      await waitUntil(() => looks().isNotEmpty, 'the look');
+    });
+
+    test('is found', () async {
+      looks().single.answer(copy);
+      await held.settle(done);
+
+      expect(held.shown!.content, 'hello');
+      expect((await stored())!.clientNonce, copy['nonce']);
+      expect(pending(), isEmpty);
+      expect(looks(), hasLength(1));
+    });
+
+    test('and which is deleted while the phone was away, does not come '
+        'back', () async {
+      await beginSession();
+      looks().single.answer(copy);
+      await waitUntil(() => looks().length > 1, 'the next look');
+      looks().last.notFound();
+      await held.settle(done);
+
+      expect(held.shown, isNull);
+      expect(await stored(), isNull);
+      expect(pending(), isEmpty);
+      expect(looks(), hasLength(2));
+    });
+
+    test('and which is still there, shows as it is now', () async {
+      await beginSession();
+      looks().single.answer(copy);
+      await waitUntil(() => looks().length > 1, 'the next look');
+      looks().last.answer(<String, Object?>{
+        ...copy,
+        'content': 'hello, all',
+        'version': 2,
+      });
+      await held.settle(done);
+
+      expect(held.shown!.content, 'hello, all');
+      expect((await stored())!.content, 'hello, all');
+      expect(pending(), isEmpty);
+      expect(looks(), hasLength(2));
+    });
+
+    test('and which is deleted right after it was found, does not count as '
+        'failed', () async {
+      looks().single.notFound();
+      await held.settle(done);
+
+      expect(held.shown, isNull);
+      expect(await stored(), isNull);
+      expect(pending(), isEmpty);
+    });
   });
 }

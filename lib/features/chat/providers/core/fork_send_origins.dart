@@ -325,13 +325,7 @@ class ForkSendOrigins {
       final Message sent = await forkRunWithExpectedSession(
         userId: origin.userId,
         sessionEpoch: origin.sessionEpoch,
-        action: () async => await repository.forkRememberSendNonce(
-          await repository.fetchMessage(
-            channelId: local.channelId,
-            messageId: messageId,
-          ),
-          nonce,
-        ),
+        action: () => repository.forkFetchFoundSend(local, messageId),
       );
       if (handleStaleOrSuperseded() ||
           _outbox._maybeCreatedSends.remove(optimisticMessageId) == null) {
