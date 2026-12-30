@@ -197,7 +197,7 @@ class HeldScene {
     return (server.calls.last, done);
   }
 
-  Future<void> open(Map<String, Object?> message) async {
+  Future<void> open(Map<String, Object?>? message) async {
     final (HeldCall call, Future<void> done) = await asked(
       () => scene.notifier.switchChannel(kGapChannelId),
     );
@@ -230,7 +230,7 @@ class HeldScene {
   /// READY after a lost connection: a new session, without the events that the
   /// last one missed, and the chat asks for the channel again.
   void beginSession() {
-    scene.db.messageDao.forkNews.forget();
+    scene.db.messageDao.forkBeginSession();
     scene.container.read(gatewayFullRecoveryProvider.notifier).bump();
   }
 

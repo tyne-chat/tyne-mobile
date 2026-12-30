@@ -864,16 +864,20 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
 
   // Fork: upsertMessages for the answer to a request. [canPersist] is asked again once the messages are
   // written, and what was written is undone if it says no, so that a late answer cannot overwrite newer
-  // chat state after switching away and back.
+  // chat state after switching away and back. With [onlyStored] it changes messages and adds none.
   Future<bool> forkUpsertMessagesIfAllowed(
     List<MessagesCompanion> incoming, {
     required bool Function() canPersist,
+    bool onlyStored = false,
   }) async {
     if (!canPersist()) {
       return false;
     }
     try {
       await transaction(() async {
+        if (onlyStored && !await _forkHasAll(incoming)) {
+          throw const _ForkPersistRefused();
+        }
         await upsertMessages(incoming);
         if (!canPersist()) {
           throw const _ForkPersistRefused();
@@ -883,6 +887,16 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     } on _ForkPersistRefused {
       return false;
     }
+  }
+
+  Future<bool> _forkHasAll(List<MessagesCompanion> incoming) async {
+    final Set<MessageKey> keys = <MessageKey>{
+      for (final MessagesCompanion message in incoming)
+        if (_keyOf(message) case final MessageKey key) key,
+    };
+    final Map<MessageKey, MessageTranslationSnapshot> stored =
+        await getTranslationSnapshots(keys.toList());
+    return stored.length == keys.length;
   }
 
   // Fork (tyne-chat/tyne#1260): the nonces stored with the messages [keys], where there is one.

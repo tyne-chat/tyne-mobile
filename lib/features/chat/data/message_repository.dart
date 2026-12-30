@@ -473,11 +473,16 @@ class MessageRepository {
     required String channelId,
     required String messageId,
   }) async {
+    final int forkAsked = _db.messageDao.forkNews.mark();
     try {
       final sdk = await _client.channels.getMessage(
         channelId: channelId,
         messageId: messageId,
       );
+      // Fork: a new session has begun meanwhile, and the message may be gone since (tyne-chat/tyne#1446).
+      if (_db.messageDao.forkNews.beganSince(forkAsked)) {
+        return await fetchMessage(channelId: channelId, messageId: messageId);
+      }
       // Fork: an event may have told of a newer copy meanwhile (tyne-chat/tyne#1405).
       if (await _forkNewerThanAnswer(channelId, sdk) case final Message newer) {
         return newer;
@@ -500,7 +505,7 @@ class MessageRepository {
               mentionRoleIds: sdk.mentionRoles,
             ),
           );
-      return await _upsertKeepingTranslation(message);
+      return await _upsertKeepingTranslation(message, forkAsked: forkAsked);
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
         rethrow;
@@ -1182,9 +1187,13 @@ class MessageRepository {
     );
   }
 
+  // Fork: [forkAsked] when the answer may add the message: it is stored only in the session that it was
+  // asked in. Without, it is about a message that the app has, and changes it if it is still stored
+  // (tyne-chat/tyne#1446).
   Future<Message> _persistSdkMessage({
     required String channelId,
     required MessageResponseSchema schema,
+    int? forkAsked,
   }) async {
     // Fork: an event may have told of a newer copy already (tyne-chat/tyne#1402).
     if (await _forkNewerThanAnswer(channelId, schema)
@@ -1209,7 +1218,11 @@ class MessageRepository {
         mentionRoleIds: schema.mentionRoles,
       ),
     );
-    return await _upsertKeepingTranslation(message);
+    return await _upsertKeepingTranslation(
+      message,
+      forkAsked: forkAsked,
+      forkOnlyStored: forkAsked == null,
+    );
   }
 
   Future<Message> sendForward({
@@ -1493,8 +1506,10 @@ class MessageRepository {
   }
 
   Future<List<Message>> _upsertKeepingTranslations(
-    List<Message> messages,
-  ) async {
+    List<Message> messages, {
+    int? forkAsked,
+    bool forkOnlyStored = false,
+  }) async {
     if (messages.isEmpty || !forkCanPersistExpectedSessionResponse()) {
       return messages;
     }
@@ -1513,7 +1528,9 @@ class MessageRepository {
       messages.map((Message message) => message.toCompanion()).toList(),
       canPersist: () =>
           forkCanPersistExpectedSessionResponse() &&
-          !_forkOvertakenAnswer(messages),
+          !_forkOvertakenAnswer(messages) &&
+          (forkAsked == null || !_db.messageDao.forkNews.beganSince(forkAsked)),
+      onlyStored: forkOnlyStored,
     );
     if (!persisted) {
       return messages;
@@ -1527,10 +1544,16 @@ class MessageRepository {
     ];
   }
 
-  Future<Message> _upsertKeepingTranslation(Message message) async {
-    final List<Message> persisted = await _upsertKeepingTranslations(<Message>[
-      message,
-    ]);
+  Future<Message> _upsertKeepingTranslation(
+    Message message, {
+    int? forkAsked,
+    bool forkOnlyStored = false,
+  }) async {
+    final List<Message> persisted = await _upsertKeepingTranslations(
+      <Message>[message],
+      forkAsked: forkAsked,
+      forkOnlyStored: forkOnlyStored,
+    );
     // Fork: an event may have come while the answer was stored (tyne-chat/tyne#1402).
     return _db.messageDao.forkNews.catchUp(persisted).first;
   }
@@ -1663,10 +1686,13 @@ class MessageRepository {
     MessageResponseSchema schema, {
     required int asked,
   }) async {
+    final bool isOvertaken = _db.messageDao.forkNews.beganSince(asked);
     if (await _forkOvertakenSend(channelId, schema, asked: asked)
         case final Message now) {
       return now;
     }
+    // If the server does not say, the answer counts from here on.
+    final int counts = isOvertaken ? _db.messageDao.forkNews.mark() : asked;
     if (!forkCanPersistExpectedSessionResponse()) {
       return Message.fromSdk(schema, currentUserId: _currentUserId);
     }
@@ -1684,7 +1710,11 @@ class MessageRepository {
         await _withStoredPollResults(Message.fromRow(stored)),
       ]).single;
     }
-    return await _persistSdkMessage(channelId: channelId, schema: schema);
+    return await _persistSdkMessage(
+      channelId: channelId,
+      schema: schema,
+      forkAsked: counts,
+    );
   }
 
   // Fork (tyne-chat/tyne#1413, `fork_overtaken_send.dart`): the message of a send whose [answer] a new
@@ -1725,9 +1755,7 @@ class MessageRepository {
       if (error is DioException &&
           error.response?.statusCode == 404 &&
           forkCanPersistExpectedSessionResponse()) {
-        await _db.messageDao.deleteMessages(channelId, <String>[answer.id]);
-        _db.messageDao.forkNews.hearGone(answer.id);
-        overtaken?.hearDeleted(channelId, answer.id);
+        await _forkHearSendGone(channelId, answer.id);
         return Message.fromSdk(answer, currentUserId: _currentUserId);
       }
       talker.warning('[MessageRepository] sent message not found out: $error');
@@ -1735,7 +1763,36 @@ class MessageRepository {
     }
     return now == null || !forkCanPersistExpectedSessionResponse()
         ? null
-        : await _persistSdkMessage(channelId: channelId, schema: now);
+        : await _persistSdkMessage(
+            channelId: channelId,
+            schema: now,
+            forkAsked: lookedAt,
+          );
+  }
+
+  Future<void> _forkHearSendGone(String channelId, String messageId) async {
+    await _db.messageDao.deleteMessages(channelId, <String>[messageId]);
+    _db.messageDao.forkNews.hearGone(messageId);
+    _forkOvertakenSends?.hearDeleted(channelId, messageId);
+  }
+
+  // Fork (tyne-chat/tyne#1446): the message of the send [local] whose answer was lost, which the channel
+  // had a moment ago. If the server says that it is gone, the app hears of the deletion, and the list
+  // drops [local].
+  Future<Message> forkFetchFoundSend(Message local, String messageId) async {
+    try {
+      return await forkRememberSendNonce(
+        await fetchMessage(channelId: local.channelId, messageId: messageId),
+        local.clientNonce!,
+      );
+    } on DioException catch (error) {
+      if (error.response?.statusCode != 404 ||
+          !forkCanPersistExpectedSessionResponse()) {
+        rethrow;
+      }
+      await _forkHearSendGone(local.channelId, messageId);
+      return local.copyWith(id: messageId);
+    }
   }
 
   // Fork (tyne-chat/tyne#1286, `fork_delivered_edit.dart`): the answer to a content edit is the
@@ -1807,9 +1864,11 @@ class MessageRepository {
     String clientNonce,
   ) async {
     final Message known = message.copyWith(clientNonce: clientNonce);
-    if (forkCanPersistExpectedSessionResponse()) {
-      await _db.messageDao.upsertMessage(known.toCompanion());
-    }
+    await _db.messageDao.forkUpsertMessagesIfAllowed(
+      <db.MessagesCompanion>[known.toCompanion()],
+      canPersist: forkCanPersistExpectedSessionResponse,
+      onlyStored: true,
+    );
     return known;
   }
 
