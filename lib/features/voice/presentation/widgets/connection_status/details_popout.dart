@@ -15,6 +15,7 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 // Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
 
 class VoiceConnectionDetailsPopout extends ConsumerStatefulWidget {
