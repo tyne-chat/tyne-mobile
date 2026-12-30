@@ -10,6 +10,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_dart/export.dart';
 
 import '../../../../fork_support/wait_until.dart';
 import '../../../../helpers/chat_view_model_pagination_test_harness.dart';
@@ -104,11 +105,15 @@ void main() {
     expect(await stored(), isNull);
   });
 
-  test('nor when a pin announced after the deletion has put it in the database '
-      'again', () async {
+  test('nor when something has put it in the database again, as a list of pins '
+      'can (tyne-chat/tyne#1412)', () async {
     final (HeldCall sent, Future<void> done) = await send();
     await beginSession();
-    await lateAnswerGatewayUpdate(held.scene, held.copy('hello', version: 2));
+    await held.scene.db.messageDao.upsertMessage(
+      Message.fromSdk(
+        MessageResponseSchema.fromJson(held.copy('hello', version: 2)),
+      ).toCompanion(),
+    );
     expect(await stored(), isNotNull);
     await answer(sent, done);
     looks().singleOrNull?.notFound();

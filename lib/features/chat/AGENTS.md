@@ -268,8 +268,8 @@ of one message (tyne-chat/tyne#1405), are the web app's too
 - **A send that a new session has overtaken is asked about.** Between a lost connection and READY its message can
   have been deleted, and no event says so any more. So `MessageRepository._forkOvertakenSend`
   (`data/fork_overtaken_send.dart`) asks the server for the message once before it believes the answer; "not
-  found" counts as a MESSAGE_DELETE (tyne-chat/tyne#1413). A copy in Drift proves nothing: a pin announced
-  after the deletion stores the message again. If the server cannot be asked, the answer counts. Likewise
+  found" counts as a MESSAGE_DELETE (tyne-chat/tyne#1413). A copy in Drift proves nothing: the answer to a list of
+  pins can have stored it (tyne-chat/tyne#1412). If the server cannot be asked, the answer counts. Likewise
   `fetchMessage`, which looks up a send whose answer was lost, the quote above a reply and a poll's results,
   asks again when a new session has begun meanwhile, and "not found" for a send that the channel had a moment
   ago counts as a MESSAGE_DELETE (`forkFetchFoundSend`, tyne-chat/tyne#1446).
@@ -277,6 +277,9 @@ of one message (tyne-chat/tyne#1405), are the web app's too
   the message gone. So `_persistSdkMessage` stores the answer to a send only in the session that it was asked in,
   and any other answer only over a message that is still stored; both are asked inside the write's transaction
   (`forkUpsertMessagesIfAllowed`, tyne-chat/tyne#1446). The page of the new session stores what is there.
+- **Nor does news of a change.** The server can announce a pin after the deletion, and a phone that was away hears only
+  of the pin. So a MESSAGE_UPDATE changes a message that is stored and adds none (`MessageDao.forkUpdateMessage`,
+  tyne-chat/tyne#1475). The open list was right all the while; a restarted app first shows what Drift has.
 - **A session is the limit of a comparison.** A restored database counts from lower numbers again. So
   READY forgets everything heard, and versions are not stored: a copy read from Drift has none, and
   gives way to an event of this session only.
@@ -290,7 +293,8 @@ messages and forum lists do not compare yet (tyne-chat/tyne#1412).
 
 **To change one of these rules, change the model first** (`fluxer_app/formal/tla/Shown.tla` in `tyne`; "Changing
 something" in the README beside it). `test/features/chat/providers/core/chat_view_model_shown_runs_fork_test.dart`
-plays random orders of everything that can happen to a message on the real view model, repository and database.
+plays random orders of everything that can happen to a message on the real gateway handler, view model, repository and
+database.
 With `SHOWN_OUT` it writes them down, and `fluxer_app/formal/run.sh runs` in `tyne` says whether the model allows them;
 the maintainers' check before a push does both.
 
