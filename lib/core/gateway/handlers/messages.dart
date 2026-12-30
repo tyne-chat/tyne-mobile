@@ -254,6 +254,7 @@ class MessageHandler {
         MessageCreateDispatch(
           event: event,
           snapshot: MessagePersistSnapshot(
+            forkHeardAt: _gateway.database.messageDao.forkNews.mark(),
             mentionsCurrentUser: mentionsCurrentUser,
             isDm: isDm,
             acknowledgedByGateway: acknowledgedByGateway,

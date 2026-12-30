@@ -62,6 +62,7 @@ class _Run {
   /// What can happen now, each as often as it should.
   Map<String, int> get _steps {
     final PageServer server = phone.server;
+    final bool isInBackground = phone.isInBackground;
     return <String, int>{
       'post': 5,
       if (_there.isNotEmpty) 'delete': 4,
@@ -72,20 +73,26 @@ class _Run {
       if (_waiting.isNotEmpty) 'read': 4,
       if (_waiting.isNotEmpty) 'answer': 8,
       if (_waiting.isNotEmpty) 'fail': 1,
-      if (isAway) 'open': 6,
-      if (isAway && _there.isNotEmpty) 'open at': 2,
-      if (isAway) 'forget windows': 1,
-      if (!isAway) 'leave': 2,
-      if (!isAway) 'older': 5,
-      if (!isAway) 'newer': 5,
-      if (!isAway) 'reload': 1,
-      if (!isAway) 'look': 3,
-      if (!isAway) 'finger': 3,
-      if (!isAway && _there.isNotEmpty) 'jump': 2,
-      if (!isAway && phone.state.hasMoreNewerMessages) 'to the newest': 2,
-      if (!isAway && phone.shown.length > 100) 'trim': 4,
+      if (isInBackground) 'to the front': 4,
+      if (!isInBackground) ..._readersSteps,
     }..updateAll((String name, int weight) => _often[name] ?? weight);
   }
+
+  Map<String, int> get _readersSteps => <String, int>{
+    'to the background': 1,
+    if (isAway) 'open': 6,
+    if (isAway && _there.isNotEmpty) 'open at': 2,
+    if (isAway) 'forget windows': 1,
+    if (!isAway) 'leave': 2,
+    if (!isAway) 'older': 5,
+    if (!isAway) 'newer': 5,
+    if (!isAway) 'reload': 1,
+    if (!isAway) 'look': 3,
+    if (!isAway) 'finger': 3,
+    if (!isAway && _there.isNotEmpty) 'jump': 2,
+    if (!isAway && phone.state.hasMoreNewerMessages) 'to the newest': 2,
+    if (!isAway && phone.shown.length > 100) 'trim': 4,
+  };
 
   Future<void> step() async {
     final Map<String, int> steps = _steps;
@@ -150,6 +157,12 @@ class _Run {
         story.add(name);
         phone.server.recorder?.add('forget');
         phone.notifier.releaseParkedWindows();
+      case 'to the background':
+        story.add(name);
+        phone.isInBackground = true;
+      case 'to the front':
+        story.add(name);
+        phone.isInBackground = false;
       case 'older':
         _start(name, () => phone.notifier.loadMore());
       case 'newer':
@@ -212,6 +225,7 @@ class _Run {
           ? const <String>['closed']
           : <String>[
               'open',
+              if (phone.isInBackground) 'waits',
               if (phone.notifier.resyncPending) 'stale',
               if (state.hasMoreMessages) 'moreAbove',
               if (state.hasMoreNewerMessages) 'moreBelow',
@@ -224,8 +238,12 @@ class _Run {
     if (story.isEmpty || isAway) {
       return;
     }
-    // While the server cannot be asked what happened meanwhile, nobody knows.
-    final String wrong = _waiting.isEmpty && !phone.notifier.resyncPending
+    // While the server cannot be asked what happened meanwhile, nobody knows. In the background, the
+    // lists have not heard of the news.
+    final String wrong =
+        _waiting.isEmpty &&
+            !phone.notifier.resyncPending &&
+            !phone.isInBackground
         ? phone.wrong
         : '';
     story.last =
@@ -243,6 +261,10 @@ class _Run {
     addTearDown(() => printOnFailure(story.join('\n')));
     _isScrolling = false;
     _scroll();
+    if (phone.isInBackground) {
+      await phone.comeToFront();
+      _record();
+    }
     await phone.settle();
     // One answer after the other: what is asked for meanwhile waits as well.
     for (int i = 0; i < 100 && _waiting.isNotEmpty; i++) {

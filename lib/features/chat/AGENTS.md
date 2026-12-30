@@ -306,7 +306,9 @@ heard to be deleted. The rules for that come from a model with a proof for any n
   notes in `message_segments` outlive the session, so while the phone is online they count only as far as
   `ForkSessionHistory` (`data/fork_session_history.dart`) has seen the stretch too, in this session
   (tyne-chat/tyne#1430). A page asked for in an earlier session is not stored, nor shared with one who
-  asks in this one (tyne-chat/tyne#1436).
+  asks in this one (tyne-chat/tyne#1436). News of an earlier session is not shown: the lists hear of it with
+  the next frame, which may be long after in the background, so the gateway's handler notes when it came
+  (`MessagePersistSnapshot.forkHeardAt`, tyne-chat/tyne#1464).
 - **A page that is on its way is shared only while no news of the channel has come** since it was asked for
   (`_forkShareOnlyWhatIsNew` in `data/message_repository.dart`, tyne-chat/tyne#1462). All else here relies on
   a page being no older than the question.

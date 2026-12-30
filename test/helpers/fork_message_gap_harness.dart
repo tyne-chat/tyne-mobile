@@ -11,6 +11,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
@@ -311,10 +312,15 @@ void emitGapCreate(ProviderContainer container, Map<String, Object?> row) {
       .emit(
         testMessageCreated(
           MessageCreateEvent(message: MessageResponseSchema.fromJson(row)),
-          snapshot: const MessagePersistSnapshot(
+          snapshot: MessagePersistSnapshot(
             mentionsCurrentUser: false,
             isDm: false,
             acknowledgedByGateway: true,
+            forkHeardAt: container
+                .read(fluxerDatabaseProvider)
+                .messageDao
+                .forkNews
+                .mark(),
           ),
         ),
       );
