@@ -15,6 +15,10 @@ import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/rest.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/data/fork_answered_list.dart';
+
 class MessageSearchRepository {
   const MessageSearchRepository(
     this._client,
@@ -29,6 +33,7 @@ class MessageSearchRepository {
   final String? _currentUserId;
 
   Future<MessageSearchPage> searchMessages(MessageSearchQuery query) async {
+    final int forkAsked = _database.messageDao.forkNews.mark();
     final MessageSearchOutcome outcome = await _workerApi.searchMessages(
       body: buildGlobalSearchMessagesRequest(query),
       withSaved: true,
@@ -37,6 +42,7 @@ class MessageSearchRepository {
     if (outcome.indexing || results == null) {
       return const MessageSearchPage.indexing();
     }
+    _database.messageDao.forkNews.hearPage(results.messages);
     await _database.savedMessageDao.applySavedStates(<String, bool>{
       for (final MessageResponseSchema message in results.messages)
         if (message.saved case final bool saved) message.id: saved,
@@ -100,8 +106,9 @@ class MessageSearchRepository {
         ),
     ];
 
-    await _database.messageDao.upsertMessages(
-      entries.map((entry) => entry.message.toCompanion()).toList(),
+    await _database.messageDao.forkStoreAnswered(
+      entries.map((entry) => entry.message).toList(),
+      asked: forkAsked,
     );
 
     final mentionedChannels = entries
@@ -119,7 +126,17 @@ class MessageSearchRepository {
     }
 
     return MessageSearchPage(
-      results: entries,
+      results: _database.messageDao.forkCaughtUpEntries(
+        entries,
+        asked: forkAsked,
+        messageOf: (entry) => entry.message,
+        withMessage: (entry, message) => MessageSearchResultEntry(
+          message: message,
+          guildId: entry.guildId,
+          channelName: entry.channelName,
+          dm: entry.dm,
+        ),
+      ),
       total: results.total,
       page: results.page,
       hitsPerPage: results.hitsPerPage,
