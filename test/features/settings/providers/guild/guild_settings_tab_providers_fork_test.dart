@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/guilds/providers/permissions_provider.dart';
 import 'package:fluxer_app/features/settings/domain/guild/settings_tab.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/access_gate.dart';
 import 'package:fluxer_app/features/settings/providers/guild/settings_tab_providers.dart';
+import 'package:fluxer_app/features/soundboard/providers/guild_active_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/constants.dart';
@@ -160,6 +161,9 @@ void main() {
           guildByIdProvider(
             _guild,
           ).overrideWith((Ref ref) => Future<Guild?>.value()),
+          // Left alone, it asks the instance over HTTP whether it has a
+          // soundboard. Only the soundboard's own tab depends on the answer.
+          guildHasSoundboardProvider(_guild).overrideWithValue(false),
         ],
       );
       addTearDown(container.dispose);
