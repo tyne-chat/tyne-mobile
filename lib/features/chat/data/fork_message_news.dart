@@ -171,6 +171,13 @@ class ForkMessageNews {
   void tellCreated(String messageId, {required bool isMentioned}) =>
       _news[messageId]?.toldMentioned = isMentioned;
 
+  /// The message in its newest copy, when the gateway has told in this session
+  /// that it was sent and mentions the user.
+  MessageResponseSchema? toldMention(String messageId) {
+    final _News? news = _news[messageId];
+    return news?.toldMentioned ?? false ? news!.copy : null;
+  }
+
   /// [page] with every message of the channel that the gateway has told of and
   /// that belongs there. The server can have put the page together before they
   /// came, and the list that waits for it has no place for them until then

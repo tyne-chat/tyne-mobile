@@ -10,6 +10,12 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
 import 'package:fluxer_dart/export.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/chat/data/fork_answered_list.dart';
+import 'package:fluxer_app/features/notifications/data/fork_mention_feed.dart';
+import 'package:fluxer_app/features/notifications/providers/mention_filters_provider.dart';
+
 const int _kNotificationMessageBufferSize = 50;
 const int kUnreadPreviewMessageLimit = 25;
 const int _kAckBulkMaxChannels = 100;
@@ -64,7 +70,9 @@ class NotificationsRepository {
         : latest.sublist(latest.length - kUnreadPreviewMessageLimit);
   }
 
-  Future<bool> replaceMentionsFromApi({
+  // Fork: called by replaceMentionsFromApi, at the end.
+  Future<bool> _replaceMentionsFromApi(
+    ForkMentionsAsked forkAsked, {
     required bool includeEveryone,
     required bool includeRoles,
     required bool includeGuilds,
@@ -75,6 +83,7 @@ class NotificationsRepository {
       roles: includeRoles.toString(),
       guilds: includeGuilds.toString(),
     );
+    _database.messageDao.forkNews.hearPage(list);
 
     final mentionContexts = <String, MessageMentionContext>{};
     for (final channelId in list.map((sdk) => sdk.channelId).toSet()) {
@@ -84,19 +93,17 @@ class NotificationsRepository {
         channelId: channelId,
       );
     }
-    await _database.messageDao.upsertMessages(<MessagesCompanion>[
+    await _database.messageDao.forkStoreAnswered(asked: forkAsked.moment, [
       for (final sdk in list)
-        Message.fromSdk(sdk, currentUserId: _currentUserId)
-            .copyWith(
-              isMentioned: messageMentionsUser(
-                mentionContexts[sdk.channelId]!,
-                authorId: sdk.author.id,
-                mentionedUserIds: sdk.mentions.map((u) => u.id).toList(),
-                mentionEveryone: sdk.mentionEveryone,
-                mentionRoleIds: sdk.mentionRoles,
-              ),
-            )
-            .toCompanion(),
+        Message.fromSdk(sdk, currentUserId: _currentUserId).copyWith(
+          isMentioned: messageMentionsUser(
+            mentionContexts[sdk.channelId]!,
+            authorId: sdk.author.id,
+            mentionedUserIds: sdk.mentions.map((u) => u.id).toList(),
+            mentionEveryone: sdk.mentionEveryone,
+            mentionRoleIds: sdk.mentionRoles,
+          ),
+        ),
     ]);
 
     final companions = <NotificationMentionFeedCompanion>[];
@@ -111,11 +118,22 @@ class NotificationsRepository {
       );
     }
 
-    await _database.notificationDao.replaceMentionFeed(companions);
+    await _database.notificationDao.forkFeed.replace(
+      companions,
+      forkAsked,
+      filters: MentionFilters(
+        includeEveryone: includeEveryone,
+        includeRoles: includeRoles,
+        includeGuilds: includeGuilds,
+      ),
+      hasMore: list.length >= _kNotificationMessageBufferSize,
+    );
     return list.length >= _kNotificationMessageBufferSize;
   }
 
-  Future<bool> loadMoreMentions({
+  // Fork: called by loadMoreMentions, at the end.
+  Future<bool> _loadMoreMentions(
+    ForkMentionsAsked forkAsked, {
     required bool includeEveryone,
     required bool includeRoles,
     required bool includeGuilds,
@@ -128,6 +146,7 @@ class NotificationsRepository {
       guilds: includeGuilds.toString(),
       before: beforeMessageId,
     );
+    _database.messageDao.forkNews.hearPage(list);
 
     final mentionContexts = <String, MessageMentionContext>{};
     for (final channelId in list.map((sdk) => sdk.channelId).toSet()) {
@@ -137,19 +156,17 @@ class NotificationsRepository {
         channelId: channelId,
       );
     }
-    await _database.messageDao.upsertMessages(<MessagesCompanion>[
+    await _database.messageDao.forkStoreAnswered(asked: forkAsked.moment, [
       for (final sdk in list)
-        Message.fromSdk(sdk, currentUserId: _currentUserId)
-            .copyWith(
-              isMentioned: messageMentionsUser(
-                mentionContexts[sdk.channelId]!,
-                authorId: sdk.author.id,
-                mentionedUserIds: sdk.mentions.map((u) => u.id).toList(),
-                mentionEveryone: sdk.mentionEveryone,
-                mentionRoleIds: sdk.mentionRoles,
-              ),
-            )
-            .toCompanion(),
+        Message.fromSdk(sdk, currentUserId: _currentUserId).copyWith(
+          isMentioned: messageMentionsUser(
+            mentionContexts[sdk.channelId]!,
+            authorId: sdk.author.id,
+            mentionedUserIds: sdk.mentions.map((u) => u.id).toList(),
+            mentionEveryone: sdk.mentionEveryone,
+            mentionRoleIds: sdk.mentionRoles,
+          ),
+        ),
     ]);
 
     final baseOrdinal = await _database.notificationDao.maxMentionOrdinal();
@@ -166,7 +183,7 @@ class NotificationsRepository {
       next++;
     }
 
-    await _database.notificationDao.appendMentionRows(companions);
+    await _database.notificationDao.forkFeed.append(companions, forkAsked);
     return list.length >= _kNotificationMessageBufferSize;
   }
 
@@ -247,4 +264,34 @@ class NotificationsRepository {
     }
     return messageId;
   }
+
+  // Fork (tyne-chat/tyne#1412): fork_mention_feed.dart says what the answers count for.
+  Future<bool> replaceMentionsFromApi({
+    required bool includeEveryone,
+    required bool includeRoles,
+    required bool includeGuilds,
+  }) => _database.notificationDao.forkFeed.refresh(
+    (ForkMentionsAsked asked) => _replaceMentionsFromApi(
+      asked,
+      includeEveryone: includeEveryone,
+      includeRoles: includeRoles,
+      includeGuilds: includeGuilds,
+    ),
+  );
+
+  // Fork: the same.
+  Future<bool> loadMoreMentions({
+    required bool includeEveryone,
+    required bool includeRoles,
+    required bool includeGuilds,
+    required String beforeMessageId,
+  }) => _database.notificationDao.forkFeed.more(
+    (ForkMentionsAsked asked) => _loadMoreMentions(
+      asked,
+      includeEveryone: includeEveryone,
+      includeRoles: includeRoles,
+      includeGuilds: includeGuilds,
+      beforeMessageId: beforeMessageId,
+    ),
+  );
 }
