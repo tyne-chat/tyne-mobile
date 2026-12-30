@@ -1332,6 +1332,17 @@ class Message {
       call: messageCallFromPinSdk(sdk.call),
       threadJson: _encodeThread(sdk.thread),
       poll: sdk.poll == null ? null : MessagePoll.fromSdk(sdk.poll!),
+      // Fork: as in fromSdk (tyne-chat/tyne#1484).
+      tts: sdk.tts,
+      personaId: sdk.subprofile?.id,
+      personaName: sdk.subprofile?.name,
+      personaAvatar: sdk.subprofile?.avatar,
+      personaTag: sdk.subprofile?.displayTagText,
+      personaTagIcon: sdk.subprofile?.displayTagIcon,
+      commandId: sdk.command?.id,
+      commandGuildId: sdk.command?.guildId,
+      commandName: sdk.command?.name,
+      version: sdk.version,
     );
   }
 
