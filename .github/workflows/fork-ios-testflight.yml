@@ -173,23 +173,12 @@ jobs:
       - name: Configure iOS store build tree
         run: dart tool/configure_build.dart --profile=ios-store
 
-      - name: Set up Rust and native asset build hooks
-        run: |
-          if ! command -v cargo >/dev/null 2>&1; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            . "$HOME/.cargo/env"
-          fi
-          rustup target add aarch64-apple-ios
-          # The markdown package builds its parser inside the fluxer submodule, whose
-          # rust-toolchain.toml pins Rust (upstream's pin since tyne 1b346afbca, 2026-11-09);
-          # that toolchain needs the iOS target too. Without it the build fails on the
-          # parser's dependencies (itoa, serde_core, zmij), as on 2026-11-10.
-          if [ -f fluxer/rust-toolchain.toml ]; then
-            (cd fluxer && rustup target add aarch64-apple-ios)
-          fi
-          flutter config --enable-native-assets
+      # Upstream's own script: Rust with the toolchain that the fluxer submodule pins and its iOS target,
+      # native asset hooks, and cmake and nasm for the voice engine, which it installs with Homebrew when
+      # they are missing. On a Mac of our own they have to be there already: the runner's account cannot
+      # install them (tyne-chat/tyne#1473).
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh aarch64-apple-ios
 
       - name: Get dependencies
         run: flutter pub get
