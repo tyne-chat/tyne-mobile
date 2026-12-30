@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 
 import '../../../../helpers/fork_message_gap_harness.dart';
 import '../../../../helpers/fork_phone_history_harness.dart';
@@ -95,6 +96,57 @@ void main() {
       await phone.settle();
       expect(phone.shown.last, 99);
       expect(phone.wrong, isEmpty);
+    });
+  });
+
+  // tyne-chat/tyne#1466
+  group('a list that lacks messages takes no news after them', () {
+    List<int> end(PhoneHistory phone) => <int>[
+      for (final int number in phone.shown)
+        if (number > 98) number,
+    ];
+
+    // The server has 100 to 104. The database has the page with 100 to 102, and
+    // the news of those is still to come.
+    Future<PhoneHistory> behind() async {
+      final PhoneHistory phone = await PhoneHistory.create();
+      await phone.open();
+      phone.lookAt(newest: true);
+      for (int number = 100; number < 103; number++) {
+        phone.server.add(number);
+      }
+      await phone.container
+          .read(messageRepositoryProvider)
+          .loadMessagePage(channelId: kGapChannelId);
+      phone.server
+        ..add(103)
+        ..add(104);
+      return phone;
+    }
+
+    test('also when it hears of two at once', () async {
+      final PhoneHistory phone = await behind();
+      phone.isInBackground = true;
+      await phone.hear(104);
+      await phone.hear(103);
+      await phone.comeToFront();
+      expect(end(phone), <int>[99, 100, 101, 102, 103, 104]);
+    });
+
+    test('also while it is put away', () async {
+      final PhoneHistory phone = await behind();
+      await phone.open(kGapOtherChannelId);
+      // My own, from another device: with something unread, the app takes the
+      // list from the database.
+      await phone.hear(103, authorId: 'me');
+      await phone.hear(104, authorId: 'me');
+      await phone.open();
+      if (phone.state.hasMoreNewerMessages) {
+        expect(end(phone), <int>[99]);
+        await phone.notifier.loadNewer();
+        await phone.settle();
+      }
+      expect(end(phone), <int>[99, 100, 101, 102, 103, 104]);
     });
   });
 

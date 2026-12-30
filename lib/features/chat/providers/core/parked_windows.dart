@@ -285,21 +285,25 @@ class ParkedWindows {
       hasMoreOlder: parked.hasMoreMessages,
       channelLastId: ev.snapshot.previousChannelLastMessageId,
     );
-    if (late == null) {
+    if (late == null && !_ctx.realtime.forkSkipsMessages(ev, parked.messages)) {
       return false;
     }
-    final List<Message>? messages = forkInsertedAt(
-      late,
-      _ctx
-          .toDomain(ev.event.message)
-          .copyWith(isMentioned: ev.snapshot.mentionsCurrentUser),
-      parked.messages,
-    );
+    // Newer than all of them, and others are missing in between: the window goes on there
+    // (tyne-chat/tyne#1466).
+    final List<Message>? messages = late == null
+        ? parked.messages
+        : forkInsertedAt(
+            late,
+            _ctx
+                .toDomain(ev.event.message)
+                .copyWith(isMentioned: ev.snapshot.mentionsCurrentUser),
+            parked.messages,
+          );
     if (messages != null) {
       parkedWindows[channelId] = ParkedChannelWindow(
         messages: List<Message>.unmodifiable(messages),
         hasMoreMessages: parked.hasMoreMessages,
-        hasMoreNewerMessages: parked.hasMoreNewerMessages,
+        hasMoreNewerMessages: parked.hasMoreNewerMessages || late == null,
         scrollAnchor: parked.scrollAnchor,
         verifiedAt: parked.verifiedAt,
         fromCache: parked.fromCache,

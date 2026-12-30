@@ -41,6 +41,7 @@ class RealtimeSync {
   Ref get ref => _ctx.ref;
 
   bool _tailBehindScheduled = false;
+  String? _forkTailBehindIn;
 
   final LinkedHashSet<String> _recentlyDeletedIds = LinkedHashSet<String>();
 
@@ -641,6 +642,11 @@ class RealtimeSync {
           }
           return forkInsertedAt(forkLate, msg, messages);
         }
+        // Fork: news before it in the same batch has shown that the list does not reach the end, and
+        // the state says so in a moment (tyne-chat/tyne#1466).
+        if (_tailBehindScheduled && _forkTailBehindIn == state.channelId) {
+          return null;
+        }
         if (state.hasMoreNewerMessages) {
           _ctx.sync.forkRefill.missedNews();
           return null;
@@ -771,6 +777,7 @@ class RealtimeSync {
     }
     _tailBehindScheduled = true;
     final String channelId = state.channelId;
+    _forkTailBehindIn = channelId;
     scheduleMicrotask(() {
       _tailBehindScheduled = false;
       if (!ref.mounted ||
@@ -809,6 +816,16 @@ class RealtimeSync {
 
   ForkMessageNews get _forkNews =>
       ref.read(fluxerDatabaseProvider).messageDao.forkNews;
+
+  // Fork: whether messages are missing between a list and [news], which is newer than all that it has.
+  bool forkSkipsMessages(MessageCreated news, List<Message> messages) =>
+      _liveCreateSkipsMessages(
+        channelId: news.event.message.channelId,
+        messageId: news.event.message.id,
+        previousChannelLastMessageId:
+            news.snapshot.previousChannelLastMessageId,
+        messages: messages,
+      );
 
   // Fork: whether the gateway deleted the message lately, so a send's late
   // answer does not bring it back (tyne-chat/tyne#1287).
