@@ -305,7 +305,8 @@ New code that stores or shows a message from a response goes through `MessageRep
 `Lists.tla`; "Changing something" in the README beside it). `test/features/chat/providers/core/chat_view_model_shown_runs_fork_test.dart`
 plays random orders of everything that can happen to a message on the real gateway handler, view model, repository and
 database.
-With `SHOWN_OUT` it writes them down, and `fluxer_app/formal/run.sh runs` in `tyne` says whether the model allows them;
+`test/features/chat/data/fork_answered_list_runs_fork_test.dart` does the same to the pins and the mentions.
+With `SHOWN_OUT` they write them down, and `fluxer_app/formal/run.sh runs` in `tyne` says whether the models allow them;
 the maintainers' check before a push does both.
 
 ## Which messages the list holds (fork)

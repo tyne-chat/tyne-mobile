@@ -158,6 +158,7 @@ GatewayEventHandler _gatewayOf(LateAnswerScene scene) {
       MessageUpdated(event, mentionsCurrentUser: mentionsCurrentUser),
     ),
     onMessageDelete: (event) => chat.emit(MessageDeleted(event)),
+    onMessageDeleteBulk: (event) => chat.emit(MessagesDeletedBulk(event)),
   );
 }
 
@@ -201,6 +202,17 @@ Future<void> lateAnswerGatewayDelete(
   await _gatewayOf(
     scene,
   ).handle(MessageDeleteEvent(channelId: channelId, messageId: id));
+  await paginationFlushAsync();
+}
+
+/// The app hears a MESSAGE_DELETE_BULK.
+Future<void> lateAnswerGatewayDeleteBulk(
+  LateAnswerScene scene,
+  List<String> ids,
+) async {
+  await _gatewayOf(
+    scene,
+  ).handle(MessageDeleteBulkEvent(channelId: kGapChannelId, ids: ids));
   await paginationFlushAsync();
 }
 
