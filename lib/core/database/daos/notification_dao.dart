@@ -5,6 +5,9 @@ import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/database/tables/notification_mention_feed.dart';
 import 'package:fluxer_app/core/database/tables/notification_unread_collapsed.dart';
 
+// Fork imports.
+import 'package:fluxer_app/features/notifications/data/fork_mention_feed.dart';
+
 part 'notification_dao.g.dart';
 
 @DriftAccessor(tables: [NotificationUnreadCollapsed, NotificationMentionFeed])
@@ -132,4 +135,7 @@ class NotificationDao extends DatabaseAccessor<FluxerDatabase>
   }
 
   Future<void> clearMentionFeed() => delete(notificationMentionFeed).go();
+
+  // Fork (tyne-chat/tyne#1412): what an answer with mentions does to the feed.
+  late final ForkMentionFeed forkFeed = ForkMentionFeed(attachedDatabase);
 }
