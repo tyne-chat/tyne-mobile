@@ -547,6 +547,7 @@ class LocalAudio {
 
   // Fork: per-session fields reset when VoiceSession rebuilds (tyne-chat/tyne#946).
   void forkResetOnBuild() {
+    _microphoneWanted = false;
     _localAudioReconcileRerun = null;
     lastSelfAudioKey = null;
     lastCanPublishAudio = null;

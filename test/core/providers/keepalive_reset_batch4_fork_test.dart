@@ -149,6 +149,7 @@ class _FixedWellKnown extends WellKnown {
             themeColor: null,
             statusPageUrl: null,
             statusPageInstatus: false,
+            statusPageFormat: null,
             statusPageIncidentHistoryUrl: null,
             premiumProductName: 'Plutonium',
             premiumInfoUrl: null,

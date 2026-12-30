@@ -519,6 +519,12 @@ class EngineLink {
       }
     }
   }
+
+  // Fork: per-session fields reset when VoiceSession rebuilds (tyne-chat/tyne#946).
+  void forkResetOnBuild() {
+    _pendingToken = null;
+    _awaitingGrant = null;
+  }
 }
 
 class _SessionObserver implements EngineCallObserver {
