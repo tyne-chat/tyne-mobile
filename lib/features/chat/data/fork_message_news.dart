@@ -218,6 +218,22 @@ class ForkMessageNews {
         compareSnowflakeIds(news.copy.id, messageId) > 0,
   );
 
+  /// The newest message of the channel that the gateway has told of and that is
+  /// still there, or the newest [among] these. It may wait to be written to the
+  /// database.
+  String? lastTold(String channelId, {List<String>? among}) {
+    String? last;
+    for (final _News news in _news.values) {
+      final String id = news.copy.id;
+      if (news.isToldIn(channelId) &&
+          (among?.contains(id) ?? !isGone(id)) &&
+          (last == null || compareSnowflakeIds(id, last) > 0)) {
+        last = id;
+      }
+    }
+    return last;
+  }
+
   void _remember(MessageResponseSchema copy, {required bool fromEvent}) {
     final bool? toldMentioned = _news.remove(copy.id)?.toldMentioned;
     _news[copy.id] = _News(copy, ++_clock, fromEvent: fromEvent)

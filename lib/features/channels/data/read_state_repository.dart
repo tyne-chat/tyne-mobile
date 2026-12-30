@@ -408,6 +408,11 @@ class ReadStateRepository {
     final bool wasDmTail =
         dm?.lastMessageId != null && deletedSet.contains(dm!.lastMessageId);
 
+    await _forkLostUnwritten(channelId, deletedMessageIds, <String?>[
+      channel?.lastMessageId,
+      dm?.lastMessageId,
+    ]);
+
     final readState = await _db.readStateDao.getReadState(channelId);
     final int mentionCount = readState?.mentionCount ?? 0;
 
@@ -590,6 +595,28 @@ class ReadStateRepository {
     return isChannelOverrideMuted(
       settings?.channelOverrides?[channelId],
       now: DateTime.now(),
+    );
+  }
+
+  // Fork (tyne-chat/tyne#1463): the channel's last message can be deleted before it was written to the database. As
+  // when one is deleted that was (`lostLast` above), there may be messages before it that the phone does not have.
+  Future<void> _forkLostUnwritten(
+    String channelId,
+    List<String> deletedMessageIds,
+    List<String?> stored,
+  ) async {
+    final String? lost = _db.messageDao.forkNews.lastTold(
+      channelId,
+      among: deletedMessageIds,
+    );
+    if (lost == null ||
+        stored.any((String? id) => compareSnowflakeIds(id, lost) >= 0)) {
+      return;
+    }
+    _db.messageDao.forkHistory.lostLast(
+      channelId,
+      lost,
+      await _db.messageDao.getLastMessageId(channelId),
     );
   }
 }
