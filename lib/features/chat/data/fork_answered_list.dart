@@ -40,19 +40,30 @@ extension ForkAnsweredList on MessageDao {
 
   /// Stores the [answered] messages like that. An answer from before this
   /// session stays out: it may have a message that was deleted while the phone
-  /// was away, and nothing would take it out again.
+  /// was away, and nothing would take it out again. With [onlyStored] messages
+  /// that are stored are brought up to date, and none are added.
   Future<void> forkStoreAnswered(
     List<Message> answered, {
     required int asked,
     MessagesCompanion Function(Message message)? toCompanion,
-  }) => transaction(
+    bool onlyStored = false,
+  }) => transaction(() async {
     // Caught up only once it is this write's turn: news that comes later is
     // written later.
-    () => forkUpsertMessagesIfAllowed(<MessagesCompanion>[
-      for (final Message message in forkCaughtUp(answered, asked: asked))
-        toCompanion?.call(message) ?? message.toCompanion(),
-    ], canPersist: () => !forkNews.beganSince(asked)),
-  );
+    final List<Message> messages = forkCaughtUp(answered, asked: asked);
+    MessageKey keyOf(Message message) =>
+        (channelId: message.channelId, id: message.id);
+    final Set<MessageKey>? stored = onlyStored
+        ? (await getTranslationSnapshots(
+            messages.map(keyOf).toList(),
+          )).keys.toSet()
+        : null;
+    await forkUpsertMessagesIfAllowed(<MessagesCompanion>[
+      for (final Message message in messages)
+        if (stored?.contains(keyOf(message)) ?? true)
+          toCompanion?.call(message) ?? message.toCompanion(),
+    ], canPersist: () => !forkNews.beganSince(asked));
+  });
 }
 
 /// A pinned message as [ForkMessageNews] takes it. The type of its own that it
