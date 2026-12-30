@@ -118,10 +118,6 @@ class MessageHandler {
         isMentioned: mentionsCurrentUser,
       )
       ..forkHistory.sawNews(channelId, event.message.id, liveTailPredecessorId);
-    // Fork: the lists compare the news with this one, which does not go back past a message that never
-    // came (tyne-chat/tyne#1432).
-    final String? forkPredecessorId = _gateway.database.messageDao.forkHistory
-        .lastId(channelId, liveTailPredecessorId);
     final msg = _gateway.database.messageDao.forkNews
         .created(event.message, currentUserId: _ctx.selfUserId)
         .copyWith(isMentioned: mentionsCurrentUser);
@@ -263,7 +259,7 @@ class MessageHandler {
             acknowledgedByGateway: acknowledgedByGateway,
             notificationLevel: notificationLevel,
             isChannelMuted: forkMuted,
-            previousChannelLastMessageId: forkPredecessorId,
+            previousChannelLastMessageId: liveTailPredecessorId,
           ),
         ),
       ),

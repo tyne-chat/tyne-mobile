@@ -296,7 +296,9 @@ class ReadStateHandler {
         newest = candidate;
       }
     }
-    return newest;
+    // Fork: what the database has can go back too far (tyne-chat/tyne#1432), and lacks what waits to
+    // be written (tyne-chat/tyne#1463).
+    return _gateway.database.messageDao.forkLastId(channelId, newest);
   }
 
   Future<bool> _isDmMuted(String channelId) async {

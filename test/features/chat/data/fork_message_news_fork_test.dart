@@ -187,6 +187,16 @@ void main() {
       expect(news.hasToldAfter(kGapChannelId, '20'), isFalse);
     });
 
+    test('says which is the last one, unless it is deleted', () {
+      expect(news.lastTold(kGapChannelId), isNull);
+      tell(25);
+      tell(15);
+      expect(news.lastTold(kGapChannelId), '25');
+      expect(news.lastTold(kGapOtherChannelId), isNull);
+      news.hearGone('25');
+      expect(news.lastTold(kGapChannelId), '15');
+    });
+
     test('is of this session only', () {
       tell(15);
       news.forget();
