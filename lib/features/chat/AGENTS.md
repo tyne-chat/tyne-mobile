@@ -269,7 +269,14 @@ of one message (tyne-chat/tyne#1405), are the web app's too
   have been deleted, and no event says so any more. So `MessageRepository._forkOvertakenSend`
   (`data/fork_overtaken_send.dart`) asks the server for the message once before it believes the answer; "not
   found" counts as a MESSAGE_DELETE (tyne-chat/tyne#1413). A copy in Drift proves nothing: a pin announced
-  after the deletion stores the message again. If the server cannot be asked, the answer counts.
+  after the deletion stores the message again. If the server cannot be asked, the answer counts. Likewise
+  `fetchMessage`, which looks up a send whose answer was lost, the quote above a reply and a poll's results,
+  asks again when a new session has begun meanwhile, and "not found" for a send that the channel had a moment
+  ago counts as a MESSAGE_DELETE (`forkFetchFoundSend`, tyne-chat/tyne#1446).
+- **An answer does not store what is gone.** Between its arrival and the write a new session can begin and find
+  the message gone. So `_persistSdkMessage` stores the answer to a send only in the session that it was asked in,
+  and any other answer only over a message that is still stored; both are asked inside the write's transaction
+  (`forkUpsertMessagesIfAllowed`, tyne-chat/tyne#1446). The page of the new session stores what is there.
 - **A session is the limit of a comparison.** A restored database counts from lower numbers again. So
   READY forgets everything heard, and versions are not stored: a copy read from Drift has none, and
   gives way to an event of this session only.
