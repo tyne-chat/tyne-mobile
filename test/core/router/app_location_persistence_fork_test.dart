@@ -58,6 +58,16 @@ void main() {
     });
   });
 
+  group('persistAppLocation', () {
+    test('keeps the Commands settings page', () async {
+      final String location = RoutePaths.guildSettingsCommandsPath('guild-1');
+      persistAppLocation(db, location);
+      await pumpEventQueue();
+
+      expect(await readPersistedAppLocation(db), location);
+    });
+  });
+
   group('clearPersistedLocation', () {
     test('clears app location and dm last channel', () async {
       persistAppLocation(db, '/channels/@me/dm-1');

@@ -1,4 +1,6 @@
 const Set<String> kGuildSettingsPathSegments = {
+  // Fork: a community's custom commands.
+  'commands',
   'overview',
   'moderation',
   'audit-log',
