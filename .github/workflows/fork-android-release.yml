@@ -127,11 +127,11 @@ jobs:
           channel: stable
           flutter-version: ${{ steps.flutter-version.outputs.version }}
 
-      - name: Install Rust
-        run: |
-          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-            | sh -s -- -y --profile minimal --default-toolchain stable
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      # Rust, and the packages the app's native code needs to build (upstream's voice engine: nasm, clang,
+      # libdrm and others). Upstream's own script, so a package it starts to need arrives with the commit that
+      # needs it (tyne-chat/tyne#1473).
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 
       # The discovery check after the build runs flutter test on this Linux runner, and since
       # upstream's fde41ca535 (2026-12-14) the cnativeapi package's native asset hook needs these
