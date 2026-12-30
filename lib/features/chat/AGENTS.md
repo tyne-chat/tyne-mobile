@@ -268,8 +268,8 @@ of one message (tyne-chat/tyne#1405), are the web app's too
 - **A send that a new session has overtaken is asked about.** Between a lost connection and READY its message can
   have been deleted, and no event says so any more. So `MessageRepository._forkOvertakenSend`
   (`data/fork_overtaken_send.dart`) asks the server for the message once before it believes the answer; "not
-  found" counts as a MESSAGE_DELETE (tyne-chat/tyne#1413). A copy in Drift proves nothing: the answer to a list of
-  pins can have stored it (tyne-chat/tyne#1412). If the server cannot be asked, the answer counts. Likewise
+  found" counts as a MESSAGE_DELETE (tyne-chat/tyne#1413). A copy in Drift proves nothing: another
+  request, asked before the deletion, can have stored it. If the server cannot be asked, the answer counts. Likewise
   `fetchMessage`, which looks up a send whose answer was lost, the quote above a reply and a poll's results,
   asks again when a new session has begun meanwhile, and "not found" for a send that the channel had a moment
   ago counts as a MESSAGE_DELETE (`forkFetchFoundSend`, tyne-chat/tyne#1446).
@@ -287,12 +287,22 @@ of one message (tyne-chat/tyne#1405), are the web app's too
   the events that came meanwhile, and an edit's answer falls back on edit time and content. Keep that
   path working: this app connects to other servers.
 
-New code that stores or shows a message from a response goes through `MessageRepository`'s
-`_persistSdkMessage`, or asks `forkNews` itself. Known gaps: search results, pins, mentions, saved
-messages and forum lists do not compare yet (tyne-chat/tyne#1412).
+- **A list that asks for messages itself follows the same rules** (tyne-chat/tyne#1412): pins, search,
+  mentions and the first messages of forum posts. `data/fork_answered_list.dart` has the steps: `mark()`
+  before the request, `hearPage` with the answer, then `forkStoreAnswered` and `forkCaughtUpEntries`. An
+  answer from before a new session does not count, and an open list asks again. A tap on an entry does
+  not store the list's copy.
+- **Mentions have one rule more**, as the server files a mention some time after it has announced the
+  message: one that the gateway has told of in this session stays, also when an answer lacks it
+  (`../notifications/data/fork_mention_feed.dart`). Do not narrow this to what came after the question.
+- **Saved messages are the exception**: the server keeps a copy from the moment of saving, and an old text
+  there is on purpose.
 
-**To change one of these rules, change the model first** (`fluxer_app/formal/tla/Shown.tla` in `tyne`; "Changing
-something" in the README beside it). `test/features/chat/providers/core/chat_view_model_shown_runs_fork_test.dart`
+New code that stores or shows a message from a response goes through `MessageRepository`'s
+`_persistSdkMessage` or `ForkAnsweredList`, or asks `forkNews` itself.
+
+**To change one of these rules, change the model first** (`fluxer_app/formal/tla/Shown.tla` in `tyne`, for lists
+`Lists.tla`; "Changing something" in the README beside it). `test/features/chat/providers/core/chat_view_model_shown_runs_fork_test.dart`
 plays random orders of everything that can happen to a message on the real gateway handler, view model, repository and
 database.
 With `SHOWN_OUT` it writes them down, and `fluxer_app/formal/run.sh runs` in `tyne` says whether the model allows them;

@@ -12,6 +12,10 @@ import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/features/chat/data/fork_message_news.dart';
+
 part 'first_messages_provider.g.dart';
 
 const int kForumFirstMessagesMaxEntries = 500;
@@ -31,6 +35,8 @@ class ForumFirstMessages extends _$ForumFirstMessages {
     _flushTimer = null;
     _pending.clear();
     _requested.clear();
+    _forkFromBefore.clear();
+    _forkSession = _forkNews.mark();
     final StreamSubscription<MessageRealtimeEvent> subscription = ref
         .watch(messageRealtimeBusProvider)
         .stream
@@ -91,9 +97,10 @@ class ForumFirstMessages extends _$ForumFirstMessages {
     )) {
       return;
     }
+    _forkNoticeSession();
     final Set<String> ids = <String>{
       for (final String id in postIds)
-        if (!state.containsKey(id) && _requested.add(id)) id,
+        if (!_forkKnows(id) && _requested.add(id)) id,
     };
     if (ids.isEmpty) {
       return;
@@ -136,12 +143,18 @@ class ForumFirstMessages extends _$ForumFirstMessages {
     required String forumId,
     required List<String> postIds,
   }) async {
+    final int forkAsked = _forkNews.mark();
     try {
       final Map<String, Message?> messages = await ref
           .read(forumRepositoryProvider)
           .fetchPostData(guildId: guildId, forumId: forumId, postIds: postIds);
-      if (ref.mounted) {
-        _commit(<String, Message?>{...state, ...messages});
+      // Fork: an answer from before this session does not count. Whoever shows
+      // the forum asks again.
+      if (ref.mounted && !_forkNews.beganSince(forkAsked)) {
+        _commit(<String, Message?>{
+          ...state,
+          ..._forkCaughtUp(messages, asked: forkAsked),
+        });
       }
     } on Object catch (error) {
       _requested.removeAll(postIds);
@@ -149,11 +162,17 @@ class ForumFirstMessages extends _$ForumFirstMessages {
     }
   }
 
-  void putAll(Map<String, Message> messages) {
+  void putAll(Map<String, Message> messages, {int? forkAsked}) {
     if (messages.isEmpty) {
       return;
     }
-    _commit(<String, Message?>{...state, ...messages});
+    if (forkAsked != null && _forkNews.beganSince(forkAsked)) {
+      return;
+    }
+    _commit(<String, Message?>{
+      ...state,
+      ..._forkCaughtUp(messages, asked: forkAsked),
+    });
   }
 
   void put(Message message) {
@@ -258,5 +277,42 @@ class ForumFirstMessages extends _$ForumFirstMessages {
     _pending.clear();
     _requested.clear();
     state = const <String, Message?>{};
+  }
+
+  // Fork (tyne-chat/tyne#1412): the rules of `fork_answered_list.dart`. This
+  // list keeps a post whose first message is gone, as null.
+
+  /// The posts shown from before this session. What happened to them while the
+  /// phone was away was never told, so they are asked for once more.
+  final Set<String> _forkFromBefore = <String>{};
+
+  int _forkSession = 0;
+
+  ForkMessageNews get _forkNews =>
+      ref.read(fluxerDatabaseProvider).messageDao.forkNews;
+
+  void _forkNoticeSession() {
+    if (_forkNews.beganSince(_forkSession)) {
+      _forkSession = _forkNews.mark();
+      _requested.clear();
+      _forkFromBefore.addAll(state.keys);
+    }
+  }
+
+  bool _forkKnows(String postId) =>
+      state.containsKey(postId) && !_forkFromBefore.contains(postId);
+
+  Map<String, Message?> _forkCaughtUp(
+    Map<String, Message?> answered, {
+    required int? asked,
+  }) {
+    _forkFromBefore.removeAll(answered.keys);
+    return <String, Message?>{
+      for (final MapEntry<String, Message?>(:String key, :Message? value)
+          in answered.entries)
+        key: value == null || _forkNews.isGone(value.id)
+            ? null
+            : _forkNews.catchUp(<Message>[value], asked: asked).single,
+    };
   }
 }
