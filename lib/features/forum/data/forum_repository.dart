@@ -17,6 +17,7 @@ import 'package:fluxer_dart/export.dart';
 // Fork imports.
 // ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
+import 'package:fluxer_app/features/chat/data/fork_answered_list.dart';
 
 const String searchIndexNotReadyCode = 'SEARCH_INDEX_NOT_READY';
 const String featureTemporarilyDisabledCode = 'FEATURE_TEMPORARILY_DISABLED';
@@ -30,11 +31,15 @@ class ForumSearchPage extends ForumSearchOutcome {
     required this.postIds,
     required this.hasMore,
     required this.firstMessages,
+    this.forkAsked,
   });
 
   final List<String> postIds;
   final bool hasMore;
   final Map<String, Message> firstMessages;
+
+  /// Fork: the moment it was asked for, by `ForkMessageNews.mark`.
+  final int? forkAsked;
 }
 
 class ForumSearchNotReady extends ForumSearchOutcome {
@@ -187,8 +192,12 @@ class ForumRepository {
       if (entry is! Map) {
         continue;
       }
+      final MessageResponseSchema forkCopy = MessageResponseSchema.fromJson(
+        entry.cast<String, Object?>(),
+      );
+      _db.messageDao.forkNews.hearAnswer(forkCopy);
       final Message message = Message.fromSdk(
-        MessageResponseSchema.fromJson(entry.cast<String, Object?>()),
+        forkCopy,
         currentUserId: _currentUserId,
       );
       messages[message.channelId] = message;
@@ -201,6 +210,7 @@ class ForumRepository {
     required String forumId,
     required ForumSearchQuery query,
   }) async {
+    final int forkAsked = _db.messageDao.forkNews.mark();
     final ThreadSearchResult result;
     try {
       result = await _client.channels.searchThreads(
@@ -235,6 +245,7 @@ class ForumRepository {
       postIds: ids,
       hasMore: json['has_more'] == true,
       firstMessages: _firstMessages(json['first_messages']),
+      forkAsked: forkAsked,
     );
   }
 
@@ -274,6 +285,10 @@ class ForumRepository {
           channelId: forumId,
           body: ThreadPostDataRequest(threadIds: postIds),
         );
+    _db.messageDao.forkNews.hearPage(<MessageResponseSchema>[
+      for (final ThreadPostDataEntryResponse entry in response.threads.values)
+        ?entry.firstMessage,
+    ]);
     return <String, Message?>{
       for (final String id in postIds)
         id: switch (response.threads[id]?.firstMessage) {
@@ -339,6 +354,7 @@ class ForumRepository {
         receiveTimeout: const Duration(minutes: 5),
       );
     }
+    final int forkAsked = _db.messageDao.forkNews.mark();
     final Response<Map<String, dynamic>> response = await _dio
         .post<Map<String, dynamic>>(
           '/channels/$forumId/threads',
@@ -347,6 +363,14 @@ class ForumRepository {
         );
     final Map<String, dynamic> json = response.data ?? <String, dynamic>{};
     final Object? rawMessage = json.remove('message');
+    // Fork: a link's embed can have come before the answer
+    // (tyne-chat/tyne#1412).
+    final MessageResponseSchema? forkCopy = rawMessage is Map
+        ? MessageResponseSchema.fromJson(rawMessage.cast<String, Object?>())
+        : null;
+    if (forkCopy != null) {
+      _db.messageDao.forkNews.hearAnswer(forkCopy);
+    }
     final Object? rawMember = json['member'];
     if (forkCanPersistExpectedSessionResponse()) {
       await _storePosts(
@@ -363,14 +387,11 @@ class ForumRepository {
     }
     return (
       postId: json['id'] as String,
-      firstMessage: rawMessage is Map
-          ? Message.fromSdk(
-              MessageResponseSchema.fromJson(
-                rawMessage.cast<String, Object?>(),
-              ),
-              currentUserId: _currentUserId,
-            )
-          : null,
+      firstMessage: forkCopy == null
+          ? null
+          : _db.messageDao.forkCaughtUp(<Message>[
+              Message.fromSdk(forkCopy, currentUserId: _currentUserId),
+            ], asked: forkAsked).firstOrNull,
     );
   }
 

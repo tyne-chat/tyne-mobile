@@ -193,10 +193,14 @@ Future<void> lateAnswerGatewayUpdate(
 }
 
 /// The app hears a MESSAGE_DELETE.
-Future<void> lateAnswerGatewayDelete(LateAnswerScene scene, String id) async {
+Future<void> lateAnswerGatewayDelete(
+  LateAnswerScene scene,
+  String id, {
+  String channelId = kGapChannelId,
+}) async {
   await _gatewayOf(
     scene,
-  ).handle(MessageDeleteEvent(channelId: kGapChannelId, messageId: id));
+  ).handle(MessageDeleteEvent(channelId: channelId, messageId: id));
   await paginationFlushAsync();
 }
 

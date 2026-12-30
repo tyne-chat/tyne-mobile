@@ -36,6 +36,10 @@ import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart' show GatewayState;
 
+// Fork imports.
+// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
+import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
+
 class ForumChannelView extends ConsumerStatefulWidget {
   const ForumChannelView({required this.channelId, super.key});
 
@@ -220,6 +224,16 @@ class _ForumChannelViewState extends ConsumerState<ForumChannelView> {
         unawaited(ref.read(readStateRepositoryProvider).ackLatest(forum.id));
       }
     });
+    // Fork: "connected" (`_onGatewayState`) can come before READY is handled, and
+    // only then are the first messages known to be from before
+    // (tyne-chat/tyne#1412).
+    ref.listen<int>(
+      gatewayFullRecoveryProvider,
+      (_, _) => setState(() {
+        _prefetchKey = '';
+        _postsInputs = null;
+      }),
+    );
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final ForumViewState view = ref.watch(forumPostsProvider(forum.id));
     final ForumPostsController controller = ref.read(

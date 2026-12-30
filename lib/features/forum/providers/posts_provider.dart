@@ -302,7 +302,7 @@ class ForumPostsController extends Notifier<ForumViewState> {
           _attempts.remove(kind);
           ref
               .read(forumFirstMessagesProvider(readAccountUserId(ref)).notifier)
-              .putAll(outcome.firstMessages);
+              .putAll(outcome.firstMessages, forkAsked: outcome.forkAsked);
           state = state.withList(
             kind,
             ForumListState(
