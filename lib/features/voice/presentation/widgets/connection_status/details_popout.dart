@@ -13,7 +13,6 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 // Fork imports.
-// ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:fluxer_app/shared/widgets/fork_animated_size.dart';
 
 class VoiceConnectionDetailsPopout extends ConsumerStatefulWidget {
