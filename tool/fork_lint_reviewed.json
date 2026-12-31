@@ -335,8 +335,8 @@
       "file": "lib/features/chat/providers/channel/details_providers.dart",
       "target": "argument errorMessage",
       "count": 1,
-      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage strings without BuildContext/FluxerLocalizations. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream 9dcbe5596c moved message search out of this file; one fallback ('Failed to load pinned messages') is left. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added ref.mounted checks; the fallback string is unchanged.",
-      "hash": "839461eff007ea18"
+      "reason": "Checked in source (tyne-chat/tyne#946): untouched upstream Riverpod provider fallback errorMessage strings without BuildContext/FluxerLocalizations. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream 9dcbe5596c moved message search out of this file; one fallback ('Failed to load pinned messages') is left. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added ref.mounted checks; the fallback string is unchanged. Re-checked 2026-12-31 (tyne-chat/tyne#1487): the fork's c008af77d1 touched the function; the fallback text is as it was.",
+      "hash": "4f51cb19aa37e5fc"
     },
     {
       "linter": "string",
@@ -744,8 +744,8 @@
       "file": "lib/features/voice/services/mesh/mesh_transport.dart",
       "symbol": "VoiceMeshTransport",
       "target": "dispose",
-      "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports and their timer): torn down by close(), which cancels the speaking-release timers, stops the mic visualizer, closes every peer and releases the local tracks; ChangeNotifier.dispose() would only drop listeners. Re-checked 2026-12-25 (tyne-chat/tyne#1362, upstream 287dae3d74): close() also closes the three new capture queues, which hold no timer or subscription. Re-checked 2026-12-30 (tyne-chat/tyne#1469): close() still cancels the timers and closes the peers, the local tracks and the queues.",
-      "hash": "3ad0fc497b3daaf4"
+      "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports and their timer): torn down by close(), which cancels the speaking-release timers, stops the mic visualizer, closes every peer and releases the local tracks; ChangeNotifier.dispose() would only drop listeners. Re-checked 2026-12-25 (tyne-chat/tyne#1362, upstream 287dae3d74): close() also closes the three new capture queues, which hold no timer or subscription. Re-checked 2026-12-30 (tyne-chat/tyne#1469): close() still cancels the timers and closes the peers, the local tracks and the queues. Re-checked 2026-12-31 (tyne-chat/tyne#1487): only parameters changed and two methods that do nothing were added; `close()` is as it was.",
+      "hash": "1c3c880d16ba9e71"
     },
     {
       "linter": "safety",
@@ -813,8 +813,8 @@
       "file": "lib/core/providers/gateway/gateway_provider.dart",
       "symbol": "dispatcher.dispose()",
       "target": "ref.onDispose",
-      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the onDispose still calls GatewayEventDispatcher.dispose(), which awaits onFlushWriteBatchers; the write batchers still catch everything but a real SQLite error. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites and saved-message handlers to the function; the onDispose, GatewayEventDispatcher.dispose() and the four write batchers are unchanged since 0c6cb2610e. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): the onDispose lines and GatewayEventDispatcher.dispose() are unchanged. Closing an account now runs them while the app goes on, just before its database closes: the fork's _forkStoredBeforeFlush keeps the read-state flush from failing there, and the other write batchers catch Object. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 44ae59310b hands events to the chat of every pane and 35953b9548 removed the saved-message handlers; the onDispose lines, GatewayEventDispatcher.dispose() and the write batchers are unchanged. Re-checked 2026-12-26 after the rebase onto canary c561fa2f07 (tyne-chat/tyne#1391): only the handlers for a community's voice and availability changed; the onDispose lines, GatewayEventDispatcher.dispose() and the write batchers are unchanged. Re-checked 2026-12-30 (tyne-chat/tyne#1469): upstream only added handlers for new events; the onDispose lines are unchanged.",
-      "hash": "347ea256c90b7aba"
+      "reason": "Checked in source (tyne-chat/tyne#990): flushes the write batchers (gateway_performance_providers.dart), which catch everything except a real SQLite error in the read-state flush; that one should reach the zone handler and Measure. Re-checked 2026-12-04 (tyne-chat/tyne#1098) and 2026-12-06 (tyne-chat/tyne#1137, after upstream's 6eba5770a0 added the onStageChannelCreate and onStageVoiceStateNoted handlers to the function): the onDispose, GatewayEventDispatcher.dispose and the write batchers are unchanged since that review. Re-checked 2026-12-08 after the rebase onto canary cdb1c140a2 (tyne-chat/tyne#1175): the onDispose lines are unchanged (the function gained a deferred session-invalidation timer, cancelled there); c408bb38f7 reworked MessageWriteBatcher, whose flush() returns on a failed write and whose _applyFlush catches Object. Re-checked 2026-12-12 after the rebase onto canary 0c6cb2610e (tyne-chat/tyne#1216): the onDispose still calls GatewayEventDispatcher.dispose(), which awaits onFlushWriteBatchers; the write batchers still catch everything but a real SQLite error. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites and saved-message handlers to the function; the onDispose, GatewayEventDispatcher.dispose() and the four write batchers are unchanged since 0c6cb2610e. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): the onDispose lines and GatewayEventDispatcher.dispose() are unchanged. Closing an account now runs them while the app goes on, just before its database closes: the fork's _forkStoredBeforeFlush keeps the read-state flush from failing there, and the other write batchers catch Object. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 44ae59310b hands events to the chat of every pane and 35953b9548 removed the saved-message handlers; the onDispose lines, GatewayEventDispatcher.dispose() and the write batchers are unchanged. Re-checked 2026-12-26 after the rebase onto canary c561fa2f07 (tyne-chat/tyne#1391): only the handlers for a community's voice and availability changed; the onDispose lines, GatewayEventDispatcher.dispose() and the write batchers are unchanged. Re-checked 2026-12-30 (tyne-chat/tyne#1469): upstream only added handlers for new events; the onDispose lines are unchanged. Re-checked 2026-12-31 (tyne-chat/tyne#1487): new event handlers; the `onDispose` lines are as they were.",
+      "hash": "d5d137505b95349a"
     },
     {
       "linter": "safety",
@@ -1780,8 +1780,8 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/utils/user_settings/search_index.dart",
       "symbol": "notificationsPushRelayConsentLabel",
-      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites entries to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added the tabs entry to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 21baf170fa and 35953b9548 changed the tabs, accounts and favorites entries of the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-30 (tyne-chat/tyne#1469): upstream added other entries to the list; the push relay lines and their conditions are unchanged.",
-      "hash": "d445a88d25818376"
+      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites entries to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added the tabs entry to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 21baf170fa and 35953b9548 changed the tabs, accounts and favorites entries of the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-30 (tyne-chat/tyne#1469): upstream added other entries to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-31 (tyne-chat/tyne#1487): one more search entry, nothing else.",
+      "hash": "1685036099cb5b68"
     },
     {
       "linter": "safety",
@@ -1886,8 +1886,8 @@
       "rule": "chat-layout",
       "file": "lib/features/chat/presentation/widgets/channel/channel_header.dart",
       "enclosing": "ChannelHeader._buildWideBar",
-      "reason": "Checked in source (tyne-chat/tyne#1137): upstream's 6eba5770a0 wraps the wide header row in a `LayoutBuilder` only to hand `constraints.maxWidth` to `ChannelHeaderToolbar` for its overflow layout. The builder mutates nothing, and its subtree (back button, left section, toolbar) holds no `MessageList`; the left section, toolbar, search toggle and field and overflow button change state only from pointer events, menus and post-frame callbacks.",
-      "hash": "7db47bb778ebb3dc"
+      "reason": "Checked in source (tyne-chat/tyne#1137): upstream's 6eba5770a0 wraps the wide header row in a `LayoutBuilder` only to hand `constraints.maxWidth` to `ChannelHeaderToolbar` for its overflow layout. The builder mutates nothing, and its subtree (back button, left section, toolbar) holds no `MessageList`; the left section, toolbar, search toggle and field and overflow button change state only from pointer events, menus and post-frame callbacks. Re-checked 2026-12-31 (tyne-chat/tyne#1487): one more parameter handed on; still only measures the width.",
+      "hash": "faff4129ced8572a"
     },
     {
       "linter": "safety",
@@ -2283,6 +2283,38 @@
       "symbol": "voiceEngineUnsupportedError",
       "reason": "Checked in source 2026-12-30 (tyne-chat/tyne#1469): shown only when the server says that a call runs on upstream's own voice service (fluxer_voice), which Tyne does not run. If Tyne ever starts that service, this needs a fork string.",
       "hash": "19817486586e5327"
+    },
+    {
+      "linter": "safety",
+      "rule": "unmounted-listener",
+      "file": "lib/features/voice/presentation/widgets/call_details/copy_code_button.dart",
+      "enclosing": "_CopyCodeButtonState._copy",
+      "reason": "Checked in source 2026-12-31 (tyne-chat/tyne#1487): the Timer is the _timer field, cancelled before it is replaced and in dispose(); `mounted` is checked after the await, before the Timer starts.",
+      "hash": "f05755d4847ba793"
+    },
+    {
+      "linter": "safety",
+      "rule": "unmounted-listener",
+      "file": "lib/features/voice/presentation/widgets/call_details/copy_diagnostics.dart",
+      "enclosing": "_CopyDiagnosticsState._copy",
+      "reason": "Checked in source 2026-12-31 (tyne-chat/tyne#1487): the Timer is the _reset field, cancelled before it is replaced and in dispose(); `mounted` is checked after the await, before the Timer starts.",
+      "hash": "56f5f17a4e7b2ebd"
+    },
+    {
+      "linter": "safety",
+      "rule": "unmounted-listener",
+      "file": "lib/features/voice/presentation/widgets/participant_grid/video_status_overlay.dart",
+      "enclosing": "_OpeningState._sync",
+      "reason": "Checked in source 2026-12-31 (tyne-chat/tyne#1487): the Timer is the _timer field, which _sync cancels before replacing and dispose() cancels.",
+      "hash": "b732188731f2d83c"
+    },
+    {
+      "linter": "safety",
+      "rule": "chat-layout",
+      "file": "lib/features/chat/presentation/widgets/channel/header/header_left_section.dart",
+      "enclosing": "_ChannelHeaderLeftSectionState.build",
+      "reason": "Checked in source 2026-12-31 (tyne-chat/tyne#1487): leaf `LayoutBuilder` in the channel header that limits the call's details to half the width; holds no `MessageList` and changes no state.",
+      "hash": "26dd8e58c29597da"
     }
   ]
 }
