@@ -422,5 +422,9 @@
     "personaDraftRestored": "Neshranjene spremembe so obnovljene ({time}).",
     "personaDraftRestoredWithoutPictures": "Neshranjene spremembe so obnovljene ({time}), brez novih slik.",
     "accountsSettingDescriptionTyne": "Ostanite prijavljeni v več računov hkrati, v Tyne in drugih instancah, z vrstico računov, preklopnikom računov in enim skupnim nabiralnikom za vse.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne se znova povezuje. Poskusite znova, ko boste spet na spletu."
+    "voiceErrorGatewayReconnectingTyne": "Tyne se znova povezuje. Poskusite znova, ko boste spet na spletu.",
+    "voiceDetailsReconnectingHintTyne": "Povezava se je za trenutek prekinila. Tyne vas ponovno povezuje.",
+    "voicePanelReasonNoReplyTyne": "Tyne ni pravočasno odgovoril na zahtevo za pridružitev.",
+    "voicePanelReasonTransportTyne": "Tyne se ni mogel povezati z glasovnim strežnikom.",
+    "voiceDetailsAdviceRefusedTyne": "Kanal je morda poln ali pa potrebuje novejšo različico aplikacije Tyne."
 }

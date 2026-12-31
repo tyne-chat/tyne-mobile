@@ -1631,4 +1631,20 @@ class ForkLocalizationsArt extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'ilo Tyne li kama linluwi sin. sina lon linluwi la o alasa sin.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'linluwi li pakala lon tenpo lili. ilo Tyne li pana sin e sina lon toki.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'ilo Tyne li toki ala lon tenpo pona.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'ilo Tyne li ken ala toki tawa ilo kalama.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'ken la jan li mute ike lon tomo toki ni. ken la ona li wile e ilo Tyne sin.';
 }

@@ -1609,4 +1609,20 @@ class ForkLocalizationsVi extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne đang kết nối lại. Hãy thử lại khi bạn có mạng trở lại.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Kết nối bị gián đoạn trong giây lát. Tyne đang đưa bạn trở lại.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne không phản hồi kịp yêu cầu tham gia.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne không thể kết nối tới máy chủ thoại.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Kênh có thể đã đầy hoặc cần phiên bản Tyne mới hơn.';
 }

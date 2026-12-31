@@ -2146,5 +2146,21 @@
     "voiceErrorGatewayReconnectingTyne": "Tyne is reconnecting. Wait until you're back online, then try again.",
     "@voiceErrorGatewayReconnectingTyne": {
         "description": "Error shown when somebody starts or joins a call while the app has no connection to the server. Replaces upstream's voiceErrorGatewayReconnecting, which names Fluxer (tyne-chat/tyne#1067). Keep the name Tyne as is."
+    },
+    "voiceDetailsReconnectingHintTyne": "The connection dropped for a moment. Tyne is getting you back in.",
+    "@voiceDetailsReconnectingHintTyne": {
+        "description": "Explains the headline of the voice connection details while a call reconnects. Replaces upstream's voiceDetailsReconnectingHint, which names Fluxer (tyne-chat/tyne#1492). Keep the name Tyne as is."
+    },
+    "voicePanelReasonNoReplyTyne": "Tyne didn't reply to the join in time.",
+    "@voicePanelReasonNoReplyTyne": {
+        "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most. Replaces upstream's voicePanelReasonNoReply, which names Fluxer (tyne-chat/tyne#1492). Keep the name Tyne as is."
+    },
+    "voicePanelReasonTransportTyne": "Tyne couldn't reach the voice server.",
+    "@voicePanelReasonTransportTyne": {
+        "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most. Replaces upstream's voicePanelReasonTransport, which names Fluxer (tyne-chat/tyne#1492). Keep the name Tyne as is."
+    },
+    "voiceDetailsAdviceRefusedTyne": "The channel may be full, or it may need a newer version of Tyne.",
+    "@voiceDetailsAdviceRefusedTyne": {
+        "description": "Advice in the voice connection details after a call failed. Tells the person what to do next. Replaces upstream's voiceDetailsAdviceRefused, which names Fluxer (tyne-chat/tyne#1492). Keep the name Tyne as is."
     }
 }

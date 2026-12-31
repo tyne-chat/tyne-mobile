@@ -2719,6 +2719,30 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'Tyne is reconnecting. Wait until you\'re back online, then try again.'**
   String get voiceErrorGatewayReconnectingTyne;
+
+  /// Explains the headline of the voice connection details while a call reconnects. Replaces upstream's voiceDetailsReconnectingHint, which names Fluxer (tyne-chat/tyne#1492). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped for a moment. Tyne is getting you back in.'**
+  String get voiceDetailsReconnectingHintTyne;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most. Replaces upstream's voicePanelReasonNoReply, which names Fluxer (tyne-chat/tyne#1492). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne didn\'t reply to the join in time.'**
+  String get voicePanelReasonNoReplyTyne;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most. Replaces upstream's voicePanelReasonTransport, which names Fluxer (tyne-chat/tyne#1492). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne couldn\'t reach the voice server.'**
+  String get voicePanelReasonTransportTyne;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next. Replaces upstream's voiceDetailsAdviceRefused, which names Fluxer (tyne-chat/tyne#1492). Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'The channel may be full, or it may need a newer version of Tyne.'**
+  String get voiceDetailsAdviceRefusedTyne;
 }
 
 class _ForkLocalizationsDelegate

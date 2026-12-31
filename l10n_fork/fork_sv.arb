@@ -422,5 +422,9 @@
     "personaDraftRestored": "Osparade ändringar har återställts ({time}).",
     "personaDraftRestoredWithoutPictures": "Osparade ändringar har återställts ({time}), utan de nya bilderna.",
     "accountsSettingDescriptionTyne": "Var inloggad på flera konton samtidigt, på Tyne och på andra instanser, med ett kontofält, en kontoväxlare och en gemensam inkorg för alla.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne återansluter. Försök igen när du är online igen."
+    "voiceErrorGatewayReconnectingTyne": "Tyne återansluter. Försök igen när du är online igen.",
+    "voiceDetailsReconnectingHintTyne": "Anslutningen bröts ett ögonblick. Tyne ansluter dig igen.",
+    "voicePanelReasonNoReplyTyne": "Tyne svarade inte i tid när du skulle gå med.",
+    "voicePanelReasonTransportTyne": "Tyne kunde inte nå röstservern.",
+    "voiceDetailsAdviceRefusedTyne": "Kanalen kan vara full eller kräva en nyare version av Tyne."
 }

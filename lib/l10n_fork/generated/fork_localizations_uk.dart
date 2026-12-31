@@ -1668,4 +1668,20 @@ class ForkLocalizationsUk extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne підключається знову. Спробуйте ще раз, щойно з\'явиться мережа.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'З\'єднання на мить перервалося. Tyne повертає вас назад.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne вчасно не відповів на запит приєднання.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne не вдалося зв\'язатися з голосовим сервером.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Можливо, канал заповнений або потребує новішої версії Tyne.';
 }

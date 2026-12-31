@@ -422,5 +422,9 @@
     "personaDraftRestored": "Ungespeicherte Änderungen wiederhergestellt ({time}).",
     "personaDraftRestoredWithoutPictures": "Ungespeicherte Änderungen wiederhergestellt ({time}), ohne die neuen Bilder.",
     "accountsSettingDescriptionTyne": "Bleib mit mehreren Accounts gleichzeitig angemeldet, auf Tyne und auf anderen Instanzen, mit einer Account-Leiste, einem Account-Umschalter und einem gemeinsamen Posteingang für alle.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne verbindet sich gerade wieder. Versuch es noch einmal, sobald du wieder online bist."
+    "voiceErrorGatewayReconnectingTyne": "Tyne verbindet sich gerade wieder. Versuch es noch einmal, sobald du wieder online bist.",
+    "voiceDetailsReconnectingHintTyne": "Die Verbindung war kurz weg. Tyne bringt dich wieder rein.",
+    "voicePanelReasonNoReplyTyne": "Tyne hat nicht rechtzeitig auf den Beitritt geantwortet.",
+    "voicePanelReasonTransportTyne": "Tyne konnte den Sprachserver nicht erreichen.",
+    "voiceDetailsAdviceRefusedTyne": "Der Kanal ist vielleicht voll oder braucht eine neuere Version von Tyne."
 }

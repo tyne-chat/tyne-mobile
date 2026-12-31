@@ -1574,4 +1574,18 @@ class ForkLocalizationsKo extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne이 다시 연결하고 있습니다. 다시 온라인이 되면 다시 시도해 주세요.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      '연결이 잠시 끊겼습니다. Tyne이 다시 연결하고 있습니다.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne => 'Tyne이 참여 요청에 제때 응답하지 않았습니다.';
+
+  @override
+  String get voicePanelReasonTransportTyne => 'Tyne이 음성 서버에 연결하지 못했습니다.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      '채널이 가득 찼거나 더 최신 버전의 Tyne이 필요할 수 있습니다.';
 }

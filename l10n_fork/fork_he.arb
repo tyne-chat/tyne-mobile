@@ -422,5 +422,9 @@
     "personaDraftRestored": "השינויים שלא נשמרו שוחזרו ({time}).",
     "personaDraftRestoredWithoutPictures": "השינויים שלא נשמרו שוחזרו ({time}), בלי התמונות החדשות.",
     "accountsSettingDescriptionTyne": "הישארו מחוברים לכמה חשבונות בו־זמנית, ב־Tyne ובמופעים אחרים, עם סרגל חשבונות, מעבר מהיר בין חשבונות ותיבת דואר נכנס אחת לכולם.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne מתחברת מחדש. אפשר לנסות שוב כשהחיבור יחזור."
+    "voiceErrorGatewayReconnectingTyne": "Tyne מתחברת מחדש. אפשר לנסות שוב כשהחיבור יחזור.",
+    "voiceDetailsReconnectingHintTyne": "החיבור נותק לרגע. Tyne מחזירה אותך לשיחה.",
+    "voicePanelReasonNoReplyTyne": "Tyne לא הגיבה בזמן לבקשת ההצטרפות.",
+    "voicePanelReasonTransportTyne": "Tyne לא הצליחה להתחבר לשרת הקול.",
+    "voiceDetailsAdviceRefusedTyne": "ייתכן שהערוץ מלא, או שנדרשת בו גרסה חדשה יותר של Tyne."
 }

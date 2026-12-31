@@ -1617,6 +1617,22 @@ class ForkLocalizationsEn extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne is reconnecting. Wait until you\'re back online, then try again.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'The connection dropped for a moment. Tyne is getting you back in.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne didn\'t reply to the join in time.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne couldn\'t reach the voice server.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'The channel may be full, or it may need a newer version of Tyne.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3232,6 +3248,22 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne is reconnecting. Wait until you\'re back online, then try again.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'The connection dropped for a moment. Tyne is getting you back in.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne didn\'t reply to the join in time.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne couldn\'t reach the voice server.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'The channel may be full, or it may need a newer version of Tyne.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4847,4 +4879,20 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne is reconnecting. Wait until you\'re back online, then try again.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'The connection dropped for a moment. Tyne is getting you back in.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne didn\'t reply to the join in time.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne couldn\'t reach the voice server.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'The channel may be full, or it may need a newer version of Tyne.';
 }

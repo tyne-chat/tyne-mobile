@@ -1598,4 +1598,20 @@ class ForkLocalizationsTh extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne กำลังเชื่อมต่อใหม่ ลองอีกครั้งเมื่อคุณกลับมาออนไลน์';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'การเชื่อมต่อหลุดไปชั่วครู่ Tyne กำลังพาคุณกลับเข้าไป';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne ไม่ตอบรับคำขอเข้าร่วมภายในเวลาที่กำหนด';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์เสียงได้';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'ช่องอาจเต็ม หรืออาจต้องใช้ Tyne เวอร์ชันที่ใหม่กว่า';
 }

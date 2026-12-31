@@ -1628,4 +1628,20 @@ class ForkLocalizationsBn extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne আবার সংযোগ করছে। আবার অনলাইনে এলে আবার চেষ্টা করুন।';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'এক মুহূর্তের জন্য সংযোগ বিচ্ছিন্ন হয়েছিল। Tyne আপনাকে আবার যুক্ত করছে।';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne সময়মতো যোগ দেওয়ার অনুরোধে সাড়া দেয়নি।';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne ভয়েস সার্ভারের সঙ্গে সংযোগ করতে পারেনি।';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'চ্যানেলটি হয়তো পূর্ণ, অথবা এর জন্য Tyne-এর আরও নতুন ভার্সন লাগতে পারে।';
 }

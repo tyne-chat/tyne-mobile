@@ -1663,4 +1663,20 @@ class ForkLocalizationsCa extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne s\'està tornant a connectar. Torna-ho a provar quan tornis a estar en línia.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'La connexió s\'ha tallat un moment. Tyne t\'hi està tornant a connectar.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne no ha respost a temps a la sol·licitud per unir-t\'hi.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne no ha pogut connectar amb el servidor de veu.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Potser el canal és ple o necessita una versió més nova de Tyne.';
 }

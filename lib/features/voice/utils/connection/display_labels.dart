@@ -6,6 +6,10 @@ import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:intl/intl.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 String connectionPanelStatus(
   FluxerLocalizations l10n,
   ConnectionDisplay display,
@@ -44,7 +48,7 @@ String connectionHint(FluxerLocalizations l10n, ConnectionDisplay display) {
   return switch (display.status) {
     ConnectionStatus.connecting => l10n.voiceDetailsConnectingHint,
     ConnectionStatus.securing => l10n.voiceDetailsSecuringHint,
-    ConnectionStatus.reconnecting => l10n.voiceDetailsReconnectingHint,
+    ConnectionStatus.reconnecting => l10n.fork.voiceDetailsReconnectingHintTyne,
     ConnectionStatus.failed => connectFailureReason(l10n, display.failure),
     ConnectionStatus.connected when quality == null =>
       l10n.voiceDetailsMeasuringHint,
@@ -90,13 +94,14 @@ String connectFailureReason(
   VoiceConnectFailure? failure,
 ) => switch (failure) {
   VoiceConnectFailure.connectTimeout => l10n.voicePanelReasonTimeout,
-  VoiceConnectFailure.gatewayTimeout => l10n.voicePanelReasonNoReply,
+  VoiceConnectFailure.gatewayTimeout => l10n.fork.voicePanelReasonNoReplyTyne,
   VoiceConnectFailure.refused => l10n.voicePanelReasonRefused,
   VoiceConnectFailure.mediaUnreachable => l10n.voicePanelReasonNoRoute,
   VoiceConnectFailure.engineUnavailable => l10n.voicePanelReasonUnavailable,
   VoiceConnectFailure.transportLost => l10n.voicePanelReasonLost,
   VoiceConnectFailure.engine => l10n.voicePanelReasonEngine,
-  VoiceConnectFailure.transport || null => l10n.voicePanelReasonTransport,
+  VoiceConnectFailure.transport ||
+  null => l10n.fork.voicePanelReasonTransportTyne,
 };
 
 String connectFailureAdvice(
@@ -104,7 +109,7 @@ String connectFailureAdvice(
   VoiceConnectFailure? failure,
 ) => switch (failure) {
   VoiceConnectFailure.connectTimeout => l10n.voiceDetailsAdviceTimeout,
-  VoiceConnectFailure.refused => l10n.voiceDetailsAdviceRefused,
+  VoiceConnectFailure.refused => l10n.fork.voiceDetailsAdviceRefusedTyne,
   VoiceConnectFailure.mediaUnreachable => l10n.voiceDetailsAdviceNoRoute,
   VoiceConnectFailure.engineUnavailable => l10n.voiceDetailsAdviceUnavailable,
   VoiceConnectFailure.transportLost => l10n.voiceDetailsAdviceLost,

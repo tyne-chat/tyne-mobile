@@ -422,5 +422,9 @@
     "personaDraftRestored": "Незбережені зміни відновлено ({time}).",
     "personaDraftRestoredWithoutPictures": "Незбережені зміни відновлено ({time}), без нових зображень.",
     "accountsSettingDescriptionTyne": "Залишайтеся в кількох облікових записах одночасно, у Tyne та на інших екземплярах, з панеллю облікових записів, їх перемикачем і спільними вхідними для всіх.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne підключається знову. Спробуйте ще раз, щойно з'явиться мережа."
+    "voiceErrorGatewayReconnectingTyne": "Tyne підключається знову. Спробуйте ще раз, щойно з'явиться мережа.",
+    "voiceDetailsReconnectingHintTyne": "З'єднання на мить перервалося. Tyne повертає вас назад.",
+    "voicePanelReasonNoReplyTyne": "Tyne вчасно не відповів на запит приєднання.",
+    "voicePanelReasonTransportTyne": "Tyne не вдалося зв'язатися з голосовим сервером.",
+    "voiceDetailsAdviceRefusedTyne": "Можливо, канал заповнений або потребує новішої версії Tyne."
 }

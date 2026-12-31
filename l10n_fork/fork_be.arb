@@ -422,5 +422,9 @@
     "personaDraftRestored": "Незахаваныя змены адноўлены ({time}).",
     "personaDraftRestoredWithoutPictures": "Незахаваныя змены адноўлены ({time}), без новых выяў.",
     "accountsSettingDescriptionTyne": "Заставайцеся ў некалькіх уліковых запісах адначасова, у Tyne і на іншых серверах, з панэллю ўліковых запісаў, іх пераключальнікам і адной скрыняй уваходных для ўсіх.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne падключаецца зноў. Паспрабуйце яшчэ раз, калі з’явіцца сетка."
+    "voiceErrorGatewayReconnectingTyne": "Tyne падключаецца зноў. Паспрабуйце яшчэ раз, калі з’явіцца сетка.",
+    "voiceDetailsReconnectingHintTyne": "Сувязь на момант прапала. Tyne вяртае вас назад.",
+    "voicePanelReasonNoReplyTyne": "Tyne своечасова не адказаў на запыт далучэння.",
+    "voicePanelReasonTransportTyne": "Tyne не ўдалося звязацца з галасавым серверам.",
+    "voiceDetailsAdviceRefusedTyne": "Магчыма, канал запоўнены або патрабуе навейшай версіі Tyne."
 }

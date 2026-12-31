@@ -1641,6 +1641,22 @@ class ForkLocalizationsEs extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne se está volviendo a conectar. Inténtalo de nuevo cuando vuelvas a estar en línea.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'La conexión se ha cortado un momento. Tyne te está volviendo a conectar.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne no ha respondido a tiempo a la solicitud para unirte.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne no ha podido conectar con el servidor de voz.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Puede que el canal esté lleno o que necesite una versión más reciente de Tyne.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3279,4 +3295,20 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne se está volviendo a conectar. Inténtalo de nuevo cuando vuelvas a estar en línea.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'La conexión se cortó por un momento. Tyne te está volviendo a conectar.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne no respondió a tiempo a la solicitud para unirte.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne no pudo conectarse al servidor de voz.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Es posible que el canal esté lleno o que necesite una versión más reciente de Tyne.';
 }

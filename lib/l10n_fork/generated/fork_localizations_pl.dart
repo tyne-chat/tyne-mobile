@@ -1663,4 +1663,20 @@ class ForkLocalizationsPl extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne łączy się ponownie. Spróbuj jeszcze raz, gdy wrócisz do sieci.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Połączenie na chwilę się zerwało. Tyne łączy cię z powrotem.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne nie odpowiedział na czas na prośbę o dołączenie.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne nie mógł połączyć się z serwerem głosowym.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Kanał może być pełny albo wymagać nowszej wersji Tyne.';
 }

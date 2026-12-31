@@ -1644,6 +1644,22 @@ class ForkLocalizationsPt extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'O Tyne está se reconectando. Tente de novo quando você voltar a ficar online.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'A ligação caiu por um momento. O Tyne está a voltar a ligar-te.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'O Tyne não respondeu a tempo ao pedido para entrares.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'O Tyne não conseguiu contactar o servidor de voz.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'O canal pode estar cheio ou precisar de uma versão mais recente do Tyne.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3286,4 +3302,20 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'O Tyne está se reconectando. Tente de novo quando você voltar a ficar online.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'A conexão caiu por um momento. O Tyne está reconectando você.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'O Tyne não respondeu a tempo ao pedido para entrar.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'O Tyne não conseguiu acessar o servidor de voz.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'O canal pode estar cheio ou precisar de uma versão mais nova do Tyne.';
 }

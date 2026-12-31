@@ -422,5 +422,9 @@
     "personaDraftRestored": "Modifications non enregistrées restaurées ({time}).",
     "personaDraftRestoredWithoutPictures": "Modifications non enregistrées restaurées ({time}), sans les nouvelles images.",
     "accountsSettingDescriptionTyne": "Gardez plusieurs comptes connectés à la fois, sur Tyne et sur d'autres instances, avec une barre des comptes, un sélecteur de compte et une seule boîte de réception pour tous.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne se reconnecte. Réessayez dès que vous serez de nouveau en ligne."
+    "voiceErrorGatewayReconnectingTyne": "Tyne se reconnecte. Réessayez dès que vous serez de nouveau en ligne.",
+    "voiceDetailsReconnectingHintTyne": "La connexion a été coupée un instant. Tyne vous reconnecte.",
+    "voicePanelReasonNoReplyTyne": "Tyne n'a pas répondu à temps à la demande de connexion.",
+    "voicePanelReasonTransportTyne": "Tyne n'a pas pu joindre le serveur vocal.",
+    "voiceDetailsAdviceRefusedTyne": "Le salon est peut-être plein, ou il nécessite une version plus récente de Tyne."
 }

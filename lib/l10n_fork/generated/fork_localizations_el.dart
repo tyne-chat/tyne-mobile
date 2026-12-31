@@ -1647,4 +1647,20 @@ class ForkLocalizationsEl extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Το Tyne συνδέεται ξανά. Δοκιμάστε πάλι μόλις επανέλθει η σύνδεσή σας.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Η σύνδεση διακόπηκε για λίγο. Το Tyne σας συνδέει ξανά.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Το Tyne δεν απάντησε έγκαιρα στο αίτημα συμμετοχής.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Το Tyne δεν μπόρεσε να συνδεθεί με τον διακομιστή φωνής.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Το κανάλι μπορεί να είναι γεμάτο ή να χρειάζεται νεότερη έκδοση του Tyne.';
 }

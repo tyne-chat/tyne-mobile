@@ -1678,4 +1678,20 @@ class ForkLocalizationsAr extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'يعيد Tyne الاتصال الآن. حاول مرة أخرى عند عودتك إلى الإنترنت.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'انقطع الاتصال للحظة. يعيدك Tyne إلى المكالمة الآن.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'لم يستجب Tyne لطلب الانضمام في الوقت المناسب.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'تعذّر على Tyne الوصول إلى خادم الصوت.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'قد تكون القناة ممتلئة، أو قد تتطلب إصدارًا أحدث من Tyne.';
 }

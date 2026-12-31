@@ -23,6 +23,10 @@ import '../../../../helpers/open_test_database.dart';
 import '../../../../helpers/pump_fluxer_app.dart';
 import '../../../../helpers/test_l10n.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
+
 const String _code = '12345 67890 11111 22222 33333 44444';
 
 Widget _fullSize(Widget child) => Builder(
@@ -129,7 +133,11 @@ void main() {
       failure: VoiceConnectFailure.refused,
     );
     await pump(tester, display: failed, privacy: null);
-    expect(find.text(testL10n.voiceDetailsAdviceRefused), findsOneWidget);
+    // Fork: the app is called Tyne here (tyne-chat/tyne#1492).
+    expect(
+      find.text(testL10n.fork.voiceDetailsAdviceRefusedTyne),
+      findsOneWidget,
+    );
     expect(find.text(testL10n.voiceDiagnosticsCopy), findsOneWidget);
     expect(find.text(testL10n.voiceConnectionPingLabel), findsNothing);
     await pump(

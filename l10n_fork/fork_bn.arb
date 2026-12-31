@@ -422,5 +422,9 @@
     "personaDraftRestored": "সেভ না করা পরিবর্তনগুলো ফিরিয়ে আনা হয়েছে ({time})।",
     "personaDraftRestoredWithoutPictures": "সেভ না করা পরিবর্তনগুলো ফিরিয়ে আনা হয়েছে ({time}), নতুন ছবিগুলো ছাড়া।",
     "accountsSettingDescriptionTyne": "Tyne ও অন্যান্য ইনস্ট্যান্সে একসঙ্গে একাধিক অ্যাকাউন্টে সাইন ইন থাকুন, সঙ্গে অ্যাকাউন্ট বার, অ্যাকাউন্ট বদলানোর সুবিধা আর সবগুলোর জন্য একটিই ইনবক্স।",
-    "voiceErrorGatewayReconnectingTyne": "Tyne আবার সংযোগ করছে। আবার অনলাইনে এলে আবার চেষ্টা করুন।"
+    "voiceErrorGatewayReconnectingTyne": "Tyne আবার সংযোগ করছে। আবার অনলাইনে এলে আবার চেষ্টা করুন।",
+    "voiceDetailsReconnectingHintTyne": "এক মুহূর্তের জন্য সংযোগ বিচ্ছিন্ন হয়েছিল। Tyne আপনাকে আবার যুক্ত করছে।",
+    "voicePanelReasonNoReplyTyne": "Tyne সময়মতো যোগ দেওয়ার অনুরোধে সাড়া দেয়নি।",
+    "voicePanelReasonTransportTyne": "Tyne ভয়েস সার্ভারের সঙ্গে সংযোগ করতে পারেনি।",
+    "voiceDetailsAdviceRefusedTyne": "চ্যানেলটি হয়তো পূর্ণ, অথবা এর জন্য Tyne-এর আরও নতুন ভার্সন লাগতে পারে।"
 }

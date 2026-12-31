@@ -1636,4 +1636,20 @@ class ForkLocalizationsHu extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'A Tyne éppen újracsatlakozik. Próbáld újra, amint újra online leszel.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'A kapcsolat egy pillanatra megszakadt. A Tyne épp visszacsatlakoztat.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'A Tyne nem válaszolt időben a csatlakozási kérésre.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'A Tyne nem érte el a hangszervert.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Lehet, hogy a csatorna megtelt, vagy a Tyne újabb verziójára van szükség hozzá.';
 }

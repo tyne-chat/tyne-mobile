@@ -422,5 +422,9 @@
     "personaDraftRestored": "Neuložené zmeny boli obnovené ({time}).",
     "personaDraftRestoredWithoutPictures": "Neuložené zmeny boli obnovené ({time}), bez nových obrázkov.",
     "accountsSettingDescriptionTyne": "Zostaňte prihlásení do viacerých účtov naraz, na Tyne aj na iných inštanciách, s lištou účtov, prepínačom účtov a jednou spoločnou schránkou pre všetky.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne sa znova pripája. Skúste to znova, keď budete opäť online."
+    "voiceErrorGatewayReconnectingTyne": "Tyne sa znova pripája. Skúste to znova, keď budete opäť online.",
+    "voiceDetailsReconnectingHintTyne": "Spojenie na chvíľu vypadlo. Tyne vás pripája späť.",
+    "voicePanelReasonNoReplyTyne": "Tyne včas neodpovedal na žiadosť o pripojenie.",
+    "voicePanelReasonTransportTyne": "Tyne sa nepodarilo spojiť s hlasovým serverom.",
+    "voiceDetailsAdviceRefusedTyne": "Kanál môže byť plný alebo vyžaduje novšiu verziu Tyne."
 }

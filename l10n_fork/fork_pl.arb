@@ -422,5 +422,9 @@
     "personaDraftRestored": "Przywrócono niezapisane zmiany ({time}).",
     "personaDraftRestoredWithoutPictures": "Przywrócono niezapisane zmiany ({time}), bez nowych obrazów.",
     "accountsSettingDescriptionTyne": "Korzystaj z kilku zalogowanych kont jednocześnie, w Tyne i na innych instancjach, z paskiem kont, przełącznikiem kont i jedną skrzynką odbiorczą dla wszystkich.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne łączy się ponownie. Spróbuj jeszcze raz, gdy wrócisz do sieci."
+    "voiceErrorGatewayReconnectingTyne": "Tyne łączy się ponownie. Spróbuj jeszcze raz, gdy wrócisz do sieci.",
+    "voiceDetailsReconnectingHintTyne": "Połączenie na chwilę się zerwało. Tyne łączy cię z powrotem.",
+    "voicePanelReasonNoReplyTyne": "Tyne nie odpowiedział na czas na prośbę o dołączenie.",
+    "voicePanelReasonTransportTyne": "Tyne nie mógł połączyć się z serwerem głosowym.",
+    "voiceDetailsAdviceRefusedTyne": "Kanał może być pełny albo wymagać nowszej wersji Tyne."
 }

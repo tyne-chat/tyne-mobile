@@ -1646,4 +1646,20 @@ class ForkLocalizationsLv extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne atjauno savienojumu. Mēģiniet vēlreiz, kad atkal būsiet tiešsaistē.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Savienojums uz brīdi pārtrūka. Tyne jūs atkal pievieno.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne laikus neatbildēja uz pievienošanās pieprasījumu.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne neizdevās sasniegt balss serveri.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Kanāls var būt pilns, vai arī tam ir vajadzīga jaunāka Tyne versija.';
 }
