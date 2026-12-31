@@ -423,5 +423,9 @@
     "personaDraftRestored": "ante pi awen ala li kama sin ({time}).",
     "personaDraftRestoredWithoutPictures": "ante pi awen ala li kama sin ({time}). sitelen sin li kama ala sin.",
     "accountsSettingDescriptionTyne": "o awen lon sijelo mute lon tenpo sama, lon ilo Tyne en lon ma ilo ante. linja pi sijelo mute li lon. sina ken ante e sijelo. toki pi sijelo ale li lon poki wan.",
-    "voiceErrorGatewayReconnectingTyne": "ilo Tyne li kama linluwi sin. sina lon linluwi la o alasa sin."
+    "voiceErrorGatewayReconnectingTyne": "ilo Tyne li kama linluwi sin. sina lon linluwi la o alasa sin.",
+    "voiceDetailsReconnectingHintTyne": "linluwi li pakala lon tenpo lili. ilo Tyne li pana sin e sina lon toki.",
+    "voicePanelReasonNoReplyTyne": "ilo Tyne li toki ala lon tenpo pona.",
+    "voicePanelReasonTransportTyne": "ilo Tyne li ken ala toki tawa ilo kalama.",
+    "voiceDetailsAdviceRefusedTyne": "ken la jan li mute ike lon tomo toki ni. ken la ona li wile e ilo Tyne sin."
 }

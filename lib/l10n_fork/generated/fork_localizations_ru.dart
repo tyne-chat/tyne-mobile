@@ -1668,4 +1668,20 @@ class ForkLocalizationsRu extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne переподключается. Попробуйте ещё раз, когда вы снова будете в сети.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Соединение ненадолго прервалось. Tyne возвращает вас обратно.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne вовремя не ответил на запрос о подключении.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne не удалось связаться с голосовым сервером.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Возможно, канал заполнен или требует более новой версии Tyne.';
 }

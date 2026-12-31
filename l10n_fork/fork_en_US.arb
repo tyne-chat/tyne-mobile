@@ -422,5 +422,9 @@
     "personaDraftRestored": "Restored unsaved changes ({time}).",
     "personaDraftRestoredWithoutPictures": "Restored unsaved changes ({time}), without the new pictures.",
     "accountsSettingDescriptionTyne": "Keep several accounts signed in at once, on Tyne and on other instances, with an account bar, an account switcher and one inbox for all of them.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne is reconnecting. Wait until you're back online, then try again."
+    "voiceErrorGatewayReconnectingTyne": "Tyne is reconnecting. Wait until you're back online, then try again.",
+    "voiceDetailsReconnectingHintTyne": "The connection dropped for a moment. Tyne is getting you back in.",
+    "voicePanelReasonNoReplyTyne": "Tyne didn't reply to the join in time.",
+    "voicePanelReasonTransportTyne": "Tyne couldn't reach the voice server.",
+    "voiceDetailsAdviceRefusedTyne": "The channel may be full, or it may need a newer version of Tyne."
 }

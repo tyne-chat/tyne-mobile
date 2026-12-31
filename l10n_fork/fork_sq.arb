@@ -422,5 +422,9 @@
     "personaDraftRestored": "Ndryshimet e paruajtura u rikthyen ({time}).",
     "personaDraftRestoredWithoutPictures": "Ndryshimet e paruajtura u rikthyen ({time}), pa fotot e reja.",
     "accountsSettingDescriptionTyne": "Mbaj disa llogari të hapura njëherësh, në Tyne dhe në instanca të tjera, me një shirit llogarish, një ndërrues llogarish dhe një kuti hyrëse të vetme për të gjitha.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne po rilidhet. Provo përsëri kur të jesh sërish në linjë."
+    "voiceErrorGatewayReconnectingTyne": "Tyne po rilidhet. Provo përsëri kur të jesh sërish në linjë.",
+    "voiceDetailsReconnectingHintTyne": "Lidhja u shkëput për një çast. Tyne po të rilidh.",
+    "voicePanelReasonNoReplyTyne": "Tyne nuk iu përgjigj me kohë kërkesës për t'u bashkuar.",
+    "voicePanelReasonTransportTyne": "Tyne nuk arriti të lidhej me serverin e zërit.",
+    "voiceDetailsAdviceRefusedTyne": "Kanali mund të jetë plot ose mund të kërkojë një version më të ri të Tyne."
 }

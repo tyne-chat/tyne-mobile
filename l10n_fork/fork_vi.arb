@@ -422,5 +422,9 @@
     "personaDraftRestored": "Đã khôi phục các thay đổi chưa lưu ({time}).",
     "personaDraftRestoredWithoutPictures": "Đã khôi phục các thay đổi chưa lưu ({time}), trừ các ảnh mới.",
     "accountsSettingDescriptionTyne": "Giữ đăng nhập nhiều tài khoản cùng lúc, trên Tyne và trên các máy chủ khác, với thanh tài khoản, trình chuyển tài khoản và một hộp thư đến chung cho tất cả.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne đang kết nối lại. Hãy thử lại khi bạn có mạng trở lại."
+    "voiceErrorGatewayReconnectingTyne": "Tyne đang kết nối lại. Hãy thử lại khi bạn có mạng trở lại.",
+    "voiceDetailsReconnectingHintTyne": "Kết nối bị gián đoạn trong giây lát. Tyne đang đưa bạn trở lại.",
+    "voicePanelReasonNoReplyTyne": "Tyne không phản hồi kịp yêu cầu tham gia.",
+    "voicePanelReasonTransportTyne": "Tyne không thể kết nối tới máy chủ thoại.",
+    "voiceDetailsAdviceRefusedTyne": "Kênh có thể đã đầy hoặc cần phiên bản Tyne mới hơn."
 }

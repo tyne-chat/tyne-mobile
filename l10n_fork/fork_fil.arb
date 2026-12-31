@@ -422,5 +422,9 @@
     "personaDraftRestored": "Naibalik ang mga hindi na-save na pagbabago ({time}).",
     "personaDraftRestoredWithoutPictures": "Naibalik ang mga hindi na-save na pagbabago ({time}), maliban sa mga bagong larawan.",
     "accountsSettingDescriptionTyne": "Manatiling naka-sign in sa maraming account nang sabay, sa Tyne at sa ibang mga instance, na may account bar, pampalit ng account, at iisang inbox para sa lahat ng ito.",
-    "voiceErrorGatewayReconnectingTyne": "Kumokonekta muli ang Tyne. Subukan ulit kapag online ka na."
+    "voiceErrorGatewayReconnectingTyne": "Kumokonekta muli ang Tyne. Subukan ulit kapag online ka na.",
+    "voiceDetailsReconnectingHintTyne": "Saglit na naputol ang koneksyon. Ibinabalik ka na ng Tyne.",
+    "voicePanelReasonNoReplyTyne": "Hindi agad sumagot ang Tyne sa pagsali mo.",
+    "voicePanelReasonTransportTyne": "Hindi maabot ng Tyne ang voice server.",
+    "voiceDetailsAdviceRefusedTyne": "Baka puno na ang channel, o kailangan nito ng mas bagong bersyon ng Tyne."
 }

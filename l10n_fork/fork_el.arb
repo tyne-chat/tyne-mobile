@@ -422,5 +422,9 @@
     "personaDraftRestored": "Οι μη αποθηκευμένες αλλαγές επανήλθαν ({time}).",
     "personaDraftRestoredWithoutPictures": "Οι μη αποθηκευμένες αλλαγές επανήλθαν ({time}), χωρίς τις νέες εικόνες.",
     "accountsSettingDescriptionTyne": "Μείνετε συνδεδεμένοι σε πολλούς λογαριασμούς ταυτόχρονα, στο Tyne και σε άλλες παρουσίες, με γραμμή λογαριασμών, εναλλαγή λογαριασμών και κοινά εισερχόμενα για όλους.",
-    "voiceErrorGatewayReconnectingTyne": "Το Tyne συνδέεται ξανά. Δοκιμάστε πάλι μόλις επανέλθει η σύνδεσή σας."
+    "voiceErrorGatewayReconnectingTyne": "Το Tyne συνδέεται ξανά. Δοκιμάστε πάλι μόλις επανέλθει η σύνδεσή σας.",
+    "voiceDetailsReconnectingHintTyne": "Η σύνδεση διακόπηκε για λίγο. Το Tyne σας συνδέει ξανά.",
+    "voicePanelReasonNoReplyTyne": "Το Tyne δεν απάντησε έγκαιρα στο αίτημα συμμετοχής.",
+    "voicePanelReasonTransportTyne": "Το Tyne δεν μπόρεσε να συνδεθεί με τον διακομιστή φωνής.",
+    "voiceDetailsAdviceRefusedTyne": "Το κανάλι μπορεί να είναι γεμάτο ή να χρειάζεται νεότερη έκδοση του Tyne."
 }

@@ -422,5 +422,9 @@
     "personaDraftRestored": "S'han recuperat els canvis sense desar ({time}).",
     "personaDraftRestoredWithoutPictures": "S'han recuperat els canvis sense desar ({time}), sense les imatges noves.",
     "accountsSettingDescriptionTyne": "Mantén la sessió iniciada en diversos comptes alhora, a Tyne i en altres instàncies, amb una barra de comptes, un selector de comptes i una sola safata d'entrada per a tots.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne s'està tornant a connectar. Torna-ho a provar quan tornis a estar en línia."
+    "voiceErrorGatewayReconnectingTyne": "Tyne s'està tornant a connectar. Torna-ho a provar quan tornis a estar en línia.",
+    "voiceDetailsReconnectingHintTyne": "La connexió s'ha tallat un moment. Tyne t'hi està tornant a connectar.",
+    "voicePanelReasonNoReplyTyne": "Tyne no ha respost a temps a la sol·licitud per unir-t'hi.",
+    "voicePanelReasonTransportTyne": "Tyne no ha pogut connectar amb el servidor de veu.",
+    "voiceDetailsAdviceRefusedTyne": "Potser el canal és ple o necessita una versió més nova de Tyne."
 }

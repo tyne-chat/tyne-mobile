@@ -1632,4 +1632,20 @@ class ForkLocalizationsNl extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne maakt opnieuw verbinding. Probeer het nog eens zodra je weer online bent.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'De verbinding viel even weg. Tyne haalt je weer terug.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne reageerde niet op tijd op je verzoek om mee te doen.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne kon de spraakserver niet bereiken.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Het kanaal is misschien vol, of er is een nieuwere versie van Tyne nodig.';
 }

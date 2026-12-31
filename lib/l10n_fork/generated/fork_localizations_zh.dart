@@ -1556,6 +1556,18 @@ class ForkLocalizationsZh extends ForkLocalizations {
 
   @override
   String get voiceErrorGatewayReconnectingTyne => 'Tyne 正在重新连接。恢复联网后请重试。';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne => '连接短暂中断。Tyne 正在让你重新加入。';
+
+  @override
+  String get voicePanelReasonNoReplyTyne => 'Tyne 未能及时响应加入请求。';
+
+  @override
+  String get voicePanelReasonTransportTyne => 'Tyne 无法连接到语音服务器。';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne => '频道可能已满，或者需要较新版本的 Tyne。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3112,4 +3124,16 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
 
   @override
   String get voiceErrorGatewayReconnectingTyne => 'Tyne 正在重新連線。恢復連線後請再試一次。';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne => '連線短暫中斷。Tyne 正在讓你重新加入。';
+
+  @override
+  String get voicePanelReasonNoReplyTyne => 'Tyne 未能及時回應加入請求。';
+
+  @override
+  String get voicePanelReasonTransportTyne => 'Tyne 無法連線到語音伺服器。';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne => '頻道可能已滿，或需要較新版本的 Tyne。';
 }

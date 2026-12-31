@@ -1645,4 +1645,20 @@ class ForkLocalizationsHr extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne se ponovno povezuje. Pokušajte ponovno kada se vratite na mrežu.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Veza se nakratko prekinula. Tyne vas vraća natrag.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne nije na vrijeme odgovorio na zahtjev za pridruživanje.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne se nije uspio povezati s glasovnim poslužiteljem.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Kanal je možda pun ili zahtijeva noviju verziju aplikacije Tyne.';
 }

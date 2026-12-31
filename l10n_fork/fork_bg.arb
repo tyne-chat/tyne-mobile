@@ -422,5 +422,9 @@
     "personaDraftRestored": "Незапазените промени са възстановени ({time}).",
     "personaDraftRestoredWithoutPictures": "Незапазените промени са възстановени ({time}), без новите снимки.",
     "accountsSettingDescriptionTyne": "Използвай няколко акаунта едновременно, в Tyne и в други инстанции, с лента с акаунти, превключвател на акаунти и една обща входяща кутия за всички.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne се свързва отново. Опитай пак, когато връзката се възстанови."
+    "voiceErrorGatewayReconnectingTyne": "Tyne се свързва отново. Опитай пак, когато връзката се възстанови.",
+    "voiceDetailsReconnectingHintTyne": "Връзката прекъсна за момент. Tyne те връща обратно.",
+    "voicePanelReasonNoReplyTyne": "Tyne не отговори навреме на заявката за включване.",
+    "voicePanelReasonTransportTyne": "Tyne не успя да се свърже с гласовия сървър.",
+    "voiceDetailsAdviceRefusedTyne": "Каналът може да е пълен или да изисква по-нова версия на Tyne."
 }

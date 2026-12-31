@@ -1633,4 +1633,20 @@ class ForkLocalizationsFi extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne yhdistää uudelleen. Yritä uudelleen, kun olet taas verkossa.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Yhteys katkesi hetkeksi. Tyne yhdistää sinut takaisin.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne ei vastannut liittymispyyntöön ajoissa.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne ei saanut yhteyttä äänipalvelimeen.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Kanava voi olla täynnä, tai se voi vaatia uudemman Tyne-version.';
 }

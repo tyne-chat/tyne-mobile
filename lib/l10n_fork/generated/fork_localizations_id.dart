@@ -1611,4 +1611,20 @@ class ForkLocalizationsId extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne sedang terhubung kembali. Coba lagi saat kamu sudah online.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Koneksi sempat terputus sesaat. Tyne sedang menghubungkanmu kembali.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne tidak membalas permintaan bergabung tepat waktu.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne tidak dapat menjangkau server suara.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Saluran mungkin penuh, atau mungkin memerlukan versi Tyne yang lebih baru.';
 }

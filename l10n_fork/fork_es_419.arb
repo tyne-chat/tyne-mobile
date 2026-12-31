@@ -422,5 +422,9 @@
     "personaDraftRestored": "Se recuperaron los cambios sin guardar ({time}).",
     "personaDraftRestoredWithoutPictures": "Se recuperaron los cambios sin guardar ({time}), sin las imágenes nuevas.",
     "accountsSettingDescriptionTyne": "Mantén varias cuentas con la sesión iniciada al mismo tiempo, en Tyne y en otras instancias, con una barra de cuentas, un selector de cuentas y una sola bandeja de entrada para todas.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne se está volviendo a conectar. Inténtalo de nuevo cuando vuelvas a estar en línea."
+    "voiceErrorGatewayReconnectingTyne": "Tyne se está volviendo a conectar. Inténtalo de nuevo cuando vuelvas a estar en línea.",
+    "voiceDetailsReconnectingHintTyne": "La conexión se cortó por un momento. Tyne te está volviendo a conectar.",
+    "voicePanelReasonNoReplyTyne": "Tyne no respondió a tiempo a la solicitud para unirte.",
+    "voicePanelReasonTransportTyne": "Tyne no pudo conectarse al servidor de voz.",
+    "voiceDetailsAdviceRefusedTyne": "Es posible que el canal esté lleno o que necesite una versión más reciente de Tyne."
 }

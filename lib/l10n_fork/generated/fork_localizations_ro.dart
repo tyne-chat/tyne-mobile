@@ -1663,4 +1663,20 @@ class ForkLocalizationsRo extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne se reconectează. Încearcă din nou când revii online.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Conexiunea s-a întrerupt pentru o clipă. Tyne te reconectează.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne nu a răspuns la timp la cererea de alăturare.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne nu a putut contacta serverul vocal.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Canalul poate fi plin sau poate necesita o versiune mai nouă de Tyne.';
 }

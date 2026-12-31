@@ -1644,4 +1644,20 @@ class ForkLocalizationsIt extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne si sta riconnettendo. Riprova quando tornerai online.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'La connessione è caduta per un attimo. Tyne ti sta riconnettendo.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne non ha risposto in tempo alla richiesta di accesso.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne non è riuscito a raggiungere il server vocale.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Il canale potrebbe essere pieno o richiedere una versione più recente di Tyne.';
 }

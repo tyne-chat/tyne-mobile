@@ -422,5 +422,9 @@
     "personaDraftRestored": "Nesaglabātās izmaiņas atjaunotas ({time}).",
     "personaDraftRestoredWithoutPictures": "Nesaglabātās izmaiņas atjaunotas ({time}), bez jaunajiem attēliem.",
     "accountsSettingDescriptionTyne": "Palieciet vairākos kontos vienlaikus, Tyne un citos serveros, ar kontu joslu, kontu pārslēdzēju un vienu kopīgu iesūtni visiem kontiem.",
-    "voiceErrorGatewayReconnectingTyne": "Tyne atjauno savienojumu. Mēģiniet vēlreiz, kad atkal būsiet tiešsaistē."
+    "voiceErrorGatewayReconnectingTyne": "Tyne atjauno savienojumu. Mēģiniet vēlreiz, kad atkal būsiet tiešsaistē.",
+    "voiceDetailsReconnectingHintTyne": "Savienojums uz brīdi pārtrūka. Tyne jūs atkal pievieno.",
+    "voicePanelReasonNoReplyTyne": "Tyne laikus neatbildēja uz pievienošanās pieprasījumu.",
+    "voicePanelReasonTransportTyne": "Tyne neizdevās sasniegt balss serveri.",
+    "voiceDetailsAdviceRefusedTyne": "Kanāls var būt pilns, vai arī tam ir vajadzīga jaunāka Tyne versija."
 }

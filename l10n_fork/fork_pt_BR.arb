@@ -422,5 +422,9 @@
     "personaDraftRestored": "Alterações não salvas restauradas ({time}).",
     "personaDraftRestoredWithoutPictures": "Alterações não salvas restauradas ({time}), sem as novas imagens.",
     "accountsSettingDescriptionTyne": "Mantenha várias contas conectadas ao mesmo tempo, no Tyne e em outras instâncias, com uma barra de contas, um seletor de contas e uma única caixa de entrada para todas.",
-    "voiceErrorGatewayReconnectingTyne": "O Tyne está se reconectando. Tente de novo quando você voltar a ficar online."
+    "voiceErrorGatewayReconnectingTyne": "O Tyne está se reconectando. Tente de novo quando você voltar a ficar online.",
+    "voiceDetailsReconnectingHintTyne": "A conexão caiu por um momento. O Tyne está reconectando você.",
+    "voicePanelReasonNoReplyTyne": "O Tyne não respondeu a tempo ao pedido para entrar.",
+    "voicePanelReasonTransportTyne": "O Tyne não conseguiu acessar o servidor de voz.",
+    "voiceDetailsAdviceRefusedTyne": "O canal pode estar cheio ou precisar de uma versão mais nova do Tyne."
 }

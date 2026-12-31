@@ -422,5 +422,9 @@
     "personaDraftRestored": "تمت استعادة التغييرات غير المحفوظة ({time}).",
     "personaDraftRestoredWithoutPictures": "تمت استعادة التغييرات غير المحفوظة ({time})، دون الصور الجديدة.",
     "accountsSettingDescriptionTyne": "احتفظ بتسجيل الدخول إلى عدة حسابات في الوقت نفسه، على Tyne وعلى مثيلات أخرى، مع شريط للحسابات ومبدّل للحسابات وصندوق وارد واحد لها جميعًا.",
-    "voiceErrorGatewayReconnectingTyne": "يعيد Tyne الاتصال الآن. حاول مرة أخرى عند عودتك إلى الإنترنت."
+    "voiceErrorGatewayReconnectingTyne": "يعيد Tyne الاتصال الآن. حاول مرة أخرى عند عودتك إلى الإنترنت.",
+    "voiceDetailsReconnectingHintTyne": "انقطع الاتصال للحظة. يعيدك Tyne إلى المكالمة الآن.",
+    "voicePanelReasonNoReplyTyne": "لم يستجب Tyne لطلب الانضمام في الوقت المناسب.",
+    "voicePanelReasonTransportTyne": "تعذّر على Tyne الوصول إلى خادم الصوت.",
+    "voiceDetailsAdviceRefusedTyne": "قد تكون القناة ممتلئة، أو قد تتطلب إصدارًا أحدث من Tyne."
 }

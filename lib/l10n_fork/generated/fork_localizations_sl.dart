@@ -1663,4 +1663,20 @@ class ForkLocalizationsSl extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne se znova povezuje. Poskusite znova, ko boste spet na spletu.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Povezava se je za trenutek prekinila. Tyne vas ponovno povezuje.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne ni pravočasno odgovoril na zahtevo za pridružitev.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne se ni mogel povezati z glasovnim strežnikom.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Kanal je morda poln ali pa potrebuje novejšo različico aplikacije Tyne.';
 }

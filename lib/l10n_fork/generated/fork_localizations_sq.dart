@@ -1631,4 +1631,20 @@ class ForkLocalizationsSq extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Tyne po rilidhet. Provo përsëri kur të jesh sërish në linjë.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Lidhja u shkëput për një çast. Tyne po të rilidh.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Tyne nuk iu përgjigj me kohë kërkesës për t\'u bashkuar.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Tyne nuk arriti të lidhej me serverin e zërit.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Kanali mund të jetë plot ose mund të kërkojë një version më të ri të Tyne.';
 }

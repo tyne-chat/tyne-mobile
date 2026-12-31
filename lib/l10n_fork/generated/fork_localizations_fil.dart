@@ -1647,4 +1647,20 @@ class ForkLocalizationsFil extends ForkLocalizations {
   @override
   String get voiceErrorGatewayReconnectingTyne =>
       'Kumokonekta muli ang Tyne. Subukan ulit kapag online ka na.';
+
+  @override
+  String get voiceDetailsReconnectingHintTyne =>
+      'Saglit na naputol ang koneksyon. Ibinabalik ka na ng Tyne.';
+
+  @override
+  String get voicePanelReasonNoReplyTyne =>
+      'Hindi agad sumagot ang Tyne sa pagsali mo.';
+
+  @override
+  String get voicePanelReasonTransportTyne =>
+      'Hindi maabot ng Tyne ang voice server.';
+
+  @override
+  String get voiceDetailsAdviceRefusedTyne =>
+      'Baka puno na ang channel, o kailangan nito ng mas bagong bersyon ng Tyne.';
 }
