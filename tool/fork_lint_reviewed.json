@@ -744,8 +744,8 @@
       "file": "lib/features/voice/services/mesh/mesh_transport.dart",
       "symbol": "VoiceMeshTransport",
       "target": "dispose",
-      "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports and their timer): torn down by close(), which cancels the speaking-release timers, stops the mic visualizer, closes every peer and releases the local tracks; ChangeNotifier.dispose() would only drop listeners. Re-checked 2026-12-25 (tyne-chat/tyne#1362, upstream 287dae3d74): close() also closes the three new capture queues, which hold no timer or subscription. Re-checked 2026-12-30 (tyne-chat/tyne#1469): close() still cancels the timers and closes the peers, the local tracks and the queues. Re-checked 2026-12-31 (tyne-chat/tyne#1487): only parameters changed and two methods that do nothing were added; `close()` is as it was.",
-      "hash": "1c3c880d16ba9e71"
+      "reason": "Checked in source (tyne-chat/tyne#990), re-checked 2026-12-08 (tyne-chat/tyne#1175, after upstream 9179181941 removed the P2P connection reports and their timer): torn down by close(), which cancels the speaking-release timers, stops the mic visualizer, closes every peer and releases the local tracks; ChangeNotifier.dispose() would only drop listeners. Re-checked 2026-12-25 (tyne-chat/tyne#1362, upstream 287dae3d74): close() also closes the three new capture queues, which hold no timer or subscription. Re-checked 2026-12-30 (tyne-chat/tyne#1469): close() still cancels the timers and closes the peers, the local tracks and the queues. Re-checked 2026-12-31 (tyne-chat/tyne#1487): only parameters changed and two methods that do nothing were added; `close()` is as it was. Re-checked 2027-01-01 (tyne-chat/tyne#1508, upstream 3ef8b39a20): one more method that does nothing and a parameter that is not read; `close()` is as it was.",
+      "hash": "f231e829b0a350ba"
     },
     {
       "linter": "safety",
@@ -1780,8 +1780,8 @@
       "rule": "upstream-brand-string",
       "file": "lib/features/settings/utils/user_settings/search_index.dart",
       "symbol": "notificationsPushRelayConsentLabel",
-      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites entries to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added the tabs entry to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 21baf170fa and 35953b9548 changed the tabs, accounts and favorites entries of the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-30 (tyne-chat/tyne#1469): upstream added other entries to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-31 (tyne-chat/tyne#1487): one more search entry, nothing else.",
-      "hash": "1685036099cb5b68"
+      "reason": "TODO(tyne-chat/tyne#1100): names Fluxer's own push relay; settings search still lists it although Tyne's builds hide that section. Re-checked after upstream's 3c4ed00658, which adds an unrelated search entry to the list (tyne-chat/tyne#1117). Re-checked 2026-12-12 after the hand rebase onto canary db115b0f90 (tyne-chat/tyne#1227): upstream changed only the mention preference options and their search keywords nearby; the push relay lines and the conditions that show them are unchanged. Re-checked 2026-12-15 after the hand rebase onto canary 00dc5acebd (tyne-chat/tyne#1248): upstream c7fc3d2818 added the favorites entries to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-20 after the hand rebase onto canary de0684d994 (tyne-chat/tyne#1299): upstream added the tabs entry to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-22 after the rebase onto canary 81807c5485 (tyne-chat/tyne#1309): upstream 21baf170fa and 35953b9548 changed the tabs, accounts and favorites entries of the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-30 (tyne-chat/tyne#1469): upstream added other entries to the list; the push relay lines and their conditions are unchanged. Re-checked 2026-12-31 (tyne-chat/tyne#1487): one more search entry, nothing else. Re-checked 2027-01-01 (tyne-chat/tyne#1508): upstream 9eb551231f added three entries for the media cache and the fork one, and upstream 3ef8b39a20 renamed a condition other entries use; the push relay lines are unchanged.",
+      "hash": "c29a5b1b4322fb13"
     },
     {
       "linter": "safety",
@@ -2217,6 +2217,16 @@
       "target": "ref.onDispose",
       "reason": "Checked in source 2026-12-25 (tyne-chat/tyne#1362, upstream 287dae3d74): cancels a drift .watch() subscription, whose cancel only does synchronous bookkeeping, as in channel_list_view_model.dart.",
       "hash": "20e79ee10d56b0d5"
+    },
+    {
+      "linter": "safety",
+      "rule": "unhandled-async-ondispose",
+      "file": "lib/features/voice/providers/system_audio_status_provider.dart",
+      "enclosing": "SystemAudioStatusNotifier.build",
+      "symbol": "subscription.cancel",
+      "target": "ref.onDispose",
+      "reason": "Checked in source 2027-01-01 (tyne-chat/tyne#1508, upstream 3ef8b39a20): cancels a subscription to the native voice session's events, a Pigeon EventChannel broadcast stream as in speaker_route.dart; Flutter's EventChannel catches every error of its cancel call and reports it, so cancel() cannot fail.",
+      "hash": "f8ddf9f437582765"
     },
     {
       "linter": "safety",
