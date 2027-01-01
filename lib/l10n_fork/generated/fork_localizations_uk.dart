@@ -1710,4 +1710,10 @@ class ForkLocalizationsUk extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 рік';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Згорнути моє зображення';
+
+  @override
+  String get voiceShowOwnPicture => 'Показати моє зображення';
 }

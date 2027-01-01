@@ -1720,4 +1720,10 @@ class ForkLocalizationsAr extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => 'سنة واحدة';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'تصغير صورتي';
+
+  @override
+  String get voiceShowOwnPicture => 'إظهار صورتي';
 }

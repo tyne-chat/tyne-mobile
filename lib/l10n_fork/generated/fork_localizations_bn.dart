@@ -1670,4 +1670,10 @@ class ForkLocalizationsBn extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '১ বছর';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'আমার নিজের ছবি মিনিমাইজ করুন';
+
+  @override
+  String get voiceShowOwnPicture => 'আমার নিজের ছবি দেখান';
 }

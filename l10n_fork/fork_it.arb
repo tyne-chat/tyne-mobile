@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Impossibile inviare {filename}. Tyne rimuove da foto e video i dettagli nascosti, come la posizione, e non è riuscito a farlo per questo file. Prova a convertirlo in un altro formato.",
     "advancedSettingKeepSmallImagesLabel": "Conserva emoji e avatar inutilizzati per",
     "advancedSettingKeepSmallImagesDescription": "Include le icone delle community.",
-    "advancedSettingKeepSmallImagesYear": "1 anno"
+    "advancedSettingKeepSmallImagesYear": "1 anno",
+    "voiceMinimizeOwnPicture": "Riduci a icona la mia immagine",
+    "voiceShowOwnPicture": "Mostra la mia immagine"
 }

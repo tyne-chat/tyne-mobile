@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Не ўдалося адправіць файл {filename}. Tyne выдаляе з фота і відэа схаваныя звесткі, напрыклад месцазнаходжанне, але з гэтым файлам гэта не атрымалася. Паспрабуйце пераўтварыць яго ў іншы фармат.",
     "advancedSettingKeepSmallImagesLabel": "Захоўваць нявыкарыстаныя эмодзі і аватары",
     "advancedSettingKeepSmallImagesDescription": "Уключае значкі суполак.",
-    "advancedSettingKeepSmallImagesYear": "1 год"
+    "advancedSettingKeepSmallImagesYear": "1 год",
+    "voiceMinimizeOwnPicture": "Згарнуць маю выяву",
+    "voiceShowOwnPicture": "Паказаць маю выяву"
 }

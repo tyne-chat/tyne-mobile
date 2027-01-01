@@ -1699,4 +1699,10 @@ class ForkLocalizationsFr extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 an';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Réduire ma propre image';
+
+  @override
+  String get voiceShowOwnPicture => 'Afficher ma propre image';
 }

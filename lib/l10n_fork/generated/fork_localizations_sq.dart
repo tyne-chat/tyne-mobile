@@ -1673,4 +1673,10 @@ class ForkLocalizationsSq extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 vit';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimizo figurën time';
+
+  @override
+  String get voiceShowOwnPicture => 'Shfaq figurën time';
 }

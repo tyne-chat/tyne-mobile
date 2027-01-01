@@ -33,6 +33,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/voice/presentation/widgets/fork_own_camera/fork_own_camera_view.dart';
+
 class VoiceParticipantGrid extends ConsumerStatefulWidget {
   const VoiceParticipantGrid({
     required this.channelId,
@@ -245,7 +249,11 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
         currentUserId: call.currentUserId,
         localConnectionId: call.localConnectionId,
         onlyShowVideos: widget.embedded || displayPreferences.onlyShowVideos,
-        showOwnCamera: displayPreferences.showOwnCamera,
+        showOwnCamera: forkShowsOwnCamera(
+          preferences: displayPreferences,
+          call: call,
+          participants: participants,
+        ),
         showOwnScreenShare: displayPreferences.showOwnScreenShare,
         expandedUserIds: layout.expandedUserIds,
         forceShowUserId: widget.embedded ? null : connectingUserId,

@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Datoteku {filename} nije moguće poslati. Tyne iz fotografija i videozapisa uklanja skrivene podatke, kao što je lokacija, a za ovu datoteku to nije uspjelo. Pokušajte je pretvoriti u drugi format.",
     "advancedSettingKeepSmallImagesLabel": "Zadrži nekorištene emotikone i avatare",
     "advancedSettingKeepSmallImagesDescription": "Uključuje i ikone zajednica.",
-    "advancedSettingKeepSmallImagesYear": "1 godina"
+    "advancedSettingKeepSmallImagesYear": "1 godina",
+    "voiceMinimizeOwnPicture": "Minimiziraj moju sliku",
+    "voiceShowOwnPicture": "Prikaži moju sliku"
 }

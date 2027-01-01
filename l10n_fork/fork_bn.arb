@@ -432,5 +432,7 @@
     "fileNotSentRecording": "{filename} পাঠানো যায়নি। Tyne ছবি ও ভিডিও থেকে লোকেশনের মতো লুকানো তথ্য সরিয়ে দেয়, কিন্তু এই ফাইলের ক্ষেত্রে তা করা যায়নি। এটিকে অন্য ফরম্যাটে রূপান্তর করে দেখুন।",
     "advancedSettingKeepSmallImagesLabel": "অব্যবহৃত ইমোজি ও অবতার যতদিন রাখা হবে",
     "advancedSettingKeepSmallImagesDescription": "কমিউনিটি আইকনও এর মধ্যে পড়ে।",
-    "advancedSettingKeepSmallImagesYear": "১ বছর"
+    "advancedSettingKeepSmallImagesYear": "১ বছর",
+    "voiceMinimizeOwnPicture": "আমার নিজের ছবি মিনিমাইজ করুন",
+    "voiceShowOwnPicture": "আমার নিজের ছবি দেখান"
 }

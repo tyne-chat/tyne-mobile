@@ -1705,4 +1705,10 @@ class ForkLocalizationsSl extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 leto';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimiraj mojo sliko';
+
+  @override
+  String get voiceShowOwnPicture => 'Pokaži mojo sliko';
 }

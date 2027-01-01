@@ -432,5 +432,7 @@
     "fileNotSentRecording": "לא ניתן היה לשלוח את {filename}. Tyne מסירה מתמונות ומסרטונים פרטים נסתרים, כמו מיקום, ולא הצליחה לעשות זאת בקובץ הזה. אפשר לנסות להמיר אותו לפורמט אחר.",
     "advancedSettingKeepSmallImagesLabel": "שמירת אימוג'ים ותמונות פרופיל שלא בשימוש למשך",
     "advancedSettingKeepSmallImagesDescription": "כולל אייקונים של קהילות.",
-    "advancedSettingKeepSmallImagesYear": "שנה"
+    "advancedSettingKeepSmallImagesYear": "שנה",
+    "voiceMinimizeOwnPicture": "מזעור התמונה שלי",
+    "voiceShowOwnPicture": "הצגת התמונה שלי"
 }

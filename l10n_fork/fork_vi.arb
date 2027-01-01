@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Không thể gửi {filename}. Tyne xóa các thông tin ẩn như vị trí khỏi ảnh và video, nhưng không thể làm vậy với tệp này. Hãy thử chuyển đổi tệp sang định dạng khác.",
     "advancedSettingKeepSmallImagesLabel": "Giữ biểu tượng cảm xúc và ảnh đại diện không dùng trong",
     "advancedSettingKeepSmallImagesDescription": "Bao gồm cả biểu tượng cộng đồng.",
-    "advancedSettingKeepSmallImagesYear": "1 năm"
+    "advancedSettingKeepSmallImagesYear": "1 năm",
+    "voiceMinimizeOwnPicture": "Thu nhỏ hình ảnh của tôi",
+    "voiceShowOwnPicture": "Hiện hình ảnh của tôi"
 }

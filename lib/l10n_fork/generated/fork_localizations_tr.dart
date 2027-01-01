@@ -1661,4 +1661,10 @@ class ForkLocalizationsTr extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 yıl';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Kendi görüntümü küçült';
+
+  @override
+  String get voiceShowOwnPicture => 'Kendi görüntümü göster';
 }

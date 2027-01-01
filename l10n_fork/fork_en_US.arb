@@ -432,5 +432,7 @@
     "fileNotSentRecording": "{filename} couldn't be sent. Tyne removes hidden details such as location from photos and videos, and couldn't do that for this file. Try converting it to another format.",
     "advancedSettingKeepSmallImagesLabel": "Keep unused emoji and avatars for",
     "advancedSettingKeepSmallImagesDescription": "Includes community icons.",
-    "advancedSettingKeepSmallImagesYear": "1 year"
+    "advancedSettingKeepSmallImagesYear": "1 year",
+    "voiceMinimizeOwnPicture": "Minimize my own picture",
+    "voiceShowOwnPicture": "Show my own picture"
 }

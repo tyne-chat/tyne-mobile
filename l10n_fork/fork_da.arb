@@ -432,5 +432,7 @@
     "fileNotSentRecording": "{filename} kunne ikke sendes. Tyne fjerner skjulte oplysninger som f.eks. placering fra billeder og videoer, men kunne ikke gøre det for denne fil. Prøv at konvertere den til et andet format.",
     "advancedSettingKeepSmallImagesLabel": "Behold ubrugte emojis og profilbilleder i",
     "advancedSettingKeepSmallImagesDescription": "Omfatter også fællesskabsikoner.",
-    "advancedSettingKeepSmallImagesYear": "1 år"
+    "advancedSettingKeepSmallImagesYear": "1 år",
+    "voiceMinimizeOwnPicture": "Minimer mit eget billede",
+    "voiceShowOwnPicture": "Vis mit eget billede"
 }

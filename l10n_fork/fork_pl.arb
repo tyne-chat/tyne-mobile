@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Nie udało się wysłać pliku {filename}. Tyne usuwa ze zdjęć i filmów ukryte informacje, na przykład lokalizację, a w przypadku tego pliku było to niemożliwe. Spróbuj przekonwertować go na inny format.",
     "advancedSettingKeepSmallImagesLabel": "Przechowuj nieużywane emoji i awatary przez",
     "advancedSettingKeepSmallImagesDescription": "Obejmuje też ikony społeczności.",
-    "advancedSettingKeepSmallImagesYear": "1 rok"
+    "advancedSettingKeepSmallImagesYear": "1 rok",
+    "voiceMinimizeOwnPicture": "Minimalizuj mój obraz",
+    "voiceShowOwnPicture": "Pokaż mój obraz"
 }

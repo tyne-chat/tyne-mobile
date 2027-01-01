@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Datoteke {filename} ni bilo mogoče poslati. Tyne iz fotografij in videoposnetkov odstrani skrite podatke, kot je lokacija, pri tej datoteki pa to ni uspelo. Poskusi jo pretvoriti v drugo obliko.",
     "advancedSettingKeepSmallImagesLabel": "Ohrani neuporabljene emojije in avatarje",
     "advancedSettingKeepSmallImagesDescription": "Vključuje tudi ikone skupnosti.",
-    "advancedSettingKeepSmallImagesYear": "1 leto"
+    "advancedSettingKeepSmallImagesYear": "1 leto",
+    "voiceMinimizeOwnPicture": "Minimiraj mojo sliko",
+    "voiceShowOwnPicture": "Pokaži mojo sliko"
 }

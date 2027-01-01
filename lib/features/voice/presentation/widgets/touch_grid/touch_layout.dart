@@ -26,6 +26,10 @@ import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile_rects.dart
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_fullscreen.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/voice/presentation/widgets/fork_own_camera/fork_own_camera_corner.dart';
+
 class VoiceTouchLayout extends ConsumerStatefulWidget {
   const VoiceTouchLayout({
     required this.size,
@@ -108,7 +112,13 @@ class _VoiceTouchLayoutState extends ConsumerState<VoiceTouchLayout> {
 
   @override
   Widget build(BuildContext context) {
-    final EdgeInsets insets = _watchStageInsets();
+    // Fork: with room for one's own picture while it is minimized.
+    final EdgeInsets insets = ForkOwnCameraCorner.insetsWithRoom(
+      context,
+      ref,
+      widget,
+      _watchStageInsets(),
+    );
     final Size stage = Size(
       math.max(0, widget.size.width - insets.horizontal),
       math.max(0, widget.size.height - insets.vertical),
@@ -127,6 +137,8 @@ class _VoiceTouchLayoutState extends ConsumerState<VoiceTouchLayout> {
               channelId: widget.call.channelId,
               guildId: widget.call.guildId,
             ),
+            // Fork: one's own picture while it is minimized.
+            ForkOwnCameraCorner(size: widget.size),
           ],
         ),
       ),

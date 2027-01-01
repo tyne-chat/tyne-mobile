@@ -432,5 +432,7 @@
     "fileNotSentRecording": "No s'ha pogut enviar {filename}. Tyne elimina els detalls ocults, com ara la ubicació, de les fotos i els vídeos, i no ho ha pogut fer amb aquest fitxer. Prova de convertir-lo a un altre format.",
     "advancedSettingKeepSmallImagesLabel": "Conserva els emojis i avatars no utilitzats durant",
     "advancedSettingKeepSmallImagesDescription": "Inclou les icones de comunitat.",
-    "advancedSettingKeepSmallImagesYear": "1 any"
+    "advancedSettingKeepSmallImagesYear": "1 any",
+    "voiceMinimizeOwnPicture": "Minimitza la meva imatge",
+    "voiceShowOwnPicture": "Mostra la meva imatge"
 }

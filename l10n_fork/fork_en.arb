@@ -2201,5 +2201,13 @@
     "advancedSettingKeepSmallImagesYear": "1 year",
     "@advancedSettingKeepSmallImagesYear": {
         "description": "The longest choice of that setting, and the default. The shorter ones are upstream's \"7 days\", \"30 days\" and \"90 days\"."
+    },
+    "voiceMinimizeOwnPicture": "Minimize my own picture",
+    "@voiceMinimizeOwnPicture": {
+        "description": "Tooltip and screen-reader label of the button on your own picture in a call: your camera, or your profile picture while it is off. It shrinks the picture into a corner of the call, where it stays as a small square; others see no change."
+    },
+    "voiceShowOwnPicture": "Show my own picture",
+    "@voiceShowOwnPicture": {
+        "description": "Tooltip and screen-reader label of that small square in the corner. It brings your own picture back to its place in the call. It does not turn your camera on."
     }
 }

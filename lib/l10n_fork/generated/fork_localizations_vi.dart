@@ -1651,4 +1651,10 @@ class ForkLocalizationsVi extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 năm';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Thu nhỏ hình ảnh của tôi';
+
+  @override
+  String get voiceShowOwnPicture => 'Hiện hình ảnh của tôi';
 }

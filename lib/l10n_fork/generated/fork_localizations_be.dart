@@ -1709,4 +1709,10 @@ class ForkLocalizationsBe extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 год';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Згарнуць маю выяву';
+
+  @override
+  String get voiceShowOwnPicture => 'Паказаць маю выяву';
 }

@@ -1674,4 +1674,10 @@ class ForkLocalizationsNl extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 jaar';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Mijn beeld minimaliseren';
+
+  @override
+  String get voiceShowOwnPicture => 'Mijn beeld tonen';
 }

@@ -432,5 +432,7 @@
     "fileNotSentRecording": "{filename} konnte nicht gesendet werden. Tyne entfernt versteckte Angaben wie den Standort aus Fotos und Videos, und bei dieser Datei war das nicht möglich. Wandle sie in ein anderes Format um und versuche es damit.",
     "advancedSettingKeepSmallImagesLabel": "Ungenutzte Emojis und Profilbilder behalten für",
     "advancedSettingKeepSmallImagesDescription": "Gilt auch für Community-Icons.",
-    "advancedSettingKeepSmallImagesYear": "1 Jahr"
+    "advancedSettingKeepSmallImagesYear": "1 Jahr",
+    "voiceMinimizeOwnPicture": "Eigenes Bild minimieren",
+    "voiceShowOwnPicture": "Eigenes Bild anzeigen"
 }

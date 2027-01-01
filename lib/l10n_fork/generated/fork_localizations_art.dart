@@ -1673,4 +1673,10 @@ class ForkLocalizationsArt extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => 'tenpo sike wan';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'o lili e sitelen mi';
+
+  @override
+  String get voiceShowOwnPicture => 'o suli e sitelen mi';
 }

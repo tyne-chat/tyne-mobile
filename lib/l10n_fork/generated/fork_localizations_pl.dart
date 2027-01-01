@@ -1705,4 +1705,10 @@ class ForkLocalizationsPl extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 rok';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimalizuj mój obraz';
+
+  @override
+  String get voiceShowOwnPicture => 'Pokaż mój obraz';
 }

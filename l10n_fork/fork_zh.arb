@@ -432,5 +432,7 @@
     "fileNotSentRecording": "无法发送 {filename}。Tyne 会移除照片和视频中的位置等隐藏信息，但无法对此文件执行此操作。请尝试将其转换为其他格式。",
     "advancedSettingKeepSmallImagesLabel": "未使用的表情和头像保留时间",
     "advancedSettingKeepSmallImagesDescription": "包括社区图标。",
-    "advancedSettingKeepSmallImagesYear": "1 年"
+    "advancedSettingKeepSmallImagesYear": "1 年",
+    "voiceMinimizeOwnPicture": "最小化我的画面",
+    "voiceShowOwnPicture": "显示我的画面"
 }

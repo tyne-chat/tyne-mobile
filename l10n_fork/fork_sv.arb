@@ -432,5 +432,7 @@
     "fileNotSentRecording": "{filename} kunde inte skickas. Tyne tar bort dolda uppgifter, till exempel plats, från bilder och videor, och det gick inte för den här filen. Försök konvertera den till ett annat format.",
     "advancedSettingKeepSmallImagesLabel": "Behåll oanvända emojier och avatarer i",
     "advancedSettingKeepSmallImagesDescription": "Gäller även communityikoner.",
-    "advancedSettingKeepSmallImagesYear": "1 år"
+    "advancedSettingKeepSmallImagesYear": "1 år",
+    "voiceMinimizeOwnPicture": "Minimera min egen bild",
+    "voiceShowOwnPicture": "Visa min egen bild"
 }

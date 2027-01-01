@@ -9,6 +9,10 @@ import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/voice/presentation/widgets/fork_own_camera/fork_own_camera_view.dart';
+
 class VoiceTouchTile extends ConsumerWidget {
   const VoiceTouchTile({
     required this.data,
@@ -34,6 +38,10 @@ class VoiceTouchTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Fork: the corner picture stands for it while it flies to it or back.
+    if (watchForkOwnCameraIsInCorner(context, ref, data)) {
+      return const SizedBox.expand();
+    }
     final BorderRadius borderRadius = BorderRadius.circular(radius(data.slot));
     void openMenu(Offset position) => actions.openMenu(data.tile, position);
     return DecoratedBox(

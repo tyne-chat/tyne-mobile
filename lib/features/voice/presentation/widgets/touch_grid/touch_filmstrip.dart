@@ -3,6 +3,10 @@ import 'package:fluxer_app/features/voice/utils/grid_layout/grid_layout_config.d
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/voice/presentation/widgets/fork_own_camera/fork_own_camera_header_room.dart';
+
 class VoiceTouchFilmstrip extends StatelessWidget {
   const VoiceTouchFilmstrip({
     required this.axis,
@@ -27,7 +31,9 @@ class VoiceTouchFilmstrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int? columns = gridColumns;
-    return columns == null ? _buildList() : _buildGrid(columns);
+    return columns == null
+        ? ForkOwnCameraHeaderRoom(axis: axis, child: _buildList())
+        : _buildGrid(columns);
   }
 
   Widget _buildList() {

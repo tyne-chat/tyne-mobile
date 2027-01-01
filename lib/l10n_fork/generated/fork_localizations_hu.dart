@@ -1678,4 +1678,10 @@ class ForkLocalizationsHu extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 év';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Saját kép minimalizálása';
+
+  @override
+  String get voiceShowOwnPicture => 'Saját kép megjelenítése';
 }
