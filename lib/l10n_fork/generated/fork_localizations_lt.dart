@@ -1706,4 +1706,10 @@ class ForkLocalizationsLt extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 metus';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Sumažinti mano vaizdą';
+
+  @override
+  String get voiceShowOwnPicture => 'Rodyti mano vaizdą';
 }

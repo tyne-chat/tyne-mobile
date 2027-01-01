@@ -432,5 +432,7 @@
     "fileNotSentRecording": "{filename} kon niet worden verzonden. Tyne verwijdert verborgen gegevens, zoals de locatie, uit foto's en video's, en bij dit bestand lukte dat niet. Probeer het om te zetten naar een ander formaat.",
     "advancedSettingKeepSmallImagesLabel": "Ongebruikte emoji en avatars bewaren gedurende",
     "advancedSettingKeepSmallImagesDescription": "Geldt ook voor communitypictogrammen.",
-    "advancedSettingKeepSmallImagesYear": "1 jaar"
+    "advancedSettingKeepSmallImagesYear": "1 jaar",
+    "voiceMinimizeOwnPicture": "Mijn beeld minimaliseren",
+    "voiceShowOwnPicture": "Mijn beeld tonen"
 }

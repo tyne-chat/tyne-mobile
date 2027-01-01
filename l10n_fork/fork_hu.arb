@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Ezt a fájlt nem sikerült elküldeni: {filename}. A Tyne eltávolítja a fotókból és videókból a rejtett adatokat, például a helyadatokat, de ennél a fájlnál ez nem sikerült. Próbáld meg más formátumba átalakítani.",
     "advancedSettingKeepSmallImagesLabel": "Nem használt hangulatjelek és profilképek megőrzése",
     "advancedSettingKeepSmallImagesDescription": "A közösségi ikonokra is vonatkozik.",
-    "advancedSettingKeepSmallImagesYear": "1 év"
+    "advancedSettingKeepSmallImagesYear": "1 év",
+    "voiceMinimizeOwnPicture": "Saját kép minimalizálása",
+    "voiceShowOwnPicture": "Saját kép megjelenítése"
 }

@@ -1710,4 +1710,10 @@ class ForkLocalizationsRu extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 год';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Свернуть моё изображение';
+
+  @override
+  String get voiceShowOwnPicture => 'Показать моё изображение';
 }

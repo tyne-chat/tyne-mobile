@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Failo {filename} išsiųsti nepavyko. Tyne iš nuotraukų ir vaizdo įrašų pašalina paslėptus duomenis, pvz., vietą, o šiam failui to padaryti nepavyko. Pabandykite jį konvertuoti į kitą formatą.",
     "advancedSettingKeepSmallImagesLabel": "Nenaudojamus jaustukus ir avatarus laikyti",
     "advancedSettingKeepSmallImagesDescription": "Apima ir bendruomenių piktogramas.",
-    "advancedSettingKeepSmallImagesYear": "1 metus"
+    "advancedSettingKeepSmallImagesYear": "1 metus",
+    "voiceMinimizeOwnPicture": "Sumažinti mano vaizdą",
+    "voiceShowOwnPicture": "Rodyti mano vaizdą"
 }

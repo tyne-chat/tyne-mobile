@@ -432,5 +432,7 @@
     "fileNotSentRecording": "{filename} tidak dapat dikirim. Tyne menghapus detail tersembunyi seperti lokasi dari foto dan video, dan tidak dapat melakukannya untuk file ini. Coba konversikan ke format lain.",
     "advancedSettingKeepSmallImagesLabel": "Simpan emoji dan avatar yang tidak dipakai selama",
     "advancedSettingKeepSmallImagesDescription": "Termasuk ikon komunitas.",
-    "advancedSettingKeepSmallImagesYear": "1 tahun"
+    "advancedSettingKeepSmallImagesYear": "1 tahun",
+    "voiceMinimizeOwnPicture": "Minimalkan gambar saya",
+    "voiceShowOwnPicture": "Tampilkan gambar saya"
 }

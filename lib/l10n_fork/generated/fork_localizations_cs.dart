@@ -1706,4 +1706,10 @@ class ForkLocalizationsCs extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 rok';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimalizovat můj obraz';
+
+  @override
+  String get voiceShowOwnPicture => 'Zobrazit můj obraz';
 }

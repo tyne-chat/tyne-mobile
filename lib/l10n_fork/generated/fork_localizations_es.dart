@@ -1683,6 +1683,12 @@ class ForkLocalizationsEs extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 año';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimizar mi propia imagen';
+
+  @override
+  String get voiceShowOwnPicture => 'Mostrar mi propia imagen';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3363,4 +3369,10 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 año';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimizar mi imagen';
+
+  @override
+  String get voiceShowOwnPicture => 'Mostrar mi imagen';
 }

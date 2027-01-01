@@ -1675,4 +1675,10 @@ class ForkLocalizationsFi extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 vuosi';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Pienennä oma kuvani';
+
+  @override
+  String get voiceShowOwnPicture => 'Näytä oma kuvani';
 }

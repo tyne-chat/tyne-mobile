@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Failu {filename} neizdevās nosūtīt. Tyne no fotoattēliem un video noņem slēptus datus, piemēram, atrašanās vietu, un šim failam to neizdevās izdarīt. Mēģini to pārveidot citā formātā.",
     "advancedSettingKeepSmallImagesLabel": "Glabāt neizmantotās emocijzīmes un avatārus",
     "advancedSettingKeepSmallImagesDescription": "Ietver arī kopienu ikonas.",
-    "advancedSettingKeepSmallImagesYear": "1 gadu"
+    "advancedSettingKeepSmallImagesYear": "1 gadu",
+    "voiceMinimizeOwnPicture": "Minimizēt manu attēlu",
+    "voiceShowOwnPicture": "Rādīt manu attēlu"
 }

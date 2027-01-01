@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Не удалось отправить файл {filename}. Tyne удаляет из фото и видео скрытые данные, например местоположение, но с этим файлом это не получилось. Попробуйте преобразовать его в другой формат.",
     "advancedSettingKeepSmallImagesLabel": "Хранить неиспользуемые эмодзи и аватары",
     "advancedSettingKeepSmallImagesDescription": "Включая значки сообществ.",
-    "advancedSettingKeepSmallImagesYear": "1 год"
+    "advancedSettingKeepSmallImagesYear": "1 год",
+    "voiceMinimizeOwnPicture": "Свернуть моё изображение",
+    "voiceShowOwnPicture": "Показать моё изображение"
 }

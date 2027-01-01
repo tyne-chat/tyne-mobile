@@ -432,5 +432,7 @@
     "fileNotSentRecording": "{filename} nuk u dërgua dot. Tyne heq nga fotot dhe videot të dhënat e fshehura, si vendndodhja, dhe nuk mundi ta bënte këtë për këtë skedar. Provo ta kthesh në një format tjetër.",
     "advancedSettingKeepSmallImagesLabel": "Mbaji emoji-t dhe avatarët e papërdorur për",
     "advancedSettingKeepSmallImagesDescription": "Përfshin edhe ikonat e komuniteteve.",
-    "advancedSettingKeepSmallImagesYear": "1 vit"
+    "advancedSettingKeepSmallImagesYear": "1 vit",
+    "voiceMinimizeOwnPicture": "Minimizo figurën time",
+    "voiceShowOwnPicture": "Shfaq figurën time"
 }

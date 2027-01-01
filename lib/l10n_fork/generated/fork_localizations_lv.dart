@@ -1688,4 +1688,10 @@ class ForkLocalizationsLv extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 gadu';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimizēt manu attēlu';
+
+  @override
+  String get voiceShowOwnPicture => 'Rādīt manu attēlu';
 }

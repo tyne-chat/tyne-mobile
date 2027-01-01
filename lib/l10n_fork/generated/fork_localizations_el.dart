@@ -1689,4 +1689,10 @@ class ForkLocalizationsEl extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 έτος';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Ελαχιστοποίηση της εικόνας μου';
+
+  @override
+  String get voiceShowOwnPicture => 'Εμφάνιση της εικόνας μου';
 }

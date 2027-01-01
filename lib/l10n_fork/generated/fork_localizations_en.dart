@@ -1659,6 +1659,12 @@ class ForkLocalizationsEn extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 year';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimize my own picture';
+
+  @override
+  String get voiceShowOwnPicture => 'Show my own picture';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3316,6 +3322,12 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 year';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimise my own picture';
+
+  @override
+  String get voiceShowOwnPicture => 'Show my own picture';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4973,4 +4985,10 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 year';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimize my own picture';
+
+  @override
+  String get voiceShowOwnPicture => 'Show my own picture';
 }

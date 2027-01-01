@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Soubor {filename} se nepodařilo odeslat. Tyne z fotek a videí odstraňuje skryté údaje, například polohu, a u tohoto souboru se to nepodařilo. Zkuste ho převést do jiného formátu.",
     "advancedSettingKeepSmallImagesLabel": "Uchovávat nepoužívané emoji a avatary po dobu",
     "advancedSettingKeepSmallImagesDescription": "Zahrnuje i ikony komunit.",
-    "advancedSettingKeepSmallImagesYear": "1 rok"
+    "advancedSettingKeepSmallImagesYear": "1 rok",
+    "voiceMinimizeOwnPicture": "Minimalizovat můj obraz",
+    "voiceShowOwnPicture": "Zobrazit můj obraz"
 }

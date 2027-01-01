@@ -1653,4 +1653,10 @@ class ForkLocalizationsId extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 tahun';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimalkan gambar saya';
+
+  @override
+  String get voiceShowOwnPicture => 'Tampilkan gambar saya';
 }

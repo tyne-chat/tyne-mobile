@@ -432,5 +432,7 @@
     "fileNotSentRecording": "{filename} gönderilemedi. Tyne, fotoğraf ve videolardan konum gibi gizli bilgileri kaldırır, ancak bu dosyada bunu yapamadı. Başka bir biçime dönüştürmeyi dene.",
     "advancedSettingKeepSmallImagesLabel": "Kullanılmayan emojileri ve avatarları saklama süresi",
     "advancedSettingKeepSmallImagesDescription": "Topluluk simgelerini de kapsar.",
-    "advancedSettingKeepSmallImagesYear": "1 yıl"
+    "advancedSettingKeepSmallImagesYear": "1 yıl",
+    "voiceMinimizeOwnPicture": "Kendi görüntümü küçült",
+    "voiceShowOwnPicture": "Kendi görüntümü göster"
 }

@@ -23,6 +23,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/expandable_sheet_gestures.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/voice/presentation/widgets/fork_own_camera/fork_own_camera_shade.dart';
+
 const double _kExpandedSheetHeightFraction = 0.88;
 const double _kNarrowVoiceControlBarWidth = 360;
 const Key kVoiceControlSheetDragHandleKey = Key(
@@ -148,7 +152,7 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
                     right: 0,
                     bottom: 0,
                     height: 140,
-                    child: IgnorePointer(
+                    child: ForkOwnCameraShade(
                       child: AnimatedOpacity(
                         duration: overlayFade,
                         opacity: showsOverlay ? 1 : 0,

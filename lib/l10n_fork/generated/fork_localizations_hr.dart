@@ -1687,4 +1687,10 @@ class ForkLocalizationsHr extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 godina';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimiziraj moju sliku';
+
+  @override
+  String get voiceShowOwnPicture => 'Prikaži moju sliku';
 }

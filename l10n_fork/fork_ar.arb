@@ -432,5 +432,7 @@
     "fileNotSentRecording": "تعذّر إرسال {filename}. يزيل Tyne التفاصيل المخفية، مثل الموقع، من الصور ومقاطع الفيديو، ولم يتمكن من ذلك مع هذا الملف. جرّب تحويله إلى تنسيق آخر.",
     "advancedSettingKeepSmallImagesLabel": "الاحتفاظ بالرموز التعبيرية والصور الرمزية غير المستخدمة لمدة",
     "advancedSettingKeepSmallImagesDescription": "يشمل أيقونات المجتمعات.",
-    "advancedSettingKeepSmallImagesYear": "سنة واحدة"
+    "advancedSettingKeepSmallImagesYear": "سنة واحدة",
+    "voiceMinimizeOwnPicture": "تصغير صورتي",
+    "voiceShowOwnPicture": "إظهار صورتي"
 }

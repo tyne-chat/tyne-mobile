@@ -15,6 +15,10 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/voice/presentation/widgets/fork_own_camera/fork_own_camera_minimize_button.dart';
+
 class VoiceTouchTileHud extends StatelessWidget {
   const VoiceTouchTileHud({
     required this.data,
@@ -63,6 +67,9 @@ class VoiceTouchTileHud extends StatelessWidget {
                       frame.width < _kCompactWidth,
                 ),
               ),
+              // Fork: minimizes one's own picture.
+              if (ForkOwnCameraMinimizeButton.isOn(context, data))
+                ForkOwnCameraMinimizeButton(data: data, tile: size),
             ],
           );
         },
@@ -141,7 +148,7 @@ class VoiceTouchTileHud extends StatelessWidget {
                     start: _kNameplateInset,
                     end:
                         _kNameplateInset +
-                        VoiceTouchTileControls.widthFor(data),
+                        ForkOwnCameraMinimizeButton.rowWidth(context, data),
                     bottom: _kNameplateInset,
                     child: VoiceTouchTileNameplate(
                       voice: data.voice,

@@ -2779,6 +2779,18 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'1 year'**
   String get advancedSettingKeepSmallImagesYear;
+
+  /// Tooltip and screen-reader label of the button on your own picture in a call: your camera, or your profile picture while it is off. It shrinks the picture into a corner of the call, where it stays as a small square; others see no change.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize my own picture'**
+  String get voiceMinimizeOwnPicture;
+
+  /// Tooltip and screen-reader label of that small square in the corner. It brings your own picture back to its place in the call. It does not turn your camera on.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my own picture'**
+  String get voiceShowOwnPicture;
 }
 
 class _ForkLocalizationsDelegate

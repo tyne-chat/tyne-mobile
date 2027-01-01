@@ -1611,4 +1611,10 @@ class ForkLocalizationsJa extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1年';
+
+  @override
+  String get voiceMinimizeOwnPicture => '自分の画像を最小化';
+
+  @override
+  String get voiceShowOwnPicture => '自分の画像を表示';
 }

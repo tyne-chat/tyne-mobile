@@ -432,5 +432,7 @@
     "fileNotSentRecording": "{filename} n’a pas pu être envoyé. Tyne retire des photos et des vidéos les informations cachées, comme la position, et n’a pas pu le faire pour ce fichier. Essayez de le convertir dans un autre format.",
     "advancedSettingKeepSmallImagesLabel": "Conserver les émojis et avatars inutilisés pendant",
     "advancedSettingKeepSmallImagesDescription": "Inclut les icônes de communauté.",
-    "advancedSettingKeepSmallImagesYear": "1 an"
+    "advancedSettingKeepSmallImagesYear": "1 an",
+    "voiceMinimizeOwnPicture": "Réduire ma propre image",
+    "voiceShowOwnPicture": "Afficher ma propre image"
 }

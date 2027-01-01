@@ -1689,4 +1689,10 @@ class ForkLocalizationsFil extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 taon';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'I-minimize ang sarili kong larawan';
+
+  @override
+  String get voiceShowOwnPicture => 'Ipakita ang sarili kong larawan';
 }

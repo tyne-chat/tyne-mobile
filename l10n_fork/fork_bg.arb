@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Файлът {filename} не беше изпратен. Tyne премахва скритите данни, например местоположението, от снимки и видеа, но не успя да го направи за този файл. Опитай да го преобразуваш в друг формат.",
     "advancedSettingKeepSmallImagesLabel": "Пазене на неизползвани емоджита и аватари за",
     "advancedSettingKeepSmallImagesDescription": "Включва иконите на общности.",
-    "advancedSettingKeepSmallImagesYear": "1 година"
+    "advancedSettingKeepSmallImagesYear": "1 година",
+    "voiceMinimizeOwnPicture": "Минимизиране на моето изображение",
+    "voiceShowOwnPicture": "Показване на моето изображение"
 }

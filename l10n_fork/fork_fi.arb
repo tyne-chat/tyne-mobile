@@ -432,5 +432,7 @@
     "fileNotSentRecording": "Tiedostoa {filename} ei voitu lähettää. Tyne poistaa kuvista ja videoista piilotiedot, kuten sijainnin, eikä se onnistunut tälle tiedostolle. Kokeile muuntaa se toiseen muotoon.",
     "advancedSettingKeepSmallImagesLabel": "Säilytä käyttämättömät emojit ja profiilikuvat",
     "advancedSettingKeepSmallImagesDescription": "Koskee myös yhteisöjen kuvakkeita.",
-    "advancedSettingKeepSmallImagesYear": "1 vuosi"
+    "advancedSettingKeepSmallImagesYear": "1 vuosi",
+    "voiceMinimizeOwnPicture": "Pienennä oma kuvani",
+    "voiceShowOwnPicture": "Näytä oma kuvani"
 }

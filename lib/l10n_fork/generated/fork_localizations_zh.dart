@@ -1592,6 +1592,12 @@ class ForkLocalizationsZh extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 年';
+
+  @override
+  String get voiceMinimizeOwnPicture => '最小化我的画面';
+
+  @override
+  String get voiceShowOwnPicture => '显示我的画面';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3184,4 +3190,10 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 年';
+
+  @override
+  String get voiceMinimizeOwnPicture => '最小化我的畫面';
+
+  @override
+  String get voiceShowOwnPicture => '顯示我的畫面';
 }

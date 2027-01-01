@@ -1612,4 +1612,10 @@ class ForkLocalizationsKo extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1년';
+
+  @override
+  String get voiceMinimizeOwnPicture => '내 사진 최소화';
+
+  @override
+  String get voiceShowOwnPicture => '내 사진 표시';
 }

@@ -432,5 +432,7 @@
     "fileNotSentRecording": "無法傳送 {filename}。Tyne 會移除相片和影片中的位置等隱藏資訊，但無法對這個檔案這麼做。請嘗試將它轉換為其他格式。",
     "advancedSettingKeepSmallImagesLabel": "未使用的表情符號和大頭貼保留時間",
     "advancedSettingKeepSmallImagesDescription": "包括社群圖示。",
-    "advancedSettingKeepSmallImagesYear": "1 年"
+    "advancedSettingKeepSmallImagesYear": "1 年",
+    "voiceMinimizeOwnPicture": "最小化我的畫面",
+    "voiceShowOwnPicture": "顯示我的畫面"
 }

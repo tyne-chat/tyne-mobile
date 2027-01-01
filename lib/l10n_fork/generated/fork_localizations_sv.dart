@@ -1671,4 +1671,10 @@ class ForkLocalizationsSv extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 år';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimera min egen bild';
+
+  @override
+  String get voiceShowOwnPicture => 'Visa min egen bild';
 }

@@ -1686,6 +1686,12 @@ class ForkLocalizationsPt extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 ano';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimizar a minha imagem';
+
+  @override
+  String get voiceShowOwnPicture => 'Mostrar a minha imagem';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3370,4 +3376,10 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 ano';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Minimizar minha imagem';
+
+  @override
+  String get voiceShowOwnPicture => 'Mostrar minha imagem';
 }

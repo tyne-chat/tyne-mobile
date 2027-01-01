@@ -1690,4 +1690,10 @@ class ForkLocalizationsBg extends ForkLocalizations {
 
   @override
   String get advancedSettingKeepSmallImagesYear => '1 година';
+
+  @override
+  String get voiceMinimizeOwnPicture => 'Минимизиране на моето изображение';
+
+  @override
+  String get voiceShowOwnPicture => 'Показване на моето изображение';
 }
