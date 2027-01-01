@@ -1694,4 +1694,15 @@ class ForkLocalizationsSl extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Datoteke $filename ni bilo mogoče poslati. Tyne iz fotografij in videoposnetkov odstrani skrite podatke, kot je lokacija, pri tej datoteki pa to ni uspelo. Poskusi jo pretvoriti v drugo obliko.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Ohrani neuporabljene emojije in avatarje';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Vključuje tudi ikone skupnosti.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 leto';
 }

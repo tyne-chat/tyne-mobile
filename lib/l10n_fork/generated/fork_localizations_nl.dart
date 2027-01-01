@@ -1663,4 +1663,15 @@ class ForkLocalizationsNl extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filename kon niet worden verzonden. Tyne verwijdert verborgen gegevens, zoals de locatie, uit foto\'s en video\'s, en bij dit bestand lukte dat niet. Probeer het om te zetten naar een ander formaat.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Ongebruikte emoji en avatars bewaren gedurende';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Geldt ook voor communitypictogrammen.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 jaar';
 }

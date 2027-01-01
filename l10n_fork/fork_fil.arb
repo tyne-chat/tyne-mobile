@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Baka puno na ang channel, o kailangan nito ng mas bagong bersyon ng Tyne.",
     "fileNotSentBusy": "Abala ang Tyne at hindi naihanda ang {filename}. Subukan ulit maya-maya.",
     "fileNotSentPicture": "Hindi naipadala ang {filename}. Inaalis ng Tyne ang mga nakatagong detalye gaya ng lokasyon sa mga larawan at video, at hindi ito nagawa para sa file na ito. Subukang mag-save ng bagong kopya bilang PNG o JPEG.",
-    "fileNotSentRecording": "Hindi naipadala ang {filename}. Inaalis ng Tyne ang mga nakatagong detalye gaya ng lokasyon sa mga larawan at video, at hindi ito nagawa para sa file na ito. Subukan itong i-convert sa ibang format."
+    "fileNotSentRecording": "Hindi naipadala ang {filename}. Inaalis ng Tyne ang mga nakatagong detalye gaya ng lokasyon sa mga larawan at video, at hindi ito nagawa para sa file na ito. Subukan itong i-convert sa ibang format.",
+    "advancedSettingKeepSmallImagesLabel": "Panatilihin ang mga hindi nagamit na emoji at avatar nang",
+    "advancedSettingKeepSmallImagesDescription": "Kasama ang mga icon ng komunidad.",
+    "advancedSettingKeepSmallImagesYear": "1 taon"
 }

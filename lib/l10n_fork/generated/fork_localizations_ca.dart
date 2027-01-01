@@ -1694,4 +1694,15 @@ class ForkLocalizationsCa extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'No s\'ha pogut enviar $filename. Tyne elimina els detalls ocults, com ara la ubicació, de les fotos i els vídeos, i no ho ha pogut fer amb aquest fitxer. Prova de convertir-lo a un altre format.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Conserva els emojis i avatars no utilitzats durant';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Inclou les icones de comunitat.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 any';
 }

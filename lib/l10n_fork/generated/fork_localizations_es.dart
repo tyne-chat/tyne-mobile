@@ -1672,6 +1672,17 @@ class ForkLocalizationsEs extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'No se ha podido enviar $filename. Tyne elimina de las fotos y los vídeos los datos ocultos, como la ubicación, y no ha podido hacerlo con este archivo. Prueba a convertirlo a otro formato.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Conservar los emojis y avatares sin usar durante';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Incluye los iconos de comunidades.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 año';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3341,4 +3352,15 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   String fileNotSentRecording(String filename) {
     return 'No se pudo enviar $filename. Tyne elimina de las fotos y los videos los datos ocultos, como la ubicación, y no pudo hacerlo con este archivo. Intenta convertirlo a otro formato.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Conservar los emojis y avatares sin usar durante';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Incluye los íconos de comunidades.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 año';
 }

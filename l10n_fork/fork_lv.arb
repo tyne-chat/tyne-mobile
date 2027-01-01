@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Kanāls var būt pilns, vai arī tam ir vajadzīga jaunāka Tyne versija.",
     "fileNotSentBusy": "Tyne ir aizņemts un nevarēja sagatavot failu {filename}. Pēc brīža mēģini vēlreiz.",
     "fileNotSentPicture": "Failu {filename} neizdevās nosūtīt. Tyne no fotoattēliem un video noņem slēptus datus, piemēram, atrašanās vietu, un šim failam to neizdevās izdarīt. Mēģini saglabāt jaunu kopiju PNG vai JPEG formātā.",
-    "fileNotSentRecording": "Failu {filename} neizdevās nosūtīt. Tyne no fotoattēliem un video noņem slēptus datus, piemēram, atrašanās vietu, un šim failam to neizdevās izdarīt. Mēģini to pārveidot citā formātā."
+    "fileNotSentRecording": "Failu {filename} neizdevās nosūtīt. Tyne no fotoattēliem un video noņem slēptus datus, piemēram, atrašanās vietu, un šim failam to neizdevās izdarīt. Mēģini to pārveidot citā formātā.",
+    "advancedSettingKeepSmallImagesLabel": "Glabāt neizmantotās emocijzīmes un avatārus",
+    "advancedSettingKeepSmallImagesDescription": "Ietver arī kopienu ikonas.",
+    "advancedSettingKeepSmallImagesYear": "1 gadu"
 }

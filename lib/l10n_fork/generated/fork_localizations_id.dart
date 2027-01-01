@@ -1642,4 +1642,15 @@ class ForkLocalizationsId extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filename tidak dapat dikirim. Tyne menghapus detail tersembunyi seperti lokasi dari foto dan video, dan tidak dapat melakukannya untuk file ini. Coba konversikan ke format lain.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Simpan emoji dan avatar yang tidak dipakai selama';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Termasuk ikon komunitas.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 tahun';
 }

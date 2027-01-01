@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Potser el canal és ple o necessita una versió més nova de Tyne.",
     "fileNotSentBusy": "Tyne està ocupat i no ha pogut preparar {filename}. Torna-ho a provar d'aquí a un moment.",
     "fileNotSentPicture": "No s'ha pogut enviar {filename}. Tyne elimina els detalls ocults, com ara la ubicació, de les fotos i els vídeos, i no ho ha pogut fer amb aquest fitxer. Prova de desar-ne una còpia nova en format PNG o JPEG.",
-    "fileNotSentRecording": "No s'ha pogut enviar {filename}. Tyne elimina els detalls ocults, com ara la ubicació, de les fotos i els vídeos, i no ho ha pogut fer amb aquest fitxer. Prova de convertir-lo a un altre format."
+    "fileNotSentRecording": "No s'ha pogut enviar {filename}. Tyne elimina els detalls ocults, com ara la ubicació, de les fotos i els vídeos, i no ho ha pogut fer amb aquest fitxer. Prova de convertir-lo a un altre format.",
+    "advancedSettingKeepSmallImagesLabel": "Conserva els emojis i avatars no utilitzats durant",
+    "advancedSettingKeepSmallImagesDescription": "Inclou les icones de comunitat.",
+    "advancedSettingKeepSmallImagesYear": "1 any"
 }

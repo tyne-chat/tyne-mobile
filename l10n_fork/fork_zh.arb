@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "频道可能已满，或者需要较新版本的 Tyne。",
     "fileNotSentBusy": "Tyne 正忙，未能准备好 {filename}。请稍后重试。",
     "fileNotSentPicture": "无法发送 {filename}。Tyne 会移除照片和视频中的位置等隐藏信息，但无法对此文件执行此操作。请尝试另存为 PNG 或 JPEG 格式的新副本。",
-    "fileNotSentRecording": "无法发送 {filename}。Tyne 会移除照片和视频中的位置等隐藏信息，但无法对此文件执行此操作。请尝试将其转换为其他格式。"
+    "fileNotSentRecording": "无法发送 {filename}。Tyne 会移除照片和视频中的位置等隐藏信息，但无法对此文件执行此操作。请尝试将其转换为其他格式。",
+    "advancedSettingKeepSmallImagesLabel": "未使用的表情和头像保留时间",
+    "advancedSettingKeepSmallImagesDescription": "包括社区图标。",
+    "advancedSettingKeepSmallImagesYear": "1 年"
 }

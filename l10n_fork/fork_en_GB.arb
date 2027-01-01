@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "The channel may be full, or it may need a newer version of Tyne.",
     "fileNotSentBusy": "Tyne is busy and couldn't get {filename} ready. Try again in a moment.",
     "fileNotSentPicture": "{filename} couldn't be sent. Tyne removes hidden details such as location from photos and videos, and couldn't do that for this file. Try saving a new copy as PNG or JPEG.",
-    "fileNotSentRecording": "{filename} couldn't be sent. Tyne removes hidden details such as location from photos and videos, and couldn't do that for this file. Try converting it to another format."
+    "fileNotSentRecording": "{filename} couldn't be sent. Tyne removes hidden details such as location from photos and videos, and couldn't do that for this file. Try converting it to another format.",
+    "advancedSettingKeepSmallImagesLabel": "Keep unused emoji and avatars for",
+    "advancedSettingKeepSmallImagesDescription": "Includes community icons.",
+    "advancedSettingKeepSmallImagesYear": "1 year"
 }

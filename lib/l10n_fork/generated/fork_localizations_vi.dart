@@ -1640,4 +1640,15 @@ class ForkLocalizationsVi extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Không thể gửi $filename. Tyne xóa các thông tin ẩn như vị trí khỏi ảnh và video, nhưng không thể làm vậy với tệp này. Hãy thử chuyển đổi tệp sang định dạng khác.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Giữ biểu tượng cảm xúc và ảnh đại diện không dùng trong';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Bao gồm cả biểu tượng cộng đồng.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 năm';
 }

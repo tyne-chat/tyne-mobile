@@ -1602,4 +1602,13 @@ class ForkLocalizationsJa extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filenameを送信できませんでした。Tyneは写真や動画から位置情報などの隠れた情報を取り除きますが、このファイルではできませんでした。別の形式に変換してお試しください。';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel => '使っていない絵文字とアバターの保存期間';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription => 'コミュニティアイコンも含みます。';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1年';
 }

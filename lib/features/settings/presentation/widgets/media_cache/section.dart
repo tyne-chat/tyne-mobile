@@ -7,12 +7,17 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+// ignore: directives_ordering
+import 'package:fluxer_app/features/settings/presentation/widgets/media_cache/fork_keep_small_select.dart';
+
 class MediaCacheSection extends StatelessWidget {
   const MediaCacheSection({super.key});
 
   static const List<Widget> _kRows = <Widget>[
     MediaCacheLimitSelect(),
     MediaCacheKeepSelect(),
+    ForkMediaCacheKeepSmallSelect(),
     MediaCacheClearRow(),
   ];
 

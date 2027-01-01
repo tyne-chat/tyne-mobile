@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/media/disk_image_cache_limits.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_batcher.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_preloader.dart';
 import 'package:fluxer_app/core/media/fork_image_cache_manager.dart';
@@ -102,14 +103,11 @@ void main() {
   setUp(() async {
     folder = await Directory.systemTemp.createTemp('fork_emoji_preload_test');
     proxy = _Proxy();
-    manager =
-        createForkImageCacheManager(
-              stalePeriod: const Duration(days: 1),
-              maxNrOfCacheObjects: 100,
-              httpClientFactory: () => proxy,
-              cacheDirectoryProvider: () async => folder,
-            )
-            as ForkPooledImageCacheManager;
+    manager = createForkImageCacheManager(
+      otherImagesMaxObjects: 100,
+      httpClientFactory: () => proxy,
+      cacheDirectoryProvider: () async => folder,
+    );
     preloader = ForkEmojiStillPreloader(cache: () => manager);
   });
 
@@ -151,6 +149,22 @@ void main() {
 
     await preloader.preload(server);
     expect(proxy.batches, hasLength(3), reason: 'nothing is asked for twice');
+  });
+
+  // tyne-chat/tyne#1508: a walk through more emoji than the cache may hold
+  // would push out the ones it comes to next, and download all of them each
+  // time.
+  test('a cache with no room for more is not filled ahead', () async {
+    for (int id = 1; id <= 10; id += 1) {
+      await manager.putFile(_still(id).url, <int>[1], key: _still(id).key);
+    }
+    manager.limits = const DiskImageCacheLimits(maxBytes: 10);
+    await preloader.preload(server);
+    expect(proxy.batches, isEmpty);
+
+    manager.limits = const DiskImageCacheLimits();
+    await preloader.preload(server);
+    expect(proxy.asked, hasLength(440), reason: 'asked for once it has room');
   });
 
   test('the list is fetched from the top', () async {
@@ -280,14 +294,11 @@ void main() {
 
       // The app starts again: the caches are opened anew on the same folder,
       // which is when they tidy up.
-      manager =
-          createForkImageCacheManager(
-                stalePeriod: const Duration(days: 1),
-                maxNrOfCacheObjects: 100,
-                httpClientFactory: () => proxy,
-                cacheDirectoryProvider: () async => folder,
-              )
-              as ForkPooledImageCacheManager;
+      manager = createForkImageCacheManager(
+        otherImagesMaxObjects: 100,
+        httpClientFactory: () => proxy,
+        cacheDirectoryProvider: () async => folder,
+      );
       final FileInfo? first = await manager.getFileFromCache(_still(1).key);
       final FileInfo? last = await manager.getFileFromCache(_still(450).key);
       expect(first, isNotNull);

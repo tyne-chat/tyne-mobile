@@ -1662,4 +1662,15 @@ class ForkLocalizationsArt extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'lipu $filename li ken ala tawa. ilo Tyne li weka e sona len, sama sona ma, tan sitelen ale. taso ona li ken ala weka e ona tan lipu ni. o alasa ante e ona tawa nasin ante.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'sitelen pilin en sitelen jan li awen lon tenpo ni';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'sitelen kulupu kin li lon ni.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => 'tenpo sike wan';
 }

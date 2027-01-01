@@ -1698,4 +1698,15 @@ class ForkLocalizationsBe extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Не ўдалося адправіць файл $filename. Tyne выдаляе з фота і відэа схаваныя звесткі, напрыклад месцазнаходжанне, але з гэтым файлам гэта не атрымалася. Паспрабуйце пераўтварыць яго ў іншы фармат.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Захоўваць нявыкарыстаныя эмодзі і аватары';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Уключае значкі суполак.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 год';
 }

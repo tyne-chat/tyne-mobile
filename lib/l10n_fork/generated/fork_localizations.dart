@@ -2761,6 +2761,24 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'{filename} couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try converting it to another format.'**
   String fileNotSentRecording(String filename);
+
+  /// Label of a choice in Advanced settings, Media cache, next to upstream's "Keep unused media for". A length of time follows, such as 30 days or 1 year.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep unused emoji and avatars for'**
+  String get advancedSettingKeepSmallImagesLabel;
+
+  /// Below that label: these count as well. Upstream's "Keep unused media for" above it says how the setting works, and the space they take follows on a line of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes community icons.'**
+  String get advancedSettingKeepSmallImagesDescription;
+
+  /// The longest choice of that setting, and the default. The shorter ones are upstream's "7 days", "30 days" and "90 days".
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get advancedSettingKeepSmallImagesYear;
 }
 
 class _ForkLocalizationsDelegate

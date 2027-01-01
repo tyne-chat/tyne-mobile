@@ -1709,4 +1709,15 @@ class ForkLocalizationsAr extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'تعذّر إرسال $filename. يزيل Tyne التفاصيل المخفية، مثل الموقع، من الصور ومقاطع الفيديو، ولم يتمكن من ذلك مع هذا الملف. جرّب تحويله إلى تنسيق آخر.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'الاحتفاظ بالرموز التعبيرية والصور الرمزية غير المستخدمة لمدة';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'يشمل أيقونات المجتمعات.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => 'سنة واحدة';
 }

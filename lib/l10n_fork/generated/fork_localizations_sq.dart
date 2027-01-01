@@ -1662,4 +1662,15 @@ class ForkLocalizationsSq extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filename nuk u dërgua dot. Tyne heq nga fotot dhe videot të dhënat e fshehura, si vendndodhja, dhe nuk mundi ta bënte këtë për këtë skedar. Provo ta kthesh në një format tjetër.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Mbaji emoji-t dhe avatarët e papërdorur për';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Përfshin edhe ikonat e komuniteteve.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 vit';
 }

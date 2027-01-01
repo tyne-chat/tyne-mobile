@@ -185,6 +185,17 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     ),
     keywords: [_l((l10n) => l10n.fork.advancedSettingSpaceAfterEmojiKeyword)],
   ),
+  // Fork: "Keep unused emoji and avatars for" (tyne-chat/tyne#1508).
+  _UserSettingsSearchOption(
+    id: 'advanced:media-cache-keep-small',
+    section: UserSettingsSection.advanced,
+    fieldId: 'advanced-settings-media-cache',
+    label: _l((l10n) => l10n.fork.advancedSettingKeepSmallImagesLabel),
+    description: _l(
+      (l10n) => l10n.fork.advancedSettingKeepSmallImagesDescription,
+    ),
+    keywords: [_l((l10n) => l10n.advancedSettingsCategoryMediaCache)],
+  ),
   _UserSettingsSearchOption(
     id: 'look-and-feel:sync-theme',
     section: UserSettingsSection.lookAndFeel,

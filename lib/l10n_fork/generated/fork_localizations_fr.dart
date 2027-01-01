@@ -1688,4 +1688,15 @@ class ForkLocalizationsFr extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filename n’a pas pu être envoyé. Tyne retire des photos et des vidéos les informations cachées, comme la position, et n’a pas pu le faire pour ce fichier. Essayez de le convertir dans un autre format.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Conserver les émojis et avatars inutilisés pendant';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Inclut les icônes de communauté.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 an';
 }

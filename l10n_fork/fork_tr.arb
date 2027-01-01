@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Kanal dolu olabilir veya Tyne'ın daha yeni bir sürümünü gerektirebilir.",
     "fileNotSentBusy": "Tyne şu anda meşgul ve {filename} dosyasını hazırlayamadı. Birazdan tekrar dene.",
     "fileNotSentPicture": "{filename} gönderilemedi. Tyne, fotoğraf ve videolardan konum gibi gizli bilgileri kaldırır, ancak bu dosyada bunu yapamadı. PNG veya JPEG olarak yeni bir kopya kaydetmeyi dene.",
-    "fileNotSentRecording": "{filename} gönderilemedi. Tyne, fotoğraf ve videolardan konum gibi gizli bilgileri kaldırır, ancak bu dosyada bunu yapamadı. Başka bir biçime dönüştürmeyi dene."
+    "fileNotSentRecording": "{filename} gönderilemedi. Tyne, fotoğraf ve videolardan konum gibi gizli bilgileri kaldırır, ancak bu dosyada bunu yapamadı. Başka bir biçime dönüştürmeyi dene.",
+    "advancedSettingKeepSmallImagesLabel": "Kullanılmayan emojileri ve avatarları saklama süresi",
+    "advancedSettingKeepSmallImagesDescription": "Topluluk simgelerini de kapsar.",
+    "advancedSettingKeepSmallImagesYear": "1 yıl"
 }

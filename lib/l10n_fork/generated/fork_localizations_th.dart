@@ -1629,4 +1629,15 @@ class ForkLocalizationsTh extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'ส่ง $filename ไม่สำเร็จ Tyne จะลบข้อมูลที่ซ่อนอยู่ เช่น ตำแหน่งที่ตั้ง ออกจากรูปภาพและวิดีโอ แต่ทำกับไฟล์นี้ไม่ได้ ลองแปลงเป็นรูปแบบอื่น';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'เก็บอีโมจิและรูปโปรไฟล์ที่ไม่ได้ใช้ไว้เป็นเวลา';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'รวมถึงไอคอนคอมมูนิตี้';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 ปี';
 }

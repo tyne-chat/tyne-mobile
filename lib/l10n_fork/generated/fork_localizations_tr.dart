@@ -1650,4 +1650,15 @@ class ForkLocalizationsTr extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filename gönderilemedi. Tyne, fotoğraf ve videolardan konum gibi gizli bilgileri kaldırır, ancak bu dosyada bunu yapamadı. Başka bir biçime dönüştürmeyi dene.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Kullanılmayan emojileri ve avatarları saklama süresi';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Topluluk simgelerini de kapsar.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 yıl';
 }

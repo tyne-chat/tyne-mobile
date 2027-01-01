@@ -12,8 +12,9 @@
 // [kForkEmojiPreloadRequests] at a time, each letting every image somebody
 // waits for go first. A still is looked after once per run of the app. A
 // request that fails ends the run of requests; what is left is asked for the
-// next time the picker hands over its list. A server without the batch route
-// is not asked again.
+// next time the picker hands over its list. So does a cache with no room for
+// more small images (`hasRoomAhead`, tyne-chat/tyne#1508). A server without the
+// batch route is not asked again.
 //
 // The app also hands the list over shortly after it starts
 // (tyne-chat/tyne#1103, `preloadOnce`). So that a later start does not look
@@ -185,9 +186,11 @@ class ForkEmojiStillPreloader {
             missing.add(still);
           }
         }
-        outcome = missing.isEmpty
-            ? ForkEmojiAheadOutcome.answered
-            : await batcher.fetchAhead(missing);
+        if (missing.isEmpty) {
+          outcome = ForkEmojiAheadOutcome.answered;
+        } else if (await cache.hasRoomAhead()) {
+          outcome = await batcher.fetchAhead(missing);
+        }
       } on Object {
         // As a request that failed.
       } finally {

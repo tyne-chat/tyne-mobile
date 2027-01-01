@@ -1603,4 +1603,13 @@ class ForkLocalizationsKo extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filename 파일을 보내지 못했습니다. Tyne은 사진과 동영상에서 위치 같은 숨겨진 정보를 제거하는데, 이 파일에서는 제거할 수 없었습니다. 다른 형식으로 변환해 보세요.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel => '사용하지 않은 이모지와 프로필 사진 보관 기간';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription => '커뮤니티 아이콘도 포함됩니다.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1년';
 }

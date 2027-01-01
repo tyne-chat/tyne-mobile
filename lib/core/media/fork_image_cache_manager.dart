@@ -10,6 +10,11 @@
 // and downloaded again. They now have a pool that holds far more of them, and
 // both pools delete what was used longest ago, not what was downloaded
 // longest ago.
+//
+// It answers as upstream's DiskImageCache, so the media cache settings, the
+// usage they show and "Clear" reach both pools (tyne-chat/tyne#1508). A member
+// upstream adds to that class has to be answered here too, or the app does not
+// compile.
 
 import 'dart:async';
 import 'dart:convert';
@@ -23,8 +28,12 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:cached_network_image_ce/src/cache/default_cache_manager.dart'
     as io_cache;
 import 'package:cryptography/cryptography.dart';
+import 'package:fluxer_app/core/media/disk_image_cache.dart';
+import 'package:fluxer_app/core/media/disk_image_cache_limits.dart';
 import 'package:fluxer_app/core/media/fork_emoji_still_batcher.dart';
 import 'package:fluxer_app/core/media/fork_image_http_client.dart';
+import 'package:fluxer_app/core/media/fork_image_pool.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
@@ -45,8 +54,18 @@ const Duration _kUnkeptCopyRetry = Duration(milliseconds: 200);
 /// How many small images the pool of their own holds.
 const int kForkKeptImagesMaxObjects = 30000;
 
-/// How long a small image is used before it is fetched again.
+/// How long a small image is used before it is fetched again, and how long one
+/// that is not used stays, unless somebody chose a shorter time.
 const Duration kForkKeptImagesStalePeriod = Duration(days: 365);
+
+/// How long any other image is used before it is fetched again: upstream's
+/// DiskImageCache has the same (fork_image_cache_manager_test.dart).
+const Duration kForkOtherImagesStalePeriod = Duration(days: 30);
+
+/// How long after a file was stored past the limit the pool that did not store
+/// it is asked to make room. The package protects a file for as long after its
+/// last use.
+const Duration kForkPoolTrimDelay = Duration(seconds: 30);
 
 /// The largest requested size that still counts as a small image.
 const int kForkKeptImageMaxSize = 256;
@@ -80,37 +99,44 @@ bool isForkKeptImageUrl(String url) {
 /// The cache manager upstream configures, with upstream's limits for
 /// everything but the small images, downloading through
 /// [createForkImageHttpClient]. Tests give their own client and folders.
-BaseCacheManager createForkImageCacheManager({
-  required Duration stalePeriod,
-  required int maxNrOfCacheObjects,
+ForkPooledImageCacheManager createForkImageCacheManager({
   http.Client Function() httpClientFactory = createForkImageHttpClient,
   io_cache.CacheDirectoryProvider cacheDirectoryProvider =
       getTemporaryDirectory,
   Duration unkeptAnswerLifetime = kForkUnkeptAnswerLifetime,
   int keptImagesMaxObjects = kForkKeptImagesMaxObjects,
+  int? otherImagesMaxObjects,
+  Duration trimDelay = kForkPoolTrimDelay,
 }) {
   // One client, so both pools share its places and its queue.
   http.Client? client;
   http.Client sharedClient() => client ??= httpClientFactory();
 
+  late final ForkPooledImageCacheManager manager;
+
   final ForkUnkeptAnswers unkept = ForkUnkeptAnswers(unkeptAnswerLifetime);
-  final BaseCacheManager other = io_cache.DefaultCacheManager(
-    stalePeriod: stalePeriod,
-    maxNrOfCacheObjects: maxNrOfCacheObjects,
+  final ForkImagePool other = ForkImagePool(
+    stalePeriod: kForkOtherImagesStalePeriod,
+    maxObjects: () => otherImagesMaxObjects ?? manager.maxNrOfCacheObjects,
+    maxBytes: () => manager._shareBeside(manager.kept),
+    maxIdle: () => manager.maxIdleDuration,
+    onStored: () => manager._onStored(),
     httpClientFactory: sharedClient,
     cacheDirectoryProvider: cacheDirectoryProvider,
     httpInterceptors: <HttpInterceptor>[unkept.answers],
     cacheInterceptors: <CacheInterceptor>[unkept.storing],
-    cleanupStrategy: const LruCleanupStrategy(),
   );
   final ForkUnkeptAnswers unkeptSmall = ForkUnkeptAnswers(unkeptAnswerLifetime);
   final ForkEmojiStillBatcher batcher = ForkEmojiStillBatcher(
     client: sharedClient,
     lifetime: kForkKeptImagesStalePeriod,
   );
-  final BaseCacheManager kept = io_cache.DefaultCacheManager(
+  final ForkImagePool kept = ForkImagePool(
     stalePeriod: kForkKeptImagesStalePeriod,
-    maxNrOfCacheObjects: keptImagesMaxObjects,
+    maxObjects: () => keptImagesMaxObjects,
+    maxBytes: () => manager._shareBeside(manager.other),
+    maxIdle: () => manager.keptMaxIdle,
+    onStored: () => manager._onStored(),
     httpClientFactory: sharedClient,
     cacheDirectoryProvider: () async => Directory(
       '${(await cacheDirectoryProvider()).path}/$kForkKeptImagesFolder',
@@ -125,28 +151,176 @@ BaseCacheManager createForkImageCacheManager({
       batcher,
       unkeptSmall.storing,
     ],
-    cleanupStrategy: const LruCleanupStrategy(),
   );
   batcher.cache = kept;
-  return ForkPooledImageCacheManager(kept: kept, other: other, stills: batcher);
+  return manager = ForkPooledImageCacheManager(
+    kept: kept,
+    other: other,
+    stills: batcher,
+    trimDelay: trimDelay,
+  );
 }
 
 /// Two cache managers behind one: [kept] for the small images
 /// ([isForkKeptImageUrl]), [other] for everything else.
+///
+/// The limit on their size is one for both. While there is room, either may
+/// use all of it; once it is reached, only a pool that holds more than half
+/// gives something up, so neither can push the other out
+/// ([forkPoolShare]).
 class ForkPooledImageCacheManager extends BaseCacheManager
-    with ImageCacheManager {
+    with ImageCacheManager
+    implements DiskImageCache {
   ForkPooledImageCacheManager({
     required this.kept,
     required this.other,
     this.stills,
+    this.trimDelay = kForkPoolTrimDelay,
   });
 
-  final BaseCacheManager kept;
-  final BaseCacheManager other;
+  final ForkImagePool kept;
+  final ForkImagePool other;
 
   /// The hook of [kept] that fetches emoji stills many at a time, for
   /// fetching them ahead of their use (tyne-chat/tyne#1095).
   final ForkEmojiStillBatcher? stills;
+
+  final Duration trimDelay;
+
+  /// How long a small image that is not used stays. The other images follow
+  /// upstream's setting ([limits]).
+  Duration keptMaxIdle = kForkKeptImagesStalePeriod;
+
+  /// Upstream's cache, which says what its settings mean. Nothing is ever
+  /// stored in it, so it opens no files.
+  final DiskImageCache _upstream = DiskImageCache();
+
+  Timer? _trim;
+  bool _measured = false;
+  bool _cleaningUp = false;
+
+  @override
+  DiskImageCacheLimits get limits => _upstream.limits;
+
+  @override
+  set limits(DiskImageCacheLimits value) {
+    _upstream.limits = value;
+    if (!value.isAutomatic) {
+      _trimSoon();
+    }
+  }
+
+  @override
+  int get maxNrOfCacheObjects => _upstream.maxNrOfCacheObjects;
+
+  @override
+  int get maxCacheSizeInBytes => _upstream.maxCacheSizeInBytes;
+
+  @override
+  Duration get maxIdleDuration => _upstream.maxIdleDuration;
+
+  @override
+  bool get cleanupOnInitialize => other.cleanupOnInitialize;
+
+  // The next two are in the class the app gets and not in the analyzer's stub.
+  Duration get stalePeriod => other.stalePeriod;
+
+  ConnectionParameters? get connectionParameters => other.connectionParameters;
+
+  /// What a pool may hold beside [rest].
+  ///
+  /// No limit while [startCleanup] removes what was not used: a pool would
+  /// give up files for others that are about to go.
+  int _shareBeside(ForkImagePool rest) => forkPoolShare(
+    all: maxCacheSizeInBytes,
+    otherHolds: _cleaningUp ? 0 : rest.heldBytes,
+  );
+
+  /// The pool that stored a file keeps to its own share by itself. The other
+  /// one only looks at its share when it stores something, so it is asked.
+  void _onStored() {
+    if (kept.heldBytes + other.heldBytes > maxCacheSizeInBytes) {
+      _trimSoon();
+    }
+  }
+
+  void _trimSoon() {
+    _trim ??= Timer(trimDelay, () async {
+      _trim = null;
+      try {
+        await _keepToTheirShares();
+      } on Object catch (error, stackTrace) {
+        talker.warning('[MediaCache] Failed to make room', error, stackTrace);
+      }
+    });
+  }
+
+  Future<void> _keepToTheirShares() async {
+    if (!_measured) {
+      await _measure();
+    }
+    for (final ForkImagePool pool in <ForkImagePool>[kept, other]) {
+      if (pool.isOverItsShare) {
+        await pool.startCleanup();
+        // The count can be too high, and then nothing was removed: a file
+        // stored twice, or one the clean-up at the start removed while it was
+        // being counted.
+        await pool.measure();
+      }
+    }
+  }
+
+  Future<void> _measure() async {
+    await kept.measure();
+    await other.measure();
+    _measured = true;
+  }
+
+  /// Whether small images may be fetched ahead of their use.
+  ///
+  /// Not once their pool is full. Each one would push out the one used longest
+  /// ago, which is the one a walk through the whole list comes to next: with
+  /// more emoji than fit, every walk would download all of them again.
+  Future<bool> hasRoomAhead() async {
+    if (limits.isAutomatic) {
+      return true;
+    }
+    if (!_measured) {
+      await _measure();
+    }
+    return !kept.isFull;
+  }
+
+  /// Removes what was not used for long enough, then whatever is over the
+  /// limit.
+  @override
+  Future<void> startCleanup() async {
+    _trim?.cancel();
+    _trim = null;
+    _cleaningUp = true;
+    try {
+      await kept.startCleanup();
+      await other.startCleanup();
+    } finally {
+      _cleaningUp = false;
+    }
+    if (!limits.isAutomatic) {
+      await _measure();
+      await _keepToTheirShares();
+    }
+  }
+
+  // The package's own tests use the next two. They are in the class the app
+  // gets and not in the analyzer's stub, so only a build or a test misses them.
+  Future<void> debugRunCleanup() => startCleanup();
+
+  int get debugRecentlyServedCount =>
+      // ignore: invalid_use_of_visible_for_testing_member -- it is the same number, of both pools
+      kept.debugRecentlyServedCount + other.debugRecentlyServedCount;
+
+  @override
+  Future<int> getCacheSize() async =>
+      await kept.getCacheSize() + await other.getCacheSize();
 
   BaseCacheManager _poolFor(String url) =>
       isForkKeptImageUrl(url) ? kept : other;
@@ -212,6 +386,8 @@ class ForkPooledImageCacheManager extends BaseCacheManager
 
   @override
   Future<void> dispose() async {
+    _trim?.cancel();
+    _trim = null;
     await kept.dispose();
     await other.dispose();
   }

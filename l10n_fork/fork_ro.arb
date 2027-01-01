@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Canalul poate fi plin sau poate necesita o versiune mai nouă de Tyne.",
     "fileNotSentBusy": "Tyne este ocupat și nu a putut pregăti fișierul {filename}. Încearcă din nou în câteva momente.",
     "fileNotSentPicture": "Fișierul {filename} nu a putut fi trimis. Tyne elimină din fotografii și videoclipuri detaliile ascunse, cum ar fi locația, și nu a putut face asta pentru acest fișier. Încearcă să salvezi o copie nouă ca PNG sau JPEG.",
-    "fileNotSentRecording": "Fișierul {filename} nu a putut fi trimis. Tyne elimină din fotografii și videoclipuri detaliile ascunse, cum ar fi locația, și nu a putut face asta pentru acest fișier. Încearcă să îl convertești în alt format."
+    "fileNotSentRecording": "Fișierul {filename} nu a putut fi trimis. Tyne elimină din fotografii și videoclipuri detaliile ascunse, cum ar fi locația, și nu a putut face asta pentru acest fișier. Încearcă să îl convertești în alt format.",
+    "advancedSettingKeepSmallImagesLabel": "Păstrează emoji și avatare nefolosite timp de",
+    "advancedSettingKeepSmallImagesDescription": "Include și pictogramele comunităților.",
+    "advancedSettingKeepSmallImagesYear": "1 an"
 }

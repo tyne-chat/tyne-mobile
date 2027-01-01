@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Le salon est peut-être plein, ou il nécessite une version plus récente de Tyne.",
     "fileNotSentBusy": "Tyne est occupé et n’a pas pu préparer {filename}. Réessayez dans un instant.",
     "fileNotSentPicture": "{filename} n’a pas pu être envoyé. Tyne retire des photos et des vidéos les informations cachées, comme la position, et n’a pas pu le faire pour ce fichier. Essayez d’en enregistrer une nouvelle copie au format PNG ou JPEG.",
-    "fileNotSentRecording": "{filename} n’a pas pu être envoyé. Tyne retire des photos et des vidéos les informations cachées, comme la position, et n’a pas pu le faire pour ce fichier. Essayez de le convertir dans un autre format."
+    "fileNotSentRecording": "{filename} n’a pas pu être envoyé. Tyne retire des photos et des vidéos les informations cachées, comme la position, et n’a pas pu le faire pour ce fichier. Essayez de le convertir dans un autre format.",
+    "advancedSettingKeepSmallImagesLabel": "Conserver les émojis et avatars inutilisés pendant",
+    "advancedSettingKeepSmallImagesDescription": "Inclut les icônes de communauté.",
+    "advancedSettingKeepSmallImagesYear": "1 an"
 }

@@ -1678,4 +1678,15 @@ class ForkLocalizationsFil extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Hindi naipadala ang $filename. Inaalis ng Tyne ang mga nakatagong detalye gaya ng lokasyon sa mga larawan at video, at hindi ito nagawa para sa file na ito. Subukan itong i-convert sa ibang format.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Panatilihin ang mga hindi nagamit na emoji at avatar nang';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Kasama ang mga icon ng komunidad.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 taon';
 }

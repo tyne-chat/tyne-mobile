@@ -1695,4 +1695,15 @@ class ForkLocalizationsLt extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Failo $filename išsiųsti nepavyko. Tyne iš nuotraukų ir vaizdo įrašų pašalina paslėptus duomenis, pvz., vietą, o šiam failui to padaryti nepavyko. Pabandykite jį konvertuoti į kitą formatą.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Nenaudojamus jaustukus ir avatarus laikyti';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Apima ir bendruomenių piktogramas.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 metus';
 }

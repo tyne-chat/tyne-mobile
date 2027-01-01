@@ -1664,4 +1664,15 @@ class ForkLocalizationsFi extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Tiedostoa $filename ei voitu lähettää. Tyne poistaa kuvista ja videoista piilotiedot, kuten sijainnin, eikä se onnistunut tälle tiedostolle. Kokeile muuntaa se toiseen muotoon.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Säilytä käyttämättömät emojit ja profiilikuvat';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Koskee myös yhteisöjen kuvakkeita.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 vuosi';
 }

@@ -7,7 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/fork_call_site_interceptor.dart';
 import 'package:fluxer_app/core/api/fork_dio_response_cleanup.dart';
 import 'package:fluxer_app/core/api/retry_after.dart';
-import 'package:fluxer_app/core/bootstrap/image_cache_config.dart';
+import 'package:fluxer_app/core/media/fork_image_cache_manager.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/fork_media_proxy_sizing.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -845,7 +845,7 @@ class _Cacheability {
     }
     final int? maxAge = maxAgeSeconds;
     if (maxAge == null) {
-      return kNetworkImageDiskCacheStalePeriod;
+      return kForkOtherImagesStalePeriod;
     }
     final int elapsedSecs = writeTime.difference(requestStart).inSeconds;
     final int clampedElapsed = elapsedSecs > 0 ? elapsedSecs : 0;
@@ -854,8 +854,8 @@ class _Cacheability {
       return null;
     }
     final Duration remaining = Duration(seconds: remainingSecs);
-    return remaining > kNetworkImageDiskCacheStalePeriod
-        ? kNetworkImageDiskCacheStalePeriod
+    return remaining > kForkOtherImagesStalePeriod
+        ? kForkOtherImagesStalePeriod
         : remaining;
   }
 }

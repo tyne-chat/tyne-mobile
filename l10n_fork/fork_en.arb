@@ -2189,5 +2189,17 @@
                 "type": "String"
             }
         }
+    },
+    "advancedSettingKeepSmallImagesLabel": "Keep unused emoji and avatars for",
+    "@advancedSettingKeepSmallImagesLabel": {
+        "description": "Label of a choice in Advanced settings, Media cache, next to upstream's \"Keep unused media for\". A length of time follows, such as 30 days or 1 year."
+    },
+    "advancedSettingKeepSmallImagesDescription": "Includes community icons.",
+    "@advancedSettingKeepSmallImagesDescription": {
+        "description": "Below that label: these count as well. Upstream's \"Keep unused media for\" above it says how the setting works, and the space they take follows on a line of its own."
+    },
+    "advancedSettingKeepSmallImagesYear": "1 year",
+    "@advancedSettingKeepSmallImagesYear": {
+        "description": "The longest choice of that setting, and the default. The shorter ones are upstream's \"7 days\", \"30 days\" and \"90 days\"."
     }
 }

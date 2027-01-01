@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Kanál môže byť plný alebo vyžaduje novšiu verziu Tyne.",
     "fileNotSentBusy": "Tyne je zaneprázdnený a nepodarilo sa mu pripraviť súbor {filename}. Skús to o chvíľu znova.",
     "fileNotSentPicture": "Súbor {filename} sa nepodarilo odoslať. Tyne z fotiek a videí odstraňuje skryté údaje, napríklad polohu, a pri tomto súbore sa to nepodarilo. Skús uložiť novú kópiu ako PNG alebo JPEG.",
-    "fileNotSentRecording": "Súbor {filename} sa nepodarilo odoslať. Tyne z fotiek a videí odstraňuje skryté údaje, napríklad polohu, a pri tomto súbore sa to nepodarilo. Skús ho previesť do iného formátu."
+    "fileNotSentRecording": "Súbor {filename} sa nepodarilo odoslať. Tyne z fotiek a videí odstraňuje skryté údaje, napríklad polohu, a pri tomto súbore sa to nepodarilo. Skús ho previesť do iného formátu.",
+    "advancedSettingKeepSmallImagesLabel": "Uchovávať nepoužívané emoji a avatary počas",
+    "advancedSettingKeepSmallImagesDescription": "Zahŕňa aj ikony komunít.",
+    "advancedSettingKeepSmallImagesYear": "1 rok"
 }

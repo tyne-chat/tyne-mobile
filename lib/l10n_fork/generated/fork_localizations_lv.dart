@@ -1677,4 +1677,15 @@ class ForkLocalizationsLv extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Failu $filename neizdevās nosūtīt. Tyne no fotoattēliem un video noņem slēptus datus, piemēram, atrašanās vietu, un šim failam to neizdevās izdarīt. Mēģini to pārveidot citā formātā.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Glabāt neizmantotās emocijzīmes un avatārus';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Ietver arī kopienu ikonas.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 gadu';
 }

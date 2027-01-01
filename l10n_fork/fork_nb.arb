@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Kanalen kan være full, eller den kan kreve en nyere versjon av Tyne.",
     "fileNotSentBusy": "Tyne er opptatt og fikk ikke gjort {filename} klar. Prøv igjen om et øyeblikk.",
     "fileNotSentPicture": "{filename} kunne ikke sendes. Tyne fjerner skjulte opplysninger, som posisjon, fra bilder og videoer, og det gikk ikke for denne filen. Prøv å lagre en ny kopi som PNG eller JPEG.",
-    "fileNotSentRecording": "{filename} kunne ikke sendes. Tyne fjerner skjulte opplysninger, som posisjon, fra bilder og videoer, og det gikk ikke for denne filen. Prøv å konvertere den til et annet format."
+    "fileNotSentRecording": "{filename} kunne ikke sendes. Tyne fjerner skjulte opplysninger, som posisjon, fra bilder og videoer, og det gikk ikke for denne filen. Prøv å konvertere den til et annet format.",
+    "advancedSettingKeepSmallImagesLabel": "Behold ubrukte emojier og avatarer i",
+    "advancedSettingKeepSmallImagesDescription": "Omfatter også fellesskapsikoner.",
+    "advancedSettingKeepSmallImagesYear": "1 år"
 }

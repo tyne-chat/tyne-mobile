@@ -1675,6 +1675,17 @@ class ForkLocalizationsPt extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Não foi possível enviar $filename. O Tyne remove detalhes ocultos, como a localização, de fotos e vídeos, e não conseguiu fazê-lo com este ficheiro. Tenta convertê-lo para outro formato.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Manter emojis e avatares não utilizados durante';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Inclui os ícones de comunidades.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 ano';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3348,4 +3359,15 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   String fileNotSentRecording(String filename) {
     return 'Não foi possível enviar $filename. O Tyne remove detalhes ocultos, como a localização, de fotos e vídeos, e não conseguiu fazer isso com este arquivo. Tente convertê-lo para outro formato.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Manter emojis e avatares não usados por';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Inclui os ícones de comunidades.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 ano';
 }

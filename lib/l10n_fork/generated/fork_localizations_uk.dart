@@ -1699,4 +1699,15 @@ class ForkLocalizationsUk extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Не вдалося надіслати файл $filename. Tyne видаляє з фото й відео приховані дані, як-от місцезнаходження, але із цим файлом це не вдалося. Спробуйте перетворити його на інший формат.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Зберігати невикористані емодзі й аватари';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Включно з іконками спільнот.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 рік';
 }

@@ -1695,4 +1695,15 @@ class ForkLocalizationsSk extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Súbor $filename sa nepodarilo odoslať. Tyne z fotiek a videí odstraňuje skryté údaje, napríklad polohu, a pri tomto súbore sa to nepodarilo. Skús ho previesť do iného formátu.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Uchovávať nepoužívané emoji a avatary počas';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Zahŕňa aj ikony komunít.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 rok';
 }

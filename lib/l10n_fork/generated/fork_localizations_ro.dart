@@ -1694,4 +1694,15 @@ class ForkLocalizationsRo extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Fișierul $filename nu a putut fi trimis. Tyne elimină din fotografii și videoclipuri detaliile ascunse, cum ar fi locația, și nu a putut face asta pentru acest fișier. Încearcă să îl convertești în alt format.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Păstrează emoji și avatare nefolosite timp de';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Include și pictogramele comunităților.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 an';
 }

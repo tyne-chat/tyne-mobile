@@ -1675,4 +1675,15 @@ class ForkLocalizationsIt extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Impossibile inviare $filename. Tyne rimuove da foto e video i dettagli nascosti, come la posizione, e non è riuscito a farlo per questo file. Prova a convertirlo in un altro formato.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Conserva emoji e avatar inutilizzati per';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Include le icone delle community.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 anno';
 }

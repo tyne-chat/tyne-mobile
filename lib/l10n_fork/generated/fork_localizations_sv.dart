@@ -1660,4 +1660,15 @@ class ForkLocalizationsSv extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filename kunde inte skickas. Tyne tar bort dolda uppgifter, till exempel plats, från bilder och videor, och det gick inte för den här filen. Försök konvertera den till ett annat format.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Behåll oanvända emojier och avatarer i';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Gäller även communityikoner.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 år';
 }

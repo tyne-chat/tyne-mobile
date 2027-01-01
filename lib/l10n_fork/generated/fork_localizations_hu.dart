@@ -1667,4 +1667,15 @@ class ForkLocalizationsHu extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Ezt a fájlt nem sikerült elküldeni: $filename. A Tyne eltávolítja a fotókból és videókból a rejtett adatokat, például a helyadatokat, de ennél a fájlnál ez nem sikerült. Próbáld meg más formátumba átalakítani.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Nem használt hangulatjelek és profilképek megőrzése';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'A közösségi ikonokra is vonatkozik.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 év';
 }

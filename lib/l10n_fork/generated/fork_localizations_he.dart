@@ -1659,4 +1659,15 @@ class ForkLocalizationsHe extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'לא ניתן היה לשלוח את $filename. Tyne מסירה מתמונות ומסרטונים פרטים נסתרים, כמו מיקום, ולא הצליחה לעשות זאת בקובץ הזה. אפשר לנסות להמיר אותו לפורמט אחר.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'שמירת אימוג\'ים ותמונות פרופיל שלא בשימוש למשך';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'כולל אייקונים של קהילות.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => 'שנה';
 }

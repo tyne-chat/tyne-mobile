@@ -73,8 +73,9 @@ void configureFluxerImageCache({int? totalMemoryBytes}) {
   // which keeps a few requests per host in flight (tyne-chat/tyne#1090). The
   // one above is replaced before its first use and opens nothing.
   CachedNetworkImageProvider.defaultCacheManager = createForkImageCacheManager(
-    stalePeriod: kNetworkImageDiskCacheStalePeriod,
-    maxNrOfCacheObjects: kNetworkImageDiskCacheMaxObjects,
+    cacheDirectoryProvider: Platform.isLinux
+        ? getApplicationCacheDirectory
+        : getTemporaryDirectory,
   );
   FluxerAnimatedEmojiImage.onFirstFailure = (String url, Object error) {
     talker.warning('[Emoji] animated load failed for $url: $error');

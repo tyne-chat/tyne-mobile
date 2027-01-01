@@ -1659,4 +1659,15 @@ class ForkLocalizationsBn extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filename পাঠানো যায়নি। Tyne ছবি ও ভিডিও থেকে লোকেশনের মতো লুকানো তথ্য সরিয়ে দেয়, কিন্তু এই ফাইলের ক্ষেত্রে তা করা যায়নি। এটিকে অন্য ফরম্যাটে রূপান্তর করে দেখুন।';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'অব্যবহৃত ইমোজি ও অবতার যতদিন রাখা হবে';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'কমিউনিটি আইকনও এর মধ্যে পড়ে।';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '১ বছর';
 }

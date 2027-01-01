@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Kanal je morda poln ali pa potrebuje novejšo različico aplikacije Tyne.",
     "fileNotSentBusy": "Tyne je zaseden in datoteke {filename} ni mogel pripraviti. Poskusi znova čez trenutek.",
     "fileNotSentPicture": "Datoteke {filename} ni bilo mogoče poslati. Tyne iz fotografij in videoposnetkov odstrani skrite podatke, kot je lokacija, pri tej datoteki pa to ni uspelo. Poskusi shraniti novo kopijo kot PNG ali JPEG.",
-    "fileNotSentRecording": "Datoteke {filename} ni bilo mogoče poslati. Tyne iz fotografij in videoposnetkov odstrani skrite podatke, kot je lokacija, pri tej datoteki pa to ni uspelo. Poskusi jo pretvoriti v drugo obliko."
+    "fileNotSentRecording": "Datoteke {filename} ni bilo mogoče poslati. Tyne iz fotografij in videoposnetkov odstrani skrite podatke, kot je lokacija, pri tej datoteki pa to ni uspelo. Poskusi jo pretvoriti v drugo obliko.",
+    "advancedSettingKeepSmallImagesLabel": "Ohrani neuporabljene emojije in avatarje",
+    "advancedSettingKeepSmallImagesDescription": "Vključuje tudi ikone skupnosti.",
+    "advancedSettingKeepSmallImagesYear": "1 leto"
 }

@@ -1583,6 +1583,15 @@ class ForkLocalizationsZh extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '无法发送 $filename。Tyne 会移除照片和视频中的位置等隐藏信息，但无法对此文件执行此操作。请尝试将其转换为其他格式。';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel => '未使用的表情和头像保留时间';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription => '包括社区图标。';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 年';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3166,4 +3175,13 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
   String fileNotSentRecording(String filename) {
     return '無法傳送 $filename。Tyne 會移除相片和影片中的位置等隱藏資訊，但無法對這個檔案這麼做。請嘗試將它轉換為其他格式。';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel => '未使用的表情符號和大頭貼保留時間';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription => '包括社群圖示。';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 年';
 }

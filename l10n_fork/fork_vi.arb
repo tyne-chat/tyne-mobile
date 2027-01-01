@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Kênh có thể đã đầy hoặc cần phiên bản Tyne mới hơn.",
     "fileNotSentBusy": "Tyne đang bận và chưa thể chuẩn bị {filename}. Hãy thử lại sau giây lát.",
     "fileNotSentPicture": "Không thể gửi {filename}. Tyne xóa các thông tin ẩn như vị trí khỏi ảnh và video, nhưng không thể làm vậy với tệp này. Hãy thử lưu một bản sao mới dưới dạng PNG hoặc JPEG.",
-    "fileNotSentRecording": "Không thể gửi {filename}. Tyne xóa các thông tin ẩn như vị trí khỏi ảnh và video, nhưng không thể làm vậy với tệp này. Hãy thử chuyển đổi tệp sang định dạng khác."
+    "fileNotSentRecording": "Không thể gửi {filename}. Tyne xóa các thông tin ẩn như vị trí khỏi ảnh và video, nhưng không thể làm vậy với tệp này. Hãy thử chuyển đổi tệp sang định dạng khác.",
+    "advancedSettingKeepSmallImagesLabel": "Giữ biểu tượng cảm xúc và ảnh đại diện không dùng trong",
+    "advancedSettingKeepSmallImagesDescription": "Bao gồm cả biểu tượng cộng đồng.",
+    "advancedSettingKeepSmallImagesYear": "1 năm"
 }

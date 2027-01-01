@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Puede que el canal esté lleno o que necesite una versión más reciente de Tyne.",
     "fileNotSentBusy": "Tyne está ocupado y no ha podido preparar {filename}. Vuelve a intentarlo en un momento.",
     "fileNotSentPicture": "No se ha podido enviar {filename}. Tyne elimina de las fotos y los vídeos los datos ocultos, como la ubicación, y no ha podido hacerlo con este archivo. Prueba a guardar una copia nueva como PNG o JPEG.",
-    "fileNotSentRecording": "No se ha podido enviar {filename}. Tyne elimina de las fotos y los vídeos los datos ocultos, como la ubicación, y no ha podido hacerlo con este archivo. Prueba a convertirlo a otro formato."
+    "fileNotSentRecording": "No se ha podido enviar {filename}. Tyne elimina de las fotos y los vídeos los datos ocultos, como la ubicación, y no ha podido hacerlo con este archivo. Prueba a convertirlo a otro formato.",
+    "advancedSettingKeepSmallImagesLabel": "Conservar los emojis y avatares sin usar durante",
+    "advancedSettingKeepSmallImagesDescription": "Incluye los iconos de comunidades.",
+    "advancedSettingKeepSmallImagesYear": "1 año"
 }

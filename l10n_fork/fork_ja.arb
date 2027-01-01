@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "チャンネルが満員か、より新しいバージョンの Tyne が必要な可能性があります。",
     "fileNotSentBusy": "Tyneが混み合っているため、{filename}を準備できませんでした。しばらくしてからもう一度お試しください。",
     "fileNotSentPicture": "{filename}を送信できませんでした。Tyneは写真や動画から位置情報などの隠れた情報を取り除きますが、このファイルではできませんでした。PNGまたはJPEGで新しいコピーを保存してお試しください。",
-    "fileNotSentRecording": "{filename}を送信できませんでした。Tyneは写真や動画から位置情報などの隠れた情報を取り除きますが、このファイルではできませんでした。別の形式に変換してお試しください。"
+    "fileNotSentRecording": "{filename}を送信できませんでした。Tyneは写真や動画から位置情報などの隠れた情報を取り除きますが、このファイルではできませんでした。別の形式に変換してお試しください。",
+    "advancedSettingKeepSmallImagesLabel": "使っていない絵文字とアバターの保存期間",
+    "advancedSettingKeepSmallImagesDescription": "コミュニティアイコンも含みます。",
+    "advancedSettingKeepSmallImagesYear": "1年"
 }

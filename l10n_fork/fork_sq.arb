@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Kanali mund të jetë plot ose mund të kërkojë një version më të ri të Tyne.",
     "fileNotSentBusy": "Tyne është i zënë dhe nuk mundi ta përgatiste {filename}. Riprovo pas pak.",
     "fileNotSentPicture": "{filename} nuk u dërgua dot. Tyne heq nga fotot dhe videot të dhënat e fshehura, si vendndodhja, dhe nuk mundi ta bënte këtë për këtë skedar. Provo të ruash një kopje të re si PNG ose JPEG.",
-    "fileNotSentRecording": "{filename} nuk u dërgua dot. Tyne heq nga fotot dhe videot të dhënat e fshehura, si vendndodhja, dhe nuk mundi ta bënte këtë për këtë skedar. Provo ta kthesh në një format tjetër."
+    "fileNotSentRecording": "{filename} nuk u dërgua dot. Tyne heq nga fotot dhe videot të dhënat e fshehura, si vendndodhja, dhe nuk mundi ta bënte këtë për këtë skedar. Provo ta kthesh në një format tjetër.",
+    "advancedSettingKeepSmallImagesLabel": "Mbaji emoji-t dhe avatarët e papërdorur për",
+    "advancedSettingKeepSmallImagesDescription": "Përfshin edhe ikonat e komuniteteve.",
+    "advancedSettingKeepSmallImagesYear": "1 vit"
 }

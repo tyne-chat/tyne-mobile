@@ -193,6 +193,12 @@ with no error or retry (tyne-chat/tyne#350). Every card is built (a `Column`, no
   (`presentation/widgets/fork_space_after_emoji_switch.dart`, indexed in `user_settings_search_index.dart`),
   backed by `spaceAfterEmojiPreferenceProvider` (`providers/preferences/space_after_emoji_preference.dart`,
   synced via `AccessibilitySyncedField` field 2229, tyne-chat/tyne#650).
+- **Media cache** (Advanced, tyne-chat/tyne#1508): upstream's rows reach the fork's two pools of images because
+  `ForkPooledImageCacheManager` (`lib/core/media/fork_image_cache_manager.dart`) answers as upstream's
+  `DiskImageCache`. The limit is one for both: either pool may use what is free, and only one that holds more
+  than half gives something up (`forkPoolShare`). "Keep unused media for" is about everything but the small
+  images; the fork's row below it, `ForkMediaCacheKeepSmallSelect`, is about emoji, avatars and community icons
+  (default 1 year, `fork_kept_images_setting.dart`), and shows their space.
 - **Profile page** (`user_profile.dart`, `profile_preview_card.dart`, inside upstream's functions):
   accent colour defaults to the avatar's (`_defaultProfileAccentColor`); bio length from
   `instanceLimitProvider(LimitKeys.maxBioLength)`; image size by `isImageOverUploadLimit`

@@ -1679,4 +1679,15 @@ class ForkLocalizationsBg extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Файлът $filename не беше изпратен. Tyne премахва скритите данни, например местоположението, от снимки и видеа, но не успя да го направи за този файл. Опитай да го преобразуваш в друг формат.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Пазене на неизползвани емоджита и аватари за';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Включва иконите на общности.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 година';
 }

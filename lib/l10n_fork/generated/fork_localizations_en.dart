@@ -1648,6 +1648,17 @@ class ForkLocalizationsEn extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filename couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try converting it to another format.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Keep unused emoji and avatars for';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Includes community icons.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 year';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3294,6 +3305,17 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   String fileNotSentRecording(String filename) {
     return '$filename couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try converting it to another format.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Keep unused emoji and avatars for';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Includes community icons.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 year';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4940,4 +4962,15 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   String fileNotSentRecording(String filename) {
     return '$filename couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try converting it to another format.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Keep unused emoji and avatars for';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Includes community icons.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 year';
 }

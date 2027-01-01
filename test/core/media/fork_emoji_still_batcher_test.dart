@@ -169,10 +169,9 @@ void main() {
   group('through the cache manager', () {
     late Directory folder;
     late _Proxy proxy;
-    late BaseCacheManager manager;
+    late ForkPooledImageCacheManager manager;
 
-    ForkEmojiStillBatcher batcher() =>
-        (manager as ForkPooledImageCacheManager).stills!;
+    ForkEmojiStillBatcher batcher() => manager.stills!;
 
     ForkEmojiStillAhead ahead(String id) =>
         (url: _url(id), key: 'emoji_${id}_s_48');
@@ -187,8 +186,7 @@ void main() {
       folder = await Directory.systemTemp.createTemp('fork_emoji_batch_test');
       proxy = _Proxy();
       manager = createForkImageCacheManager(
-        stalePeriod: const Duration(days: 1),
-        maxNrOfCacheObjects: 100,
+        otherImagesMaxObjects: 100,
         httpClientFactory: () => proxy,
         cacheDirectoryProvider: () async => folder,
       );

@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Kanał może być pełny albo wymagać nowszej wersji Tyne.",
     "fileNotSentBusy": "Tyne jest teraz zajęty i nie udało się przygotować pliku {filename}. Spróbuj ponownie za chwilę.",
     "fileNotSentPicture": "Nie udało się wysłać pliku {filename}. Tyne usuwa ze zdjęć i filmów ukryte informacje, na przykład lokalizację, a w przypadku tego pliku było to niemożliwe. Spróbuj zapisać nową kopię jako PNG lub JPEG.",
-    "fileNotSentRecording": "Nie udało się wysłać pliku {filename}. Tyne usuwa ze zdjęć i filmów ukryte informacje, na przykład lokalizację, a w przypadku tego pliku było to niemożliwe. Spróbuj przekonwertować go na inny format."
+    "fileNotSentRecording": "Nie udało się wysłać pliku {filename}. Tyne usuwa ze zdjęć i filmów ukryte informacje, na przykład lokalizację, a w przypadku tego pliku było to niemożliwe. Spróbuj przekonwertować go na inny format.",
+    "advancedSettingKeepSmallImagesLabel": "Przechowuj nieużywane emoji i awatary przez",
+    "advancedSettingKeepSmallImagesDescription": "Obejmuje też ikony społeczności.",
+    "advancedSettingKeepSmallImagesYear": "1 rok"
 }

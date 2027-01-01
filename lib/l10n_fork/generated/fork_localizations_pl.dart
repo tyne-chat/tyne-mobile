@@ -1694,4 +1694,15 @@ class ForkLocalizationsPl extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return 'Nie udało się wysłać pliku $filename. Tyne usuwa ze zdjęć i filmów ukryte informacje, na przykład lokalizację, a w przypadku tego pliku było to niemożliwe. Spróbuj przekonwertować go na inny format.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Przechowuj nieużywane emoji i awatary przez';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Obejmuje też ikony społeczności.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 rok';
 }

@@ -429,5 +429,8 @@
     "voiceDetailsAdviceRefusedTyne": "Kanalen kan vara full eller kräva en nyare version av Tyne.",
     "fileNotSentBusy": "Tyne är upptaget och kunde inte göra {filename} redo. Försök igen om en stund.",
     "fileNotSentPicture": "{filename} kunde inte skickas. Tyne tar bort dolda uppgifter, till exempel plats, från bilder och videor, och det gick inte för den här filen. Försök spara en ny kopia som PNG eller JPEG.",
-    "fileNotSentRecording": "{filename} kunde inte skickas. Tyne tar bort dolda uppgifter, till exempel plats, från bilder och videor, och det gick inte för den här filen. Försök konvertera den till ett annat format."
+    "fileNotSentRecording": "{filename} kunde inte skickas. Tyne tar bort dolda uppgifter, till exempel plats, från bilder och videor, och det gick inte för den här filen. Försök konvertera den till ett annat format.",
+    "advancedSettingKeepSmallImagesLabel": "Behåll oanvända emojier och avatarer i",
+    "advancedSettingKeepSmallImagesDescription": "Gäller även communityikoner.",
+    "advancedSettingKeepSmallImagesYear": "1 år"
 }

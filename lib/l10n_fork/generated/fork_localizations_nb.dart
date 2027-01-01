@@ -1658,4 +1658,15 @@ class ForkLocalizationsNb extends ForkLocalizations {
   String fileNotSentRecording(String filename) {
     return '$filename kunne ikke sendes. Tyne fjerner skjulte opplysninger, som posisjon, fra bilder og videoer, og det gikk ikke for denne filen. Prøv å konvertere den til et annet format.';
   }
+
+  @override
+  String get advancedSettingKeepSmallImagesLabel =>
+      'Behold ubrukte emojier og avatarer i';
+
+  @override
+  String get advancedSettingKeepSmallImagesDescription =>
+      'Omfatter også fellesskapsikoner.';
+
+  @override
+  String get advancedSettingKeepSmallImagesYear => '1 år';
 }

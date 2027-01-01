@@ -44,8 +44,7 @@ void main() {
     );
     final _RecordingClient client = _RecordingClient();
     final BaseCacheManager manager = createForkImageCacheManager(
-      stalePeriod: const Duration(days: 1),
-      maxNrOfCacheObjects: 10,
+      otherImagesMaxObjects: 10,
       httpClientFactory: () => client,
       cacheDirectoryProvider: () async => folder,
     );
@@ -106,8 +105,7 @@ void main() {
     );
     final _RecordingClient client = _RecordingClient(cacheControl: 'no-store');
     final BaseCacheManager manager = createForkImageCacheManager(
-      stalePeriod: const Duration(days: 1),
-      maxNrOfCacheObjects: 10,
+      otherImagesMaxObjects: 10,
       httpClientFactory: () => client,
       cacheDirectoryProvider: () async => folder,
       // Longer than the test: the copies stay to be read here.
@@ -149,8 +147,7 @@ void main() {
       'fork_image_cache_manager_test',
     );
     final BaseCacheManager manager = createForkImageCacheManager(
-      stalePeriod: const Duration(days: 1),
-      maxNrOfCacheObjects: 10,
+      otherImagesMaxObjects: 10,
       httpClientFactory: () => _RecordingClient(cacheControl: 'no-store'),
       cacheDirectoryProvider: () async => folder,
       unkeptAnswerLifetime: Duration.zero,
@@ -204,8 +201,7 @@ void main() {
 
     BaseCacheManager open({int keptImagesMaxObjects = 100}) =>
         createForkImageCacheManager(
-          stalePeriod: const Duration(days: 1),
-          maxNrOfCacheObjects: 2,
+          otherImagesMaxObjects: 2,
           httpClientFactory: () => client,
           cacheDirectoryProvider: () async => folder,
           keptImagesMaxObjects: keptImagesMaxObjects,
@@ -281,13 +277,12 @@ void main() {
       'a small image downloaded into the other pool is used from there',
       () async {
         // As an app version before the pools left it.
-        final BaseCacheManager old = createForkImageCacheManager(
-          stalePeriod: const Duration(days: 1),
-          maxNrOfCacheObjects: 100,
+        final ForkPooledImageCacheManager old = createForkImageCacheManager(
+          otherImagesMaxObjects: 100,
           httpClientFactory: () => client,
           cacheDirectoryProvider: () async => folder,
         );
-        await (old as ForkPooledImageCacheManager).other
+        await old.other
             .getFileStream(emoji, key: emoji)
             .firstWhere((FileResponse response) => response is FileInfo);
         await old.dispose();
