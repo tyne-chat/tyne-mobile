@@ -1673,4 +1673,19 @@ class ForkLocalizationsFr extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'Le salon est peut-être plein, ou il nécessite une version plus récente de Tyne.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne est occupé et n’a pas pu préparer $filename. Réessayez dans un instant.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return '$filename n’a pas pu être envoyé. Tyne retire des photos et des vidéos les informations cachées, comme la position, et n’a pas pu le faire pour ce fichier. Essayez d’en enregistrer une nouvelle copie au format PNG ou JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return '$filename n’a pas pu être envoyé. Tyne retire des photos et des vidéos les informations cachées, comme la position, et n’a pas pu le faire pour ce fichier. Essayez de le convertir dans un autre format.';
+  }
 }

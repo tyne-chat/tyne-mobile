@@ -1588,4 +1588,19 @@ class ForkLocalizationsKo extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       '채널이 가득 찼거나 더 최신 버전의 Tyne이 필요할 수 있습니다.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne이 바빠서 $filename 파일을 준비하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return '$filename 파일을 보내지 못했습니다. Tyne은 사진과 동영상에서 위치 같은 숨겨진 정보를 제거하는데, 이 파일에서는 제거할 수 없었습니다. PNG나 JPEG로 새 사본을 저장해 보세요.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return '$filename 파일을 보내지 못했습니다. Tyne은 사진과 동영상에서 위치 같은 숨겨진 정보를 제거하는데, 이 파일에서는 제거할 수 없었습니다. 다른 형식으로 변환해 보세요.';
+  }
 }

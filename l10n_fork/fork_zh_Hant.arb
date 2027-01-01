@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "連線短暫中斷。Tyne 正在讓你重新加入。",
     "voicePanelReasonNoReplyTyne": "Tyne 未能及時回應加入請求。",
     "voicePanelReasonTransportTyne": "Tyne 無法連線到語音伺服器。",
-    "voiceDetailsAdviceRefusedTyne": "頻道可能已滿，或需要較新版本的 Tyne。"
+    "voiceDetailsAdviceRefusedTyne": "頻道可能已滿，或需要較新版本的 Tyne。",
+    "fileNotSentBusy": "Tyne 忙碌中，無法備妥 {filename}。請稍後再試一次。",
+    "fileNotSentPicture": "無法傳送 {filename}。Tyne 會移除相片和影片中的位置等隱藏資訊，但無法對這個檔案這麼做。請嘗試另存為 PNG 或 JPEG 格式的新副本。",
+    "fileNotSentRecording": "無法傳送 {filename}。Tyne 會移除相片和影片中的位置等隱藏資訊，但無法對這個檔案這麼做。請嘗試將它轉換為其他格式。"
 }

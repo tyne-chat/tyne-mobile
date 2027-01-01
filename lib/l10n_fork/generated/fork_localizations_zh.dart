@@ -1568,6 +1568,21 @@ class ForkLocalizationsZh extends ForkLocalizations {
 
   @override
   String get voiceDetailsAdviceRefusedTyne => '频道可能已满，或者需要较新版本的 Tyne。';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne 正忙，未能准备好 $filename。请稍后重试。';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return '无法发送 $filename。Tyne 会移除照片和视频中的位置等隐藏信息，但无法对此文件执行此操作。请尝试另存为 PNG 或 JPEG 格式的新副本。';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return '无法发送 $filename。Tyne 会移除照片和视频中的位置等隐藏信息，但无法对此文件执行此操作。请尝试将其转换为其他格式。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3136,4 +3151,19 @@ class ForkLocalizationsZhHant extends ForkLocalizationsZh {
 
   @override
   String get voiceDetailsAdviceRefusedTyne => '頻道可能已滿，或需要較新版本的 Tyne。';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne 忙碌中，無法備妥 $filename。請稍後再試一次。';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return '無法傳送 $filename。Tyne 會移除相片和影片中的位置等隱藏資訊，但無法對這個檔案這麼做。請嘗試另存為 PNG 或 JPEG 格式的新副本。';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return '無法傳送 $filename。Tyne 會移除相片和影片中的位置等隱藏資訊，但無法對這個檔案這麼做。請嘗試將它轉換為其他格式。';
+  }
 }

@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "การเชื่อมต่อหลุดไปชั่วครู่ Tyne กำลังพาคุณกลับเข้าไป",
     "voicePanelReasonNoReplyTyne": "Tyne ไม่ตอบรับคำขอเข้าร่วมภายในเวลาที่กำหนด",
     "voicePanelReasonTransportTyne": "Tyne ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์เสียงได้",
-    "voiceDetailsAdviceRefusedTyne": "ช่องอาจเต็ม หรืออาจต้องใช้ Tyne เวอร์ชันที่ใหม่กว่า"
+    "voiceDetailsAdviceRefusedTyne": "ช่องอาจเต็ม หรืออาจต้องใช้ Tyne เวอร์ชันที่ใหม่กว่า",
+    "fileNotSentBusy": "Tyne กำลังยุ่งและเตรียม {filename} ไม่สำเร็จ ลองอีกครั้งในอีกสักครู่",
+    "fileNotSentPicture": "ส่ง {filename} ไม่สำเร็จ Tyne จะลบข้อมูลที่ซ่อนอยู่ เช่น ตำแหน่งที่ตั้ง ออกจากรูปภาพและวิดีโอ แต่ทำกับไฟล์นี้ไม่ได้ ลองบันทึกสำเนาใหม่เป็น PNG หรือ JPEG",
+    "fileNotSentRecording": "ส่ง {filename} ไม่สำเร็จ Tyne จะลบข้อมูลที่ซ่อนอยู่ เช่น ตำแหน่งที่ตั้ง ออกจากรูปภาพและวิดีโอ แต่ทำกับไฟล์นี้ไม่ได้ ลองแปลงเป็นรูปแบบอื่น"
 }

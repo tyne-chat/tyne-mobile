@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "कनेक्शन कुछ पल के लिए टूट गया था। Tyne आपको वापस जोड़ रहा है।",
     "voicePanelReasonNoReplyTyne": "Tyne ने शामिल होने के अनुरोध का समय पर जवाब नहीं दिया।",
     "voicePanelReasonTransportTyne": "Tyne वॉइस सर्वर से कनेक्ट नहीं हो सका।",
-    "voiceDetailsAdviceRefusedTyne": "हो सकता है कि चैनल भरा हो या उसे Tyne का ज़्यादा नया वर्शन चाहिए।"
+    "voiceDetailsAdviceRefusedTyne": "हो सकता है कि चैनल भरा हो या उसे Tyne का ज़्यादा नया वर्शन चाहिए।",
+    "fileNotSentBusy": "Tyne अभी व्यस्त है और {filename} को तैयार नहीं कर सका। थोड़ी देर में फिर से कोशिश करें।",
+    "fileNotSentPicture": "{filename} को भेजा नहीं जा सका। Tyne फ़ोटो और वीडियो से लोकेशन जैसी छिपी हुई जानकारी हटा देता है, लेकिन इस फ़ाइल के साथ ऐसा नहीं हो सका। PNG या JPEG के रूप में एक नई कॉपी सेव करके देखें।",
+    "fileNotSentRecording": "{filename} को भेजा नहीं जा सका। Tyne फ़ोटो और वीडियो से लोकेशन जैसी छिपी हुई जानकारी हटा देता है, लेकिन इस फ़ाइल के साथ ऐसा नहीं हो सका। इसे किसी दूसरे फ़ॉर्मैट में बदलकर देखें।"
 }

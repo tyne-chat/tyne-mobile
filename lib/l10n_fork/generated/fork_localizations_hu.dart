@@ -1652,4 +1652,19 @@ class ForkLocalizationsHu extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'Lehet, hogy a csatorna megtelt, vagy a Tyne újabb verziójára van szükség hozzá.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'A Tyne most túlterhelt, és nem tudta előkészíteni ezt a fájlt: $filename. Próbáld újra egy kicsit később.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'Ezt a fájlt nem sikerült elküldeni: $filename. A Tyne eltávolítja a fotókból és videókból a rejtett adatokat, például a helyadatokat, de ennél a fájlnál ez nem sikerült. Próbálj meg új másolatot menteni PNG vagy JPEG formátumban.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'Ezt a fájlt nem sikerült elküldeni: $filename. A Tyne eltávolítja a fotókból és videókból a rejtett adatokat, például a helyadatokat, de ennél a fájlnál ez nem sikerült. Próbáld meg más formátumba átalakítani.';
+  }
 }

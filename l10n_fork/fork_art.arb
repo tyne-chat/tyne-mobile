@@ -427,5 +427,8 @@
     "voiceDetailsReconnectingHintTyne": "linluwi li pakala lon tenpo lili. ilo Tyne li pana sin e sina lon toki.",
     "voicePanelReasonNoReplyTyne": "ilo Tyne li toki ala lon tenpo pona.",
     "voicePanelReasonTransportTyne": "ilo Tyne li ken ala toki tawa ilo kalama.",
-    "voiceDetailsAdviceRefusedTyne": "ken la jan li mute ike lon tomo toki ni. ken la ona li wile e ilo Tyne sin."
+    "voiceDetailsAdviceRefusedTyne": "ken la jan li mute ike lon tomo toki ni. ken la ona li wile e ilo Tyne sin.",
+    "fileNotSentBusy": "ilo Tyne li jo e pali mute, li ken ala pona e lipu {filename}. o pali sin lon tenpo kama lili.",
+    "fileNotSentPicture": "lipu {filename} li ken ala tawa. ilo Tyne li weka e sona len, sama sona ma, tan sitelen ale. taso ona li ken ala weka e ona tan lipu ni. o alasa pali e lipu sin kepeken nasin PNG anu nasin JPEG.",
+    "fileNotSentRecording": "lipu {filename} li ken ala tawa. ilo Tyne li weka e sona len, sama sona ma, tan sitelen ale. taso ona li ken ala weka e ona tan lipu ni. o alasa ante e ona tawa nasin ante."
 }

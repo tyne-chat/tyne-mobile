@@ -1662,4 +1662,19 @@ class ForkLocalizationsLv extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'Kanāls var būt pilns, vai arī tam ir vajadzīga jaunāka Tyne versija.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne ir aizņemts un nevarēja sagatavot failu $filename. Pēc brīža mēģini vēlreiz.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'Failu $filename neizdevās nosūtīt. Tyne no fotoattēliem un video noņem slēptus datus, piemēram, atrašanās vietu, un šim failam to neizdevās izdarīt. Mēģini saglabāt jaunu kopiju PNG vai JPEG formātā.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'Failu $filename neizdevās nosūtīt. Tyne no fotoattēliem un video noņem slēptus datus, piemēram, atrašanās vietu, un šim failam to neizdevās izdarīt. Mēģini to pārveidot citā formātā.';
+  }
 }

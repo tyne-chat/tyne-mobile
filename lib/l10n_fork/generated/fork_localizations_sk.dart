@@ -1680,4 +1680,19 @@ class ForkLocalizationsSk extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'Kanál môže byť plný alebo vyžaduje novšiu verziu Tyne.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne je zaneprázdnený a nepodarilo sa mu pripraviť súbor $filename. Skús to o chvíľu znova.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'Súbor $filename sa nepodarilo odoslať. Tyne z fotiek a videí odstraňuje skryté údaje, napríklad polohu, a pri tomto súbore sa to nepodarilo. Skús uložiť novú kópiu ako PNG alebo JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'Súbor $filename sa nepodarilo odoslať. Tyne z fotiek a videí odstraňuje skryté údaje, napríklad polohu, a pri tomto súbore sa to nepodarilo. Skús ho previesť do iného formátu.';
+  }
 }

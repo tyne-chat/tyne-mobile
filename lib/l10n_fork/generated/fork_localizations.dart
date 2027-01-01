@@ -2743,6 +2743,24 @@ abstract class ForkLocalizations {
   /// In en, this message translates to:
   /// **'The channel may be full, or it may need a newer version of Tyne.'**
   String get voiceDetailsAdviceRefusedTyne;
+
+  /// Why a message with files was not sent. {filename} is the file, such as photo.jpg. Trying again may work. Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyne is busy and couldn\'t get {filename} ready. Try again in a moment.'**
+  String fileNotSentBusy(String filename);
+
+  /// Why a message with a picture was not sent. {filename} is the file, such as photo.jpg. Trying again with the same file will not work. Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'{filename} couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try saving a new copy as PNG or JPEG.'**
+  String fileNotSentPicture(String filename);
+
+  /// Why a message with a video or audio file was not sent. {filename} is the file, such as clip.mp4. Trying again with the same file will not work. Keep the name Tyne as is.
+  ///
+  /// In en, this message translates to:
+  /// **'{filename} couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try converting it to another format.'**
+  String fileNotSentRecording(String filename);
 }
 
 class _ForkLocalizationsDelegate

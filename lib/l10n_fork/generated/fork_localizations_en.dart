@@ -1633,6 +1633,21 @@ class ForkLocalizationsEn extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'The channel may be full, or it may need a newer version of Tyne.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne is busy and couldn\'t get $filename ready. Try again in a moment.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return '$filename couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try saving a new copy as PNG or JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return '$filename couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try converting it to another format.';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3264,6 +3279,21 @@ class ForkLocalizationsEnGb extends ForkLocalizationsEn {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'The channel may be full, or it may need a newer version of Tyne.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne is busy and couldn\'t get $filename ready. Try again in a moment.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return '$filename couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try saving a new copy as PNG or JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return '$filename couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try converting it to another format.';
+  }
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -4895,4 +4925,19 @@ class ForkLocalizationsEnUs extends ForkLocalizationsEn {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'The channel may be full, or it may need a newer version of Tyne.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne is busy and couldn\'t get $filename ready. Try again in a moment.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return '$filename couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try saving a new copy as PNG or JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return '$filename couldn\'t be sent. Tyne removes hidden details such as location from photos and videos, and couldn\'t do that for this file. Try converting it to another format.';
+  }
 }

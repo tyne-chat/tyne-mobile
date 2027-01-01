@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "Spojenie na chvíľu vypadlo. Tyne vás pripája späť.",
     "voicePanelReasonNoReplyTyne": "Tyne včas neodpovedal na žiadosť o pripojenie.",
     "voicePanelReasonTransportTyne": "Tyne sa nepodarilo spojiť s hlasovým serverom.",
-    "voiceDetailsAdviceRefusedTyne": "Kanál môže byť plný alebo vyžaduje novšiu verziu Tyne."
+    "voiceDetailsAdviceRefusedTyne": "Kanál môže byť plný alebo vyžaduje novšiu verziu Tyne.",
+    "fileNotSentBusy": "Tyne je zaneprázdnený a nepodarilo sa mu pripraviť súbor {filename}. Skús to o chvíľu znova.",
+    "fileNotSentPicture": "Súbor {filename} sa nepodarilo odoslať. Tyne z fotiek a videí odstraňuje skryté údaje, napríklad polohu, a pri tomto súbore sa to nepodarilo. Skús uložiť novú kópiu ako PNG alebo JPEG.",
+    "fileNotSentRecording": "Súbor {filename} sa nepodarilo odoslať. Tyne z fotiek a videí odstraňuje skryté údaje, napríklad polohu, a pri tomto súbore sa to nepodarilo. Skús ho previesť do iného formátu."
 }

@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "Forbindelsen røg et øjeblik. Tyne får dig med igen.",
     "voicePanelReasonNoReplyTyne": "Tyne svarede ikke i tide, da du ville deltage.",
     "voicePanelReasonTransportTyne": "Tyne kunne ikke få forbindelse til taleserveren.",
-    "voiceDetailsAdviceRefusedTyne": "Kanalen er måske fuld, eller den kræver en nyere version af Tyne."
+    "voiceDetailsAdviceRefusedTyne": "Kanalen er måske fuld, eller den kræver en nyere version af Tyne.",
+    "fileNotSentBusy": "Tyne har travlt og kunne ikke gøre {filename} klar. Prøv igen om et øjeblik.",
+    "fileNotSentPicture": "{filename} kunne ikke sendes. Tyne fjerner skjulte oplysninger som f.eks. placering fra billeder og videoer, men kunne ikke gøre det for denne fil. Prøv at gemme en ny kopi som PNG eller JPEG.",
+    "fileNotSentRecording": "{filename} kunne ikke sendes. Tyne fjerner skjulte oplysninger som f.eks. placering fra billeder og videoer, men kunne ikke gøre det for denne fil. Prøv at konvertere den til et andet format."
 }

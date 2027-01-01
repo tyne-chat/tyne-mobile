@@ -1649,4 +1649,19 @@ class ForkLocalizationsFi extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'Kanava voi olla täynnä, tai se voi vaatia uudemman Tyne-version.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne on ruuhkautunut, eikä tiedostoa $filename saatu valmiiksi. Yritä hetken päästä uudelleen.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'Tiedostoa $filename ei voitu lähettää. Tyne poistaa kuvista ja videoista piilotiedot, kuten sijainnin, eikä se onnistunut tälle tiedostolle. Kokeile tallentaa uusi kopio PNG- tai JPEG-muodossa.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'Tiedostoa $filename ei voitu lähettää. Tyne poistaa kuvista ja videoista piilotiedot, kuten sijainnin, eikä se onnistunut tälle tiedostolle. Kokeile muuntaa se toiseen muotoon.';
+  }
 }

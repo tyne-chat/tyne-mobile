@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "Ryšys trumpam nutrūko. Tyne vėl jus prijungia.",
     "voicePanelReasonNoReplyTyne": "Tyne laiku neatsakė į prisijungimo užklausą.",
     "voicePanelReasonTransportTyne": "Tyne nepavyko pasiekti balso serverio.",
-    "voiceDetailsAdviceRefusedTyne": "Kanalas gali būti pilnas arba jam reikia naujesnės Tyne versijos."
+    "voiceDetailsAdviceRefusedTyne": "Kanalas gali būti pilnas arba jam reikia naujesnės Tyne versijos.",
+    "fileNotSentBusy": "Tyne šiuo metu labai užimta, todėl failo {filename} paruošti nepavyko. Po akimirkos bandykite dar kartą.",
+    "fileNotSentPicture": "Failo {filename} išsiųsti nepavyko. Tyne iš nuotraukų ir vaizdo įrašų pašalina paslėptus duomenis, pvz., vietą, o šiam failui to padaryti nepavyko. Pabandykite išsaugoti naują kopiją PNG arba JPEG formatu.",
+    "fileNotSentRecording": "Failo {filename} išsiųsti nepavyko. Tyne iš nuotraukų ir vaizdo įrašų pašalina paslėptus duomenis, pvz., vietą, o šiam failui to padaryti nepavyko. Pabandykite jį konvertuoti į kitą formatą."
 }

@@ -1679,4 +1679,19 @@ class ForkLocalizationsPl extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'Kanał może być pełny albo wymagać nowszej wersji Tyne.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne jest teraz zajęty i nie udało się przygotować pliku $filename. Spróbuj ponownie za chwilę.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'Nie udało się wysłać pliku $filename. Tyne usuwa ze zdjęć i filmów ukryte informacje, na przykład lokalizację, a w przypadku tego pliku było to niemożliwe. Spróbuj zapisać nową kopię jako PNG lub JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'Nie udało się wysłać pliku $filename. Tyne usuwa ze zdjęć i filmów ukryte informacje, na przykład lokalizację, a w przypadku tego pliku było to niemożliwe. Spróbuj przekonwertować go na inny format.';
+  }
 }
