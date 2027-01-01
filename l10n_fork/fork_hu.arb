@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "A kapcsolat egy pillanatra megszakadt. A Tyne épp visszacsatlakoztat.",
     "voicePanelReasonNoReplyTyne": "A Tyne nem válaszolt időben a csatlakozási kérésre.",
     "voicePanelReasonTransportTyne": "A Tyne nem érte el a hangszervert.",
-    "voiceDetailsAdviceRefusedTyne": "Lehet, hogy a csatorna megtelt, vagy a Tyne újabb verziójára van szükség hozzá."
+    "voiceDetailsAdviceRefusedTyne": "Lehet, hogy a csatorna megtelt, vagy a Tyne újabb verziójára van szükség hozzá.",
+    "fileNotSentBusy": "A Tyne most túlterhelt, és nem tudta előkészíteni ezt a fájlt: {filename}. Próbáld újra egy kicsit később.",
+    "fileNotSentPicture": "Ezt a fájlt nem sikerült elküldeni: {filename}. A Tyne eltávolítja a fotókból és videókból a rejtett adatokat, például a helyadatokat, de ennél a fájlnál ez nem sikerült. Próbálj meg új másolatot menteni PNG vagy JPEG formátumban.",
+    "fileNotSentRecording": "Ezt a fájlt nem sikerült elküldeni: {filename}. A Tyne eltávolítja a fotókból és videókból a rejtett adatokat, például a helyadatokat, de ennél a fájlnál ez nem sikerült. Próbáld meg más formátumba átalakítani."
 }

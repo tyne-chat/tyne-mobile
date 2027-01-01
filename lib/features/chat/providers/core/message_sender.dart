@@ -93,6 +93,7 @@ import 'package:fluxer_app/features/chat/utils/composer/composer_persona_resolut
 import 'package:fluxer_app/features/profile/domain/persona.dart';
 import 'package:fluxer_app/features/profile/providers/persona_providers.dart';
 import 'package:fluxer_app/features/signal_bar/providers/signal_persona_affirmation.dart';
+import 'package:fluxer_app/shared/utils/fork_file_not_sent.dart';
 
 class MessageSender {
   MessageSender(this._ctx);
@@ -2168,6 +2169,8 @@ class MessageSender {
       (Message m) => m.id == optimisticMessageId,
     );
     if (optimisticIndex == -1) {
+      // Fork: its author went on to another channel, and is told which file it was.
+      forkTellFileNotSent(error);
       return;
     }
     final Message local = state.messages[optimisticIndex];

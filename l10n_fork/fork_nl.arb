@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "De verbinding viel even weg. Tyne haalt je weer terug.",
     "voicePanelReasonNoReplyTyne": "Tyne reageerde niet op tijd op je verzoek om mee te doen.",
     "voicePanelReasonTransportTyne": "Tyne kon de spraakserver niet bereiken.",
-    "voiceDetailsAdviceRefusedTyne": "Het kanaal is misschien vol, of er is een nieuwere versie van Tyne nodig."
+    "voiceDetailsAdviceRefusedTyne": "Het kanaal is misschien vol, of er is een nieuwere versie van Tyne nodig.",
+    "fileNotSentBusy": "Tyne is bezet en kon {filename} niet klaarmaken. Probeer het zo nog eens.",
+    "fileNotSentPicture": "{filename} kon niet worden verzonden. Tyne verwijdert verborgen gegevens, zoals de locatie, uit foto's en video's, en bij dit bestand lukte dat niet. Probeer een nieuwe kopie op te slaan als PNG of JPEG.",
+    "fileNotSentRecording": "{filename} kon niet worden verzonden. Tyne verwijdert verborgen gegevens, zoals de locatie, uit foto's en video's, en bij dit bestand lukte dat niet. Probeer het om te zetten naar een ander formaat."
 }

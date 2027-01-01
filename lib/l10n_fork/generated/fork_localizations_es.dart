@@ -1657,6 +1657,21 @@ class ForkLocalizationsEs extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'Puede que el canal esté lleno o que necesite una versión más reciente de Tyne.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne está ocupado y no ha podido preparar $filename. Vuelve a intentarlo en un momento.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'No se ha podido enviar $filename. Tyne elimina de las fotos y los vídeos los datos ocultos, como la ubicación, y no ha podido hacerlo con este archivo. Prueba a guardar una copia nueva como PNG o JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'No se ha podido enviar $filename. Tyne elimina de las fotos y los vídeos los datos ocultos, como la ubicación, y no ha podido hacerlo con este archivo. Prueba a convertirlo a otro formato.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -3311,4 +3326,19 @@ class ForkLocalizationsEs419 extends ForkLocalizationsEs {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'Es posible que el canal esté lleno o que necesite una versión más reciente de Tyne.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne está ocupado y no pudo preparar $filename. Vuelve a intentarlo en un momento.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'No se pudo enviar $filename. Tyne elimina de las fotos y los videos los datos ocultos, como la ubicación, y no pudo hacerlo con este archivo. Intenta guardar una copia nueva como PNG o JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'No se pudo enviar $filename. Tyne elimina de las fotos y los videos los datos ocultos, como la ubicación, y no pudo hacerlo con este archivo. Intenta convertirlo a otro formato.';
+  }
 }

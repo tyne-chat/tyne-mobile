@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "Veza se nakratko prekinula. Tyne vas vraća natrag.",
     "voicePanelReasonNoReplyTyne": "Tyne nije na vrijeme odgovorio na zahtjev za pridruživanje.",
     "voicePanelReasonTransportTyne": "Tyne se nije uspio povezati s glasovnim poslužiteljem.",
-    "voiceDetailsAdviceRefusedTyne": "Kanal je možda pun ili zahtijeva noviju verziju aplikacije Tyne."
+    "voiceDetailsAdviceRefusedTyne": "Kanal je možda pun ili zahtijeva noviju verziju aplikacije Tyne.",
+    "fileNotSentBusy": "Tyne je zauzet i nije uspio pripremiti datoteku {filename}. Pokušajte ponovno za koji trenutak.",
+    "fileNotSentPicture": "Datoteku {filename} nije moguće poslati. Tyne iz fotografija i videozapisa uklanja skrivene podatke, kao što je lokacija, a za ovu datoteku to nije uspjelo. Pokušajte spremiti novu kopiju kao PNG ili JPEG.",
+    "fileNotSentRecording": "Datoteku {filename} nije moguće poslati. Tyne iz fotografija i videozapisa uklanja skrivene podatke, kao što je lokacija, a za ovu datoteku to nije uspjelo. Pokušajte je pretvoriti u drugi format."
 }

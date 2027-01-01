@@ -1625,4 +1625,19 @@ class ForkLocalizationsVi extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'Kênh có thể đã đầy hoặc cần phiên bản Tyne mới hơn.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne đang bận và chưa thể chuẩn bị $filename. Hãy thử lại sau giây lát.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'Không thể gửi $filename. Tyne xóa các thông tin ẩn như vị trí khỏi ảnh và video, nhưng không thể làm vậy với tệp này. Hãy thử lưu một bản sao mới dưới dạng PNG hoặc JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'Không thể gửi $filename. Tyne xóa các thông tin ẩn như vị trí khỏi ảnh và video, nhưng không thể làm vậy với tệp này. Hãy thử chuyển đổi tệp sang định dạng khác.';
+  }
 }

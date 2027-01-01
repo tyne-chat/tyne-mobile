@@ -17,10 +17,12 @@ import 'package:fluxer_app/features/chat/utils/messages/client_nonce.dart';
 // Fork imports.
 // ignore: directives_ordering // Fork: keep fork imports below upstream imports.
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/fork_session_request_guard.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
+import 'package:fluxer_app/shared/utils/fork_file_not_sent.dart';
 
 class ShareMediaSender {
   // Fork: ShareMediaSheet can unmount mid-send; bind container, user, and session epoch without modifying private signatures (tyne-chat/tyne#955).
@@ -29,7 +31,8 @@ class ShareMediaSender {
       _forkInitiatingUserId = accountUserIdOrNull(ref.container),
       _forkInitiatingSessionEpoch = ref.container.read(
         forkAuthSessionEpochProvider,
-      );
+      ),
+      _forkSheet = ref.context;
 
   final WidgetRef ref;
   final ProviderContainer _forkContainer;
@@ -37,6 +40,8 @@ class ShareMediaSender {
   final int _forkInitiatingSessionEpoch;
   CancelToken? _forkActiveSendCancelToken;
   void Function()? _forkCancelActiveUpload;
+  final BuildContext _forkSheet;
+  bool _forkToldFileNotSent = false;
 
   Future<int> send({
     required List<String> channelIds,
@@ -202,6 +207,9 @@ class ShareMediaSender {
   }
 
   void _handleSendError(String channelId, Object error, StackTrace stackTrace) {
+    // Fork: says which file was refused, once for all destinations.
+    _forkToldFileNotSent =
+        _forkToldFileNotSent || forkTellFileNotSent(error, sheet: _forkSheet);
     applySlowmodeRateLimitError(
       tracker: _forkContainer.read(slowmodeTrackerProvider.notifier),
       channelId: channelId,

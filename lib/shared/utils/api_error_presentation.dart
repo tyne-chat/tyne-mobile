@@ -11,6 +11,9 @@ import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+// Fork imports.
+import 'package:fluxer_app/shared/utils/fork_file_not_sent.dart';
+
 enum ApiErrorAction {
   generic,
   sendFriendRequest,
@@ -809,6 +812,15 @@ ApiErrorPresentation presentApiErrorFrom(
 }) {
   if (isNetworkFailure(error)) {
     return ApiErrorToast(body: l10n.errorNoConnection);
+  }
+  // Fork: one of the files is the reason, and the server names it.
+  final ApiErrorPresentation? forkFile = forkPresentFileNotSent(
+    l10n,
+    action,
+    error,
+  );
+  if (forkFile != null) {
+    return forkFile;
   }
   final ApiException exception = ApiException.from(error);
   return presentApiError(

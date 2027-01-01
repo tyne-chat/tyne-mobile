@@ -19,6 +19,10 @@ import 'package:fluxer_app/core/database/fluxer_database.dart'
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
+import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme.dart';
+import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/data/attachment_upload_client.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/data/prepared_attachments.dart';
@@ -36,12 +40,14 @@ import 'package:fluxer_app/features/chat/services/share_media_sender.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
 import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
+import 'package:fluxer_app/l10n_fork/fork_localizations_x.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../fork_support/wait_until.dart';
 import '../../../helpers/instance_runtime_config_override.dart';
 import '../../../helpers/open_test_database.dart';
+import '../../../helpers/test_l10n.dart';
 
 class _RecordingMessageRepository extends Fake implements MessageRepository {
   _RecordingMessageRepository({
@@ -416,6 +422,95 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a file refused in two channels is named once, after the sheet', (
+    WidgetTester tester,
+  ) async {
+    final Directory tempDir = Directory.systemTemp.createTempSync(
+      'share-media-refused-test-',
+    );
+    addTearDown(() => tempDir.deleteSync(recursive: true));
+    final File mediaFile = File('${tempDir.path}/photo.jpg')
+      ..writeAsBytesSync(<int>[1, 2, 3, 4]);
+    final RequestOptions request = RequestOptions(path: '/messages');
+    final _RecordingMessageRepository repo = _RecordingMessageRepository(
+      sendError: DioException(
+        requestOptions: request,
+        response: Response<Object?>(
+          requestOptions: request,
+          statusCode: 400,
+          data: <String, Object?>{
+            'code': 'ATTACHMENT_CANNOT_BE_PROCESSED',
+            'filename': 'photo.jpg',
+            'media_type': 'image',
+          },
+        ),
+      ),
+    );
+    final colorTheme = buildDarkColorTheme();
+    late ShareMediaSender sender;
+    late BuildContext sheet;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+          messageRepositoryProvider.overrideWithValue(repo),
+          slowmodeTrackerProvider.overrideWith(_FakeSlowmodeTracker.new),
+          currentUserIdProvider.overrideWithValue('u1'),
+          for (final String channel in <String>['c1', 'c2']) ...[
+            isSlowmodeImmuneProvider(
+              channel,
+            ).overrideWith((Ref ref) => Future<bool>.value(true)),
+            cloudUploadControllerProvider(
+              'u1',
+              channel,
+            ).overrideWith(_FakeCloudUploadController.new),
+          ],
+        ],
+        child: MaterialApp(
+          navigatorKey: rootNavigatorKey,
+          locale: kTestLocale,
+          localizationsDelegates: fluxerLocalizationsDelegates,
+          supportedLocales: FluxerLocalizations.supportedLocales,
+          theme: buildFluxerTheme(
+            colorTheme: colorTheme,
+            textTheme: FluxerTextTheme.fromColors(colorTheme),
+            layoutTheme: FluxerLayoutTheme.scaled(),
+          ),
+          home: const Scaffold(),
+        ),
+      ),
+    );
+    showModalBottomSheet<void>(
+      context: rootNavigatorKey.currentContext!,
+      builder: (BuildContext context) => Consumer(
+        builder: (BuildContext context, WidgetRef ref, Widget? _) {
+          sender = ShareMediaSender(ref: ref);
+          sheet = context;
+          return const Text('sheet');
+        },
+      ),
+    ).ignore();
+    await tester.pumpAndSettle();
+
+    final int sentCount = await sender.send(
+      channelIds: const <String>['c1', 'c2'],
+      files: <XFile>[XFile(mediaFile.path)],
+    );
+    expect(sentCount, 0);
+    await tester.pumpAndSettle();
+    final Finder dialog = find.text(
+      testL10n.fork.fileNotSentPicture('photo.jpg'),
+    );
+    expect(dialog, findsNothing);
+
+    Navigator.of(sheet).pop();
+    await tester.pumpAndSettle();
+    expect(dialog, findsOneWidget);
+    await tester.tap(find.text(testL10n.uiUnderstood));
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+  });
 
   testWidgets('sends text-only share even when currentUserIdProvider is null', (
     WidgetTester tester,

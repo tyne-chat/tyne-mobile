@@ -2162,5 +2162,32 @@
     "voiceDetailsAdviceRefusedTyne": "The channel may be full, or it may need a newer version of Tyne.",
     "@voiceDetailsAdviceRefusedTyne": {
         "description": "Advice in the voice connection details after a call failed. Tells the person what to do next. Replaces upstream's voiceDetailsAdviceRefused, which names Fluxer (tyne-chat/tyne#1492). Keep the name Tyne as is."
+    },
+    "fileNotSentBusy": "Tyne is busy and couldn't get {filename} ready. Try again in a moment.",
+    "@fileNotSentBusy": {
+        "description": "Why a message with files was not sent. {filename} is the file, such as photo.jpg. Trying again may work. Keep the name Tyne as is.",
+        "placeholders": {
+            "filename": {
+                "type": "String"
+            }
+        }
+    },
+    "fileNotSentPicture": "{filename} couldn't be sent. Tyne removes hidden details such as location from photos and videos, and couldn't do that for this file. Try saving a new copy as PNG or JPEG.",
+    "@fileNotSentPicture": {
+        "description": "Why a message with a picture was not sent. {filename} is the file, such as photo.jpg. Trying again with the same file will not work. Keep the name Tyne as is.",
+        "placeholders": {
+            "filename": {
+                "type": "String"
+            }
+        }
+    },
+    "fileNotSentRecording": "{filename} couldn't be sent. Tyne removes hidden details such as location from photos and videos, and couldn't do that for this file. Try converting it to another format.",
+    "@fileNotSentRecording": {
+        "description": "Why a message with a video or audio file was not sent. {filename} is the file, such as clip.mp4. Trying again with the same file will not work. Keep the name Tyne as is.",
+        "placeholders": {
+            "filename": {
+                "type": "String"
+            }
+        }
     }
 }

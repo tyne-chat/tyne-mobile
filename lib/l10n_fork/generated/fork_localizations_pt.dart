@@ -1660,6 +1660,21 @@ class ForkLocalizationsPt extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'O canal pode estar cheio ou precisar de uma versão mais recente do Tyne.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'O Tyne está ocupado e não conseguiu preparar $filename. Tenta novamente daqui a pouco.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'Não foi possível enviar $filename. O Tyne remove detalhes ocultos, como a localização, de fotos e vídeos, e não conseguiu fazê-lo com este ficheiro. Tenta guardar uma nova cópia como PNG ou JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'Não foi possível enviar $filename. O Tyne remove detalhes ocultos, como a localização, de fotos e vídeos, e não conseguiu fazê-lo com este ficheiro. Tenta convertê-lo para outro formato.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3318,4 +3333,19 @@ class ForkLocalizationsPtBr extends ForkLocalizationsPt {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'O canal pode estar cheio ou precisar de uma versão mais nova do Tyne.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'O Tyne está ocupado e não conseguiu preparar $filename. Tente novamente em instantes.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'Não foi possível enviar $filename. O Tyne remove detalhes ocultos, como a localização, de fotos e vídeos, e não conseguiu fazer isso com este arquivo. Tente salvar uma nova cópia como PNG ou JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'Não foi possível enviar $filename. O Tyne remove detalhes ocultos, como a localização, de fotos e vídeos, e não conseguiu fazer isso com este arquivo. Tente convertê-lo para outro formato.';
+  }
 }

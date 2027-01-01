@@ -1647,4 +1647,19 @@ class ForkLocalizationsArt extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'ken la jan li mute ike lon tomo toki ni. ken la ona li wile e ilo Tyne sin.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'ilo Tyne li jo e pali mute, li ken ala pona e lipu $filename. o pali sin lon tenpo kama lili.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return 'lipu $filename li ken ala tawa. ilo Tyne li weka e sona len, sama sona ma, tan sitelen ale. taso ona li ken ala weka e ona tan lipu ni. o alasa pali e lipu sin kepeken nasin PNG anu nasin JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return 'lipu $filename li ken ala tawa. ilo Tyne li weka e sona len, sama sona ma, tan sitelen ale. taso ona li ken ala weka e ona tan lipu ni. o alasa ante e ona tawa nasin ante.';
+  }
 }

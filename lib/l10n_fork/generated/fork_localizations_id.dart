@@ -1627,4 +1627,19 @@ class ForkLocalizationsId extends ForkLocalizations {
   @override
   String get voiceDetailsAdviceRefusedTyne =>
       'Saluran mungkin penuh, atau mungkin memerlukan versi Tyne yang lebih baru.';
+
+  @override
+  String fileNotSentBusy(String filename) {
+    return 'Tyne sedang sibuk dan tidak dapat menyiapkan $filename. Coba lagi sebentar lagi.';
+  }
+
+  @override
+  String fileNotSentPicture(String filename) {
+    return '$filename tidak dapat dikirim. Tyne menghapus detail tersembunyi seperti lokasi dari foto dan video, dan tidak dapat melakukannya untuk file ini. Coba simpan salinan baru sebagai PNG atau JPEG.';
+  }
+
+  @override
+  String fileNotSentRecording(String filename) {
+    return '$filename tidak dapat dikirim. Tyne menghapus detail tersembunyi seperti lokasi dari foto dan video, dan tidak dapat melakukannya untuk file ini. Coba konversikan ke format lain.';
+  }
 }

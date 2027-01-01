@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "החיבור נותק לרגע. Tyne מחזירה אותך לשיחה.",
     "voicePanelReasonNoReplyTyne": "Tyne לא הגיבה בזמן לבקשת ההצטרפות.",
     "voicePanelReasonTransportTyne": "Tyne לא הצליחה להתחבר לשרת הקול.",
-    "voiceDetailsAdviceRefusedTyne": "ייתכן שהערוץ מלא, או שנדרשת בו גרסה חדשה יותר של Tyne."
+    "voiceDetailsAdviceRefusedTyne": "ייתכן שהערוץ מלא, או שנדרשת בו גרסה חדשה יותר של Tyne.",
+    "fileNotSentBusy": "Tyne עמוסה ולא הצליחה להכין את {filename}. יש לנסות שוב בעוד רגע.",
+    "fileNotSentPicture": "לא ניתן היה לשלוח את {filename}. Tyne מסירה מתמונות ומסרטונים פרטים נסתרים, כמו מיקום, ולא הצליחה לעשות זאת בקובץ הזה. אפשר לנסות לשמור עותק חדש בפורמט PNG או JPEG.",
+    "fileNotSentRecording": "לא ניתן היה לשלוח את {filename}. Tyne מסירה מתמונות ומסרטונים פרטים נסתרים, כמו מיקום, ולא הצליחה לעשות זאת בקובץ הזה. אפשר לנסות להמיר אותו לפורמט אחר."
 }

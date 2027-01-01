@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "Koneksi sempat terputus sesaat. Tyne sedang menghubungkanmu kembali.",
     "voicePanelReasonNoReplyTyne": "Tyne tidak membalas permintaan bergabung tepat waktu.",
     "voicePanelReasonTransportTyne": "Tyne tidak dapat menjangkau server suara.",
-    "voiceDetailsAdviceRefusedTyne": "Saluran mungkin penuh, atau mungkin memerlukan versi Tyne yang lebih baru."
+    "voiceDetailsAdviceRefusedTyne": "Saluran mungkin penuh, atau mungkin memerlukan versi Tyne yang lebih baru.",
+    "fileNotSentBusy": "Tyne sedang sibuk dan tidak dapat menyiapkan {filename}. Coba lagi sebentar lagi.",
+    "fileNotSentPicture": "{filename} tidak dapat dikirim. Tyne menghapus detail tersembunyi seperti lokasi dari foto dan video, dan tidak dapat melakukannya untuk file ini. Coba simpan salinan baru sebagai PNG atau JPEG.",
+    "fileNotSentRecording": "{filename} tidak dapat dikirim. Tyne menghapus detail tersembunyi seperti lokasi dari foto dan video, dan tidak dapat melakukannya untuk file ini. Coba konversikan ke format lain."
 }

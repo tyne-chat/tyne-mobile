@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "Die Verbindung war kurz weg. Tyne bringt dich wieder rein.",
     "voicePanelReasonNoReplyTyne": "Tyne hat nicht rechtzeitig auf den Beitritt geantwortet.",
     "voicePanelReasonTransportTyne": "Tyne konnte den Sprachserver nicht erreichen.",
-    "voiceDetailsAdviceRefusedTyne": "Der Kanal ist vielleicht voll oder braucht eine neuere Version von Tyne."
+    "voiceDetailsAdviceRefusedTyne": "Der Kanal ist vielleicht voll oder braucht eine neuere Version von Tyne.",
+    "fileNotSentBusy": "Tyne ist gerade ausgelastet und konnte {filename} nicht vorbereiten. Versuche es gleich noch einmal.",
+    "fileNotSentPicture": "{filename} konnte nicht gesendet werden. Tyne entfernt versteckte Angaben wie den Standort aus Fotos und Videos, und bei dieser Datei war das nicht möglich. Speichere eine neue Kopie als PNG oder JPEG und versuche es damit.",
+    "fileNotSentRecording": "{filename} konnte nicht gesendet werden. Tyne entfernt versteckte Angaben wie den Standort aus Fotos und Videos, und bei dieser Datei war das nicht möglich. Wandle sie in ein anderes Format um und versuche es damit."
 }

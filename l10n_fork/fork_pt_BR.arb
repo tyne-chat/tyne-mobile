@@ -426,5 +426,8 @@
     "voiceDetailsReconnectingHintTyne": "A conexão caiu por um momento. O Tyne está reconectando você.",
     "voicePanelReasonNoReplyTyne": "O Tyne não respondeu a tempo ao pedido para entrar.",
     "voicePanelReasonTransportTyne": "O Tyne não conseguiu acessar o servidor de voz.",
-    "voiceDetailsAdviceRefusedTyne": "O canal pode estar cheio ou precisar de uma versão mais nova do Tyne."
+    "voiceDetailsAdviceRefusedTyne": "O canal pode estar cheio ou precisar de uma versão mais nova do Tyne.",
+    "fileNotSentBusy": "O Tyne está ocupado e não conseguiu preparar {filename}. Tente novamente em instantes.",
+    "fileNotSentPicture": "Não foi possível enviar {filename}. O Tyne remove detalhes ocultos, como a localização, de fotos e vídeos, e não conseguiu fazer isso com este arquivo. Tente salvar uma nova cópia como PNG ou JPEG.",
+    "fileNotSentRecording": "Não foi possível enviar {filename}. O Tyne remove detalhes ocultos, como a localização, de fotos e vídeos, e não conseguiu fazer isso com este arquivo. Tente convertê-lo para outro formato."
 }

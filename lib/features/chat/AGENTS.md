@@ -142,7 +142,9 @@ stay mounted (tyne-chat/tyne#942, tyne-chat/tyne#943).
   `ComposerMentionController.insertEmoji` and `ComposerAutocompleteFieldState._applyEmoji` — inserts
   picked and autocompleted emojis without adding leading or trailing spaces so adjacent emojis touch.
 - **Uploads:** `CloudUploadController(channelId)` stages attachments; `claimForMessage` hands them to
-  the send, which falls back to multipart if a pre-upload failed.
+  the send, which falls back to multipart if a pre-upload failed. When the server refuses a message or
+  an edit because of one file, `lib/shared/utils/fork_file_not_sent.dart` names it, also after its
+  author went to another channel or shared it from another app.
 - **Files in an edit** (tyne-chat/tyne#293): an edit happens in the composer, so its files are the
   composer's. `ForkEditFileSaves` (`providers/core/fork_edit_files.dart`), called from
   `MessageEdits._commitMessageEdit`, adds them to the message,
