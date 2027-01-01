@@ -228,6 +228,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text(testL10n.favoriteItemsAltText), findsOneWidget);
-    expect(find.text(testL10n.favoriteItemsAddedOn('Dec 12')), findsOneWidget);
+    // Fork: a date of an earlier year has the year after it.
+    expect(
+      find.textContaining(testL10n.favoriteItemsAddedOn('Dec 12')),
+      findsOneWidget,
+    );
   });
 }
