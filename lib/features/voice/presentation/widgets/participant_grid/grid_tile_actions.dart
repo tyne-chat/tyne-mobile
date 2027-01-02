@@ -35,6 +35,15 @@ class VoiceGridTileActions {
       _tapDesktop(tile, slot);
       return;
     }
+    // Fork: a tap on a camera shows or hides the buttons, and one of them opens
+    // full screen. The small tiles beside a large one have no buttons, so there
+    // it is the tap once the controls show.
+    if (!tile.isScreenShare &&
+        !(slot.isFilmstrip &&
+            ref.read(voiceCallOverlayProvider).showsOverlay)) {
+      toggleOverlay();
+      return;
+    }
     if (_opensFullscreen(tile)) {
       openFullscreen(tile, slot);
       return;
