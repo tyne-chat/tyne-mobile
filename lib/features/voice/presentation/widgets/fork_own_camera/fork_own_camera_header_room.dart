@@ -42,14 +42,15 @@ class ForkOwnCameraHeaderRoom extends ConsumerWidget {
       ),
     );
     return AnimatedPadding(
-      padding: EdgeInsets.only(top: headerShown ? _headerHeight(context) : 0),
+      padding: EdgeInsets.only(top: headerShown ? headerHeight(context) : 0),
       duration: voiceGridMoveDuration(context),
       curve: kVoiceGridMoveCurve,
       child: child,
     );
   }
 
-  static double _headerHeight(BuildContext context) => isMobileLayout(context)
+  /// The height of the header over a call, below the status bar.
+  static double headerHeight(BuildContext context) => isMobileLayout(context)
       ? kMobileChannelHeaderHeight
       : context.layout.headerHeight;
 }

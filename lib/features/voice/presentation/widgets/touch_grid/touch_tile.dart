@@ -12,6 +12,7 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 // Fork imports.
 // ignore: directives_ordering
 import 'package:fluxer_app/features/voice/presentation/widgets/fork_own_camera/fork_own_camera_view.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/fork_tile_media_tap.dart';
 
 class VoiceTouchTile extends ConsumerWidget {
   const VoiceTouchTile({
@@ -65,7 +66,7 @@ class VoiceTouchTile extends ConsumerWidget {
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              media,
+              ForkTileMediaTap(data: data, actions: actions, child: media),
               VoiceSpeakingRingLayer(
                 enabled: data.speakingRingEnabled,
                 identity: data.speakingIdentity,

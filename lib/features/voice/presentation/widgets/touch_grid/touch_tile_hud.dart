@@ -17,6 +17,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 // Fork imports.
 // ignore: directives_ordering
+import 'package:fluxer_app/features/voice/presentation/widgets/fork_camera_hud_frame.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/fork_own_camera/fork_own_camera_minimize_button.dart';
 
 class VoiceTouchTileHud extends StatelessWidget {
@@ -48,7 +49,10 @@ class VoiceTouchTileHud extends StatelessWidget {
       builder: (BuildContext _, double? aspectRatio) => LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final Size size = constraints.biggest;
-          final Rect frame = aspectRatio != null && aspectRatio > 0
+          // Fork: a camera fills its tile (tyne-chat/tyne#1398).
+          final Rect frame = !data.isScreenShare
+              ? forkCameraHudFrame(context, data, size)
+              : aspectRatio != null && aspectRatio > 0
               ? voiceTileContainContentRect(
                   containerSize: size,
                   contentAspectRatio: aspectRatio,

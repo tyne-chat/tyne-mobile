@@ -308,6 +308,12 @@ class VoiceParticipantCard extends ConsumerWidget {
       _openMenuFromSemantics(context);
       return;
     }
+    // Fork: a tap on a camera only shows its buttons, which a screen reader
+    // would not say. There it still opens full screen.
+    if (!slot.isDesktop) {
+      actions.openFullscreen(tile, slot);
+      return;
+    }
     actions.tap(tile, slot);
   }
 
